@@ -4,12 +4,15 @@ import { revalidatePath } from "next/cache";
 import { requireMapSiteEditAccess } from "@/lib/mapsite-edit-auth";
 import { readMapSiteIdentity } from "@/lib/talispros/mapsite-owner-customizations-service";
 import {
+  FLAG_ATTACHMENT_MAX_MB,
   isFlagAttachmentKind,
+  isFlagAttachmentPathFor,
   validateFlagAttachment,
 } from "@/lib/talispros/mapsite-flag-attachments";
 import {
+  confirmMapSiteFlagAttachment,
+  createMapSiteFlagAttachmentUpload,
   loadMapSiteFlagAttachments,
-  storeMapSiteFlagAttachment,
   type MapSiteFlagAttachments,
 } from "@/lib/talispros/mapsite-flag-attachments-service";
 
@@ -23,37 +26,57 @@ export async function loadMapSiteFlagAttachmentsAction(input: {
 }
 
 /**
- * Owner one-click upload from a grey TEB or TVA flag link. Same gate as the
- * other Dashboard saves: paid owner, editor agent or admin.
+ * Same gate as the other Dashboard saves: paid owner, editor agent or admin.
+ * Files are stored per FAST Code; when a Mapsite id is sent it must match.
  */
-export async function uploadMapSiteFlagAttachmentAction(
-  formData: FormData,
-): Promise<{ url: string } | ActionError> {
-  const mapsiteId = String(formData.get("mapsiteId") ?? "").trim();
-  const fastCode = String(formData.get("fastCode") ?? "").trim().toLowerCase();
-  const kind = formData.get("kind");
-  const file = formData.get("file");
+async function checkFlagUploadAccess(
+  fastCode: string,
+  mapsiteId: string,
+): Promise<ActionError | null> {
   if (!fastCode) return { error: "FAST Code™ is required." };
-  if (!isFlagAttachmentKind(kind)) return { error: "Choose TEB or TVA." };
-  if (!(file instanceof File)) return { error: "Choose a file to attach." };
   try {
     await requireMapSiteEditAccess(fastCode);
   } catch {
     return { error: "Only the Mapsite owner can attach files here." };
   }
-  // Files are stored per FAST Code; when a Mapsite id is sent it must match.
   if (mapsiteId) {
     const identity = await readMapSiteIdentity(mapsiteId);
     if (!identity || identity.fastCode !== fastCode) {
       return { error: "FAST Code™ does not match this Mapsite." };
     }
   }
+  return null;
+}
+
+/**
+ * Owner one-click upload from a grey TEB or TVA flag link, step 1: check
+ * access and the file details, then hand the browser a one-time signed
+ * upload URL. The file itself goes straight to Supabase Storage, so large
+ * PDFs never hit the Vercel 4.5 MB Function body limit.
+ */
+export async function startMapSiteFlagAttachmentUploadAction(input: {
+  mapsiteId?: string;
+  fastCode: string;
+  kind: unknown;
+  file: { name: string; type: string; size: number };
+}): Promise<{ path: string; token: string; contentType: string } | ActionError> {
+  const mapsiteId = String(input.mapsiteId ?? "").trim();
+  const fastCode = String(input.fastCode ?? "").trim().toLowerCase();
+  const kind = input.kind;
+  if (!isFlagAttachmentKind(kind)) return { error: "Choose TEB or TVA." };
+  const denied = await checkFlagUploadAccess(fastCode, mapsiteId);
+  if (denied) return denied;
+  const file = {
+    name: String(input.file?.name ?? ""),
+    type: String(input.file?.type ?? ""),
+    size: Number(input.file?.size ?? 0),
+  };
   const checked = validateFlagAttachment(kind, file);
   if (!checked.ok) {
     return {
       error:
         checked.reason === "size"
-          ? "That file is too large. The limit is 20 MB."
+          ? `That file is too large. The limit is ${FLAG_ATTACHMENT_MAX_MB} MB.`
           : checked.reason === "empty"
             ? "That file is empty."
             : kind === "teb"
@@ -61,13 +84,30 @@ export async function uploadMapSiteFlagAttachmentAction(
               : "Please choose a PDF or text file.",
     };
   }
-  const stored = await storeMapSiteFlagAttachment({
-    fastCode,
-    kind,
-    extension: checked.extension,
-    body: Buffer.from(await file.arrayBuffer()),
-    contentType: file.type,
-  });
+  return createMapSiteFlagAttachmentUpload({ fastCode, kind, extension: checked.extension });
+}
+
+/**
+ * Step 2, after the browser upload finishes: re-check access, make sure the
+ * path is one step 1 could have issued for this FAST Code and that the file
+ * is really in Storage, then refresh the bookshelf and Mapsite.
+ */
+export async function confirmMapSiteFlagAttachmentUploadAction(input: {
+  mapsiteId?: string;
+  fastCode: string;
+  kind: unknown;
+  path: unknown;
+}): Promise<{ url: string } | ActionError> {
+  const mapsiteId = String(input.mapsiteId ?? "").trim();
+  const fastCode = String(input.fastCode ?? "").trim().toLowerCase();
+  const kind = input.kind;
+  if (!isFlagAttachmentKind(kind)) return { error: "Choose TEB or TVA." };
+  const denied = await checkFlagUploadAccess(fastCode, mapsiteId);
+  if (denied) return denied;
+  if (!isFlagAttachmentPathFor(fastCode, kind, input.path)) {
+    return { error: "The file could not be saved. Please try again." };
+  }
+  const stored = await confirmMapSiteFlagAttachment({ fastCode, path: input.path });
   if ("error" in stored) return stored;
   revalidatePath(`/talisbooks/fast/${fastCode}`);
   revalidatePath(`/mapsite/${fastCode}`);

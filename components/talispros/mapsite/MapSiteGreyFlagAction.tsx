@@ -2,9 +2,16 @@
 
 import { useRef, useState, useTransition } from "react";
 import { saveMapSiteListingLinksAction } from "@/app/talispros/mapsite/dashboard-actions";
-import { uploadMapSiteFlagAttachmentAction } from "@/app/talispros/mapsite/flag-actions";
-import { useT } from "@/lib/i18n/client";
 import {
+  confirmMapSiteFlagAttachmentUploadAction,
+  startMapSiteFlagAttachmentUploadAction,
+} from "@/app/talispros/mapsite/flag-actions";
+import { useT } from "@/lib/i18n/client";
+import { supabase } from "@/lib/supabase";
+import {
+  FLAG_ATTACHMENT_BUCKET,
+  FLAG_ATTACHMENT_MAX_BYTES,
+  FLAG_ATTACHMENT_MAX_MB,
   FLAG_ATTACHMENT_TYPES,
   type GreyFlagAction,
 } from "@/lib/talispros/mapsite-flag-attachments";
@@ -67,23 +74,60 @@ export default function MapSiteGreyFlagAction({
     });
   }
 
+  /**
+   * Direct upload: the server checks access and issues a one-time signed
+   * upload URL, the browser sends the file straight to Supabase Storage,
+   * then the server confirms it. Large PDFs never pass through a Vercel
+   * Function, so the 4.5 MB body limit does not apply.
+   */
   function upload(kind: "teb" | "tva") {
     if (!file) return;
     setError(null);
     setMessage(null);
+    if (file.size > FLAG_ATTACHMENT_MAX_BYTES) {
+      setError(copy.tooLarge.replace("{mb}", String(FLAG_ATTACHMENT_MAX_MB)));
+      return;
+    }
     startTransition(async () => {
-      const form = new FormData();
-      form.set("mapsiteId", mapsiteId);
-      form.set("fastCode", fastCode);
-      form.set("kind", kind);
-      form.set("file", file);
-      const result = await uploadMapSiteFlagAttachmentAction(form);
-      if ("error" in result) {
-        setError(result.error);
-        return;
+      try {
+        const started = await startMapSiteFlagAttachmentUploadAction({
+          mapsiteId,
+          fastCode,
+          kind,
+          file: { name: file.name, type: file.type, size: file.size },
+        });
+        if ("error" in started) {
+          setError(started.error);
+          return;
+        }
+        const { error: uploadError } = await supabase.storage
+          .from(FLAG_ATTACHMENT_BUCKET)
+          .uploadToSignedUrl(started.path, started.token, file, {
+            contentType: started.contentType,
+          });
+        if (uploadError) {
+          setError(
+            /exceeded|too large|maximum allowed size|413/i.test(uploadError.message ?? "")
+              ? copy.tooLargeStorage
+              : copy.uploadFailed,
+          );
+          return;
+        }
+        const result = await confirmMapSiteFlagAttachmentUploadAction({
+          mapsiteId,
+          fastCode,
+          kind,
+          path: started.path,
+        });
+        if ("error" in result) {
+          setError(result.error);
+          return;
+        }
+        onAttached(kind, result.url);
+        setMessage(copy.uploaded);
+      } catch {
+        setError(copy.uploadFailed);
       }
-      onAttached(kind, result.url);
-      setMessage(copy.uploaded);
     });
   }
 

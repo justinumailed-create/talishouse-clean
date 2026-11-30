@@ -186,7 +186,7 @@ describe("Item #8A: grey flag one-click actions", () => {
     expect(validateFlagAttachment("teb", { name: "notes.txt", type: "text/plain", size: 10 }).ok).toBe(false);
     expect(validateFlagAttachment("tva", { name: "summary.txt", type: "text/plain", size: 10 }).ok).toBe(true);
     expect(validateFlagAttachment("tva", { name: "x.pdf", type: "application/pdf", size: 0 })).toEqual({ ok: false, reason: "empty" });
-    expect(validateFlagAttachment("tva", { name: "x.pdf", type: "application/pdf", size: 30 * 1024 * 1024 })).toEqual({ ok: false, reason: "size" });
+    expect(validateFlagAttachment("tva", { name: "x.pdf", type: "application/pdf", size: 151 * 1024 * 1024 })).toEqual({ ok: false, reason: "size" });
   });
 
   it("stores files per FAST Code without a database column", () => {
@@ -206,7 +206,7 @@ describe("Item #8A: grey flag one-click actions", () => {
     expect(popup).not.toContain("MapSiteEbookEditorPanel");
     const action = repo("components/talispros/mapsite/MapSiteGreyFlagAction.tsx");
     expect(action).toContain("saveMapSiteListingLinksAction");
-    expect(action).toContain("uploadMapSiteFlagAttachmentAction");
+    expect(action).toContain("startMapSiteFlagAttachmentUploadAction");
     expect(action).not.toContain("Ebook");
     const server = repo("app/talispros/mapsite/flag-actions.ts");
     expect(server).toContain("requireMapSiteEditAccess(fastCode)");

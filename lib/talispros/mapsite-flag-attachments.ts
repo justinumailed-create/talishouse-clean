@@ -10,13 +10,28 @@
  *
  * Attachments live in the public `mapsite-assets` bucket under one fixed
  * folder per FAST Code, so no database column or migration is needed.
+ *
+ * Files go straight from the browser to Supabase Storage through a one-time
+ * signed upload URL, so the Vercel 4.5 MB Function body cap never applies.
+ * The storage bucket's own file size limit still does.
  */
 
 export type FlagAttachmentKind = "teb" | "tva";
 export type GreyFlagAction = "url" | "teb" | "tva" | "ttv";
 
 export const FLAG_ATTACHMENT_BUCKET = "mapsite-assets";
-export const FLAG_ATTACHMENT_MAX_BYTES = 20 * 1024 * 1024;
+/** Largest attachment accepted (matches the 150 MB eBook PDF limit; was 20 MB). */
+export const FLAG_ATTACHMENT_MAX_MB = 150;
+export const FLAG_ATTACHMENT_MAX_BYTES = FLAG_ATTACHMENT_MAX_MB * 1024 * 1024;
+
+/** Content type sent with the upload, from the checked extension. */
+export function flagAttachmentContentType(extension: string): string {
+  const ext = extension.toLowerCase();
+  if (ext === "pdf") return "application/pdf";
+  if (ext === "md") return "text/markdown";
+  if (ext === "txt") return "text/plain";
+  return "application/octet-stream";
+}
 
 export const FLAG_ATTACHMENT_TYPES: Record<
   FlagAttachmentKind,
@@ -57,6 +72,24 @@ export function flagAttachmentPath(
 ): string {
   const ext = extension.toLowerCase().replace(/[^a-z0-9]/g, "") || "pdf";
   return `${flagAttachmentFolder(fastCode)}/${flagAttachmentPrefix(kind)}-${stamp}.${ext}`;
+}
+
+/**
+ * True when `path` is a server-issued object path for this FAST Code and kind
+ * (`flag-attachments/<code>/<prefix>-<stamp>.<ext>`). Guards the confirm step
+ * so a browser can never record a file outside its own folder.
+ */
+export function isFlagAttachmentPathFor(
+  fastCode: string,
+  kind: FlagAttachmentKind,
+  path: unknown,
+): path is string {
+  if (typeof path !== "string" || path.includes("..")) return false;
+  const folder = `${flagAttachmentFolder(fastCode)}/`;
+  if (!path.startsWith(folder)) return false;
+  const name = path.slice(folder.length);
+  const pattern = new RegExp(`^${flagAttachmentPrefix(kind)}-\\d+\\.(${FLAG_ATTACHMENT_TYPES[kind].extensions.join("|")})$`);
+  return pattern.test(name);
 }
 
 /** Validate an uploaded file for a flag. Returns an error key or the extension. */
