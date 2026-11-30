@@ -61,7 +61,10 @@ describe("Mapsite owner Dashboard menu", () => {
     const actions = readFileSync(resolve("app/talispros/mapsite/dashboard-actions.ts"), "utf8");
 
     expect(app).toContain("const dashboardManageable = dashboardUnlocked && canManageDashboard");
-    expect(app).toContain('dashboardPanel === "pins" && dashboardManageable');
+    // The full-page Dashboard editor (76c6582a) is gated once; PIN Dashboard is one of its sections.
+    expect(app).toContain("{dashboardPanel && dashboardManageable ? (");
+    expect(app).toContain('{dashboardPanel === "pins" ? (');
+    expect(app).toContain("<MapSitePinDashboard");
     expect(app).toContain("MapSiteLogoImageEditor");
     expect(app).toContain("MapSiteBookshelfEditor");
     expect(header).toContain("dashboardHasMenu");

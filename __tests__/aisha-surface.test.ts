@@ -20,7 +20,14 @@ describe("Aisha bubble while the widget panel is open", () => {
     expect(widget).toContain("setBubbleDismissed(true)");
     expect(widget).toContain("aisha-convai-dismiss");
     expect(widget).not.toContain("sessionStorage");
-    expect(widget).not.toContain("localStorage");
+    // The bubble returns after a reload (#102). Only the separate homepage registrar
+    // pointer (#135) remembers its dismissal.
+    const widgetWithoutPointerStorage = widget
+      .split("\n")
+      .filter((line) => !line.includes('"tsplits.aisha.pointer.dismissed"'))
+      .join("\n");
+    expect(widget).toContain('"tsplits.aisha.pointer.dismissed"');
+    expect(widgetWithoutPointerStorage).not.toContain("localStorage");
     expect(css).toContain("--aisha-panel-top");
     expect(banner).toContain('[data-variant="expanded"].sheet');
   });

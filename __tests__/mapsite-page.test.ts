@@ -60,10 +60,34 @@ vi.mock("../lib/supabaseAdmin", () => ({
       if (table === "pins") return pinsQuery();
       if (table === "fast_codes") return fastCodesQuery();
       if (table === "build_requests") {
+        // Fallback request lookups (linked Mapsite / requested FAST Code) find nothing here.
+        const noFallbackRequest = () => ({
+          limit: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
+        });
         return {
           select: () => ({
             eq: () => ({
               maybeSingle: mockBuildRequestsMaybeSingle,
+              order: noFallbackRequest,
+            }),
+            ilike: () => ({ order: noFallbackRequest }),
+          }),
+        };
+      }
+      if (table === "mapsite_additional_pins") {
+        return {
+          select: () => ({
+            eq: () => ({
+              order: async () => ({ data: [], error: null }),
+            }),
+          }),
+        };
+      }
+      if (table === "mapsite_url_gate_pins") {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: null, error: null }),
             }),
           }),
         };
@@ -86,10 +110,34 @@ vi.mock("../lib/supabaseAdmin", () => ({
       if (table === "pins") return pinsQuery();
       if (table === "fast_codes") return fastCodesQuery();
       if (table === "build_requests") {
+        // Fallback request lookups (linked Mapsite / requested FAST Code) find nothing here.
+        const noFallbackRequest = () => ({
+          limit: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
+        });
         return {
           select: () => ({
             eq: () => ({
               maybeSingle: mockBuildRequestsMaybeSingle,
+              order: noFallbackRequest,
+            }),
+            ilike: () => ({ order: noFallbackRequest }),
+          }),
+        };
+      }
+      if (table === "mapsite_additional_pins") {
+        return {
+          select: () => ({
+            eq: () => ({
+              order: async () => ({ data: [], error: null }),
+            }),
+          }),
+        };
+      }
+      if (table === "mapsite_url_gate_pins") {
+        return {
+          select: () => ({
+            eq: () => ({
+              maybeSingle: async () => ({ data: null, error: null }),
             }),
           }),
         };

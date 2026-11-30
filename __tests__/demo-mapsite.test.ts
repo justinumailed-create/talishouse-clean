@@ -174,7 +174,9 @@ describe("demo mapsite codes", () => {
     expect(cardSource).toContain("MARKETING_PARTNER_CARD_INTRO");
     expect(cardSource).toContain("mapsite.assigned_marketing_manager");
     // Claim Your Market™ may prefill from agent_name; partner label still uses assigned manager.
-    expect(cardSource).toContain("suggestedFullName={mapsite.agent_name}");
+    // The Claim button lives bottom-right in MapSiteApplication (8d43aa6c), not on the card.
+    expect(cardSource).not.toContain("DemoClaimMarketButton");
+    expect(appSource).toContain("suggestedFullName={mapsite.agent_name}");
   });
 
   it("does not surface Next.js production digest text to the user", () => {
