@@ -19,7 +19,7 @@ describe("self-service ebook generate copy", () => {
   it("describes PDF or image uploads with wrap-cover page 1", () => {
     expect(EBOOK_GENERATE_HELP_INSTRUCTION).toBe("Add a PDF or images.");
     expect(EBOOK_GENERATE_HELP_EXPLANATION).toBe(
-      "The first page is a wrap cover — left side back cover, right side front cover. All other pages become the book.",
+      "The first page is a wrap cover: the left side is the back cover and the right side is the front cover. All other pages become the book.",
     );
     expect(EBOOK_GENERATE_HELP_TEXT).toContain("PDF or images");
     expect(EBOOK_GENERATE_HELP_TEXT).toContain("wrap cover");

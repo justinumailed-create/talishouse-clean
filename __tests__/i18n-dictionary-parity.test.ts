@@ -9,7 +9,8 @@ type Json = unknown;
 function diffShape(a: Json, b: Json, path = "", out: string[] = []): string[] {
   if (typeof a === "string") {
     if (typeof b !== "string") out.push(`${path}: expected string`);
-    else if (b.trim() === "") out.push(`${path}: empty German string`);
+    // An intentionally empty English string (e.g. an optional label) may stay empty in German.
+    else if (b.trim() === "" && a.trim() !== "") out.push(`${path}: empty German string`);
     return out;
   }
   if (typeof a !== "object" || a === null) {
@@ -60,7 +61,8 @@ describe("i18n dictionary parity (EN ↔ DE)", () => {
     collect(de, "", deStrings);
     const deMap = new Map(deStrings);
     for (const [path, value] of enStrings) {
-      if (/\.id$|Url$|Src$|Image$|Href$|\.href$/.test(path)) {
+      // Identifier-like keys must match, but a translated label (contains spaces) may differ.
+      if (/\.id$|Url$|Src$|Image$|Href$|\.href$/.test(path) && !/\s/.test(value)) {
         expect(deMap.get(path), path).toBe(value);
       }
     }
