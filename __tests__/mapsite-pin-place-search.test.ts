@@ -112,7 +112,11 @@ describe("deleteMapSiteAdditionalPin", () => {
     const dashboard = { pins: [], remainingToPlace: 1 };
     mocks.deleteAdditionalPinRecord.mockResolvedValue({ dashboard });
     const result = await deleteMapSiteAdditionalPin({ mapsiteId: "m1", fastCode: "rm22", pinId: "p1" });
-    expect(mocks.deleteAdditionalPinRecord).toHaveBeenCalledWith({ mapsiteId: "m1", pinId: "p1" });
+    expect(mocks.deleteAdditionalPinRecord).toHaveBeenCalledWith({
+      mapsiteId: "m1",
+      pinId: "p1",
+      fastCode: "RM22",
+    });
     expect("dashboard" in result && result.dashboard).toBe(dashboard);
   });
 });

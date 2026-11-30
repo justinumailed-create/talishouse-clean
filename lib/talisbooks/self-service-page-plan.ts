@@ -10,7 +10,7 @@
  *   Landscape interiors = one complete two-page spread; portraits = one page
  *
  * Page count (Level 3) — maximums; books size to content (no blank endpapers):
- *   No Custom + No Global → ≤ 20, expanding up to 28 when interiors need it
+ *   No Custom + No Global → ≤ 20, expanding up to 126 when interiors need it
  *   Only Custom           → ≤ 22
  *   Only Global           → ≤ 22
  *   Custom + Global       → ≤ 24
@@ -23,9 +23,15 @@
 
 import { getGlasshouseBrochureSource } from "@/lib/talisbooks/permanent-pages/glasshouse-brochure";
 import { isLandscapeSpreadCandidate } from "@/lib/talisbooks/viewer/spread-layout";
+import {
+  EBOOK_UPLOAD_MAX_BOOK_PAGES,
+  EBOOK_UPLOAD_MAX_INTERIOR_PAGES,
+} from "@/lib/talisbooks/ebook-upload-limits";
 
-export const SELF_SERVICE_MAX_UPLOAD_IMAGES = 20;
-export const SELF_SERVICE_MAX_INTERIOR_IMAGES = 18;
+/** Interior pages/images accepted after the wrap cover (was 20). */
+export const SELF_SERVICE_MAX_UPLOAD_IMAGES = EBOOK_UPLOAD_MAX_INTERIOR_PAGES;
+/** Interiors kept by the page planner (was 18, which dropped long books). */
+export const SELF_SERVICE_MAX_INTERIOR_IMAGES = EBOOK_UPLOAD_MAX_INTERIOR_PAGES;
 /** Cover + up to 18 interior leaves + back (no blank endpaper spread). */
 export const SELF_SERVICE_DEFAULT_TOTAL_PAGES = 20;
 /** Only Custom or only Global adds a 2-page section before the back cover. */
@@ -33,10 +39,11 @@ export const SELF_SERVICE_SINGLE_CONTENT_TOTAL_PAGES = 22;
 export const SELF_SERVICE_BOTH_CONTENT_TOTAL_PAGES = 24;
 /**
  * Hard ceiling when landscape interiors need more than the default 20-page
- * book (RM22 template: 10 landscapes → 22 pages). Never silently drop the
- * first interior (product sheet).
+ * book (RM22 template: 10 landscapes → 22 pages; a 60-page photo book of
+ * spreads → 60+ pages). Never silently drop the first interior (product
+ * sheet). Was 28.
  */
-export const SELF_SERVICE_ABSOLUTE_MAX_PAGES = 28;
+export const SELF_SERVICE_ABSOLUTE_MAX_PAGES = EBOOK_UPLOAD_MAX_BOOK_PAGES;
 /** RM22 Intrinsic + Parting Shot — last two interior landscapes before the back cover. */
 export const SELF_SERVICE_PROTECTED_ENDING_SPREADS = 2;
 /** @deprecated Use selfServicePageCount() — kept for existing imports. */

@@ -30,6 +30,11 @@ import {
 } from "@/lib/talispros/mapsite-additional-pins-service";
 import { parsePinCategory } from "@/lib/talispros/mapsite-pin-categories";
 import { moveMapSiteMainPinLocation } from "@/lib/talispros/mapsite-platform";
+import {
+  listMapSitePinEbookOptions,
+  setMapSitePinEbookLink,
+} from "@/lib/talispros/mapsite-pin-ebooks-service";
+import type { MapSitePinEbookOption } from "@/lib/talispros/mapsite-pin-ebooks";
 import { normalizePinCoordinate } from "@/lib/talispros/mapsite-additional-pins";
 import {
   loadEffectiveCustomPinCategories,
@@ -50,13 +55,20 @@ import {
 type PinActionError = { error: string };
 type PinActionOk = {
   dashboard: MapSitePinDashboardState;
+  /** eBooks deleted together with the PIN. */
+  deletedEbooks?: number;
   error?: undefined;
 };
 
 function revalidateMapSite(fastCode: string) {
   const code = fastCode.trim().toLowerCase();
   revalidatePath("/talispros/mapsite", "layout");
-  if (code) revalidatePath(`/mapsite/${code}`);
+  if (code) {
+    revalidatePath(`/mapsite/${code}`);
+    revalidatePath(`/map/${code}`);
+    revalidatePath(`/home/${code}`);
+    revalidatePath(`/talisbooks/fast/${code}`);
+  }
 }
 
 async function resolveAppOrigin(): Promise<string> {
@@ -463,10 +475,60 @@ export async function deleteMapSiteAdditionalPin(input: {
   const removed = await deleteAdditionalPinRecord({
     mapsiteId: mapsite.id,
     pinId: input.pinId,
+    fastCode: mapsite.fastCode,
   });
   if (removed.error || !removed.dashboard) {
     return { error: removed.error || "Could not delete PIN." };
   }
   revalidateMapSite(fastCode);
-  return { dashboard: removed.dashboard };
+  return { dashboard: removed.dashboard, deletedEbooks: removed.deletedEbooks ?? 0 };
+}
+
+type PinEbooksResult = { ebooks: MapSitePinEbookOption[]; error?: undefined } | PinActionError;
+
+async function authorizedPinMapSite(input: { mapsiteId: string; fastCode: string }) {
+  const fastCode = input.fastCode.trim();
+  const denied = await authorizePinEdit(fastCode);
+  if (denied) return denied;
+  const mapsite = await readMapSiteForPinPurchase(input.mapsiteId);
+  if (!mapsite) return { error: "Mapsite was not found." };
+  if (mapsite.fastCode.trim().toLowerCase() !== fastCode.toLowerCase()) {
+    return { error: "FAST Code™ does not match this Mapsite." };
+  }
+  return mapsite;
+}
+
+/** eBooks on this Mapsite and which extra PIN each one belongs to (owner only). */
+export async function listMapSitePinEbooks(input: {
+  mapsiteId: string;
+  fastCode: string;
+}): Promise<PinEbooksResult> {
+  const mapsite = await authorizedPinMapSite(input);
+  if ("error" in mapsite) return { error: mapsite.error };
+  const result = await listMapSitePinEbookOptions({
+    mapsiteId: mapsite.id,
+    fastCode: mapsite.fastCode,
+  });
+  if (result.error) return { error: result.error };
+  return { ebooks: result.ebooks };
+}
+
+/** Attach an eBook to an extra PIN, or detach it with bookId null (owner only). */
+export async function linkMapSitePinEbook(input: {
+  mapsiteId: string;
+  fastCode: string;
+  pinId: string;
+  bookId: string | null;
+}): Promise<PinEbooksResult> {
+  const mapsite = await authorizedPinMapSite(input);
+  if ("error" in mapsite) return { error: mapsite.error };
+  const result = await setMapSitePinEbookLink({
+    mapsiteId: mapsite.id,
+    fastCode: mapsite.fastCode,
+    pinId: input.pinId,
+    bookId: input.bookId,
+  });
+  if (result.error) return { error: result.error };
+  revalidateMapSite(mapsite.fastCode);
+  return { ebooks: result.ebooks };
 }

@@ -15,7 +15,14 @@ import {
   classifyUploadFile,
   convertPdfFileToImageFiles,
   COVER_WRAP_PDF_NOT_LANDSCAPE_MESSAGE,
+  EbookPdfTooLargeError,
 } from "@/lib/talisbooks/pdf-pages-to-images";
+import {
+  EBOOK_UPLOAD_MAX_PDF_MB,
+  ebookFileSizeMb,
+} from "@/lib/talisbooks/ebook-upload-limits";
+import { useT } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/format";
 import {
   BACK_COVER_REQUIRED_MESSAGE,
   FRONT_COVER_REQUIRED_MESSAGE,
@@ -31,8 +38,8 @@ import {
 } from "@/lib/talispros/ebook-generation-stages";
 import {
   ONBOARDING_JOB_TIMEOUT_MS,
-  ONBOARDING_OPTIMIZE_TIMEOUT_MS,
   formatOnboardingDuration,
+  onboardingOptimizeTimeoutMs,
 } from "@/lib/onboarding-timing";
 import {
   isAbortError,
@@ -47,7 +54,6 @@ import {
   EBOOK_GENERATE_TEMPLATE_ACTION,
   EBOOK_GENERATE_TEMPLATE_ACTION_ON,
   EBOOK_GENERATE_TEMPLATE_HELP,
-  EBOOK_GENERATE_UPLOAD_HINT,
 } from "@/lib/talispros/ebook-generate-copy";
 import {
   EBOOK_IMAGE_ACCEPT,
@@ -199,7 +205,8 @@ function stageIndex(stage: EbookGenerationStage | null): number {
   return STAGE_ORDER.indexOf(stage);
 }
 
-const UPLOAD_CONCURRENCY = 2;
+/** Parallel page uploads (was 2); long PDF books upload ~1.5x faster. */
+const UPLOAD_CONCURRENCY = 3;
 
 async function uploadOptimizedImage(options: {
   requestId?: string | null;
@@ -275,6 +282,8 @@ export default function EbookGenerateClient({
   systemListingBuild = false,
 }: EbookGenerateClientProps) {
   const router = useRouter();
+  const uploadCopy = useT().ebookUpload;
+  const [uploadNotice, setUploadNotice] = useState("");
   const inputId = useId();
   const logoInputId = useId();
   const agentPhotoInputId = useId();
@@ -440,10 +449,18 @@ export default function EbookGenerateClient({
     });
   }
 
+  function pdfTooLargeMessage(caught: EbookPdfTooLargeError): string {
+    return fmt(uploadCopy.pdfTooLarge, {
+      size: ebookFileSizeMb(caught.bytes),
+      max: EBOOK_UPLOAD_MAX_PDF_MB,
+    });
+  }
+
   async function handleBookFilesSelected(files: File[]) {
     setError("");
     setErrorMeta(null);
     setUploadFailures([]);
+    setUploadNotice("");
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (files.length === 0) return;
 
@@ -458,6 +475,13 @@ export default function EbookGenerateClient({
           systemBuild: systemListingBuild,
           onProgress: (done, total) => {
             setConvertProgress(`Reading upload… ${done}/${total}`);
+          },
+          onPageCount: (sourcePages, readPages) => {
+            setUploadNotice(
+              sourcePages > readPages
+                ? fmt(uploadCopy.pagesTrimmed, { count: sourcePages, max: readPages })
+                : "",
+            );
           },
         },
       );
@@ -495,6 +519,8 @@ export default function EbookGenerateClient({
         });
         setBrokeragePhotosOnly(true);
         setError("");
+      } else if (caught instanceof EbookPdfTooLargeError) {
+        setError(pdfTooLargeMessage(caught));
       } else {
         setError(
           caught instanceof Error
@@ -553,7 +579,11 @@ export default function EbookGenerateClient({
       );
     } catch (caught) {
       setError(
-        caught instanceof Error ? caught.message : "Could not replace that page.",
+        caught instanceof EbookPdfTooLargeError
+          ? pdfTooLargeMessage(caught)
+          : caught instanceof Error
+            ? caught.message
+            : "Could not replace that page.",
       );
     } finally {
       setConverting(false);
@@ -1043,10 +1073,14 @@ export default function EbookGenerateClient({
       typeof performance !== "undefined" ? performance.now() : Date.now();
 
     // Separate budgets: optimize/upload must not starve the generate job.
+    // The upload budget grows with page count (long PDF books, slow uplinks).
+    const optimizeTimeoutMs = onboardingOptimizeTimeoutMs(
+      uploads.length + 4,
+    );
     const optimizeController = new AbortController();
     const optimizeTimeoutId = window.setTimeout(() => {
       optimizeController.abort();
-    }, ONBOARDING_OPTIMIZE_TIMEOUT_MS);
+    }, optimizeTimeoutMs);
 
     let generateController: AbortController | null = null;
     let generateTimeoutId: number | undefined;
@@ -1452,7 +1486,9 @@ export default function EbookGenerateClient({
       const optimizeAborted = aborted && !generateController;
       const message = aborted
         ? optimizeAborted
-          ? `Image upload timed out after ${formatOnboardingDuration(ONBOARDING_OPTIMIZE_TIMEOUT_MS)}. Please try again with fewer or smaller images.`
+          ? fmt(uploadCopy.uploadTimeout, {
+              time: formatOnboardingDuration(optimizeTimeoutMs),
+            })
           : `Ebook generation timed out after ${formatOnboardingDuration(ONBOARDING_JOB_TIMEOUT_MS)}. Please try again.`
         : generateError instanceof Error
           ? generateError.message
@@ -1495,53 +1531,58 @@ export default function EbookGenerateClient({
       className={
         embedded
           ? "flex flex-col items-center bg-transparent px-0 py-0 text-neutral-950 antialiased"
-          : "flex min-h-dvh flex-col items-center bg-[#f5f5f7] px-6 py-16 text-neutral-950 antialiased sm:py-24"
+          : "mx-auto w-full max-w-4xl px-4 py-6 text-neutral-950 antialiased sm:px-6"
       }
     >
-      <div className={embedded ? "w-full" : "w-full max-w-[480px]"}>
-        <div className="text-center">
-          {embedded ? (
-            <>
-              <p className="text-[12px] font-medium tracking-[0.22em] text-neutral-400">
-                TALISBOOKS
-              </p>
-              <h2 className="mt-3 text-[22px] font-semibold leading-[1.08] tracking-[-0.035em]">
-                Talisbook™ template
-              </h2>
-            </>
-          ) : (
-            <>
-              <p className="text-[12px] font-medium tracking-[0.22em] text-neutral-400">
-                TALISBOOKS
-              </p>
-              <h1 className="mt-5 text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] sm:text-[40px]">
-                Generate My Own E-Book
-              </h1>
-            </>
-          )}
-          <p className="mx-auto mt-4 max-w-[26rem] text-[22px] font-semibold leading-snug tracking-[-0.03em] text-neutral-950">
-            {EBOOK_GENERATE_HELP_INSTRUCTION}
-          </p>
-          <p className="mx-auto mt-2 max-w-[26rem] text-[13px] leading-relaxed text-neutral-500">
-            {EBOOK_GENERATE_HELP_EXPLANATION}
-          </p>
-          {fastCode ? (
-            <p className="mt-3 text-[12px] tracking-tight text-neutral-400">
-              {fastCode.toUpperCase()}
-              {requestId ? (
-                <span className="text-neutral-300">
-                  {" "}
-                  · {requestId.slice(0, 8)}
-                </span>
-              ) : null}
+      <div className="w-full">
+        {embedded ? (
+          <div className="text-center">
+            <p className="text-[12px] font-medium tracking-[0.22em] text-neutral-400">
+              TALISBOOKS
             </p>
-          ) : (
-            <p className="mx-auto mt-5 max-w-[26rem] text-[15px] leading-relaxed text-red-600">
-              {bootstrapError ||
-                "A FAST Code is required. Return to the Build Form and complete onboarding again — this page cannot create or discover a FAST Code on its own."}
+            <h2 className="mt-3 text-[22px] font-semibold leading-[1.08] tracking-[-0.035em]">
+              Talisbook™ template
+            </h2>
+            <p className="mx-auto mt-4 max-w-[26rem] text-[22px] font-semibold leading-snug tracking-[-0.03em] text-neutral-950">
+              {EBOOK_GENERATE_HELP_INSTRUCTION}
             </p>
-          )}
-        </div>
+            <p className="mx-auto mt-2 max-w-[26rem] text-[13px] leading-relaxed text-neutral-500">
+              {EBOOK_GENERATE_HELP_EXPLANATION}
+            </p>
+            {fastCode ? (
+              <p className="mt-3 text-[12px] tracking-tight text-neutral-400">
+                {fastCode.toUpperCase()}
+                {requestId ? (
+                  <span className="text-neutral-300">
+                    {" "}
+                    · {requestId.slice(0, 8)}
+                  </span>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          /* Same header pattern as the Ebook Editor and bookshelf pages. */
+          <header>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+              {fastCode
+                ? fmt(uploadCopy.eyebrow, { code: fastCode.toUpperCase() })
+                : uploadCopy.eyebrowNoCode}
+            </p>
+            <h1 className="text-xl font-semibold text-neutral-900">
+              {uploadCopy.title}
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-500">
+              {uploadCopy.intro}
+            </p>
+          </header>
+        )}
+        {fastCode ? null : (
+          <p className="mx-auto mt-5 max-w-[26rem] text-center text-[15px] leading-relaxed text-red-600">
+            {bootstrapError ||
+              "A FAST Code is required. Return to the Build Form and complete onboarding again. This page cannot create or discover a FAST Code on its own."}
+          </p>
+        )}
 
         {captionStep ? (
           <div className={`mt-12 ${cardClass} p-6`}>
@@ -1574,7 +1615,10 @@ export default function EbookGenerateClient({
             </div>
           </div>
         ) : (
-        <form onSubmit={handleSubmit} className="mt-12 space-y-5">
+        <form
+          onSubmit={handleSubmit}
+          className={embedded ? "mt-12 space-y-5" : "mt-6 space-y-5"}
+        >
           {!canGenerate ? null : (
             <>
               <div className={`${cardClass} px-6 py-7`}>
@@ -1593,12 +1637,23 @@ export default function EbookGenerateClient({
                       : "Upload PDF or images"}
                   </span>
                   <span className="mt-2 max-w-[16rem] text-center text-[12px] font-normal leading-relaxed text-neutral-400">
-                    {EBOOK_GENERATE_UPLOAD_HINT}
+                    {fmt(uploadCopy.hint, {
+                      mb: EBOOK_UPLOAD_MAX_PDF_MB,
+                      pages: SELF_SERVICE_MAX_UPLOAD_IMAGES,
+                    })}
                   </span>
                 </button>
                 {converting ? (
                   <p className="mt-4 text-center text-[13px] text-neutral-400">
                     {convertProgress || "Reading upload…"}
+                  </p>
+                ) : null}
+                {!converting && uploadNotice ? (
+                  <p
+                    role="status"
+                    className="mt-4 text-center text-[13px] text-neutral-500"
+                  >
+                    {uploadNotice}
                   </p>
                 ) : null}
                 <input

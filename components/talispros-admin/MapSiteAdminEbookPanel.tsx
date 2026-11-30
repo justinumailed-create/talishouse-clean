@@ -27,6 +27,8 @@ interface MapSiteAdminEbookPanelProps {
   initialAgencyLogoUrl?: string | null;
   /** Unclaimed system FAST Code: brokerage-website photos replace blocked PDFs. */
   systemListingBuild?: boolean;
+  /** Owner Create eBook page renders its own page header; hide the admin intro. */
+  showIntro?: boolean;
 }
 
 export default function MapSiteAdminEbookPanel({
@@ -47,6 +49,7 @@ export default function MapSiteAdminEbookPanel({
   initialPriceLine = null,
   initialAgencyLogoUrl = null,
   systemListingBuild = false,
+  showIntro = true,
 }: MapSiteAdminEbookPanelProps) {
   const router = useRouter();
   const [editExisting, setEditExisting] = useState(Boolean(initialEbook));
@@ -59,8 +62,12 @@ export default function MapSiteAdminEbookPanel({
 
   return (
     <section className="rounded-2xl border border-neutral-200 bg-white p-6 space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <div
+        className={`flex flex-wrap items-start gap-3 ${
+          showIntro ? "justify-between" : "justify-end"
+        }`}
+      >
+        <div className={showIntro ? undefined : "hidden"}>
           <h2 className="text-lg font-semibold text-neutral-900">
             Custom ebook editor
           </h2>

@@ -18,6 +18,23 @@ export const ONBOARDING_JOB_TIMEOUT_MS = 180_000;
  */
 export const ONBOARDING_OPTIMIZE_TIMEOUT_MS = 180_000;
 
+/** Extra optimize/upload budget per image beyond the base 3 minutes. */
+export const ONBOARDING_OPTIMIZE_PER_IMAGE_MS = 8_000;
+/** Ceiling for long books (60 interior pages on a slow connection). */
+export const ONBOARDING_OPTIMIZE_MAX_TIMEOUT_MS = 900_000;
+
+/**
+ * Optimize + upload budget that grows with the number of images, so a
+ * 30-page PDF book is not aborted at a fixed 3 minutes on a slow uplink.
+ */
+export function onboardingOptimizeTimeoutMs(imageCount: number): number {
+  const count = Math.max(0, Math.floor(Number.isFinite(imageCount) ? imageCount : 0));
+  return Math.min(
+    ONBOARDING_OPTIMIZE_MAX_TIMEOUT_MS,
+    Math.max(ONBOARDING_OPTIMIZE_TIMEOUT_MS, 20_000 + count * ONBOARDING_OPTIMIZE_PER_IMAGE_MS),
+  );
+}
+
 export type OnboardingFailureReport = {
   requestId: string | null;
   fastCode: string | null;

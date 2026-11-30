@@ -745,6 +745,17 @@ export const en = {
       deleted: "PIN removed. You can place it again.",
       placedByAdmin: "Placed by an admin. Delete it if it isn't yours.",
       placedByAgent: "Placed by an associate. Delete it if it isn't yours.",
+      homePin: "Home PIN",
+      homePinNote: "Your Home PIN stays on your Mapsite. Edit it to move it.",
+      editHomePin: "Edit Home PIN",
+      pinEbook: "eBook for this PIN",
+      pinEbookNone: "No eBook",
+      pinEbookChip: "eBook: {title}",
+      pinEbookSaved: "eBook attached to this PIN.",
+      pinEbookCleared: "eBook detached from this PIN.",
+      deleteEbookNote: "Deleting a PIN also deletes its eBook.",
+      confirmDeleteWithEbook: "Delete PIN and eBook",
+      deletedWithEbook: "PIN and its eBook removed. You can place the PIN again.",
       freeCredits: "Free PINs",
       freeAvailableOne:
         "You have 1 free PIN from Tsplits™ Admin. It is used before any payment.",
@@ -989,6 +1000,21 @@ export const en = {
       lockedAria: "Locked bookshelf",
       readOnly: "This bookshelf is read-only until registration is complete.",
     },
+  },
+
+  ebookUpload: {
+    eyebrow: "Talisbooks™ · {code}",
+    eyebrowNoCode: "Talisbooks™",
+    title: "Create eBook",
+    intro:
+      "Upload one PDF or a set of images. Page 1 is the wrap cover: the left half becomes the back cover and the right half the front cover. All other pages become the book.",
+    hint: "PDF, JPG, JPEG or PNG. PDFs up to {mb} MB, up to {pages} inside pages.",
+    pdfTooLarge:
+      "This PDF is {size} MB. PDFs can be up to {max} MB. Please export a smaller PDF and try again.",
+    pagesTrimmed:
+      "This upload has {count} pages. The first {max} were added to your eBook.",
+    uploadTimeout:
+      "The upload took longer than {time}. Please check your connection and try again.",
   },
 
   catalogueUi: {

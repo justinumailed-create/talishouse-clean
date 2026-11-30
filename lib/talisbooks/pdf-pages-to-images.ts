@@ -9,10 +9,17 @@ import {
   isAllowedEbookPdfUpload,
 } from "@/lib/talisbooks/ebook-upload-formats";
 import { textReferencesBlockedListingSource } from "@/lib/talisbooks/blocked-listing-sources";
+import {
+  EBOOK_PDF_PAGE_RENDER_TIMEOUT_MS,
+  EBOOK_UPLOAD_MAX_PDF_BYTES,
+  EBOOK_UPLOAD_MAX_PDF_PAGES,
+  ebookFileSizeMb,
+  ebookPdfLoadTimeoutMs,
+  ebookPdfRenderScale,
+  isEbookPdfTooLarge,
+} from "@/lib/talisbooks/ebook-upload-limits";
 
-const MAX_PAGES = 22;
-const PDF_LOAD_TIMEOUT_MS = 20_000;
-const PDF_PAGE_RENDER_TIMEOUT_MS = 20_000;
+const MAX_PAGES = EBOOK_UPLOAD_MAX_PDF_PAGES;
 const SAME_ORIGIN_PDF_WORKER_SRC = "/pdf.worker.min.mjs";
 
 function withTimeout<T>(
@@ -93,6 +100,28 @@ async function pdfReferencesBlockedListingSource(document: {
   return textReferencesBlockedListingSource(parts.join("\n"));
 }
 
+/** PDF is larger than EBOOK_UPLOAD_MAX_PDF_MB; the UI shows a localized message. */
+export class EbookPdfTooLargeError extends Error {
+  readonly code = "ebook-pdf-too-large";
+  readonly bytes: number;
+  readonly maxBytes: number;
+
+  constructor(bytes: number, maxBytes = EBOOK_UPLOAD_MAX_PDF_BYTES) {
+    super(
+      `This PDF is ${ebookFileSizeMb(bytes)} MB. PDFs can be up to ${ebookFileSizeMb(maxBytes)} MB. Please export a smaller PDF and try again.`,
+    );
+    this.name = "EbookPdfTooLargeError";
+    this.bytes = bytes;
+    this.maxBytes = maxBytes;
+  }
+}
+
+/** Release a canvas backing store right away (Safari caps total canvas memory). */
+function releaseCanvas(canvas: HTMLCanvasElement) {
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
 export function classifyUploadFile(file: File): "image" | "pdf" | "other" {
   if (isPdfFile(file)) return "pdf";
   if (isImageFile(file)) return "image";
@@ -126,9 +155,16 @@ export async function convertPdfFileToImageFiles(
     onProgress?: (done: number, total: number) => void;
     /** Unclaimed system FAST Code builds skip Realtor.ca composite PDFs. */
     systemBuild?: boolean;
+    /** Total pages in the PDF, reported before rendering (may exceed maxPages). */
+    onPageCount?: (sourcePages: number, readPages: number) => void;
   }
 ): Promise<File[]> {
   const maxPages = options?.maxPages ?? MAX_PAGES;
+  if (isEbookPdfTooLarge(file.size)) {
+    throw new EbookPdfTooLargeError(file.size);
+  }
+  let loadingTask: { promise: Promise<unknown>; destroy: () => Promise<void> } | null =
+    null;
   try {
     const pdfjs = await import("pdfjs-dist");
     // Same-origin worker. A CDN workerSrc can hang forever if the script never
@@ -136,56 +172,72 @@ export async function convertPdfFileToImageFiles(
     pdfjs.GlobalWorkerOptions.workerSrc = SAME_ORIGIN_PDF_WORKER_SRC;
 
     const data = new Uint8Array(await file.arrayBuffer());
+    const task = pdfjs.getDocument({
+      data,
+      useWorkerFetch: false,
+      isEvalSupported: false,
+      disableRange: true,
+      disableStream: true,
+    });
+    loadingTask = task;
     const document = await withTimeout(
-      pdfjs.getDocument({
-        data,
-        useWorkerFetch: false,
-        isEvalSupported: false,
-        disableRange: true,
-        disableStream: true,
-      }).promise,
-      PDF_LOAD_TIMEOUT_MS,
+      task.promise,
+      ebookPdfLoadTimeoutMs(file.size),
       "Timed out reading the PDF. Check that the PDF.js worker is reachable.",
     );
     if (options?.systemBuild && (await pdfReferencesBlockedListingSource(document))) {
       throw new BlockedListingSourcePdfError();
     }
     const pageCount = Math.min(document.numPages, maxPages);
+    options?.onPageCount?.(document.numPages, pageCount);
     const baseName = file.name.replace(/\.pdf$/i, "") || "pdf";
     const pages: File[] = [];
 
     for (let pageNumber = 1; pageNumber <= pageCount; pageNumber += 1) {
       const page = await document.getPage(pageNumber);
-      const viewport = page.getViewport({ scale: 2 });
+      const base = page.getViewport({ scale: 1 });
+      // Scale 2 for normal pages and spreads; oversized pages are scaled down
+      // so the canvas stays inside browser limits (Safari fails silently).
+      const viewport = page.getViewport({
+        scale: ebookPdfRenderScale(base.width, base.height),
+      });
       const canvas = window.document.createElement("canvas");
       canvas.width = Math.max(1, Math.floor(viewport.width));
       canvas.height = Math.max(1, Math.floor(viewport.height));
-      const context = canvas.getContext("2d");
-      if (!context) {
-        throw new Error("Canvas is not available to convert PDF pages.");
+      try {
+        const context = canvas.getContext("2d");
+        if (!context) {
+          throw new Error("Canvas is not available to convert PDF pages.");
+        }
+
+        await withTimeout(
+          page.render({
+            canvasContext: context,
+            viewport,
+          }).promise,
+          EBOOK_PDF_PAGE_RENDER_TIMEOUT_MS,
+          `Timed out rendering PDF page ${pageNumber}.`,
+        );
+
+        pages.push(
+          await canvasToJpegFile(
+            canvas,
+            `${baseName}-page-${String(pageNumber).padStart(2, "0")}.jpg`
+          )
+        );
+      } finally {
+        // Free each page's pixels before the next one: long photo books
+        // otherwise exhaust browser canvas memory partway through.
+        releaseCanvas(canvas);
+        page.cleanup();
       }
-
-      await withTimeout(
-        page.render({
-          canvasContext: context,
-          viewport,
-        }).promise,
-        PDF_PAGE_RENDER_TIMEOUT_MS,
-        `Timed out rendering PDF page ${pageNumber}.`,
-      );
-
-      pages.push(
-        await canvasToJpegFile(
-          canvas,
-          `${baseName}-page-${String(pageNumber).padStart(2, "0")}.jpg`
-        )
-      );
       options?.onProgress?.(pageNumber, pageCount);
     }
 
     return pages;
   } catch (caught) {
     if (caught instanceof BlockedListingSourcePdfError) throw caught;
+    if (caught instanceof EbookPdfTooLargeError) throw caught;
     if (caught instanceof Error && caught.message && !caught.message.startsWith("Canvas")) {
       throw new Error(
         caught.message.includes("PDF")
@@ -196,6 +248,9 @@ export async function convertPdfFileToImageFiles(
     throw caught instanceof Error
       ? caught
       : new Error("Could not read the PDF.");
+  } finally {
+    // Drop the parsed document and worker copy of large PDFs.
+    if (loadingTask) void loadingTask.destroy().catch(() => undefined);
   }
 }
 
@@ -226,7 +281,11 @@ async function cropBitmapToJpegFile(
     throw new Error("Canvas is not available to split the cover PDF.");
   }
   context.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-  return canvasToJpegFile(canvas, fileName);
+  try {
+    return await canvasToJpegFile(canvas, fileName);
+  } finally {
+    releaseCanvas(canvas);
+  }
 }
 
 /**
@@ -285,6 +344,7 @@ export async function convertPdfToWrapCoverAndInteriors(
     maxInteriorPages?: number;
     onProgress?: (done: number, total: number) => void;
     systemBuild?: boolean;
+    onPageCount?: (sourcePages: number, readPages: number) => void;
   },
 ): Promise<{ front: File; back: File; interiors: File[] }> {
   const maxInteriorPages = options?.maxInteriorPages ?? MAX_PAGES - 1;
@@ -292,6 +352,7 @@ export async function convertPdfToWrapCoverAndInteriors(
     maxPages: Math.max(2, 1 + maxInteriorPages),
     onProgress: options?.onProgress,
     systemBuild: options?.systemBuild,
+    onPageCount: options?.onPageCount,
   });
   const coverPage = pages[0];
   if (!coverPage) {
@@ -321,6 +382,7 @@ export async function assignBookAssetsFromUploads(
     maxInteriorPages?: number;
     onProgress?: (done: number, total: number) => void;
     systemBuild?: boolean;
+    onPageCount?: (sourcePages: number, readPages: number) => void;
   },
 ): Promise<{
   front: File;
@@ -354,6 +416,10 @@ export async function assignBookAssetsFromUploads(
   }
 
   const ordered = sortBookImageFiles(images);
+  options?.onPageCount?.(
+    ordered.length,
+    Math.min(ordered.length, 1 + (options?.maxInteriorPages ?? MAX_PAGES - 1)),
+  );
   const coverFile = ordered[0];
   const interiors = ordered.slice(1, 1 + (options?.maxInteriorPages ?? MAX_PAGES - 1));
   if (!coverFile || interiors.length === 0) {

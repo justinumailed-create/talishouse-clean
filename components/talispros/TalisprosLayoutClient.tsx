@@ -18,11 +18,14 @@ export default function TalisprosLayoutClient({
   const isEbookGenerate = pathname?.startsWith("/talispros/ebook-generate");
   const isDemoMapSite = isDemoMapSitePath(pathname);
   // Owner Ebook Editor (/talispros/mapsites/{code}/ebooks/...) had no header at all.
-  const isOwnerEbookEditor = /^\/talispros\/mapsites\/[^/]+\/ebooks(\/|$)/.test(
-    pathname ?? "",
-  );
+  // The Create eBook upload page (/talispros/ebook-generate) shares the same
+  // blue nav + footer chrome (it used to have its own bare white header).
+  const isOwnerEbookEditor =
+    /^\/talispros\/mapsites\/[^/]+\/ebooks(\/|$)/.test(pathname ?? "") ||
+    Boolean(isEbookGenerate);
   const showBlueNav = isDemoMapSite || isOwnerEbookEditor;
   const isEbookLikePage = isEbookGenerate || isDemoMapSite;
+  const hideFooter = isDemoMapSite;
   const isMapSiteApp =
     pathname === "/talispros/mapsite" ||
     pathname?.startsWith("/talispros/mapsite/") ||
@@ -52,7 +55,7 @@ export default function TalisprosLayoutClient({
       >
         {children}
       </main>
-      {isEbookLikePage ? null : <TalisprosFooter />}
+      {hideFooter ? null : <TalisprosFooter />}
     </>
   );
 }

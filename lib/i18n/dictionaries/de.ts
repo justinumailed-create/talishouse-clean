@@ -1104,6 +1104,17 @@ export const de: Dictionary = {
       deleted: "PIN entfernt. Sie können ihn erneut setzen.",
       placedByAdmin: "Von einem Admin gesetzt – löschen, falls nicht Ihrer",
       placedByAgent: "Von einem Agenten gesetzt – löschen, falls nicht Ihrer",
+      homePin: "Home-PIN",
+      homePinNote: "Ihr Home-PIN bleibt auf Ihrer Mapsite. Bearbeiten Sie ihn, um ihn zu verschieben.",
+      editHomePin: "Home-PIN bearbeiten",
+      pinEbook: "eBook für diesen PIN",
+      pinEbookNone: "Kein eBook",
+      pinEbookChip: "eBook: {title}",
+      pinEbookSaved: "eBook mit diesem PIN verknüpft.",
+      pinEbookCleared: "eBook von diesem PIN getrennt.",
+      deleteEbookNote: "Beim Löschen eines PINs wird auch sein eBook gelöscht.",
+      confirmDeleteWithEbook: "PIN und eBook löschen",
+      deletedWithEbook: "PIN und sein eBook entfernt. Sie können den PIN erneut setzen.",
       freeCredits: "Gratis-PINs",
       freeAvailableOne:
         "Sie haben 1 Gratis-PIN vom Tsplits™-Admin. Er wird vor jeder Zahlung verwendet.",
@@ -1353,6 +1364,21 @@ export const de: Dictionary = {
       lockedAria: "Gesperrtes Bücherregal",
       readOnly: "Dieses Bücherregal ist schreibgeschützt, bis die Registrierung abgeschlossen ist.",
     },
+  },
+
+  ebookUpload: {
+    eyebrow: "Talisbooks™ · {code}",
+    eyebrowNoCode: "Talisbooks™",
+    title: "eBook erstellen",
+    intro:
+      "Laden Sie ein PDF oder mehrere Bilder hoch. Seite 1 ist der Umschlag: Die linke Hälfte wird zur Rückseite, die rechte Hälfte zur Vorderseite. Alle weiteren Seiten bilden das Buch.",
+    hint: "PDF, JPG, JPEG oder PNG. PDFs bis {mb} MB, bis zu {pages} Innenseiten.",
+    pdfTooLarge:
+      "Dieses PDF ist {size} MB groß. PDFs dürfen bis zu {max} MB groß sein. Bitte exportieren Sie ein kleineres PDF und versuchen Sie es erneut.",
+    pagesTrimmed:
+      "Dieser Upload hat {count} Seiten. Die ersten {max} wurden Ihrem eBook hinzugefügt.",
+    uploadTimeout:
+      "Der Upload hat länger als {time} gedauert. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   },
 
   catalogueUi: {

@@ -67,13 +67,14 @@ function options(
 
 describe("self-service ebook page plan (facing spreads)", () => {
   it("treats every upload as interior content; first landscape stays an interior spread", () => {
-    expect(SELF_SERVICE_MAX_UPLOAD_IMAGES).toBe(20);
+    // Raised from 20 so long PDF books (e.g. 30 PDF pages = 60 book pages) fit.
+    expect(SELF_SERVICE_MAX_UPLOAD_IMAGES).toBe(60);
     const uploads = [
       { url: "https://cdn.example/cover-spread.jpg", width: 2400, height: 1200 },
       { url: "https://cdn.example/portrait-early.jpg", width: 1200, height: 1800 },
       { url: "https://cdn.example/interior-1.jpg", width: 1600, height: 1200 },
       { url: "https://cdn.example/interior-2.jpg", width: 1200, height: 1800 },
-      ...Array.from({ length: 18 }, (_, i) => ({
+      ...Array.from({ length: SELF_SERVICE_MAX_INTERIOR_IMAGES }, (_, i) => ({
         url: `https://cdn.example/extra-${i + 1}.jpg`,
         width: 1600,
         height: 1200,
@@ -85,7 +86,8 @@ describe("self-service ebook page plan (facing spreads)", () => {
     expect(roles.backCoverImageUrl).toBeNull();
     expect(roles.landscapes[0]?.url).toBe("https://cdn.example/cover-spread.jpg");
     expect(roles.landscapes[1]?.url).toBe("https://cdn.example/portrait-early.jpg");
-    expect(roles.landscapes).toHaveLength(18);
+    expect(roles.landscapes).toHaveLength(SELF_SERVICE_MAX_INTERIOR_IMAGES);
+    expect(roles.galleryUrls).toHaveLength(uploads.length);
   });
 
   it("does not treat a portrait first image as a cover", () => {
@@ -361,12 +363,14 @@ describe("self-service ebook page plan (facing spreads)", () => {
   });
 
   it("never drops Intrinsic + Parting Shot when the page budget would overflow", () => {
-    const interiors = Array.from({ length: 16 }, (_, i) => landscape(i + 1));
-    const intrinsic = interiors[14]!;
-    const outro = interiors[15]!;
+    // More spreads than the absolute page cap can hold.
+    const count = Math.ceil(SELF_SERVICE_ABSOLUTE_MAX_PAGES / 2) + 2;
+    const interiors = Array.from({ length: count }, (_, i) => landscape(i + 1));
+    const intrinsic = interiors[count - 2]!;
+    const outro = interiors[count - 1]!;
     expect(SELF_SERVICE_PROTECTED_ENDING_SPREADS).toBe(2);
 
-    const uncappedLeaves = 16 * 2 + 2;
+    const uncappedLeaves = count * 2 + 2;
     expect(uncappedLeaves).toBeGreaterThan(SELF_SERVICE_ABSOLUTE_MAX_PAGES);
 
     const selected = selectLandscapesFittingLeaves(
@@ -379,15 +383,16 @@ describe("self-service ebook page plan (facing spreads)", () => {
     expect(selected.at(-1)?.url).toBe(outro.url);
     expect(selected[0]?.url).toBe(interiors[0]?.url);
 
-    const overCap = Array.from({ length: 20 }, (_, i) => landscape(i + 1));
+    const overCount = SELF_SERVICE_MAX_INTERIOR_IMAGES + 2;
+    const overCap = Array.from({ length: overCount }, (_, i) => landscape(i + 1));
     const capped = selectLandscapesForImageCap(
       overCap,
       SELF_SERVICE_MAX_INTERIOR_IMAGES,
       2,
     );
     expect(capped).toHaveLength(SELF_SERVICE_MAX_INTERIOR_IMAGES);
-    expect(capped.at(-2)?.url).toBe(overCap[18]?.url);
-    expect(capped.at(-1)?.url).toBe(overCap[19]?.url);
+    expect(capped.at(-2)?.url).toBe(overCap[overCount - 2]?.url);
+    expect(capped.at(-1)?.url).toBe(overCap[overCount - 1]?.url);
 
     const rows = buildSelfServiceEbookPageRows({
       ...baseInput,

@@ -1,4 +1,5 @@
 import { RM22_TEMPLATE_ROOT } from "@/lib/talisbooks/rm22-template";
+import { EBOOK_UPLOAD_MAX_PDF_MB } from "@/lib/talisbooks/ebook-upload-limits";
 import {
   SELF_SERVICE_MAX_UPLOAD_IMAGES,
   type SelfServicePageCaption,
@@ -12,7 +13,7 @@ export const EBOOK_GENERATE_HELP_EXPLANATION =
 
 export const EBOOK_GENERATE_HELP_TEXT = `${EBOOK_GENERATE_HELP_INSTRUCTION} ${EBOOK_GENERATE_HELP_EXPLANATION}`;
 
-export const EBOOK_GENERATE_UPLOAD_HINT = `PDF, JPG, JPEG, or PNG. Up to ${SELF_SERVICE_MAX_UPLOAD_IMAGES} interior pages.`;
+export const EBOOK_GENERATE_UPLOAD_HINT = `PDF, JPG, JPEG, or PNG. PDFs up to ${EBOOK_UPLOAD_MAX_PDF_MB} MB, up to ${SELF_SERVICE_MAX_UPLOAD_IMAGES} interior pages.`;
 
 export const EBOOK_GENERATE_COVER_HELP =
   "Front and back covers appear here after upload.";

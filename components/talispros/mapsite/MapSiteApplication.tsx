@@ -632,6 +632,17 @@ export default function MapSiteApplication({
         pinCheckoutStatus={pinCheckoutStatus}
         onPinDashboardChange={setPinDashboard}
         onPinEditorChange={setPinEditor}
+        onEditHomePin={
+          canMovePins
+            ? () => {
+                // Home PIN is edited (moved), never deleted (Ralf, Nov 28).
+                setPinMoveMode(true);
+                setPinMoveStatus(null);
+                setOpenStack(null);
+                setSelectedPinId(null);
+              }
+            : undefined
+        }
         canManageDashboard={canManageDashboard ?? isOwner}
         initialOwnerCustomizations={initialOwnerCustomizations}
         rootContext={rootContext}
@@ -703,6 +714,7 @@ function MapSiteChrome({
   pinCheckoutStatus,
   onPinDashboardChange,
   onPinEditorChange,
+  onEditHomePin,
   canManageDashboard,
   initialOwnerCustomizations,
   rootContext,
@@ -745,6 +757,8 @@ function MapSiteChrome({
   pinEditor: PinEditorState;
   pinCheckoutStatus: "success" | "cancelled" | null;
   onPinDashboardChange: (dashboard: MapSitePinDashboardState) => void;
+  /** Opens Unlink & Move PINs for the Home PIN; undefined when the viewer cannot move PINs. */
+  onEditHomePin?: () => void;
   onPinEditorChange: (editor: PinEditorState) => void;
   canManageDashboard: boolean;
   initialOwnerCustomizations: MapSiteOwnerCustomizations | null;
@@ -1546,6 +1560,14 @@ function MapSiteChrome({
                 onClose={closeDashboardPanel}
                 onDashboardChange={onPinDashboardChange}
                 onEditorChange={onPinEditorChange}
+                onEditHomePin={
+                  onEditHomePin
+                    ? () => {
+                        closeDashboardPanel();
+                        onEditHomePin();
+                      }
+                    : undefined
+                }
               />
             ) : null}
             {dashboardPanel === "links" ? (

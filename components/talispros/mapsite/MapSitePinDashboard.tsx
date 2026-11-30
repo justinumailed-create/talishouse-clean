@@ -5,8 +5,11 @@ import {
   createAdditionalPinCheckout,
   deleteMapSiteAdditionalPin,
   fixMapSiteAdditionalPin,
+  linkMapSitePinEbook,
+  listMapSitePinEbooks,
   placeMapSiteAdditionalPin,
 } from "@/app/talispros/mapsite/pin-actions";
+import type { MapSitePinEbookOption } from "@/lib/talispros/mapsite-pin-ebooks";
 import {
   formatAdditionalPinMoneyFromCents,
   normalizePinCoordinate,
@@ -159,6 +162,11 @@ type MapSitePinDashboardProps = {
   onClose: () => void;
   onDashboardChange: (dashboard: MapSitePinDashboardState) => void;
   onEditorChange: (editor: PinEditorState) => void;
+  /**
+   * Home PIN cannot be deleted (Ralf, Nov 28). When set, its row offers
+   * "Edit Home PIN", which opens the Unlink & Move PINs mode.
+   */
+  onEditHomePin?: () => void;
 };
 
 export default function MapSitePinDashboard({
@@ -174,6 +182,7 @@ export default function MapSitePinDashboard({
   onClose,
   onDashboardChange,
   onEditorChange,
+  onEditHomePin,
 }: MapSitePinDashboardProps) {
   const titleId = useId();
   const t = useT();
@@ -224,6 +233,8 @@ export default function MapSitePinDashboard({
   );
   const [placeCategory, setPlaceCategory] = useState(initialDraft?.placeCategory ?? "");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  /** Mapsite eBooks and the extra PIN each one is attached to (metadata.pinId). */
+  const [pinEbooks, setPinEbooks] = useState<MapSitePinEbookOption[]>([]);
   const [lastPlacedId, setLastPlacedId] = useState<string | null>(null);
   const [flowScreen, setFlowScreen] = useState<FlowScreen>(() => initialFlowScreen(initialDraft));
   const knownPinIdsRef = useRef<Set<string> | null>(null);
@@ -280,6 +291,17 @@ export default function MapSitePinDashboard({
     assignFastCode,
     editAssign,
   ]);
+
+  useEffect(() => {
+    if (!open || !mapsiteId || !fastCode.trim()) return;
+    let cancelled = false;
+    void listMapSitePinEbooks({ mapsiteId, fastCode }).then((result) => {
+      if (!cancelled && "ebooks" in result && result.ebooks) setPinEbooks(result.ebooks);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, mapsiteId, fastCode]);
 
   // A newly placed PIN (search, coordinates or map click) opens for naming + Undo.
   const pinIdsKey = dashboard.pins.map((pin) => pin.id).join("|");
@@ -445,7 +467,32 @@ export default function MapSitePinDashboard({
       if (!report(result)) return;
       if (editingId === pinId) setEditingId(null);
       if (lastPlacedId === pinId) setLastPlacedId(null);
-      setMessage(d.deleted);
+      const removedEbooks = "deletedEbooks" in result ? result.deletedEbooks ?? 0 : 0;
+      setPinEbooks((current) => current.filter((book) => book.pinId !== pinId));
+      setMessage(removedEbooks > 0 ? d.deletedWithEbook : d.deleted);
+    });
+  }
+
+  function linkedEbook(pinId: string): MapSitePinEbookOption | undefined {
+    return pinEbooks.find((book) => book.pinId === pinId);
+  }
+
+  function changePinEbook(pinId: string, bookId: string) {
+    setError(null);
+    setMessage(null);
+    startTransition(async () => {
+      const result = await linkMapSitePinEbook({
+        mapsiteId,
+        fastCode,
+        pinId,
+        bookId: bookId || null,
+      });
+      if (result.error || !("ebooks" in result) || !result.ebooks) {
+        if (result.error) setError(result.error);
+        return;
+      }
+      setPinEbooks(result.ebooks);
+      setMessage(bookId ? d.pinEbookSaved : d.pinEbookCleared);
     });
   }
 
@@ -979,6 +1026,28 @@ export default function MapSitePinDashboard({
                   className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 font-mono text-sm uppercase tracking-wide"
                 />
               </label>
+              {pinEbooks.length > 0 ? (
+                <label className="block text-xs text-neutral-600">
+                  {d.pinEbook}
+                  <select
+                    data-testid="pin-edit-ebook"
+                    value={linkedEbook(editingPin.id)?.id ?? ""}
+                    disabled={pending}
+                    onChange={(event) => changePinEbook(editingPin.id, event.target.value)}
+                    className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm"
+                  >
+                    <option value="">{d.pinEbookNone}</option>
+                    {pinEbooks
+                      .filter((book) => !book.pinId || book.pinId === editingPin.id)
+                      .map((book) => (
+                        <option key={book.id} value={book.id}>
+                          {book.title}
+                        </option>
+                      ))}
+                  </select>
+                  <span className="mt-1 block text-[11px] text-neutral-500">{d.deleteEbookNote}</span>
+                </label>
+              ) : null}
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -1014,6 +1083,27 @@ export default function MapSitePinDashboard({
         {flowScreen === 4 ? (
         <section data-testid="pin-step-5" className="space-y-3">
           <p className="text-[12px] leading-snug text-neutral-600">{d.step5Body}</p>
+          <div
+            className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1.5"
+            data-testid="pin-home-row"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0">
+                <span className="block truncate text-xs font-medium">{d.homePin}</span>
+                <span className="block text-[10px] leading-snug text-neutral-500">{d.homePinNote}</span>
+              </span>
+              {onEditHomePin ? (
+                <button
+                  type="button"
+                  onClick={onEditHomePin}
+                  data-testid="pin-edit-home"
+                  className="shrink-0 rounded-md border border-neutral-300 bg-white px-2 py-1 text-[11px] font-semibold"
+                >
+                  {d.editHomePin}
+                </button>
+              ) : null}
+            </div>
+          </div>
           {dashboard.pins.length === 0 ? (
             <p className="text-xs text-neutral-500">{d.noneYet}</p>
           ) : (
@@ -1062,6 +1152,14 @@ export default function MapSitePinDashboard({
                             pin.category.replace(/^custom:/, "")}
                         </span>
                       ) : null}
+                      {linkedEbook(pin.id) ? (
+                        <span
+                          className="mt-0.5 mr-1 inline-block max-w-full truncate rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900"
+                          data-testid="pin-ebook-chip"
+                        >
+                          {fmt(d.pinEbookChip, { title: linkedEbook(pin.id)!.title })}
+                        </span>
+                      ) : null}
                       <span className="block font-mono text-[10px] text-neutral-500">
                         {pin.latitude.toFixed(5)}, {pin.longitude.toFixed(5)}
                       </span>
@@ -1093,7 +1191,11 @@ export default function MapSitePinDashboard({
                             : "border-neutral-300 bg-white text-red-700"
                         }`}
                       >
-                        {confirmDeleteId === pin.id ? d.confirmDelete : d.delete}
+                        {confirmDeleteId === pin.id
+                          ? linkedEbook(pin.id)
+                            ? d.confirmDeleteWithEbook
+                            : d.confirmDelete
+                          : d.delete}
                       </button>
                     </span>
                   </div>

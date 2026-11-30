@@ -1,0 +1,217 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/database.types";
+import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
+import {
+  bookLinkedPinId,
+  booksLinkedToPin,
+  groupStorageObjectsByBucket,
+  storageObjectsToRemove,
+  tebUrlPointsAtBook,
+  withBookPinLink,
+  type MapSitePinEbookOption,
+} from "@/lib/talispros/mapsite-pin-ebooks";
+
+type AdminClient = SupabaseClient<Database>;
+
+type MapSiteBookRow = {
+  id: string;
+  slug: string;
+  title: string;
+  mapsite_id: string | null;
+  fast_code: string | null;
+  metadata: Record<string, unknown> | null;
+};
+
+const BOOK_COLUMNS = "id, slug, title, mapsite_id, fast_code, metadata";
+
+/** Every eBook on this Mapsite (by mapsite_id or FAST Code), deduplicated. */
+export async function loadMapSiteBooks(
+  supabase: AdminClient,
+  input: { mapsiteId: string; fastCode?: string | null },
+): Promise<{ books: MapSiteBookRow[]; error?: string }> {
+  const code = input.fastCode?.trim().toLowerCase() || "";
+  const [byMapsite, byCode] = await Promise.all([
+    supabase.from("talisbooks_books").select(BOOK_COLUMNS).eq("mapsite_id", input.mapsiteId),
+    code
+      ? supabase.from("talisbooks_books").select(BOOK_COLUMNS).ilike("fast_code", code)
+      : Promise.resolve({ data: [] as MapSiteBookRow[], error: null }),
+  ]);
+  if (byMapsite.error || byCode.error) {
+    return { books: [], error: (byMapsite.error || byCode.error)?.message };
+  }
+  const books = new Map<string, MapSiteBookRow>();
+  for (const row of [...(byMapsite.data ?? []), ...(byCode.data ?? [])] as MapSiteBookRow[]) {
+    // A FAST Code match that belongs to another Mapsite is not ours.
+    if (row.mapsite_id && row.mapsite_id !== input.mapsiteId) continue;
+    books.set(row.id, row);
+  }
+  return { books: [...books.values()] };
+}
+
+export type DeletePinEbooksResult =
+  | { ok: true; deletedBookIds: string[]; removedFiles: number }
+  | { ok: false; error: string };
+
+async function urlsForBooks(
+  supabase: AdminClient,
+  table: "talisbooks_images" | "talisbooks_book_media" | "talisbooks_book_assets",
+  bookIds: string[],
+): Promise<string[]> {
+  if (bookIds.length === 0) return [];
+  const { data } = await supabase.from(table).select("url").in("book_id", bookIds);
+  return ((data ?? []) as Array<{ url: string | null }>)
+    .map((row) => row.url || "")
+    .filter(Boolean);
+}
+
+/**
+ * Delete the eBooks linked to an extra PIN (metadata.pinId) and their storage
+ * files. Child rows (pages, media, assets, versions, settings) cascade in
+ * Postgres. Files still used by another eBook on this Mapsite are kept.
+ */
+export async function deleteEbooksLinkedToPin(
+  supabase: AdminClient,
+  input: { mapsiteId: string; fastCode?: string | null; pinId: string },
+): Promise<DeletePinEbooksResult> {
+  const pinId = input.pinId.trim();
+  if (!pinId) return { ok: true, deletedBookIds: [], removedFiles: 0 };
+
+  const loaded = await loadMapSiteBooks(supabase, input);
+  if (loaded.error) return { ok: false, error: "Could not load the eBooks for this PIN." };
+  const linked = booksLinkedToPin(loaded.books, pinId);
+  if (linked.length === 0) return { ok: true, deletedBookIds: [], removedFiles: 0 };
+
+  const ids = linked.map((book) => book.id);
+  const kept = loaded.books.filter((book) => !ids.includes(book.id));
+  const keptIds = kept.map((book) => book.id);
+
+  const [deletingUrls, keptUrls] = await Promise.all([
+    Promise.all([
+      urlsForBooks(supabase, "talisbooks_images", ids),
+      urlsForBooks(supabase, "talisbooks_book_media", ids),
+      urlsForBooks(supabase, "talisbooks_book_assets", ids),
+    ]),
+    Promise.all([
+      urlsForBooks(supabase, "talisbooks_images", keptIds),
+      urlsForBooks(supabase, "talisbooks_book_media", keptIds),
+      urlsForBooks(supabase, "talisbooks_book_assets", keptIds),
+    ]),
+  ]);
+  const files = storageObjectsToRemove({
+    deletingValues: [linked.map((book) => book.metadata), deletingUrls],
+    keptValues: [kept.map((book) => book.metadata), keptUrls],
+  });
+
+  // The Mapsite TEB link must not keep pointing at a deleted eBook.
+  const { data: mapsiteRow } = await supabase
+    .from("mapsites")
+    .select("id, teb_url")
+    .eq("id", input.mapsiteId)
+    .maybeSingle();
+  const now = new Date().toISOString();
+  if (mapsiteRow?.teb_url && linked.some((book) => tebUrlPointsAtBook(mapsiteRow.teb_url, book.slug))) {
+    await supabase.from("mapsites").update({ teb_url: null, updated_at: now }).eq("id", input.mapsiteId);
+  }
+
+  // Saved bookshelf order (Bookshelf Editor) drops the deleted eBooks.
+  const { data: custom } = await supabase
+    .from("mapsite_owner_customizations")
+    .select("mapsite_id, bookshelf_order")
+    .eq("mapsite_id", input.mapsiteId)
+    .maybeSingle();
+  const order = Array.isArray(custom?.bookshelf_order) ? (custom.bookshelf_order as unknown[]) : null;
+  if (order && order.some((id) => ids.includes(String(id)))) {
+    await supabase
+      .from("mapsite_owner_customizations")
+      .update({ bookshelf_order: order.filter((id) => !ids.includes(String(id))), updated_at: now })
+      .eq("mapsite_id", input.mapsiteId);
+  }
+
+  await supabase
+    .from("talisbooks_books")
+    .update({ cover_image_id: null, updated_at: now })
+    .in("id", ids);
+  await supabase.from("talisbooks_images").delete().in("book_id", ids);
+  const { error: deleteError } = await supabase.from("talisbooks_books").delete().in("id", ids);
+  if (deleteError) return { ok: false, error: "Could not delete the eBook linked to this PIN." };
+
+  let removedFiles = 0;
+  for (const [bucket, paths] of groupStorageObjectsByBucket(files)) {
+    const { data, error } = await supabase.storage.from(bucket).remove(paths);
+    if (error) {
+      console.warn("[mapsite-pin-ebooks] storage cleanup failed:", bucket, error.message);
+      continue;
+    }
+    removedFiles += data?.length ?? 0;
+  }
+
+  return { ok: true, deletedBookIds: ids, removedFiles };
+}
+
+/** eBooks the owner can attach to an extra PIN in the PIN Dashboard. */
+export async function listMapSitePinEbookOptions(input: {
+  mapsiteId: string;
+  fastCode: string;
+}): Promise<{ ebooks: MapSitePinEbookOption[]; error?: string }> {
+  if (!isSupabaseAdminConfigured()) return { ebooks: [], error: "Supabase is not configured." };
+  const loaded = await loadMapSiteBooks(getSupabaseAdmin(), input);
+  if (loaded.error) return { ebooks: [], error: "Could not load eBooks." };
+  return {
+    ebooks: loaded.books
+      .map((book) => ({
+        id: book.id,
+        title: book.title?.trim() || book.slug,
+        slug: book.slug,
+        pinId: bookLinkedPinId(book.metadata),
+      }))
+      .sort((a, b) => a.title.localeCompare(b.title)),
+  };
+}
+
+/**
+ * Attach one eBook to an extra PIN (or detach with bookId null). A PIN keeps
+ * at most one eBook here; the previous one is detached, not deleted.
+ */
+export async function setMapSitePinEbookLink(input: {
+  mapsiteId: string;
+  fastCode: string;
+  pinId: string;
+  bookId: string | null;
+}): Promise<{ ebooks: MapSitePinEbookOption[]; error?: string }> {
+  if (!isSupabaseAdminConfigured()) return { ebooks: [], error: "Supabase is not configured." };
+  const supabase = getSupabaseAdmin();
+  const pinId = input.pinId.trim();
+  const bookId = input.bookId?.trim() || null;
+
+  const { data: pin } = await supabase
+    .from("mapsite_additional_pins")
+    .select("id")
+    .eq("id", pinId)
+    .eq("mapsite_id", input.mapsiteId)
+    .maybeSingle();
+  if (!pin) return { ebooks: [], error: "PIN was not found on this Mapsite." };
+
+  const loaded = await loadMapSiteBooks(supabase, input);
+  if (loaded.error) return { ebooks: [], error: "Could not load eBooks." };
+  if (bookId && !loaded.books.some((book) => book.id === bookId)) {
+    return { ebooks: [], error: "That eBook is not on this Mapsite." };
+  }
+
+  const now = new Date().toISOString();
+  for (const book of booksLinkedToPin(loaded.books, pinId)) {
+    if (book.id === bookId) continue;
+    await supabase
+      .from("talisbooks_books")
+      .update({ metadata: withBookPinLink(book.metadata, null), updated_at: now })
+      .eq("id", book.id);
+  }
+  if (bookId) {
+    const book = loaded.books.find((row) => row.id === bookId)!;
+    const { error } = await supabase
+      .from("talisbooks_books")
+      .update({ metadata: withBookPinLink(book.metadata, pinId), updated_at: now })
+      .eq("id", bookId);
+    if (error) return { ebooks: [], error: "Could not attach the eBook." };
+  }
+  return listMapSitePinEbookOptions(input);
+}

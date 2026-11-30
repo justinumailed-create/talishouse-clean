@@ -10,6 +10,8 @@ import { resolveMapSiteLogoUrlForServer } from "@/lib/talispros/mapsite-branding
 import { adminMetadata } from "@/lib/seo/page-metadata";
 import { hasCompletedMapSiteActivationPayment } from "@/lib/talispros/mapsite-payment";
 import { toPlatformStatus } from "@/lib/talispros/mapsite-state";
+import { getT } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/format";
 
 export async function generateMetadata() {
   return adminMetadata("Create eBook");
@@ -44,16 +46,24 @@ export default async function OwnerEbookCreatePage({
     fastCode: mapsite.fastCode,
     defaultLogoUrl: mapsite.logoUrl,
   });
+  const copy = (await getT()).ebookUpload;
 
   return (
     <div className="min-h-dvh bg-[#f5f5f7]">
-      <div className="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6">
+      {/* Same container, spacing and header as the Ebook Editor page. */}
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
         {/* Navigation via the blue TalisU navbar (TalisprosLayoutClient). */}
-        <OwnerReplaceImageTemplates
-          fastCode={mapsite.fastCode.toLowerCase()}
-          googleSlidesCopyHref={getReplaceImageGoogleSlidesCopyUrl()}
-        />
+        <header>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+            {fmt(copy.eyebrow, { code: mapsite.fastCode.toUpperCase() })}
+          </p>
+          <h1 className="text-xl font-semibold text-neutral-900">{copy.title}</h1>
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-500">
+            {copy.intro}
+          </p>
+        </header>
         <MapSiteAdminEbookPanel
+          showIntro={false}
           fastCode={mapsite.fastCode}
           mapsiteId={mapsite.id}
           requestId={mapsite.requestId}
@@ -76,6 +86,10 @@ export default async function OwnerEbookCreatePage({
           systemListingBuild={
             !paymentReceived && toPlatformStatus(mapsite.status) === "UNCLAIMED"
           }
+        />
+        <OwnerReplaceImageTemplates
+          fastCode={mapsite.fastCode.toLowerCase()}
+          googleSlidesCopyHref={getReplaceImageGoogleSlidesCopyUrl()}
         />
       </div>
     </div>

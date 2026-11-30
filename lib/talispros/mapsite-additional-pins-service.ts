@@ -27,6 +27,7 @@ import {
 import { DEMO_MAPSITE_ID } from "@/lib/talispros/mapsite-state";
 import { getMapSiteByFastCode } from "@/lib/mapsite-service";
 import { isMissingAssignmentColumn } from "@/lib/talispros/mapsite-pin-assignment";
+import { deleteEbooksLinkedToPin } from "@/lib/talispros/mapsite-pin-ebooks-service";
 
 const PIN_COLUMNS = "id, latitude, longitude, label, sort_order, created_by_kind, category";
 const ASSIGNMENT_NOT_READY =
@@ -467,11 +468,16 @@ export async function fixAdditionalPinRecord(input: {
   };
 }
 
-/** Remove a placed extra PIN. Capacity is unchanged, so it can be placed again. */
+/**
+ * Remove a placed extra PIN together with the eBooks linked to it
+ * (metadata.pinId) and their storage files. Capacity is unchanged, so it can
+ * be placed again. The Home PIN is the Mapsite row and never comes through here.
+ */
 export async function deleteAdditionalPinRecord(input: {
   mapsiteId: string;
   pinId: string;
-}): Promise<{ dashboard?: MapSitePinDashboardState; error?: string }> {
+  fastCode?: string | null;
+}): Promise<{ dashboard?: MapSitePinDashboardState; deletedEbooks?: number; error?: string }> {
   const pinId = input.pinId.trim();
   if (!pinId) return { error: "PIN was not found on this Mapsite." };
   if (!isSupabaseAdminConfigured()) {
@@ -479,6 +485,26 @@ export async function deleteAdditionalPinRecord(input: {
   }
 
   const supabase = getSupabaseAdmin();
+  const { data: existing, error: lookupError } = await supabase
+    .from("mapsite_additional_pins")
+    .select("id")
+    .eq("id", pinId)
+    .eq("mapsite_id", input.mapsiteId)
+    .maybeSingle();
+  if (lookupError) {
+    if (isMissingPinSchema(lookupError.message)) return { error: MIGRATION_HINT };
+    return { error: "Could not delete PIN." };
+  }
+  if (!existing) return { error: "PIN was not found on this Mapsite." };
+
+  // eBooks first: if they cannot be removed the PIN stays, so a retry still finds them.
+  const ebooks = await deleteEbooksLinkedToPin(supabase, {
+    mapsiteId: input.mapsiteId,
+    fastCode: input.fastCode,
+    pinId,
+  });
+  if (!ebooks.ok) return { error: ebooks.error };
+
   const { data, error } = await supabase
     .from("mapsite_additional_pins")
     .delete()
@@ -492,7 +518,10 @@ export async function deleteAdditionalPinRecord(input: {
   }
   if (!data || data.length === 0) return { error: "PIN was not found on this Mapsite." };
 
-  return { dashboard: await loadMapSitePinDashboard(input.mapsiteId) };
+  return {
+    dashboard: await loadMapSitePinDashboard(input.mapsiteId),
+    deletedEbooks: ebooks.deletedBookIds.length,
+  };
 }
 
 type FreePinRpcPayload = {
