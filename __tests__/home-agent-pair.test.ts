@@ -54,3 +54,14 @@ describe("Webster call back and Home Market Contact Us (Ralf, launch checklist)"
     expect(api).toContain("requestContactChannel");
   });
 });
+
+describe("Home Market: Build Mapsite (Ralf, Dec 3)", () => {
+  it("is titled Build Mapsite with the start lines above the map", () => {
+    expect(en.homeMarket.title).toBe("Build Mapsite");
+    expect(en.homeMarket.enterAddress).toBe("enter address top of map to get started");
+    expect(en.homeMarket.proposeWithoutRegistering).toBe("Propose a project without registering first");
+    const page = read("components/talispros/home-market/HomeMarketPage.tsx");
+    expect(page.indexOf("t.enterAddress")).toBeLessThan(page.indexOf("t.proposeWithoutRegistering"));
+    expect(read("lib/seo/pages.json")).toContain('"title": "Build Mapsite | Tsplits™"');
+  });
+});

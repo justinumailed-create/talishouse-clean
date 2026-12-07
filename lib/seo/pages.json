@@ -373,14 +373,14 @@
    "noindex": false,
    "image": "/og/pages/demo-mapsite",
    "en": {
-    "title": "Claim your Home Market | Tsplits™",
+    "title": "Build Mapsite | Tsplits™",
     "description": "Place your PIN to claim a Home Market (geographic centre to about 50 miles / 80 kilometres), personalize your Mapsite, and register with Tsplits™.",
-    "alt": "Tsplits™ tree logo: Claim your Home Market"
+    "alt": "Tsplits™ tree logo: Build Mapsite"
    },
    "de": {
-    "title": "Heimatmarkt sichern | Tsplits™",
+    "title": "Mapsite erstellen | Tsplits™",
     "description": "Setzen Sie Ihren PIN für einen Heimatmarkt (Mittelpunkt von ca. 50 Meilen / 80 Kilometern), personalisieren Sie Ihre Mapsite und registrieren Sie sich.",
-    "alt": "Tsplits™ Baumlogo: Sichern Sie sich Ihren Heimatmarkt"
+    "alt": "Tsplits™ Baumlogo: Mapsite erstellen"
    }
   },
   "/income-units": {

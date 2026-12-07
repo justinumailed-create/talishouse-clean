@@ -96,7 +96,7 @@ describe("Home Market map (Ralf, Nov 22)", () => {
     expect(page).not.toContain("getAdminSessionAccount");
     expect(page).toContain('pageMetadata("/home-market")');
     const entry = (pages as unknown as { pages: Record<string, { en: { title: string; description: string }; de: { description: string } }> }).pages["/home-market"];
-    expect(entry.en.title).toContain("Home Market");
+    expect(entry.en.title).toContain("Build Mapsite"); // Ralf, Dec 3: page renamed from Claim your Home Market
     expect(entry.en.description).toContain("50 miles / 80 kilometres");
     expect(entry.de.description).toContain("50 Meilen / 80 Kilometern");
     expect(entry.en.description).not.toMatch(/100,000 people/);

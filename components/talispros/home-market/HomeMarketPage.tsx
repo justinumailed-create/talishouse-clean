@@ -58,10 +58,19 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
           <h1
             className="m-0 mt-1 text-[17px] font-semibold leading-snug text-neutral-950 sm:text-[20px]"
             style={{ color: "#0a0a0a", fontSize: "clamp(17px, 1.6vw, 20px)", marginBottom: 0 }}
-            data-testid="home-market-select-pin"
+            data-testid="home-market-title"
           >
-            {t.selectPin}
+            {t.title}
           </h1>
+          <p className="m-0 mt-1 text-[14px] font-medium text-neutral-900" data-testid="home-market-enter-address">
+            {t.enterAddress}
+          </p>
+          <p className="m-0 text-[12px] text-neutral-600" data-testid="home-market-propose-project">
+            {t.proposeWithoutRegistering}
+          </p>
+          <p className="m-0 mt-1 text-[11px] leading-snug text-neutral-500" data-testid="home-market-select-pin">
+            {t.selectPin}
+          </p>
         </div>
         <div className="relative h-[70dvh] min-h-[24rem] lg:h-auto lg:min-h-0 lg:flex-1">
           <HomeMarketMap placed={placed} onPlace={setPlaced} onPersonalize={setMarket} />
