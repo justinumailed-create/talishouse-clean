@@ -431,6 +431,13 @@ export const de: Dictionary = {
         claim: "Mapsite erstellen",
         terms: "Nutzungsbedingungen",
         register: "Registrieren",
+        upgradesLabel: "PIN und Upgrades",
+        upgrades: [
+          { id: "pin", label: "PIN" },
+          { id: "teb", label: "TEB $7/Woche" },
+          { id: "tva", label: "TVA $99.95 + $7/Woche" },
+          { id: "ttv", label: "TTV $499.95 + $7/Woche" },
+        ],
         checkouts: [
           {
             id: "broker",

@@ -390,7 +390,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     env.entry = false;
   });
 
-  it("bare landing: five SamCart checkouts in order Root, Derivative, FSBO, Adpro, PIN", async () => {
+  it("bare landing: Root, Derivative, FSBO, Adpro, then a PIN and Upgrades row", async () => {
     for (const entry of [false, true]) {
       env.entry = entry;
       const tree = await renderReg({});
@@ -399,7 +399,12 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       expect(actions.props.entryGranted).toBe(entry);
       const html = renderToStaticMarkup(tree as ReactElement);
       const order = [...html.matchAll(/data-testid="register-action-(\w+)"/g)].map((m) => m[1]);
-      expect(order).toEqual(["broker", "agent", "fsbo", "adpro", "pin"]);
+      expect(order).toEqual(["broker", "agent", "fsbo", "adpro", "pin", "teb", "tva", "ttv"]);
+      expect(html).toContain("PIN and Upgrades");
+      expect(html).toContain("TEB $7/week");
+      expect(html).toContain("TVA $99.95 + $7/week");
+      expect(html).toContain("TTV $499.95 + $7/week");
+      expect(html).not.toContain("first 20");
       expect(html).not.toContain("mysamcart");
       if (entry) {
         expect(html).toContain('href="/register/broker"');
@@ -407,6 +412,11 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
         expect(html).toContain('href="/register/fsbo"');
         expect(html).toContain('href="/register/adpro"');
         expect(html).toContain('href="/register/pin"');
+        expect(html).toContain('data-testid="register-action-teb"');
+        // TEB / TVA / TTV have no checkout yet: they reuse the PIN route.
+        expect(html.match(/data-testid="register-action-teb"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/pin");
+        expect(html.match(/data-testid="register-action-tva"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/pin");
+        expect(html.match(/data-testid="register-action-ttv"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/pin");
       } else {
         expect(html).not.toContain("/register/");
       }
@@ -431,6 +441,10 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     for (const label of ["Root", "Derivative", "FSBO", "Adpro", "PIN"]) {
       expect(html).toContain(`>${label}<`);
     }
+    expect(html).toContain("PIN und Upgrades");
+    expect(html).toContain("TEB $7/Woche");
+    expect(html).toContain("TVA $99.95 + $7/Woche");
+    expect(html).toContain("TTV $499.95 + $7/Woche");
     expect(html).toContain("Wählen Sie ein Konto oder setzen Sie einen PIN:");
     expect(html).toContain("Teamleiterin: Aisha C., AMBA");
     expect(html).not.toContain("Makler oder Teamleiter");

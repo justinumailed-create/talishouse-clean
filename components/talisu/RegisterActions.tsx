@@ -25,6 +25,9 @@ export type RegisterActionLabels = {
   terms: string;
   register: string;
   checkouts: ReadonlyArray<{ id: string; label: string; listLabel?: string }>;
+  /** Second row under the account buttons (Ralf, Dec 5): PIN plus TEB / TVA / TTV. */
+  upgradesLabel: string;
+  upgrades: ReadonlyArray<{ id: string; label: string }>;
   consentBefore: string;
   consentTerms: string;
   consentAnd: string;
@@ -51,13 +54,24 @@ export type RegisterActionHrefs = {
   register: string;
 };
 
-const GRID =
-  "grid grid-cols-2 gap-2.5 @min-[28rem]:grid-cols-3 @min-[46rem]:grid-cols-5";
+const ACCOUNT_GRID =
+  "grid grid-cols-2 gap-2.5 @min-[28rem]:grid-cols-4";
+const UPGRADES_GRID =
+  "grid grid-cols-2 gap-2.5 @min-[36rem]:grid-cols-4";
+
+/** Account checkouts keep their own routes. TEB / TVA / TTV reuse the PIN page. */
+function actionHref(id: string): string | null {
+  if (id === "teb" || id === "tva" || id === "ttv") return registerCheckoutPath("pin");
+  if (isRegisterCheckoutId(id)) return registerCheckoutPath(id);
+  return null;
+}
 
 /**
  * Account checkouts on /register, in this order:
- * Root · Derivative · FSBO · Adpro · PIN. Each opens a first-party page.
- * Routes stay /register/broker and /register/agent.
+ * Root · Derivative · FSBO · Adpro on the first row, then a "PIN and Upgrades"
+ * row (PIN, TEB, TVA, TTV). TEB / TVA / TTV have no checkout yet, so they
+ * use the existing PIN flow at /register/pin. Routes stay /register/broker
+ * and /register/agent.
  * SamCart addresses are not in this component. Without an agent code the
  * button opens the code form; the checkout page checks the code again.
  */
@@ -91,14 +105,48 @@ export default function RegisterActions({
 
   const tab = `${METAL_TAB} ${METAL_TAB_UNSELECTED} cursor-pointer`;
 
+  function renderAction(id: string, label: string) {
+    const inner = (
+      <>
+        <span className={METAL_TAB_SHEEN} aria-hidden />
+        <span className={`${METAL_TAB_LABEL} text-balance leading-tight`}>{label}</span>
+      </>
+    );
+    const href = entryGranted ? actionHref(id) : null;
+    if (href) {
+      return (
+        <Link
+          key={id}
+          href={href}
+          data-testid={`register-action-${id}`}
+          className={tab}
+          style={{ backgroundImage: ADVISER_METAL_BG }}
+        >
+          {inner}
+        </Link>
+      );
+    }
+    return (
+      <button
+        key={id}
+        type="button"
+        data-testid={`register-action-${id}`}
+        className={tab}
+        style={{ backgroundImage: ADVISER_METAL_BG }}
+        onClick={() => {
+          setChosen(id);
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        {inner}
+      </button>
+    );
+  }
+
   function goAfterCode(productId: string | null) {
-    const id =
-      productId && isRegisterCheckoutId(productId)
-        ? productId
-        : chosen && isRegisterCheckoutId(chosen)
-          ? chosen
-          : null;
-    router.push(id ? registerCheckoutPath(id) : hrefs.register);
+    const id = productId || chosen;
+    router.push((id && actionHref(id)) || hrefs.register);
     router.refresh();
   }
 
@@ -108,46 +156,16 @@ export default function RegisterActions({
         {labels.label}
       </div>
       <div className="@container">
-        <div className={GRID}>
-          {labels.checkouts.map((item) => {
-            const inner = (
-              <>
-                <span className={METAL_TAB_SHEEN} aria-hidden />
-                <span className={`${METAL_TAB_LABEL} text-balance leading-tight`}>
-                  {item.listLabel ?? item.label}
-                </span>
-              </>
-            );
-            if (entryGranted && isRegisterCheckoutId(item.id)) {
-              return (
-                <Link
-                  key={item.id}
-                  href={registerCheckoutPath(item.id)}
-                  data-testid={`register-action-${item.id}`}
-                  className={tab}
-                  style={{ backgroundImage: ADVISER_METAL_BG }}
-                >
-                  {inner}
-                </Link>
-              );
-            }
-            return (
-              <button
-                key={item.id}
-                type="button"
-                data-testid={`register-action-${item.id}`}
-                className={tab}
-                style={{ backgroundImage: ADVISER_METAL_BG }}
-                onClick={() => {
-                  setChosen(item.id);
-                  setError(null);
-                  setOpen(true);
-                }}
-              >
-                {inner}
-              </button>
-            );
-          })}
+        <div className={ACCOUNT_GRID}>
+          {labels.checkouts
+            .filter((item) => item.id !== "pin")
+            .map((item) => renderAction(item.id, item.listLabel ?? item.label))}
+        </div>
+        <div className="mt-5 text-[15px] font-medium leading-relaxed text-neutral-950 sm:text-[16px]" data-testid="register-upgrades-label">
+          {labels.upgradesLabel}
+        </div>
+        <div className={`mt-3 ${UPGRADES_GRID}`} data-testid="register-upgrades">
+          {labels.upgrades.map((item) => renderAction(item.id, item.label))}
         </div>
       </div>
       <p className="mx-auto mt-3 max-w-[40rem] text-center text-[13px] leading-relaxed text-neutral-600" data-testid="register-consent">

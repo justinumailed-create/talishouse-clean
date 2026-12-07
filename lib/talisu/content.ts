@@ -298,6 +298,13 @@ export const TALISU_REGISTER = {
     claim: "Build Mapsite",
     terms: "Terms of Service",
     register: "Register",
+    upgradesLabel: "PIN and Upgrades",
+    upgrades: [
+      { id: "pin", label: "PIN" },
+      { id: "teb", label: "TEB $7/week" },
+      { id: "tva", label: "TVA $99.95 + $7/week" },
+      { id: "ttv", label: "TTV $499.95 + $7/week" },
+    ],
     checkouts: [
       {
         id: "broker",

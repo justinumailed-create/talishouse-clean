@@ -91,8 +91,9 @@ export default async function TalisURegisterPage({
   const prefillCode = (firstParam(params.code)?.trim() ?? "").match(/^[A-Za-z0-9]{1,24}$/)?.[0] ?? "";
 
   if (!isTalisURegisterCheckoutStep(params.step)) {
-    // Landing: Aisha's portrait + five SamCart checkouts, in this order:
-    // Root · Derivative · FSBO · Adpro · PIN (routes: broker, agent, fsbo, adpro, pin).
+    // Landing: Aisha's portrait + account checkouts, then a PIN and Upgrades row.
+    // Root · Derivative · FSBO · Adpro (routes: broker, agent, fsbo, adpro).
+    // PIN and Upgrades: PIN, TEB, TVA, TTV (TEB/TVA/TTV reuse /register/pin).
     const wantsStructures =
       step === REGISTER_CHOOSE_STEP ||
       params.structure !== undefined ||
