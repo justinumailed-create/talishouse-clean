@@ -44,6 +44,9 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/markets/") ||
     pathname === "/register" ||
     pathname.startsWith("/register/") ||
+    pathname === "/contact" ||
+    pathname === "/contact-us" ||
+    pathname.startsWith("/contact/") ||
     pathname === "/vision" ||
     pathname.startsWith("/talispros") ||
     pathname.startsWith("/talisu") ||

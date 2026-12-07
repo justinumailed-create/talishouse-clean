@@ -81,4 +81,12 @@ describe("Contact Us page", () => {
     expect(page).toContain("RequestContactForm");
     expect(read("app/contact-us/page.tsx")).toContain('redirect("/contact")');
   });
+
+  it("uses Tsplits chrome only: TalisUChrome, no Talishouse storefront header or footer", () => {
+    expect(read("app/contact/layout.tsx")).toContain("TalisUChrome");
+    expect(read("app/contact/page.tsx")).toContain("RequestContactForm");
+    const shell = read("components/RootShell.tsx");
+    expect(shell).toMatch(/isEmbed[\s\S]*pathname === "\/contact"/);
+    expect(shell).toMatch(/isEmbed[\s\S]*pathname === "\/contact-us"/);
+  });
 });
