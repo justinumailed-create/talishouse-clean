@@ -54,7 +54,7 @@ export type TalisUMktsHeaderVariant = "default" | "claimed-mapsite";
 export type TalisUMktsHeaderProps = {
   /**
    * `claimed-mapsite`: replace Register with Dashboard (lock until real payment).
-   * `default`: Home + Mapsites + Register | Markets. TalisU is not in the navbar.
+   * `default`: Home + Claim + Register | Markets. TalisU is not in the navbar.
    */
   variant?: TalisUMktsHeaderVariant;
   /**
@@ -502,7 +502,7 @@ export default function TalisUMktsHeader({
           {TALISU_MKTS_HEADER_NAV.filter((item) => item.label === "Home").map(
             (item) => renderNavLink(item),
           )}
-          {/* Mapsites: public Home Market / Build Mapsite page. */}
+          {/* Claim: public Home Market / Build Mapsite page (Ralf, Dec 5: Home, Claim, Register). */}
           <Link
             href={HOME_MARKET_PATH}
             data-testid="nav-mapsites-link"

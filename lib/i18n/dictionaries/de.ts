@@ -40,7 +40,7 @@ export const de: Dictionary = {
     brandSr: "Marke: Tsplits™",
     home: "Startseite",
     markets: "Märkte",
-    mapsites: "Mapsites",
+    mapsites: "Sichern",
     bookshelf: "Bücherregal",
     catalogue: "Katalog",
     register: "Registrieren",

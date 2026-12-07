@@ -61,7 +61,7 @@ export const en = {
     brandSr: "Brand: Tsplits™",
     home: "Home",
     markets: "Markets",
-    mapsites: "Mapsites",
+    mapsites: "Claim",
     bookshelf: "Bookshelf",
     catalogue: "Catalogue",
     register: "Register",

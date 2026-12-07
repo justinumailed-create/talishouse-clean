@@ -100,7 +100,7 @@ export const TALISU_MKTS_HEADER_LOGO_HREF = "/";
  * Primary top-bar links (home + claimed Mapsites blue header).
  * Catalogue is the book link (Bookshelf lives in the TalisU dropdown); Mapsites is a
  * header dropdown (not here) rendered right AFTER Register:
- * Home, Mapsites, Markets (USA / Canada), Register, | TalisU.
+ * Home, Claim, Register, | Markets. TalisU is not in the navbar.
  * Markets is a navbar dropdown. Both maps ask for the Global Admin password
  * when there is no admin session.
  */
@@ -119,7 +119,7 @@ export const TALISU_MKTS_HEADER_MARKETS_DROPDOWN = [
 ] as const;
 
 /** Placeholder marker — Mapsites dropdown is rendered in TalisUMktsHeader. */
-export const TALISU_MKTS_HEADER_MAPSITES_LABEL = "Mapsites" as const;
+export const TALISU_MKTS_HEADER_MAPSITES_LABEL = "Claim" as const;
 
 /**
  * TalisU™ header dropdown — Tsplits™, Bookshelf, FAQ, Media Directory, Contract,

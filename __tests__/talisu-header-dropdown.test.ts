@@ -88,8 +88,8 @@ describe("TalisU blue header dropdown", () => {
   });
 
 
-  it("links Mapsites straight to the Home Market page", () => {
-    expect(TALISU_MKTS_HEADER_MAPSITES_LABEL).toBe("Mapsites");
+  it("links Claim straight to the Home Market page", () => {
+    expect(TALISU_MKTS_HEADER_MAPSITES_LABEL).toBe("Claim");
     const header = readFileSync(
       resolve("components/talisu/TalisUMktsHeader.tsx"),
       "utf8",
@@ -154,7 +154,7 @@ describe("TalisU blue header dropdown", () => {
     const mobileMarkets = header.indexOf("{t.nav.markets}");
     const mobileRegister = header.lastIndexOf("t.nav.register");
     expect(homeIdx).toBeGreaterThan(-1);
-    // Home, Mapsites, Register | Markets. TalisU is not a navbar item.
+    // Home, Claim, Register | Markets. TalisU is not a navbar item.
     expect(header).not.toContain('(item) => item.label === "Bookshelf"');
     expect(mapsitesIdx).toBeGreaterThan(homeIdx);
     expect(registerIdx).toBeGreaterThan(mapsitesIdx);
