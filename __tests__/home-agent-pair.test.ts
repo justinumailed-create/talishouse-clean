@@ -25,6 +25,9 @@ describe("homepage Aisha and Webster", () => {
     expect(pair).not.toContain('href="/webster/project"');
     expect(pair).toContain('channel="webster-callback"');
     expect(pair).toContain("webster.requestCallback");
+    expect(pair).toContain("TALISU_DISCUSS_PATH");
+    expect(pair).toContain("${testId}-learn-more");
+    expect(pair).toContain("t.home.learnMore");
     expect(pair).toContain('callHref="/aisha?call=1"');
     expect(pair).not.toContain("/webster/project?call=1");
     expect(pair).toContain("aisha.homeBubble");

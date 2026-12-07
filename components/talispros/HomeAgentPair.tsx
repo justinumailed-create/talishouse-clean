@@ -6,6 +6,7 @@ import { useState } from "react";
 import RequestContactForm from "@/components/talispros/RequestContactForm";
 import { useT } from "@/lib/i18n/client";
 import { ASSISTANT_PERSONAS } from "@/lib/talispros/assistant-personas";
+import { TALISU_DISCUSS_PATH } from "@/lib/talisu/talisu-links";
 
 /**
  * Aisha and Webster in the homepage left column, under Build Mapsite.
@@ -13,7 +14,9 @@ import { ASSISTANT_PERSONAS } from "@/lib/talispros/assistant-personas";
  * the call already starting, so the bot speaks first with no second click.
  * Webster (Ralf, launch checklist): request a call back only, no live call yet,
  * so there is no point in generating expectation. The photo, the bubble and the
- * button all open the call-back request form.
+ * callback button all open the call-back request form. A Learn more link goes
+ * to Share a Project Vision (/talisu/discuss), the same page as the homepage
+ * tiles' Learn more links.
  */
 export default function HomeAgentPair() {
   const t = useT();
@@ -43,6 +46,8 @@ export default function HomeAgentPair() {
         src={ASSISTANT_PERSONAS.webster.portraitSrc}
         line={webster.projectIntro}
         call={webster.requestCallback}
+        learnMoreHref={TALISU_DISCUSS_PATH}
+        learnMoreLabel={t.home.learnMore}
       />
     </div>
     {callbackOpen ? (
@@ -87,6 +92,8 @@ function AgentCard({
   src,
   line,
   call,
+  learnMoreHref,
+  learnMoreLabel,
 }: {
   href?: string;
   callHref?: string;
@@ -97,6 +104,8 @@ function AgentCard({
   src: string;
   line: string;
   call: string;
+  learnMoreHref?: string;
+  learnMoreLabel?: string;
 }) {
   return (
     <div
@@ -132,14 +141,25 @@ function AgentCard({
           aria-hidden
         />
       </Tap>
-      <Tap
-        callHref={callHref}
-        onRequest={onRequest}
-        data-testid={`${testId}-call`}
-        className="col-start-2 inline-flex min-h-9 items-center justify-center justify-self-start rounded-full bg-[#046BD9] px-5 font-sans text-[14px] font-semibold text-white no-underline shadow-[0_4px_10px_rgba(4,107,217,0.25)] lg:col-start-1 lg:mt-1 lg:min-h-8 lg:justify-self-center lg:px-4 lg:text-[13px]"
-      >
-        {call}
-      </Tap>
+      <div className="col-start-2 flex flex-col items-start gap-1.5 lg:col-start-1 lg:mt-1 lg:items-center lg:justify-self-center">
+        <Tap
+          callHref={callHref}
+          onRequest={onRequest}
+          data-testid={`${testId}-call`}
+          className="inline-flex min-h-9 items-center justify-center rounded-full bg-[#046BD9] px-5 font-sans text-[14px] font-semibold text-white no-underline shadow-[0_4px_10px_rgba(4,107,217,0.25)] lg:min-h-8 lg:px-4 lg:text-[13px]"
+        >
+          {call}
+        </Tap>
+        {learnMoreHref && learnMoreLabel ? (
+          <Link
+            href={learnMoreHref}
+            data-testid={`${testId}-learn-more`}
+            className="font-sans text-[13px] font-semibold text-[#046BD9] no-underline hover:underline"
+          >
+            {learnMoreLabel}
+          </Link>
+        ) : null}
+      </div>
     </div>
   );
 }
