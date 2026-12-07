@@ -76,8 +76,8 @@ export const PLAN_DETAILS: Record<PlanType, PlanDetail> = {
   },
   ROOT_ACCOUNT: {
     label: "Root Account™",
-    price: 998.5,
-    monthly: 98.5,
+    price: 1000,
+    monthly: 100,
     description: "Market ownership and full platform access.",
     bullets: [
       "Up to 100 Derivative Accounts",
@@ -89,8 +89,8 @@ export const PLAN_DETAILS: Record<PlanType, PlanDetail> = {
   },
   DERIVATIVE_ACCOUNT: {
     label: "Derivative Account™",
-    price: 198.5,
-    monthly: 98.5,
+    price: 200,
+    monthly: 100,
     description: "Multi-PIN account under a Root Account™.",
     bullets: [
       "Multi-PIN support",

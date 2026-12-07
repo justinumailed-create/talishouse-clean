@@ -105,8 +105,8 @@ export const TALISU_FAQ: {
     {
       question: "How much to register an account?",
       answer: [
-        "Registration for Root, FSBO and Adpro Accounts is $998.50 annually to establish the account, and $98.50 monthly to maintain it.",
-        "Registration for Derivative Accounts, which use Root Account Mapsites, is $198.50 annually to establish the account, and $98.50 monthly to maintain it.",
+        "Registration for Root, FSBO and Adpro Accounts is $1,000 annually to establish the account, and $100 monthly to maintain it.",
+        "Registration for Derivative Accounts, which use Root Account Mapsites, is $200 annually to establish the account, and $100 monthly to maintain it.",
         "Additional global marketing pins are $7 per week (a dollar a day, weekly commitment) for Derivative Account Holders.",
       ],
     },

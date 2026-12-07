@@ -104,9 +104,9 @@ export default function ClaimAMarketPage() {
                   <p className="text-sm text-neutral-500 mt-1">Market ownership and full platform access.</p>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <div className="text-lg font-bold text-neutral-900">{formatCAD(998.50)}</div>
+                  <div className="text-lg font-bold text-neutral-900">{formatCAD(1000)}</div>
                   <div className="text-xs text-neutral-400">setup</div>
-                  <div className="text-lg font-bold text-neutral-900 mt-1">{formatCAD(98.50)}</div>
+                  <div className="text-lg font-bold text-neutral-900 mt-1">{formatCAD(100)}</div>
                   <div className="text-xs text-neutral-400">/month</div>
                 </div>
               </div>
@@ -142,9 +142,9 @@ export default function ClaimAMarketPage() {
                   <p className="text-sm text-neutral-500 mt-1">Multi-PIN account under a Root Account™.</p>
                 </div>
                 <div className="text-right flex-shrink-0">
-                  <div className="text-lg font-bold text-neutral-900">{formatCAD(198.50)}</div>
+                  <div className="text-lg font-bold text-neutral-900">{formatCAD(200)}</div>
                   <div className="text-xs text-neutral-400">setup</div>
-                  <div className="text-lg font-bold text-neutral-900 mt-1">{formatCAD(19.50)}</div>
+                  <div className="text-lg font-bold text-neutral-900 mt-1">{formatCAD(100)}</div>
                   <div className="text-xs text-neutral-400">/month</div>
                 </div>
               </div>

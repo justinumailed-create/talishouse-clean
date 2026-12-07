@@ -42,8 +42,8 @@ export default function InvestorPage() {
       <div id="learn-more">
         <ExplanationSections
           planLabel="Derivative Account™"
-          price={198.50}
-          monthly={19.50}
+          price={200}
+          monthly={100}
           bullets={INVESTOR_BULLETS}
           ctaHref="/talispros/register?plan=derivative"
           ctaLabel="Register Derivative Account™"

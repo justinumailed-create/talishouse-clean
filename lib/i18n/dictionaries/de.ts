@@ -296,8 +296,8 @@ export const de: Dictionary = {
         {
           question: "Was kostet die Registrierung eines Kontos?",
           answer: [
-            "Die Registrierung von Root-, FSBO- und Adpro-Konten kostet jährlich 998,50 $ für die Einrichtung des Kontos und monatlich 98,50 $ für dessen Fortführung.",
-            "Die Registrierung von Derivative-Konten, die die Mapsites von Root-Konten nutzen, kostet jährlich 198,50 $ für die Einrichtung des Kontos und monatlich 98,50 $ für dessen Fortführung.",
+            "Die Registrierung von Root-, FSBO- und Adpro-Konten kostet jährlich 1.000 $ für die Einrichtung des Kontos und monatlich 100 $ für dessen Fortführung.",
+            "Die Registrierung von Derivative-Konten, die die Mapsites von Root-Konten nutzen, kostet jährlich 200 $ für die Einrichtung des Kontos und monatlich 100 $ für dessen Fortführung.",
             "Zusätzliche globale Marketing-PINs kosten für Inhaber von Derivative-Konten 7 $ pro Woche (ein Dollar pro Tag, wöchentliche Bindung).",
           ],
         },

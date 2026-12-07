@@ -34,7 +34,7 @@ export function checkoutSessionPlanType(
 
 /**
  * Historical paid $1 Root (or FSBO, which shared ROOT_ACCOUNT_1).
- * Does not match the $998.50 full Root plan. New checkout never creates
+ * Does not match the $1,000 full Root plan. New checkout never creates
  * these sessions; matching remains so already-paid $1 activations still unlock.
  */
 export function isPaidRootOneDollarCheckoutSession(

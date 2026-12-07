@@ -98,37 +98,37 @@ describe("parseCanadaProvince", () => {
 describe("Root Account™ sample prices", () => {
   const root = PLAN_DETAILS.ROOT_ACCOUNT.price;
 
-  it("computes Root $998.50 in ON vs AB vs QC", () => {
-    expect(root).toBe(998.5);
+  it("computes Root $1,000 in ON vs AB vs QC", () => {
+    expect(root).toBe(1000);
 
     const on = computeCanadaSalesTax(root, "ON");
-    expect(on.taxAmount).toBe(129.81);
-    expect(on.total).toBe(1128.31);
+    expect(on.taxAmount).toBe(130);
+    expect(on.total).toBe(1130);
     expect(on.taxWord).toBe("HST");
-    expect(registrationTotalFor(root, "ON")).toBe(1128.31);
-    expect(registrationTaxAmountFor(root, "ON")).toBe(129.81);
+    expect(registrationTotalFor(root, "ON")).toBe(1130);
+    expect(registrationTaxAmountFor(root, "ON")).toBe(130);
 
     const ab = computeCanadaSalesTax(root, "AB");
-    expect(ab.taxAmount).toBe(49.93);
-    expect(ab.total).toBe(1048.43);
+    expect(ab.taxAmount).toBe(50);
+    expect(ab.total).toBe(1050);
     expect(ab.taxWord).toBe("GST");
 
     const qc = computeCanadaSalesTax(root, "QC");
-    expect(qc.gstAmount).toBe(49.93);
-    expect(qc.provincialAmount).toBe(99.6);
-    expect(qc.taxAmount).toBe(149.53);
-    expect(qc.total).toBe(1148.03);
+    expect(qc.gstAmount).toBe(50);
+    expect(qc.provincialAmount).toBe(99.75);
+    expect(qc.taxAmount).toBe(149.75);
+    expect(qc.total).toBe(1149.75);
     expect(qc.taxWord).toBe("GST + QST");
   });
 
   it("builds plan summaries with the provincial tax word, not a flat GST label", () => {
     const on = planSummaryFor("ROOT_ACCOUNT", "ON");
-    expect(on.taxLabel).toBe("CAD $129.81 HST");
-    expect(on.totalLabel).toBe("CAD $1128.31 (incl. HST)");
+    expect(on.taxLabel).toBe("CAD $130.00 HST");
+    expect(on.totalLabel).toBe("CAD $1130.00 (incl. HST)");
 
     const bc = planSummaryFor("ROOT_ACCOUNT", "BC");
     expect(bc.taxLabel).toContain("GST + PST");
-    expect(bc.tax).toBe(119.83);
+    expect(bc.tax).toBe(120);
   });
 
   it("covers every jurisdiction for the Root price", () => {

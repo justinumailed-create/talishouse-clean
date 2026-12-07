@@ -43,8 +43,8 @@ export default function DeveloperPage() {
       <div id="learn-more">
         <ExplanationSections
           planLabel="Root Account™"
-          price={998.50}
-          monthly={98.50}
+          price={1000}
+          monthly={100}
           bullets={DEVELOPER_BULLETS}
           ctaHref="/talispros/register?plan=root"
           ctaLabel="Register Root Account™"

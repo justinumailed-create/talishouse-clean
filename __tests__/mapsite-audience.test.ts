@@ -52,7 +52,7 @@ describe("Mapsite audience payment helpers", () => {
     expect(planTypeForAudience("brokers")).toBe("ROOT_ACCOUNT");
     expect(audiencePlanSummary("listings").planLabel).toContain("Derivative");
     expect(rootAccountPlanSummary("ON").planLabel).toBe("Root Account™");
-    expect(rootAccountPlanSummary("ON").priceLabel).toContain("998.50");
+    expect(rootAccountPlanSummary("ON").priceLabel).toContain("1000.00");
     expect(rootAccountPlanSummary("ON").taxLabel).toContain("HST");
     expect(rootAccountPlanSummary().taxLabel).toMatch(/province/i);
   });
@@ -63,15 +63,15 @@ describe("Mapsite audience payment helpers", () => {
     expect(planTypeForClaimAccountType("fsbo")).toBe("ROOT_ACCOUNT");
     expect(planTypeForClaimAccountType("fsbos")).toBe("ROOT_ACCOUNT");
     const summary = mapsiteClaimPlanSummary("ROOT_ACCOUNT", "ON");
-    expect(summary.price).toBe(998.5);
-    expect(summary.priceLabel).toContain("998.50");
+    expect(summary.price).toBe(1000);
+    expect(summary.priceLabel).toContain("1000.00");
     expect(summary.taxWord).toBe("HST");
     expect(summary.needsProvince).toBe(false);
     expect(summary.planLabel).toBe("Root Account™");
     expect(summary.planLabel).not.toContain("$1");
     const retired = mapsiteClaimPlanSummary("ROOT_ACCOUNT_1", "AB");
     expect(retired.planType).toBe("ROOT_ACCOUNT");
-    expect(retired.price).toBe(998.5);
+    expect(retired.price).toBe(1000);
     expect(retired.planLabel).toBe("Root Account™");
     expect(retired.planLabel).not.toContain("$1");
   });
