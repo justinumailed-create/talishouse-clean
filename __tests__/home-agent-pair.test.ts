@@ -22,9 +22,11 @@ describe("homepage Aisha and Webster", () => {
     );
     const pair = read("components/talispros/HomeAgentPair.tsx");
     expect(pair).toContain('href="/aisha"');
-    expect(pair).toContain('href="/webster/project"');
+    expect(pair).not.toContain('href="/webster/project"');
+    expect(pair).toContain('channel="webster-callback"');
+    expect(pair).toContain("webster.requestCallback");
     expect(pair).toContain('callHref="/aisha?call=1"');
-    expect(pair).toContain('callHref="/webster/project?call=1"');
+    expect(pair).not.toContain("/webster/project?call=1");
     expect(pair).toContain("aisha.homeBubble");
     expect(pair).toContain("webster.projectIntro");
     expect(`${en.home.assistants.aisha.homeBubble} ${de.home.assistants.aisha.homeBubble}`).not.toMatch(
@@ -38,5 +40,17 @@ describe("homepage Aisha and Webster", () => {
     const aisha = read("app/aisha/page.tsx");
     expect(aisha).not.toContain("aisha-registrar-pitch");
     expect(aisha).not.toContain("intro=");
+  });
+});
+
+describe("Webster call back and Home Market Contact Us (Ralf, launch checklist)", () => {
+  it("shows a request-a-call-back button for Webster and a Contact Us box on Home Market", () => {
+    expect(en.home.assistants.webster.requestCallback).toBe("Request a call back");
+    expect(de.home.assistants.webster.requestCallback).toBeTruthy();
+    expect(en.homeMarket.contactUs).toBe("Contact Us");
+    const market = read("components/talispros/home-market/HomeMarketPage.tsx");
+    expect(market).toContain('channel="contact-us"');
+    const api = read("app/api/ownership-contact/route.ts");
+    expect(api).toContain("requestContactChannel");
   });
 });

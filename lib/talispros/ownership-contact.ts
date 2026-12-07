@@ -48,12 +48,32 @@ export function displayStoredStructureLabel(text: string): string {
   return text.replace(/\bSPLITS\b/g, "Lease-to-Own");
 }
 
+/**
+ * Simple request forms that reuse the same lead + email route:
+ * the homepage Webster "Request a call back" and the Home Market "Contact Us".
+ */
+export const REQUEST_CONTACT_CHANNELS = ["webster-callback", "contact-us"] as const;
+export type RequestContactChannelId = (typeof REQUEST_CONTACT_CHANNELS)[number];
+
+export function requestContactChannel(value: unknown): RequestContactChannelId | null {
+  return REQUEST_CONTACT_CHANNELS.find((id) => id === value) ?? null;
+}
+
+export const REQUEST_CONTACT_LABELS: Record<RequestContactChannelId, string> = {
+  "webster-callback": "Webster: Request a call back",
+  "contact-us": "Home Market: Contact Us",
+};
+
+export const REQUEST_CALLBACK_DEFAULT_MESSAGE = "Please call me back.";
+
 /** Lead `location` column: where the inquiry came from (+ project location). */
 export function ownershipLeadLocation(input: {
   topic: string;
   location?: string | null;
   channel?: string | null;
 }): string {
+  const requestChannel = requestContactChannel(input.channel);
+  if (requestChannel) return REQUEST_CONTACT_LABELS[requestChannel];
   const where = (input.location || "").trim();
   if (input.channel === "discuss-page") {
     return where

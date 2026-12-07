@@ -177,9 +177,17 @@ export async function sendOwnershipLearnMoreInquiry(params: {
       }</p>`
     : "";
   const discuss = params.channel === "discuss-page";
+  const requestForm = params.channel === "webster-callback" || params.channel === "contact-us";
+  const heading = requestForm
+    ? params.channel === "webster-callback"
+      ? "Call back request (Webster)"
+      : "Contact Us (Home Market)"
+    : discuss
+      ? "Share a Project Vision"
+      : "Ownership Learn More inquiry";
   const html = `
     <div style="font-family:system-ui,sans-serif;line-height:1.5;color:#111">
-      <h2 style="margin:0 0 12px">${discuss ? "Share a Project Vision" : "Ownership Learn More inquiry"}</h2>
+      <h2 style="margin:0 0 12px">${heading}</h2>
       <p><strong>Topic:</strong> ${escapeHtml(params.topic)}</p>
       <p><strong>Name:</strong> ${escapeHtml(params.name)}</p>
       <p><strong>Email:</strong> ${escapeHtml(params.email)}</p>
@@ -198,7 +206,9 @@ export async function sendOwnershipLearnMoreInquiry(params: {
       from: fromEmail,
       to: [...params.recipients],
       replyTo: params.email,
-      subject: `${discuss ? "Share a Project Vision" : "Learn More"} — ${params.topic} — ${params.name}`,
+      subject: requestForm
+        ? `${heading} — ${params.name}`
+        : `${discuss ? "Share a Project Vision" : "Learn More"} — ${params.topic} — ${params.name}`,
       html,
     });
     if (error) {

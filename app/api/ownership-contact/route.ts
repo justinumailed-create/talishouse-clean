@@ -6,6 +6,9 @@ import {
   OWNERSHIP_CONTACT_SOURCE,
   OWNERSHIP_CONTACT_MESSAGE_MAX,
   OWNERSHIP_CONTACT_LOCATION_MAX,
+  REQUEST_CALLBACK_DEFAULT_MESSAGE,
+  REQUEST_CONTACT_LABELS,
+  requestContactChannel,
   canonicalOwnershipTopic,
   ownershipLeadLocation,
 } from "@/lib/talispros/ownership-contact";
@@ -35,9 +38,15 @@ export async function POST(request: Request) {
   const name = String(body.name || "").trim();
   const email = String(body.email || "").trim();
   const rawPhone = String(body.phone || "").trim();
-  const message = String(body.message || "").trim();
-  const rawTopic = String(body.topic || "").trim();
-  const channel = body.channel === "discuss-page" ? "discuss-page" : null;
+  const requestChannel = requestContactChannel(body.channel);
+  let message = String(body.message || "").trim();
+  if (requestChannel === "webster-callback" && !message) {
+    message = REQUEST_CALLBACK_DEFAULT_MESSAGE;
+  }
+  const rawTopic = requestChannel
+    ? REQUEST_CONTACT_LABELS[requestChannel]
+    : String(body.topic || "").trim();
+  const channel = requestChannel ?? (body.channel === "discuss-page" ? "discuss-page" : null);
   const location = String(body.location || "")
     .replace(/[\u0000-\u001f\u007f]+/g, " ")
     .trim()
@@ -65,7 +74,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const topic = canonicalOwnershipTopic(rawTopic);
+  const topic = requestChannel ? rawTopic : canonicalOwnershipTopic(rawTopic);
   if (!topic) {
     return NextResponse.json({ ok: false, error: "Unknown topic." }, { status: 400 });
   }
