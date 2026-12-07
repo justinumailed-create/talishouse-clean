@@ -434,8 +434,8 @@ export const de: Dictionary = {
         checkouts: [
           {
             id: "broker",
-            label: "Makler oder Teamleiter",
-            listLabel: "Broker",
+            label: "Root",
+            listLabel: "Root",
             directoryLabel: "",
             sidebar: [
               { kind: "p", text: "Sie sind Makler oder Teamleiter, haben ein Mapsite-Konto jährlich registriert und pflegen es monatlich." },
@@ -446,7 +446,8 @@ export const de: Dictionary = {
           },
           {
             id: "agent",
-            label: "Agent",
+            label: "Derivative",
+            listLabel: "Derivative",
             directoryLabel: "",
             sidebar: [
               { kind: "p", text: "Sie sind Immobilienprofi und arbeiten in einer Maklerfirma oder einem Team." },

@@ -92,7 +92,7 @@ export default async function TalisURegisterPage({
 
   if (!isTalisURegisterCheckoutStep(params.step)) {
     // Landing: Aisha's portrait + five SamCart checkouts, in this order:
-    // Broker · Agent · FSBO · Adpro · PIN.
+    // Root · Derivative · FSBO · Adpro · PIN (routes: broker, agent, fsbo, adpro, pin).
     const wantsStructures =
       step === REGISTER_CHOOSE_STEP ||
       params.structure !== undefined ||

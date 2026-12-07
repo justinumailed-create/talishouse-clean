@@ -390,7 +390,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     env.entry = false;
   });
 
-  it("bare landing: five SamCart checkouts in order Broker, Agent, FSBO, Adpro, PIN", async () => {
+  it("bare landing: five SamCart checkouts in order Root, Derivative, FSBO, Adpro, PIN", async () => {
     for (const entry of [false, true]) {
       env.entry = entry;
       const tree = await renderReg({});
@@ -410,9 +410,11 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       } else {
         expect(html).not.toContain("/register/");
       }
-      expect(html).toContain(">Broker<");
+      expect(html).toContain(">Root<");
       expect(html).not.toContain(">Broker or Team Leader<");
-      expect(html).toContain(">Agent<");
+      expect(html).not.toContain(">Broker<");
+      expect(html).toContain(">Derivative<");
+      expect(html).not.toContain(">Agent<");
       expect(html).toContain(">FSBO<");
       expect(html).toContain(">Adpro<");
       expect(html).toContain(">PIN<");
@@ -426,7 +428,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
   it("German labels", async () => {
     env.locale = "de";
     const html = renderToStaticMarkup((await renderReg({})) as ReactElement);
-    for (const label of ["Broker", "Agent", "FSBO", "Adpro", "PIN"]) {
+    for (const label of ["Root", "Derivative", "FSBO", "Adpro", "PIN"]) {
       expect(html).toContain(`>${label}<`);
     }
     expect(html).toContain("Wählen Sie ein Konto oder setzen Sie einen PIN:");
@@ -546,9 +548,12 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(de.talisu.register.adviserTitle).toContain("Tsplits™");
     expect(de.talisu.register.adviserTitle).not.toBe(en.talisu.register.adviserTitle);
     expect(de.talisu.register.leaderLine).toBe("Teamleiterin: Aisha C., AMBA");
-    expect(de.talisu.register.actions.checkouts.find((item) => item.id === "broker")?.listLabel).toBe("Broker");
+    expect(de.talisu.register.actions.checkouts.find((item) => item.id === "broker")?.listLabel).toBe("Root");
     expect(en.talisu.register.actions.checkouts.find((item) => item.id === "broker")?.label).toBe(
-      "Broker or Team Leader",
+      "Root",
+    );
+    expect(en.talisu.register.actions.checkouts.find((item) => item.id === "agent")?.listLabel).toBe(
+      "Derivative",
     );
     expect(en.talisu.register.actions).not.toHaveProperty("pinNote");
     expect(de.talisu.register.actions).not.toHaveProperty("pinNote");

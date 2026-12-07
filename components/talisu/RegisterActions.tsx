@@ -55,8 +55,9 @@ const GRID =
   "grid grid-cols-2 gap-2.5 @min-[28rem]:grid-cols-3 @min-[46rem]:grid-cols-5";
 
 /**
- * Account checkouts on /talisu/reg, in this order:
- * Broker · Agent · FSBO · Adpro · PIN. Each opens a first-party page.
+ * Account checkouts on /register, in this order:
+ * Root · Derivative · FSBO · Adpro · PIN. Each opens a first-party page.
+ * Routes stay /register/broker and /register/agent.
  * SamCart addresses are not in this component. Without an agent code the
  * button opens the code form; the checkout page checks the code again.
  */

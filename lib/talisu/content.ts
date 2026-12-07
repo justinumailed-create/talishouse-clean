@@ -290,7 +290,8 @@ export const TALISU_REGISTER = {
   structureClose: "Close",
   structureChange: "Change",
   samcartUrl: "https://talispros.mysamcart.com/checkout/register",
-  /** Account checkouts on /talisu/reg. Buttons go to first-party pages; SamCart URLs stay server-side. */
+  /** Account checkouts on /register. Buttons go to first-party pages; SamCart URLs stay server-side.
+   * Visible names are Root and Derivative (Ralf, Dec 3); routes stay /register/broker and /register/agent. */
   actions: {
     label: "Choose an account or place a PIN:",
     propose: "Propose Project",
@@ -300,8 +301,8 @@ export const TALISU_REGISTER = {
     checkouts: [
       {
         id: "broker",
-        label: "Broker or Team Leader",
-        listLabel: "Broker",
+        label: "Root",
+        listLabel: "Root",
         directoryLabel: "",
         sidebar: [
           { kind: "p", text: "You are a Broker or Team Leader, who has registered a Mapsite account annually and maintains it monthly." },
@@ -312,7 +313,8 @@ export const TALISU_REGISTER = {
       },
       {
         id: "agent",
-        label: "Agent",
+        label: "Derivative",
+        listLabel: "Derivative",
         directoryLabel: "",
         sidebar: [
           { kind: "p", text: "You are a Real Estate Professional working as part of a brokerage or team." },
