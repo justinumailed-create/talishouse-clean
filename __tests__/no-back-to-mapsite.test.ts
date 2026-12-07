@@ -25,7 +25,9 @@ describe("Back to Mapsite removed sitewide (blue navbar instead)", () => {
   it("owner Ebook Editor pages get the blue navbar and no Back to Mapsite", () => {
     const layout = read("components/talispros/TalisprosLayoutClient.tsx");
     expect(layout).toContain("isOwnerEbookEditor");
-    expect(layout).toContain("showBlueNav ? <TalisUMktsHeader />");
+    expect(layout).toContain("showBlueNav");
+    expect(layout).toContain("showTsplitsHeader");
+    expect(layout).toContain("<TalisUMktsHeader />");
     expect(read("components/talispros/ebook-editor/OwnerEbookEditor.tsx")).not.toContain(
       "Back to Mapsite",
     );

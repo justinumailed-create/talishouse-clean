@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
 import TalisBotChat from "@/components/TalisBotChat";
 import { shouldHidePublicStorefrontChrome } from "@/lib/admin-paths";
+import { shouldUseTsplitsPublicChrome } from "@/lib/tsplits-public-chrome";
+import TalisUChrome from "@/components/talisu/TalisUChrome";
 import { isProductCataloguePath } from "@/lib/product-flipbook/paths";
 import { isShortHomeFastCode } from "@/lib/talispros/fast-code-shape";
 import { isHiddenBookshelfPath } from "@/lib/talisbooks/hidden-bookshelf-paths";
@@ -13,6 +15,7 @@ import { isHiddenBookshelfPath } from "@/lib/talisbooks/hidden-bookshelf-paths";
 export default function RootShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const hideStorefrontChrome = shouldHidePublicStorefrontChrome(pathname);
+  const tsplitsPublicChrome = shouldUseTsplitsPublicChrome(pathname);
   const productCatalogue = isProductCataloguePath(pathname);
   const pathSegments = pathname.split("/").filter(Boolean);
   const isShortHomeLink =
@@ -60,7 +63,8 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/crm/") ||
     isShortHomeLink ||
     isHiddenBookshelfPath(pathname) ||
-    isAppEntry;
+    isAppEntry ||
+    tsplitsPublicChrome;
   const hideTalisBot =
     hideStorefrontChrome ||
     productCatalogue ||
@@ -69,6 +73,10 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     /\/mapsite\/[^/]+\/map\/?$/.test(pathname);
   // Homepage stays embed (no Talishouse navbar/cart). Aisha's widget, mounted
   // by the gate page, replaces the floating TalisBOT launcher there.
+
+  if (tsplitsPublicChrome) {
+    return <TalisUChrome>{children}</TalisUChrome>;
+  }
 
   if (isEmbed) {
     return <>{children}</>;

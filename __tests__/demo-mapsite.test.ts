@@ -234,7 +234,9 @@ describe("demo mapsite codes", () => {
     );
     expect(layout).toContain('import TalisUMktsHeader from "@/components/talisu/TalisUMktsHeader"');
     expect(layout).toContain("const showBlueNav = isDemoMapSite || isOwnerEbookEditor;");
-    expect(layout).toContain("showBlueNav ? <TalisUMktsHeader /> : <TalisprosHeader />");
+    expect(layout).toContain("const showTsplitsHeader = showBlueNav ||");
+    expect(layout).toContain("showTsplitsHeader ? (");
+    expect(layout).toContain("<TalisUMktsHeader />");
     // Builder form stays free of duplicate chrome wiring.
     const builder = readFileSync(
       join(
