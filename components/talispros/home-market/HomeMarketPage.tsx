@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { ASSISTANT_PERSONAS } from "@/lib/talispros/assistant-personas";
 import { isPlacedHomeMarket, type HomeMarketPin } from "@/lib/talisu/north-america-markets";
-import RequestContactForm from "@/components/talispros/RequestContactForm";
 import HomeMarketMap from "./HomeMarketMap";
 import HomeMarketPersonalize from "./HomeMarketPersonalize";
 
@@ -122,30 +122,18 @@ function AishaColumn() {
   );
 }
 
-/** Contact Us on the left-hand side (Ralf, launch checklist): opens a short form. */
+/** Contact Us on the left-hand side (Ralf, launch checklist): links to /contact. */
 function ContactUs() {
   const t = useT().homeMarket;
-  const [open, setOpen] = useState(false);
   return (
     <div className="mt-6 border-t border-neutral-200 pt-5" data-testid="home-market-contact-us">
-      {open ? (
-        <RequestContactForm
-          channel="contact-us"
-          title={t.contactUsTitle}
-          submitLabel={t.contactUsSubmit}
-          messageRequired
-          testId="home-market-contact-form"
-        />
-      ) : (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          data-testid="home-market-contact-us-button"
-          className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#046BD9] px-5 text-[14px] font-semibold text-[#046BD9] hover:bg-[#046BD9] hover:text-white"
-        >
-          {t.contactUs}
-        </button>
-      )}
+      <Link
+        href="/contact"
+        data-testid="home-market-contact-us-button"
+        className="inline-flex min-h-10 items-center justify-center rounded-full border border-[#046BD9] px-5 text-[14px] font-semibold text-[#046BD9] no-underline hover:bg-[#046BD9] hover:text-white"
+      >
+        {t.contactUs}
+      </Link>
     </div>
   );
 }

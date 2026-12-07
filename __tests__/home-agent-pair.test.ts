@@ -49,7 +49,9 @@ describe("Webster call back and Home Market Contact Us (Ralf, launch checklist)"
     expect(de.home.assistants.webster.requestCallback).toBeTruthy();
     expect(en.homeMarket.contactUs).toBe("Contact Us");
     const market = read("components/talispros/home-market/HomeMarketPage.tsx");
-    expect(market).toContain('channel="contact-us"');
+    expect(market).toContain('href="/contact"');
+    expect(market).not.toContain('channel="contact-us"');
+    expect(market).not.toContain("RequestContactForm");
     const api = read("app/api/ownership-contact/route.ts");
     expect(api).toContain("requestContactChannel");
   });
@@ -63,5 +65,17 @@ describe("Home Market: Build Mapsite (Ralf, Dec 3)", () => {
     const page = read("components/talispros/home-market/HomeMarketPage.tsx");
     expect(page.indexOf("t.enterAddress")).toBeLessThan(page.indexOf("t.proposeWithoutRegistering"));
     expect(read("lib/seo/pages.json")).toContain('"title": "Build Mapsite | Tsplits™"');
+  });
+});
+
+describe("Contact Us page", () => {
+  it("renders the contact form on /contact and redirects /contact-us there", () => {
+    expect(en.contactPage.title).toBe("Contact Us");
+    expect(de.contactPage.title).toBe("Kontakt");
+    const page = read("app/contact/page.tsx");
+    expect(page).toContain('pageMetadata("/contact")');
+    expect(page).toContain('channel="contact-us"');
+    expect(page).toContain("RequestContactForm");
+    expect(read("app/contact-us/page.tsx")).toContain('redirect("/contact")');
   });
 });

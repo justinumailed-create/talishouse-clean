@@ -1734,6 +1734,12 @@ export const de: Dictionary = {
       errAuth: "Öffnen Sie Ihre Mapsite mit Ihrem FAST Code™, um diese Seite zu bearbeiten.",
     },
   },
+  contactPage: {
+    kicker: "Tsplits™",
+    title: "Kontakt",
+    intro: "Hinterlassen Sie Ihren Namen, Ihre E-Mail-Adresse, Ihre Telefonnummer und eine kurze Nachricht. Unser Team meldet sich bei Ihnen.",
+    submit: "Senden",
+  },
   requestForm: {
     name: "Ihr Name",
     email: "E-Mail",

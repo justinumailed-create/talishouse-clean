@@ -1380,6 +1380,12 @@ export const en = {
     },
   },
   /** Public Home Market page (/home-market): 45 PIN map and Personalize flow. */
+  contactPage: {
+    kicker: "Tsplits™",
+    title: "Contact Us",
+    intro: "Leave your name, email, phone and a short message. Our team will be in touch.",
+    submit: "Send",
+  },
   requestForm: {
     name: "Your name",
     email: "Email",

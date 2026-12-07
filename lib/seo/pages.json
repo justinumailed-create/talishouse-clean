@@ -383,6 +383,21 @@
     "alt": "Tsplits™ Baumlogo: Mapsite erstellen"
    }
   },
+  "/contact": {
+   "kind": "public",
+   "noindex": false,
+   "image": "/og/pages/demo-mapsite",
+   "en": {
+    "title": "Contact Us | Tsplits™",
+    "description": "Send a message to the Tsplits™ team. Leave your name, email, phone and a short note, and we will get back to you.",
+    "alt": "Tsplits™ tree logo: Contact Us"
+   },
+   "de": {
+    "title": "Kontakt | Tsplits™",
+    "description": "Schreiben Sie dem Tsplits™ Team. Hinterlassen Sie Namen, E-Mail, Telefon und eine kurze Nachricht, und wir melden uns.",
+    "alt": "Tsplits™ Baumlogo: Kontakt"
+   }
+  },
   "/income-units": {
    "kind": "public",
    "noindex": false,

@@ -31,6 +31,7 @@ const REDIRECT_ONLY = new Set([
   "/checkout",
   "/dealers",
   "/products/talisforms",
+  "/contact-us",
   "/propose-project",
   "/talispros/marketing/login",
   "/talispros/start",
