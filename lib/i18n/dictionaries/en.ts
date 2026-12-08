@@ -1405,8 +1405,6 @@ export const en = {
     contactUsSubmit: "Send",
     kicker: "Tsplits™ Mapsites",
     title: "Build Mapsite",
-    enterAddress: "enter address top of map to get started",
-    proposeWithoutRegistering: "Propose a project without registering first",
     selectPin: "Your Home Pin will be the geographic centre to about 50 miles / 80 kilometres.",
     intro: "Search your address or zip / postal code, or tap the map. Your Home Pin will be the geographic centre to about 50 miles / 80 kilometres. Then personalize your Mapsite.",
     aishaName: "Aisha C.",

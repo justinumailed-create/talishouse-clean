@@ -47,26 +47,32 @@ describe("homepage Aisha and Webster", () => {
 });
 
 describe("Webster call back and Home Market Contact Us (Ralf, launch checklist)", () => {
-  it("shows a request-a-call-back button for Webster and a Contact Us box on Home Market", () => {
+  it("shows a request-a-call-back button for Webster and the Contact Us form on Home Market", () => {
     expect(en.home.assistants.webster.requestCallback).toBe("Request a call back");
     expect(de.home.assistants.webster.requestCallback).toBeTruthy();
     expect(en.homeMarket.contactUs).toBe("Contact Us");
     const market = read("components/talispros/home-market/HomeMarketPage.tsx");
-    expect(market).toContain('href="/contact"');
-    expect(market).not.toContain('channel="contact-us"');
-    expect(market).not.toContain("RequestContactForm");
+    expect(market).toContain('channel="contact-us"');
+    expect(market).toContain("RequestContactForm");
     const api = read("app/api/ownership-contact/route.ts");
     expect(api).toContain("requestContactChannel");
   });
 });
 
-describe("Home Market: Build Mapsite (Ralf, Dec 3)", () => {
-  it("is titled Build Mapsite with the start lines above the map", () => {
+describe("Home Market: Build Mapsite (Ralf, Dec 3 and Dec 8)", () => {
+  it("is titled Build Mapsite, with the Contact Us form on the left and the bare map on the right", () => {
     expect(en.homeMarket.title).toBe("Build Mapsite");
-    expect(en.homeMarket.enterAddress).toBe("enter address top of map to get started");
-    expect(en.homeMarket.proposeWithoutRegistering).toBe("Propose a project without registering first");
+    expect("enterAddress" in en.homeMarket).toBe(false);
+    expect("proposeWithoutRegistering" in en.homeMarket).toBe(false);
+    expect("enterAddress" in de.homeMarket).toBe(false);
+    expect("proposeWithoutRegistering" in de.homeMarket).toBe(false);
     const page = read("components/talispros/home-market/HomeMarketPage.tsx");
-    expect(page.indexOf("t.enterAddress")).toBeLessThan(page.indexOf("t.proposeWithoutRegistering"));
+    expect(page).not.toContain("t.enterAddress");
+    expect(page).not.toContain("t.proposeWithoutRegistering");
+    expect(page).toContain("RequestContactForm");
+    expect(page).toContain('channel="contact-us"');
+    expect(page).toContain("messageRequired");
+    expect(page.indexOf("<ContactColumn />")).toBeLessThan(page.indexOf("<HomeMarketMap"));
     expect(read("lib/seo/pages.json")).toContain('"title": "Build Mapsite | Tsplits™"');
   });
 });
