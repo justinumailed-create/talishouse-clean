@@ -89,7 +89,7 @@ export default function DiscussProjectClient({
   const [structuresOpen, setStructuresOpen] = useState(false);
   const websterCode = code?.trim();
   const isWebster = variant === "webster";
-  const websterHref = isWebster ? `#${DISCUSS_FORM_ID}` : websterVisionHref(websterCode);
+  const websterHref = websterVisionHref(websterCode);
 
   const phoneInvalid = phoneTouched && !isValidNanpPhone(phone);
   const topicLabel = (c.topics as Record<string, string>)[topic] ?? topic;
@@ -200,14 +200,25 @@ export default function DiscussProjectClient({
                   {c.pageTitle}.
                 </h1>
                 <p className="mt-5 text-[19px] leading-relaxed text-neutral-600">{c.pageLead}</p>
-                <Link
-                  href={websterHref}
-                  data-testid="discuss-webster"
-                  className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#046BD9] px-5 text-[15px] font-semibold text-white hover:bg-[#0358b3]"
-                >
-                  {c.talkWebster}
-                  <span className="ml-2 font-medium text-white/85">{c.websterRole}</span>
-                </Link>
+                {isWebster ? (
+                  <div className="mt-8 border-l-2 border-[#046BD9] pl-5" data-testid="webster-vision-writeup">
+                    <p className="text-[15px] font-semibold tracking-[-0.005em] text-[#1d1d1f]">
+                      {t.home.assistants.webster.projectTitle}
+                    </p>
+                    <p className="mt-2 whitespace-pre-line text-[19px] leading-relaxed text-[#1d1d1f]">
+                      {t.home.assistants.webster.projectIntro}
+                    </p>
+                  </div>
+                ) : (
+                  <Link
+                    href={websterHref}
+                    data-testid="discuss-webster"
+                    className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#046BD9] px-5 text-[15px] font-semibold text-white hover:bg-[#0358b3]"
+                  >
+                    {c.talkWebster}
+                    <span className="ml-2 font-medium text-white/85">{c.websterRole}</span>
+                  </Link>
+                )}
 
                 <form id={DISCUSS_FORM_ID} onSubmit={submit} noValidate={false} className="mt-14 scroll-mt-24 space-y-7">
                   <fieldset data-testid="discuss-topic" data-topic={topic}>

@@ -92,9 +92,25 @@ describe("Share a Project Vision (/talisu/discuss) redesign", () => {
     expect(en.contactForm.websterImageAlt).toMatch(/Webster/);
     expect(de.contactForm.websterImageAlt).toMatch(/Webster/);
     expect(en.contactForm.websterImageAlt + de.contactForm.websterImageAlt).not.toMatch(/—|–/);
-    // On the Webster page the button scrolls to the form on the same page.
-    expect(ui).toContain("`#${DISCUSS_FORM_ID}`");
-    expect(ui).toContain("<form id={DISCUSS_FORM_ID}");
+    // Arun (Dec 8): /webster/vision shows Webster's write-up where the button was, and no Talk to Webster button.
+    expect(ui).not.toContain("`#${DISCUSS_FORM_ID}`");
+    expect(ui).toContain('data-testid="webster-vision-writeup"');
+    expect(ui).toContain("{t.home.assistants.webster.projectTitle}");
+    expect(ui).toContain("{t.home.assistants.webster.projectIntro}");
+    const start = ui.indexOf("{isWebster ? (\n                  <div className=\"mt-8 border-l-2");
+    expect(start).toBeGreaterThan(0);
+    const branch = ui.slice(start, ui.indexOf(") : (", start));
+    expect(branch).toContain("webster-vision-writeup");
+    expect(branch).not.toMatch(/<Link|<button|rounded-full/);
+    // The other Project Vision pages keep the button, which opens /webster/vision.
+    expect(ui).toContain("const websterHref = websterVisionHref(websterCode);");
+    expect(ui).toContain('data-testid="discuss-webster"');
+    expect(en.home.assistants.webster.projectIntro).toBe(
+      "Considering a project? Talk to me. I'm Webster,\nyour free-of-charge Fulfilment Advisor.",
+    );
+    expect(de.home.assistants.webster.projectIntro).toBe(
+      "Planen Sie ein Projekt? Sprechen Sie mit mir. Ich bin Webster,\nIhr kostenloser Fulfilment-Berater.",
+    );
     expect(ui).not.toMatch(/\/webster\?call|WEBSTER_CALL_HREF|websterOneHref|websterProjectHref/);
     // The two pages stay in sync: one client, one form.
     expect(read("app/vision/page.tsx")).not.toContain('variant="webster"');
