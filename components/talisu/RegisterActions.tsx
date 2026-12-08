@@ -16,6 +16,7 @@ import SecretTextField from "@/components/talispros/SecretTextField";
 import {
   isRegisterCheckoutId,
   registerCheckoutPath,
+  REGISTER_UPGRADE_IDS,
 } from "@/lib/talisu/register-checkout";
 
 export type RegisterActionLabels = {
@@ -59,19 +60,20 @@ const ACCOUNT_GRID =
 const UPGRADES_GRID =
   "grid grid-cols-2 gap-2.5 @min-[36rem]:grid-cols-4";
 
-/** Account checkouts keep their own routes. TEB / TVA / TTV reuse the PIN page. */
+/** Every button has its own checkout page: /register/<id>. */
 function actionHref(id: string): string | null {
-  if (id === "teb" || id === "tva" || id === "ttv") return registerCheckoutPath("pin");
   if (isRegisterCheckoutId(id)) return registerCheckoutPath(id);
   return null;
 }
 
+const UPGRADE_IDS: ReadonlyArray<string> = REGISTER_UPGRADE_IDS;
+
 /**
  * Account checkouts on /register, in this order:
  * Root · Derivative · FSBO · Adpro on the first row, then a "PIN and Upgrades"
- * row (PIN, TEB, TVA, TTV). TEB / TVA / TTV have no checkout yet, so they
- * use the existing PIN flow at /register/pin. Routes stay /register/broker
- * and /register/agent.
+ * row (PIN, TEB, TVA, TTV). Each has its own checkout page, for example
+ * /register/pin and /register/teb. Routes stay /register/broker and
+ * /register/agent.
  * SamCart addresses are not in this component. Without an agent code the
  * button opens the code form; the checkout page checks the code again.
  */
@@ -158,7 +160,7 @@ export default function RegisterActions({
       <div className="@container">
         <div className={ACCOUNT_GRID}>
           {labels.checkouts
-            .filter((item) => item.id !== "pin")
+            .filter((item) => !UPGRADE_IDS.includes(item.id))
             .map((item) => renderAction(item.id, item.listLabel ?? item.label))}
         </div>
         <div className="mt-5 text-[15px] font-medium leading-relaxed text-neutral-950 sm:text-[16px]" data-testid="register-upgrades-label">

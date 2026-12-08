@@ -1614,6 +1614,51 @@
     "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: Einen PIN zum Konto hinzufügen"
    }
   },
+  "/register/teb": {
+   "kind": "utility",
+   "noindex": true,
+   "image": "/og/pages/talisu-reg-teb",
+   "en": {
+    "title": "TEB Checkout | Tsplits™",
+    "description": "Add TEB, your Talisbooks™ bookshelf, with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
+    "alt": "Aisha C., Team Leader with the Tsplits™ tree logo: Add TEB to your PIN"
+   },
+   "de": {
+    "title": "TEB-Checkout | Tsplits™",
+    "description": "Fügen Sie TEB hinzu, Ihr Talisbooks™ Bücherregal. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
+    "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: TEB zu Ihrem PIN hinzufügen"
+   }
+  },
+  "/register/tva": {
+   "kind": "utility",
+   "noindex": true,
+   "image": "/og/pages/talisu-reg-tva",
+   "en": {
+    "title": "TVA Checkout | Tsplits™",
+    "description": "Add TVA, a remote showing for your listing, with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
+    "alt": "Aisha C., Team Leader with the Tsplits™ tree logo: Add TVA to your PIN"
+   },
+   "de": {
+    "title": "TVA-Checkout | Tsplits™",
+    "description": "Fügen Sie TVA hinzu, eine Remote-Besichtigung. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
+    "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: TVA zu Ihrem PIN hinzufügen"
+   }
+  },
+  "/register/ttv": {
+   "kind": "utility",
+   "noindex": true,
+   "image": "/og/pages/talisu-reg-ttv",
+   "en": {
+    "title": "TTV Checkout | Tsplits™",
+    "description": "Add TTV, your in-house online TV, with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
+    "alt": "Aisha C., Team Leader with the Tsplits™ tree logo: Add TTV to your PIN"
+   },
+   "de": {
+    "title": "TTV-Checkout | Tsplits™",
+    "description": "Fügen Sie TTV hinzu, Ihr hauseigenes Online-TV. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
+    "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: TTV zu Ihrem PIN hinzufügen"
+   }
+  },
   "/associate": {
    "kind": "login",
    "noindex": true,

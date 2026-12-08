@@ -301,9 +301,9 @@ export const TALISU_REGISTER = {
     upgradesLabel: "PIN and Upgrades",
     upgrades: [
       { id: "pin", label: "PIN" },
-      { id: "teb", label: "TEB $7/week" },
-      { id: "tva", label: "TVA $99.95 + $7/week" },
-      { id: "ttv", label: "TTV $499.95 + $7/week" },
+      { id: "teb", label: "TEB" },
+      { id: "tva", label: "TVA" },
+      { id: "ttv", label: "TTV" },
     ],
     checkouts: [
       {
@@ -383,6 +383,33 @@ export const TALISU_REGISTER = {
           { kind: "p", text: "How often would you \u201cforget\u201d to cancel a subscription, when you do not need it any more? Again, same here ;-)\u2026!" },
           { kind: "p", text: "A weekly subscription cycle almost guarantees that sold Listings will not be pinned for more than six days, once they are no longer available." },
           { kind: "p", text: "Also, pinned Listing amounts help Admin. to syndicate your Listings globally. Select the button below to see our syndication directory." },
+        ],
+      },
+      {
+        id: "teb",
+        label: "TEB",
+        directoryLabel: "",
+        sidebar: [
+          { kind: "p", text: "TEB is your Talisbooks™ online bookshelf: digital lead magnets that attract prospects and differentiate in competitive markets." },
+          { kind: "p", text: "We provide and manage your bookshelf to highlight qualifying listings by actively promoting pinned digital publications globally." },
+        ],
+      },
+      {
+        id: "tva",
+        label: "TVA",
+        directoryLabel: "",
+        sidebar: [
+          { kind: "p", text: "TVA is a remote showing: up to ten rooms or scenes with you narrating a virtual walk-through." },
+          { kind: "p", text: "We analyze qualifying listings to establish suitability for investor classes that seek advanced transaction structures, including Lease-to-Own, Fractionalization and Tokenization." },
+        ],
+      },
+      {
+        id: "ttv",
+        label: "TTV",
+        directoryLabel: "",
+        sidebar: [
+          { kind: "p", text: "TTV is TalisTV™, your in-house online TV: infomercials and green screen technology, with you as the host or co-host." },
+          { kind: "p", text: "We provide and manage an in-house online TV Station by giving it its digital home, and we assist in weekly channel programming." },
         ],
       },
     ],

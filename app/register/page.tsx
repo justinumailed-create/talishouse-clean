@@ -93,7 +93,7 @@ export default async function TalisURegisterPage({
   if (!isTalisURegisterCheckoutStep(params.step)) {
     // Landing: Aisha's portrait + account checkouts, then a PIN and Upgrades row.
     // Root · Derivative · FSBO · Adpro (routes: broker, agent, fsbo, adpro).
-    // PIN and Upgrades: PIN, TEB, TVA, TTV (TEB/TVA/TTV reuse /register/pin).
+    // PIN and Upgrades: PIN, TEB, TVA, TTV (each has its own /register page).
     const wantsStructures =
       step === REGISTER_CHOOSE_STEP ||
       params.structure !== undefined ||

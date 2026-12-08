@@ -401,9 +401,13 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       const order = [...html.matchAll(/data-testid="register-action-(\w+)"/g)].map((m) => m[1]);
       expect(order).toEqual(["broker", "agent", "fsbo", "adpro", "pin", "teb", "tva", "ttv"]);
       expect(html).toContain("PIN and Upgrades");
-      expect(html).toContain("TEB $7/week");
-      expect(html).toContain("TVA $99.95 + $7/week");
-      expect(html).toContain("TTV $499.95 + $7/week");
+      // The upgrade buttons carry no prices; the checkout pages show them.
+      expect(html).toContain(">TEB<");
+      expect(html).toContain(">TVA<");
+      expect(html).toContain(">TTV<");
+      expect(html).not.toContain("$7/week");
+      expect(html).not.toContain("$99.95");
+      expect(html).not.toContain("$499.95");
       expect(html).not.toContain("first 20");
       expect(html).not.toContain("mysamcart");
       if (entry) {
@@ -413,10 +417,10 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
         expect(html).toContain('href="/register/adpro"');
         expect(html).toContain('href="/register/pin"');
         expect(html).toContain('data-testid="register-action-teb"');
-        // TEB / TVA / TTV have no checkout yet: they reuse the PIN route.
-        expect(html.match(/data-testid="register-action-teb"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/pin");
-        expect(html.match(/data-testid="register-action-tva"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/pin");
-        expect(html.match(/data-testid="register-action-ttv"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/pin");
+        // TEB / TVA / TTV each have their own checkout page.
+        expect(html.match(/data-testid="register-action-teb"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/teb");
+        expect(html.match(/data-testid="register-action-tva"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/tva");
+        expect(html.match(/data-testid="register-action-ttv"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/ttv");
       } else {
         expect(html).not.toContain("/register/");
       }
@@ -442,9 +446,10 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       expect(html).toContain(`>${label}<`);
     }
     expect(html).toContain("PIN und Upgrades");
-    expect(html).toContain("TEB $7/Woche");
-    expect(html).toContain("TVA $99.95 + $7/Woche");
-    expect(html).toContain("TTV $499.95 + $7/Woche");
+    expect(html).toContain(">TEB<");
+    expect(html).toContain(">TVA<");
+    expect(html).toContain(">TTV<");
+    expect(html).not.toContain("$7/Woche");
     expect(html).toContain("Wählen Sie ein Konto oder setzen Sie einen PIN:");
     expect(html).toContain("Teamleiterin: Aisha C., AMBA");
     expect(html).not.toContain("Makler oder Teamleiter");
@@ -489,6 +494,9 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     const urls = readFileSync(resolve("lib/talisu/register-checkout.server.ts"), "utf8");
     expect(urls).toContain('import "server-only"');
     expect(urls).toContain('pin: "listpin"');
+    expect(urls).toContain('teb: "tebpin"');
+    expect(urls).toContain('tva: "tvapin"');
+    expect(urls).toContain('ttv: "ttvpin"');
     expect(urls).not.toContain("mysamcart.com/checkout");
     const checkout = readFileSync(resolve("components/talisu/RegisterProductCheckout.tsx"), "utf8");
     expect(checkout).toContain("hasCheckoutAccess()");
@@ -597,5 +605,31 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     const actions = readFileSync(resolve("components/talisu/RegisterActions.tsx"), "utf8");
     expect(actions).not.toContain("pinNote");
     expect(actions).not.toContain("additional-pins");
+  });
+});
+
+describe("TEB, TVA and TTV checkout pages (Dec 8)", () => {
+  it("each upgrade has its own page, copy and SamCart product, in English and German", () => {
+    for (const id of ["teb", "tva", "ttv"] as const) {
+      const page = readFileSync(resolve(`app/register/${id}/page.tsx`), "utf8");
+      expect(page).toContain(`<RegisterProductCheckout product="${id}" />`);
+      expect(page).toContain(`pageMetadata("/register/${id}")`);
+      for (const dict of [en, de]) {
+        const item = dict.talisu.register.actions.checkouts.find((c) => c.id === id);
+        expect(item?.label).toBe(id.toUpperCase());
+        expect(item && "sidebar" in item ? item.sidebar.length : 0).toBeGreaterThan(0);
+      }
+      const seo = readFileSync(resolve("lib/seo/pages.json"), "utf8");
+      expect(seo).toContain(`"/register/${id}"`);
+    }
+  });
+
+  it("keeps the upgrade buttons out of the account row", async () => {
+    env.entry = true;
+    const html = renderToStaticMarkup((await renderReg({})) as ReactElement);
+    const accountRow = html.split('data-testid="register-upgrades-label"')[0];
+    for (const id of ["teb", "tva", "ttv", "pin"]) {
+      expect(accountRow).not.toContain(`data-testid="register-action-${id}"`);
+    }
   });
 });

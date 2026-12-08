@@ -434,9 +434,9 @@ export const de: Dictionary = {
         upgradesLabel: "PIN und Upgrades",
         upgrades: [
           { id: "pin", label: "PIN" },
-          { id: "teb", label: "TEB $7/Woche" },
-          { id: "tva", label: "TVA $99.95 + $7/Woche" },
-          { id: "ttv", label: "TTV $499.95 + $7/Woche" },
+          { id: "teb", label: "TEB" },
+          { id: "tva", label: "TVA" },
+          { id: "ttv", label: "TTV" },
         ],
         checkouts: [
           {
@@ -516,6 +516,33 @@ export const de: Dictionary = {
               { kind: "p", text: "Wie oft würden Sie \u201evergessen\u201c, ein Abonnement zu kündigen, wenn Sie es nicht mehr brauchen? Wieder genauso ;-)\u2026!" },
               { kind: "p", text: "Ein wöchentlicher Abo-Zyklus sorgt fast dafür, dass verkaufte Angebote nicht länger als sechs Tage angepinnt bleiben, sobald sie nicht mehr verfügbar sind." },
               { kind: "p", text: "Außerdem helfen die Beträge der angepinnten Angebote der Verwaltung, Ihre Angebote weltweit zu syndizieren. Wählen Sie die Schaltfläche unten, um unser Syndizierungsverzeichnis zu sehen." },
+            ],
+          },
+          {
+            id: "teb",
+            label: "TEB",
+            directoryLabel: "",
+            sidebar: [
+              { kind: "p", text: "TEB ist Ihr Talisbooks™ Online-Bücherregal: digitale Lead-Magneten, die Interessenten anziehen und sich in umkämpften Märkten abheben." },
+              { kind: "p", text: "Wir stellen Ihr Bücherregal bereit und verwalten es, um qualifizierte Angebote hervorzuheben, indem wir angeheftete digitale Publikationen weltweit aktiv bewerben." },
+            ],
+          },
+          {
+            id: "tva",
+            label: "TVA",
+            directoryLabel: "",
+            sidebar: [
+              { kind: "p", text: "TVA ist eine Remote-Besichtigung: bis zu zehn Räume oder Szenen mit Ihnen als Erzähler des virtuellen Rundgangs." },
+              { kind: "p", text: "Wir analysieren qualifizierte Angebote, um ihre Eignung für Investorengruppen zu ermitteln, die fortgeschrittene Transaktionsstrukturen suchen, darunter Mietkauf, Fraktionalisierung und Tokenisierung." },
+            ],
+          },
+          {
+            id: "ttv",
+            label: "TTV",
+            directoryLabel: "",
+            sidebar: [
+              { kind: "p", text: "TTV ist TalisTV™, Ihr hauseigener Online-TV-Sender: Infomercials und Green-Screen-Technologie, mit Ihnen als Host oder Co-Host." },
+              { kind: "p", text: "Wir stellen einen hauseigenen Online-TV-Sender bereit, verwalten ihn und geben ihm sein digitales Zuhause, und wir unterstützen Sie bei der wöchentlichen Programmgestaltung." },
             ],
           },
         ],
