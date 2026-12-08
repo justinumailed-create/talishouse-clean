@@ -17,6 +17,11 @@ import { TALISU_DISCUSS_PATH } from "@/lib/talisu/talisu-links";
  * callback button all open the call-back request form. A Learn more link goes
  * to Share a Project Vision (/talisu/discuss), the same page as the homepage
  * tiles' Learn more links.
+ * Bubbles (Ralf, Dec 8): short summaries, three lines on desktop. From xl the
+ * pair widens into the column padding (8px inset) and the bubbles fill their
+ * column, so Aisha and Webster fit in three lines at 1366px and wider.
+ * Webster's bubble uses its own webster.homeBubble text, so the separate
+ * /webster/vision write-up is unchanged.
  */
 export default function HomeAgentPair() {
   const t = useT();
@@ -27,7 +32,7 @@ export default function HomeAgentPair() {
   return (
     <>
     <div
-      className="mx-auto mt-7 grid w-full grid-cols-1 gap-4 lg:mt-4 lg:max-w-[24rem] lg:grid-cols-2 lg:grid-rows-[auto_auto_auto] lg:justify-items-center lg:gap-x-4 lg:gap-y-1.5"
+      className="mx-auto mt-7 grid w-full grid-cols-1 gap-4 lg:mt-4 lg:max-w-[24rem] lg:grid-cols-2 lg:grid-rows-[auto_auto_auto] lg:justify-items-center lg:gap-x-4 lg:gap-y-1.5 xl:-mx-10 xl:w-[calc(100%+5rem)] xl:max-w-none! xl:gap-x-2"
       data-testid="home-agent-pair"
     >
       <AgentCard
@@ -44,7 +49,7 @@ export default function HomeAgentPair() {
         testId="home-webster-card"
         name={webster.panelTitle}
         src={ASSISTANT_PERSONAS.webster.portraitSrc}
-        line={webster.projectIntro}
+        line={webster.homeBubble}
         call={webster.requestCallback}
         learnMoreHref={TALISU_DISCUSS_PATH}
         learnMoreLabel={t.home.learnMore}
@@ -129,7 +134,7 @@ function AgentCard({
       <Tap
         callHref={callHref}
         onRequest={onRequest}
-        className="relative flex h-full w-full items-center rounded-2xl bg-[#f4f6f8] px-3 py-2 whitespace-pre-line font-sans text-[13.5px] font-medium leading-[1.35] text-[var(--text-secondary)] no-underline ring-1 ring-black/10 lg:mb-1 lg:mt-1.5 lg:min-h-[4rem] lg:w-[12.75rem] lg:justify-center lg:py-0 lg:text-center lg:text-[12.5px] lg:leading-[1.3] lg:shadow-[0_4px_12px_rgba(0,0,0,0.08)]"
+        className="relative flex h-full w-full items-center rounded-2xl bg-[#f4f6f8] px-3 py-2 whitespace-pre-line font-sans text-[13.5px] font-medium leading-[1.35] text-[var(--text-secondary)] no-underline ring-1 ring-black/10 lg:mb-1 lg:mt-1.5 lg:min-h-[4rem] lg:w-[12.75rem] lg:justify-center lg:py-0 lg:text-center lg:text-[12.5px] lg:leading-[1.3] lg:shadow-[0_4px_12px_rgba(0,0,0,0.08)] xl:w-full xl:px-1"
       >
         {line}
         <span

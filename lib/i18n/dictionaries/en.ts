@@ -171,7 +171,7 @@ export const en = {
         label: "Hi, I'm Aisha. I can help make your advertising revenue producing. Ask me how.",
         greeting:
           "Hi, I'm Aisha. I can help make your advertising revenue producing. Ask me how.",
-        homeBubble: "New here? I'm Aisha. I can help make in-house advertising revenue producing. Ask me how.",
+        homeBubble: "Hi. I'm Aisha. I can help make your advertising revenue producing. Select to find out how.",
         callback: "Start a call and propose a project.",
         startCall: "Start a call",
         endCall: "End call",
@@ -183,6 +183,7 @@ export const en = {
         title: "Webster, Tsplits Guide",
         panelTitle: "Webster, Fulfilment Advisor",
         projectTitle: "Webster M., Fulfilment Advisor",
+        homeBubble: "Hi. I'm Webster, your Fulfilment Advisor. Considering a project? Select to request a free consultation.",
         projectIntro: "Considering a project? Talk to me. I'm Webster,\nyour free-of-charge Fulfilment Advisor.",
         label: "Webster, Tsplits Guide",
         greeting: "Webster, Tsplits Guide",

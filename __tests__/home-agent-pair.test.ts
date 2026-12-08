@@ -9,16 +9,17 @@ const read = (path: string) => readFileSync(resolve(path), "utf8");
 describe("homepage Aisha and Webster", () => {
   it("uses the short bubbles and opens the guide pages without a call", () => {
     expect(en.home.assistants.aisha.homeBubble).toBe(
-      "New here? I'm Aisha. I can help make in-house advertising revenue producing. Ask me how.",
+      "Hi. I'm Aisha. I can help make your advertising revenue producing. Select to find out how.",
     );
     expect(de.home.assistants.aisha.homeBubble).toBe(
-      "Neu hier? Ich bin Aisha. Ich kann helfen, hauseigene Werbung umsatzbringend zu machen. Fragen Sie mich, wie.",
+      "Hallo. Ich bin Aisha. Ich kann helfen, Ihre Werbung umsatzbringend zu machen. Wählen Sie, um zu erfahren, wie.",
     );
-    expect(en.home.assistants.webster.projectIntro).toBe(
-      "Considering a project? Talk to me. I'm Webster,\nyour free-of-charge Fulfilment Advisor.",
+    // Ralf (Dec 8): shorter homepage bubbles, three lines. Webster's /webster/vision write-up (projectIntro) is unchanged.
+    expect(en.home.assistants.webster.homeBubble).toBe(
+      "Hi. I'm Webster, your Fulfilment Advisor. Considering a project? Select to request a free consultation.",
     );
-    expect(de.home.assistants.webster.projectIntro).toBe(
-      "Planen Sie ein Projekt? Sprechen Sie mit mir. Ich bin Webster,\nIhr kostenloser Fulfilment-Berater.",
+    expect(de.home.assistants.webster.homeBubble).toBe(
+      "Hallo. Ich bin Webster, Ihr Fulfilment-Berater. Planen Sie ein Projekt? Wählen Sie für eine kostenlose Beratung.",
     );
     const pair = read("components/talispros/HomeAgentPair.tsx");
     expect(pair).toContain('href="/aisha"');
@@ -31,10 +32,18 @@ describe("homepage Aisha and Webster", () => {
     expect(pair).toContain('callHref="/aisha?call=1"');
     expect(pair).not.toContain("/webster/project?call=1");
     expect(pair).toContain("aisha.homeBubble");
-    expect(pair).toContain("webster.projectIntro");
-    expect(`${en.home.assistants.aisha.homeBubble} ${de.home.assistants.aisha.homeBubble}`).not.toMatch(
-      /[—–]/,
-    );
+    expect(pair).toContain("webster.homeBubble");
+    expect(pair).not.toContain("webster.projectIntro");
+    const bubbles = [
+      en.home.assistants.aisha.homeBubble,
+      de.home.assistants.aisha.homeBubble,
+      en.home.assistants.webster.homeBubble,
+      de.home.assistants.webster.homeBubble,
+    ].join(" ");
+    expect(bubbles).not.toMatch(/[—–]/);
+    // Desktop (xl and wider): the pair widens into the column padding so both bubbles fit in three lines.
+    expect(pair).toContain("xl:max-w-none!");
+    expect(pair).toContain("xl:w-full xl:px-1");
     const gate = read("components/talispros/TalisprosGatePage.tsx");
     expect(gate).not.toContain("readOwnerSessionFastCodes");
     expect(gate).not.toContain("AishaConvaiWidget");

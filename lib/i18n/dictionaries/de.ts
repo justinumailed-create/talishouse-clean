@@ -151,7 +151,7 @@ export const de: Dictionary = {
           "Hallo, ich bin Aisha. Ich helfe Ihnen, Ihre Werbung umsatzwirksam zu machen. Fragen Sie mich, wie.",
         greeting:
           "Hallo, ich bin Aisha. Ich helfe Ihnen, Ihre Werbung umsatzwirksam zu machen. Fragen Sie mich, wie.",
-        homeBubble: "Neu hier? Ich bin Aisha. Ich kann helfen, hauseigene Werbung umsatzbringend zu machen. Fragen Sie mich, wie.",
+        homeBubble: "Hallo. Ich bin Aisha. Ich kann helfen, Ihre Werbung umsatzbringend zu machen. Wählen Sie, um zu erfahren, wie.",
         callback: "Starten Sie einen Anruf und schlagen Sie ein Projekt vor.",
         startCall: "Anruf starten",
         endCall: "Anruf beenden",
@@ -163,6 +163,7 @@ export const de: Dictionary = {
         title: "Webster, Tsplits-Guide",
         panelTitle: "Webster, Fulfilment-Berater",
         projectTitle: "Webster M., Fulfilment-Berater",
+        homeBubble: "Hallo. Ich bin Webster, Ihr Fulfilment-Berater. Planen Sie ein Projekt? Wählen Sie für eine kostenlose Beratung.",
         projectIntro: "Planen Sie ein Projekt? Sprechen Sie mit mir. Ich bin Webster,\nIhr kostenloser Fulfilment-Berater.",
         label: "Webster, Tsplits-Guide",
         greeting: "Webster, Tsplits-Guide",
