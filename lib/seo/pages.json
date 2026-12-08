@@ -1520,6 +1520,21 @@
    "kind": "dynamic",
    "noindex": true
   },
+  "/webster/vision": {
+   "kind": "utility",
+   "noindex": true,
+   "image": "/og/pages/webster-vision",
+   "en": {
+    "title": "Share a Project Vision with Webster | Tsplits™",
+    "description": "Tell us where your project is and what you imagine. Webster and the advisors at Tsplits™ will contact you.",
+    "alt": "Webster, Fulfilment Advisor with the Tsplits™ tree logo: Share a Project Vision with Webster"
+   },
+   "de": {
+    "title": "Projektvision mit Webster teilen | Tsplits™",
+    "description": "Sagen Sie uns, wo Ihr Projekt liegt und was Sie sich vorstellen. Webster und die Berater von Tsplits™ melden sich bei Ihnen.",
+    "alt": "Webster, Fulfilment Advisor mit dem Tsplits™ Baumlogo: Projektvision mit Webster teilen"
+   }
+  },
   "/thorsten": {
    "kind": "dynamic",
    "noindex": true

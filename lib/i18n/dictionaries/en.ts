@@ -327,6 +327,7 @@ export const en = {
     pageNote: "All quotes and payments are in Canadian dollars (CAD).",
     pageImageAlt:
       "Four quieter scenes: a house for sale, a lease-to-own handshake, a shared development, and a tokenized building",
+    websterImageAlt: "Webster, your Fulfilment Advisor, in a navy pinstripe suit",
     pageDoneBack: "Back to Tsplits™",
     topicHint: "(choose with the buttons)",
     openPage: "Open as a full page with a Google-recognized location →",

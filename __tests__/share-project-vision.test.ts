@@ -47,7 +47,8 @@ describe("Share a Project Vision (/talisu/discuss) redesign", () => {
     expect(ui).toContain('data-testid="discuss-topic"');
     expect(ui).toContain('data-testid="discuss-structures-open"');
     expect(ui).toContain('data-testid="discuss-webster"');
-    expect(ui).toContain("/webster?call=1");
+    expect(ui).toContain("/webster/vision");
+    expect(ui).not.toContain("call=1");
     expect(readFileSync(resolve("app/vision/page.tsx"), "utf8")).toContain('pageMetadata("/vision")');
   });
 
@@ -77,4 +78,48 @@ describe("Share a Project Vision (/talisu/discuss) redesign", () => {
     const va = readFileSync(resolve("app/talisu/value-added/page.tsx"), "utf8");
     expect(va).toContain("talisuHref(TALISU_DISCUSS_PATH)");
   });
+
+  it("/webster/vision is the Project Vision page with Webster's portrait and no call", () => {
+    const read = (f: string) => readFileSync(resolve(f), "utf8");
+    const page = read("app/webster/vision/page.tsx");
+    expect(page).toContain('pageMetadata("/webster/vision")');
+    expect(page).toContain('variant="webster"');
+    expect(page).toContain("DiscussProjectClient");
+    expect(read("app/webster/vision/layout.tsx")).toContain("TalisUChrome");
+    expect(ui).toContain('DISCUSS_WEBSTER_IMAGE = "/talisu/webster-banker-v3.jpg"');
+    expect(existsSync(resolve("public/talisu/webster-banker-v3.jpg"))).toBe(true);
+    expect(ui).toContain("alt={c.websterImageAlt}");
+    expect(en.contactForm.websterImageAlt).toMatch(/Webster/);
+    expect(de.contactForm.websterImageAlt).toMatch(/Webster/);
+    expect(en.contactForm.websterImageAlt + de.contactForm.websterImageAlt).not.toMatch(/—|–/);
+    // On the Webster page the button scrolls to the form on the same page.
+    expect(ui).toContain("`#${DISCUSS_FORM_ID}`");
+    expect(ui).toContain("<form id={DISCUSS_FORM_ID}");
+    expect(ui).not.toMatch(/\/webster\?call|WEBSTER_CALL_HREF|websterOneHref|websterProjectHref/);
+    // The two pages stay in sync: one client, one form.
+    expect(read("app/vision/page.tsx")).not.toContain('variant="webster"');
+    expect(read("app/talisu/discuss/page.tsx")).not.toContain('variant="webster"');
+    // The bot pages stay in place for later.
+    expect(existsSync(resolve("app/webster/page.tsx"))).toBe(true);
+    expect(existsSync(resolve("app/webster/project/page.tsx"))).toBe(true);
+  });
+
+  it("websterVisionHref keeps the FAST Code and the page has its own SEO card", async () => {
+    const { websterVisionHref } = await import("../components/talisu/DiscussProjectClient");
+    expect(websterVisionHref()).toBe("/webster/vision");
+    expect(websterVisionHref("  ")).toBe("/webster/vision");
+    expect(websterVisionHref("NS01")).toBe("/webster/vision?code=NS01");
+    const seo = JSON.parse(read2("lib/seo/pages.json")).pages?.["/webster/vision"] ?? JSON.parse(read2("lib/seo/pages.json"))["/webster/vision"];
+    expect(seo.noindex).toBe(true);
+    expect(seo.image).toBe("/og/pages/webster-vision");
+    for (const lang of ["en", "de"] as const) {
+      expect(existsSync(resolve(`public/og/pages/webster-vision-${lang}.jpg`))).toBe(true);
+      expect(seo[lang].title.length).toBeGreaterThan(10);
+      expect(seo[lang].title + seo[lang].description).not.toMatch(/—|–/);
+    }
+  });
 });
+
+function read2(f: string) {
+  return readFileSync(resolve(f), "utf8");
+}

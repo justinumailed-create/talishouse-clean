@@ -5,6 +5,7 @@ lib/seo/pages.json and render public/og/pages/<slug>-<locale>.jpg."""
 AISHA = ("images/mapsites/aisha-c.webp", 0.5, {"en": "Aisha C. — Team Leader", "de": "Aisha C. – Teamleiterin"}, "Aisha C., Team Leader")
 WEBSTER = ("talisu/webster-team-leader-v2.jpg", 0.5, {"en": "Thorsten P — Fulfilment Options", "de": "Thorsten P – Fulfilment-Optionen"}, "Thorsten P, Team Leader")
 WEBSTER_BANKER = ("talisu/webster-banker-v3.jpg", 0.5, {"en": "Webster — Fulfilment Options", "de": "Webster – Fulfilment-Optionen"}, "Webster, Team Leader")
+WEBSTER_ADVISOR = ("talisu/webster-banker-v3.jpg", 0.5, {"en": "Webster, Fulfilment Advisor", "de": "Webster, Fulfilment-Berater"}, "Webster, Fulfilment Advisor")
 RAHUL = ("images/mapsites/lrg1-rahul.jpeg", 0.5, {"en": "Rahul — Marketing Admin", "de": "Rahul – Marketing-Admin"}, "Rahul, Marketing Admin")
 MAP = ("assets/home-demo/01-talismaps-mkts.jpg", 0.42, None, None)
 SHELF = ("assets/home-demo/02-talisbooks-bookshelf.jpg", 0.3, None, None)
@@ -104,6 +105,13 @@ add("/vision", "talisu-discuss", "public", WEBSTER,
     ("TalisU-Startseite | Tsplits™",
      "Sagen Sie uns, wo Ihr Projekt liegt und was Sie sich vorstellen. Ein Berater von Tsplits™ meldet sich bei Ihnen.",
      "TSPLITS™  ·  TALISU", ["TalisU", "Startseite"], ["Vision teilen", "Ein Berater ruft an", "Mit Webster sprechen"]))
+add("/webster/vision", "webster-vision", "utility", WEBSTER_ADVISOR,
+    ("Share a Project Vision with Webster | Tsplits™",
+     "Tell us where your project is and what you imagine. Webster and the advisors at Tsplits™ will contact you.",
+     "TSPLITS™  ·  PROJECT VISION", ["Share a", "Project Vision", "with Webster"], ["Your vision", "An advisor calls", "Four structures"]),
+    ("Projektvision mit Webster teilen | Tsplits™",
+     "Sagen Sie uns, wo Ihr Projekt liegt und was Sie sich vorstellen. Webster und die Berater von Tsplits™ melden sich bei Ihnen.",
+     "TSPLITS™  ·  PROJEKTVISION", ["Projektvision", "mit Webster", "teilen"], ["Ihre Vision", "Ein Berater ruft an", "Vier Strukturen"]))
 add("/talisu/discuss", "talisu-discuss", "public", WEBSTER,
     ("Share a Project Vision | Tsplits™",
      "Explore Conventional, Lease-to-Own, Fractionalization and Tokenization structures and share your project vision with an advisor. No registration needed.",
