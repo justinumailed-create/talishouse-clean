@@ -24,3 +24,14 @@ export function isRegisterCheckoutId(value: string | null | undefined): value is
 export function registerCheckoutPath(id: RegisterCheckoutId): string {
   return `/register/${id}`;
 }
+
+/** FAST Code entry at the bottom of /register (Arun and Ralf, Dec 7). */
+export const REGISTER_FAST_CODE_PRODUCT = "fast-code";
+export const REGISTER_FAST_CODE_PATH = "/register/fast-code";
+
+/** Where the Register agent-code panel continues to for a product id. */
+export function registerEntryTargetPath(id: string | null | undefined): string | null {
+  if (id === REGISTER_FAST_CODE_PRODUCT) return REGISTER_FAST_CODE_PATH;
+  if (isRegisterCheckoutId(id)) return registerCheckoutPath(id);
+  return null;
+}

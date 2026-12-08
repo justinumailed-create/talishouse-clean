@@ -11,7 +11,13 @@ import type { MapSiteDashboardPanelId } from "@/lib/talispros/mapsite-owner-cust
  */
 export const SHOW_ADVANCED_MAPSITE_TABS = false;
 
-export type MapSiteDashboardSectionId = MapSiteDashboardPanelId | "links";
+/**
+ * "upgrade" (Upgrade to Root, Ralf Dec 8) is shown only to Derivative Account
+ * holders, so it is not part of the core or advanced lists below.
+ */
+export type MapSiteDashboardSectionId = MapSiteDashboardPanelId | "links" | "upgrade";
+
+export const MAPSITE_UPGRADE_DASHBOARD_SECTION = "upgrade" as const;
 
 /** Always visible, in tab order. */
 export const MAPSITE_CORE_DASHBOARD_SECTIONS = ["pins", "links", "branding"] as const;
@@ -59,7 +65,11 @@ export function visibleMapSiteDashboardSections(
 export function resolveMapSiteDashboardSection(
   requested: string | null | undefined,
   showAdvanced: boolean = SHOW_ADVANCED_MAPSITE_TABS,
+  options?: { allowUpgrade?: boolean },
 ): MapSiteDashboardSectionId {
+  if (requested === MAPSITE_UPGRADE_DASHBOARD_SECTION) {
+    return options?.allowUpgrade ? MAPSITE_UPGRADE_DASHBOARD_SECTION : MAPSITE_DEFAULT_DASHBOARD_SECTION;
+  }
   if (requested === "1" || requested === "true") return MAPSITE_DEFAULT_DASHBOARD_SECTION;
   if (!isKnownMapSiteDashboardSection(requested)) return MAPSITE_DEFAULT_DASHBOARD_SECTION;
   return isMapSiteDashboardSectionVisible(requested, showAdvanced)
@@ -76,4 +86,5 @@ export const MAPSITE_DASHBOARD_TAB_ACCENTS: Record<MapSiteDashboardSectionId, st
   bookshelf: "bg-emerald-600 text-white",
   categories: "bg-sky-600 text-white",
   partners: "bg-rose-600 text-white",
+  upgrade: "bg-teal-700 text-white",
 };

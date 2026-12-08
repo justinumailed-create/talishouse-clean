@@ -101,6 +101,8 @@ import MapSiteOwnerDashboard, {
   type MapSiteDashboardSectionId,
 } from "@/components/talispros/mapsite/MapSiteOwnerDashboard";
 import { resolveMapSiteDashboardSection } from "@/lib/talispros/mapsite-dashboard-tabs";
+import { canOfferDerivativeUpgrade } from "@/lib/talispros/derivative-upgrade";
+import MapSiteUpgradeToRootPanel from "@/components/talispros/mapsite/MapSiteUpgradeToRootPanel";
 import MapSiteOwnerLogoutButton from "@/components/talispros/mapsite/MapSiteOwnerLogoutButton";
 import { clearFormDraft, formDraftKey } from "@/lib/talispros/form-drafts";
 import { MAPSITE_LINKS_DRAFT_SCOPE } from "@/components/talispros/mapsite/MapSiteListingLinksEditor";
@@ -1113,6 +1115,8 @@ function MapSiteChrome({
 
   // Every paid (non-demo) Mapsite owner — or a Mapsite admin — gets the menu.
   const dashboardManageable = dashboardUnlocked && canManageDashboard;
+  // Derivative Account holders also get "Upgrade to Root" (Ralf, Dec 8).
+  const canUpgradeToRoot = canOfferDerivativeUpgrade(rootContext);
 
   // The PIN card opens only when a PIN is clicked — never from the Dashboard.
   const syncDashboardQuery = useCallback((section: MapSiteDashboardSectionId | null) => {
@@ -1127,7 +1131,9 @@ function MapSiteChrome({
     (requested: MapSiteDashboardSectionId, options?: { replace?: boolean }) => {
       if (!dashboardManageable) return;
       // Hidden tools (until the first 20 subscribers) fall back to the PIN Dashboard.
-      const section = resolveMapSiteDashboardSection(requested);
+      const section = resolveMapSiteDashboardSection(requested, undefined, {
+        allowUpgrade: canUpgradeToRoot,
+      });
       setSelectedPinId(null);
       setDashboardPanel((current) => {
         if (!options?.replace && current && current !== section) {
@@ -1137,7 +1143,7 @@ function MapSiteChrome({
       });
       syncDashboardQuery(section);
     },
-    [dashboardManageable, setSelectedPinId, syncDashboardQuery],
+    [dashboardManageable, canUpgradeToRoot, setSelectedPinId, syncDashboardQuery],
   );
 
   const openOwnerDashboard = useCallback(() => {
@@ -1206,8 +1212,10 @@ function MapSiteChrome({
     const requested = new URLSearchParams(window.location.search).get("dashboard");
     if (!requested) return;
     // Resume the section this tab was on; hidden or unknown sections open the PIN Dashboard.
-    setDashboardPanel(resolveMapSiteDashboardSection(requested));
-  }, [dashboardManageable]);
+    setDashboardPanel(
+      resolveMapSiteDashboardSection(requested, undefined, { allowUpgrade: canUpgradeToRoot }),
+    );
+  }, [dashboardManageable, canUpgradeToRoot]);
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("pin");
@@ -1544,7 +1552,11 @@ function MapSiteChrome({
             onClose={closeDashboardPanel}
             onRestore={restoreDashboard}
             showMap={dashboardPanel === "pins"}
+            showUpgradeTab={canUpgradeToRoot}
           >
+            {dashboardPanel === "upgrade" ? (
+              <MapSiteUpgradeToRootPanel fastCode={mapsite.fast_code || ""} />
+            ) : null}
             {dashboardPanel === "pins" ? (
               <MapSitePinDashboard
                 key={`pins-${dashboardRestoreKey}`}

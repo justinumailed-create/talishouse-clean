@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
+import { derivativeUpgradeCopy } from "@/lib/talispros/derivative-upgrade";
 import {
   MAPSITE_DASHBOARD_MENU_ITEMS,
   type MapSiteDashboardPanelId,
@@ -9,6 +10,7 @@ import {
 import {
   isMapSiteDashboardSectionVisible,
   MAPSITE_DASHBOARD_TAB_ACCENTS,
+  MAPSITE_UPGRADE_DASHBOARD_SECTION,
   type MapSiteDashboardSectionId,
 } from "@/lib/talispros/mapsite-dashboard-tabs";
 import { MapSiteDashboardChrome } from "./MapSiteDashboardChrome";
@@ -58,6 +60,8 @@ type MapSiteOwnerDashboardProps = {
   onRestore: () => void;
   /** Pins section keeps the map visible on the right for place/fix. */
   showMap?: boolean;
+  /** Derivative Account holders get an extra "Upgrade to Root" tab. */
+  showUpgradeTab?: boolean;
   children: ReactNode;
 };
 
@@ -73,9 +77,11 @@ export default function MapSiteOwnerDashboard({
   onClose,
   onRestore,
   showMap = false,
+  showUpgradeTab = false,
   children,
 }: MapSiteOwnerDashboardProps) {
   const t = useT();
+  const upgradeCopy = derivativeUpgradeCopy(useLocale());
   const copy = t.mapsite.dashboardPage;
   const menu = t.mapsite.dashboardMenu;
 
@@ -89,6 +95,7 @@ export default function MapSiteOwnerDashboard({
 
   function sectionLabel(id: MapSiteDashboardSectionId): string {
     if (id === "links") return copy.links;
+    if (id === MAPSITE_UPGRADE_DASHBOARD_SECTION) return upgradeCopy.tabLabel;
     const item = MAPSITE_DASHBOARD_MENU_ITEMS.find((entry) => entry.id === id);
     return (item && menu[item.id]) || item?.label || id;
   }
@@ -158,6 +165,23 @@ export default function MapSiteOwnerDashboard({
                 </button>
               );
             })}
+            {showUpgradeTab ? (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={section === MAPSITE_UPGRADE_DASHBOARD_SECTION}
+                data-testid="mapsite-dashboard-tab-upgrade"
+                onClick={() => onSection(MAPSITE_UPGRADE_DASHBOARD_SECTION)}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition sm:text-[13px] ${
+                  section === MAPSITE_UPGRADE_DASHBOARD_SECTION
+                    ? `${MAPSITE_DASHBOARD_TAB_ACCENTS.upgrade} shadow-sm`
+                    : "bg-teal-50 text-teal-900 ring-1 ring-teal-200 hover:bg-teal-100"
+                }`}
+              >
+                <span aria-hidden>↑</span>
+                {upgradeCopy.tabLabel}
+              </button>
+            ) : null}
           </div>
         </div>
 

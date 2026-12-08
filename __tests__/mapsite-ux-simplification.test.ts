@@ -81,7 +81,7 @@ describe("Mapsite Dashboard tabs (Ralf, Nov 26)", () => {
     for (const tool of ["MapSiteEbookEditorPanel", "MapSiteBookshelfEditor", "MapSiteCategoryEditor", "MapSitePartnerPanel"]) {
       expect(app).toContain(tool);
     }
-    expect(app).toContain("resolveMapSiteDashboardSection(requested)");
+    expect(app).toContain("resolveMapSiteDashboardSection(requested, undefined, {");
     const links = read("components/talispros/mapsite/MapSiteListingLinksEditor.tsx");
     expect(links).toContain('isMapSiteDashboardSectionVisible("ebooks")');
     expect(links).toContain('isMapSiteDashboardSectionVisible("bookshelf")');

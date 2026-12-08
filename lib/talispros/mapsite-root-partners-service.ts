@@ -230,6 +230,14 @@ export async function loadEffectiveCustomPinCategories(input: {
   };
 }
 
+/** The Root FAST Code this Mapsite belongs to as a Derivative, if any (read only). */
+export async function loadRootOfDerivative(fastCode: string): Promise<string | null> {
+  const code = norm(fastCode);
+  if (!code || !isSupabaseAdminConfigured()) return null;
+  const links = await listLinksFor([code]).catch(() => []);
+  return rootOfDerivative(links, code);
+}
+
 export type MapSiteRootContext = {
   role: MapSitePlanRole;
   mainPinCategory: string | null;
