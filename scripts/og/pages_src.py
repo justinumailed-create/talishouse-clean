@@ -105,13 +105,6 @@ add("/vision", "talisu-discuss", "public", WEBSTER,
     ("TalisU-Startseite | Tsplits™",
      "Sagen Sie uns, wo Ihr Projekt liegt und was Sie sich vorstellen. Ein Berater von Tsplits™ meldet sich bei Ihnen.",
      "TSPLITS™  ·  TALISU", ["TalisU", "Startseite"], ["Vision teilen", "Ein Berater ruft an", "Mit Webster sprechen"]))
-add("/webster/vision", "webster-vision", "utility", WEBSTER_ADVISOR,
-    ("Share a Project Vision with Webster | Tsplits™",
-     "Tell us where your project is and what you imagine. Webster and the advisors at Tsplits™ will contact you.",
-     "TSPLITS™  ·  PROJECT VISION", ["Share a", "Project Vision", "with Webster"], ["Your vision", "An advisor calls", "Four structures"]),
-    ("Projektvision mit Webster teilen | Tsplits™",
-     "Sagen Sie uns, wo Ihr Projekt liegt und was Sie sich vorstellen. Webster und die Berater von Tsplits™ melden sich bei Ihnen.",
-     "TSPLITS™  ·  PROJEKTVISION", ["Projektvision", "mit Webster", "teilen"], ["Ihre Vision", "Ein Berater ruft an", "Vier Strukturen"]))
 add("/talisu/discuss", "talisu-discuss", "public", WEBSTER,
     ("Share a Project Vision | Tsplits™",
      "Explore Conventional, Lease-to-Own, Fractionalization and Tokenization structures and share your project vision with an advisor. No registration needed.",

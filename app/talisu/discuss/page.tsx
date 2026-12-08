@@ -15,12 +15,10 @@ export async function generateMetadata() {
 export default async function TalisUDiscussPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ topic?: string | string[]; code?: string | string[] }>;
+  searchParams?: Promise<{ topic?: string | string[] }>;
 }) {
   const query = (await searchParams) ?? {};
   const raw = query.topic;
-  const rawCode = query.code;
   const topic = ownershipTopicFromId(Array.isArray(raw) ? raw[0] : raw);
-  const code = (Array.isArray(rawCode) ? rawCode[0] : rawCode)?.trim() || null;
-  return <DiscussProjectClient topic={topic} code={code} />;
+  return <DiscussProjectClient topic={topic} />;
 }

@@ -42,8 +42,9 @@ describe("Webster TWO", () => {
     expect(en.home.conversation.describeProject).not.toMatch(/—|–/);
     expect(de.home.conversation.describeProject).not.toMatch(/—|–/);
     const discuss = read("components/talisu/DiscussProjectClient.tsx");
-    // Until further notice the Project Vision buttons open /webster/vision, never the calling bot.
-    expect(discuss).toContain("/webster/vision");
+    // Ralf (Dec 8): the Transaction Structures page has no "Talk to Webster" button and no link to a Webster page.
+    expect(discuss).not.toContain('data-testid="discuss-webster"');
+    expect(discuss).not.toContain("/webster/vision");
     expect(discuss).not.toContain("/webster?call=1");
     expect(discuss).not.toContain(WEBSTER_PROJECT_PATH);
     expect(indexablePageRoutes()).not.toContain(WEBSTER_PROJECT_PATH);

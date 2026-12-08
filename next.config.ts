@@ -149,6 +149,19 @@ const nextConfig: NextConfig = {
         destination: "/catalogue",
         permanent: true,
       },
+      // Ralf (Dec 8): the duplicate "Webster" Project Vision page is retired.
+      // Old links, with or without ?topic / ?code, go to the Transaction
+      // Structures page. Next.js keeps the query string on the redirect.
+      {
+        source: "/webster/vision",
+        destination: "/talisu/discuss",
+        statusCode: 301,
+      },
+      {
+        source: "/webster/vision/",
+        destination: "/talisu/discuss",
+        statusCode: 301,
+      },
       {
         source: "/talispros/webster",
         destination: "/webster",

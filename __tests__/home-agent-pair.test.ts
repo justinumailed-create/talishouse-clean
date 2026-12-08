@@ -14,7 +14,7 @@ describe("homepage Aisha and Webster", () => {
     expect(de.home.assistants.aisha.homeBubble).toBe(
       "Hallo. Ich bin Aisha. Ich kann helfen, Ihre Werbung umsatzbringend zu machen. Wählen Sie, um zu erfahren, wie.",
     );
-    // Ralf (Dec 8): shorter homepage bubbles, three lines. Webster's /webster/vision write-up (projectIntro) is unchanged.
+    // Ralf (Dec 8): shorter homepage bubbles, three lines.
     expect(en.home.assistants.webster.homeBubble).toBe(
       "Hi. I'm Webster, your Fulfilment Advisor. Considering a project? Select to request a free consultation.",
     );
@@ -24,11 +24,19 @@ describe("homepage Aisha and Webster", () => {
     const pair = read("components/talispros/HomeAgentPair.tsx");
     expect(pair).toContain('href="/aisha"');
     expect(pair).not.toContain('href="/webster/project"');
-    expect(pair).toContain('channel="webster-callback"');
-    expect(pair).toContain("webster.requestCallback");
-    expect(pair).toContain("TALISU_DISCUSS_PATH");
-    expect(pair).toContain("${testId}-learn-more");
-    expect(pair).toContain("t.home.learnMore");
+    // Ralf (Dec 8): no call-back pop-over on the homepage. Webster's photo, bubble and button go to /talisu/discuss.
+    expect(pair).not.toContain('channel="webster-callback"');
+    expect(pair).not.toContain("webster-callback-dialog");
+    expect(pair).not.toContain("RequestContactForm");
+    expect(pair).not.toContain("useState");
+    expect(pair).not.toContain("webster.requestCallback");
+    expect(pair).toContain("callHref={TALISU_DISCUSS_PATH}");
+    // One clear button labelled Learn More; the small duplicate Learn more link is gone.
+    expect(pair).toContain("call={t.home.learnMore}");
+    expect(pair).not.toContain("${testId}-learn-more");
+    expect(pair.match(/<Tap\n/g)).toHaveLength(3);
+    expect(en.home.learnMore).toBe("Learn More");
+    expect(de.home.learnMore).toBe("Mehr erfahren");
     expect(pair).toContain('callHref="/aisha?call=1"');
     expect(pair).not.toContain("/webster/project?call=1");
     expect(pair).toContain("aisha.homeBubble");
@@ -56,7 +64,8 @@ describe("homepage Aisha and Webster", () => {
 });
 
 describe("Webster call back and Home Market Contact Us (Ralf, launch checklist)", () => {
-  it("shows a request-a-call-back button for Webster and the Contact Us form on Home Market", () => {
+  it("keeps the Webster call-back form available elsewhere and the Contact Us form on Home Market", () => {
+    // The homepage card no longer opens it (Ralf, Dec 8); RequestContactForm and the webster-callback channel stay in the code.
     expect(en.home.assistants.webster.requestCallback).toBe("Request a call back");
     expect(de.home.assistants.webster.requestCallback).toBeTruthy();
     expect(en.homeMarket.contactUs).toBe("Contact Us");

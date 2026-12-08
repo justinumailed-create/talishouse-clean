@@ -33,20 +33,8 @@ const LABEL = "block text-[13px] font-medium text-[#1d1d1f]";
 /** Muted 2×2 of the four transaction structures. Background for the left column. */
 export const DISCUSS_VISION_IMAGE = "/talisu/discuss-project-vision.webp";
 
-/** Webster's portrait, the left image on /webster/vision. */
-export const DISCUSS_WEBSTER_IMAGE = "/talisu/webster-banker-v3.jpg";
-
-/** Page the "Talk to Webster" button on the Project Vision pages opens. */
-export const WEBSTER_VISION_PATH = "/webster/vision";
-
-/** Anchor of the form, used by the button on the Webster page itself. */
+/** Anchor of the form on the page. */
 export const DISCUSS_FORM_ID = "project-vision-form";
-
-/** Button target on the Project Vision pages. A FAST Code stays on the address. */
-export function websterVisionHref(code?: string | null): string {
-  const fast = code?.trim();
-  return fast ? `${WEBSTER_VISION_PATH}?code=${encodeURIComponent(fast)}` : WEBSTER_VISION_PATH;
-}
 
 /**
  * /talisu/discuss — "Share a Project Vision". Split layout like Aisha's
@@ -58,18 +46,8 @@ export function websterVisionHref(code?: string | null): string {
  */
 export default function DiscussProjectClient({
   topic: initialTopic,
-  code,
-  variant = "vision",
 }: {
   topic: OwnershipContactTopic;
-  /** FAST Code already on the address, forwarded to the Webster page. */
-  code?: string | null;
-  /**
-   * "vision" (default) shows the structures collage on the left. "webster" is
-   * the same page with Webster's portrait on the left; its button scrolls to
-   * the form instead of leaving the page.
-   */
-  variant?: "vision" | "webster";
 }) {
   const t = useT();
   const c = t.contactForm;
@@ -87,9 +65,6 @@ export default function DiscussProjectClient({
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [structuresOpen, setStructuresOpen] = useState(false);
-  const websterCode = code?.trim();
-  const isWebster = variant === "webster";
-  const websterHref = websterVisionHref(websterCode);
 
   const phoneInvalid = phoneTouched && !isValidNanpPhone(phone);
   const topicLabel = (c.topics as Record<string, string>)[topic] ?? topic;
@@ -154,30 +129,15 @@ export default function DiscussProjectClient({
           className="relative aspect-[2/3] max-h-[72vh] overflow-hidden bg-[#e8e4dc] sm:max-h-[78vh] lg:sticky lg:top-[68px] lg:aspect-auto lg:h-[calc(100dvh-68px)] lg:max-h-none"
           data-testid="talisu-discuss-photo"
         >
-          {isWebster ? (
-            <Image
-              src={DISCUSS_WEBSTER_IMAGE}
-              alt={c.websterImageAlt}
-              fill
-              priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-              style={{ objectPosition: "center 12%" }}
-              data-testid="talisu-discuss-webster-image"
-            />
-          ) : (
-            <>
-              <Image
-                src={DISCUSS_VISION_IMAGE}
-                alt={c.pageImageAlt}
-                fill
-                priority
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-contain object-center"
-              />
-              <div aria-hidden className="pointer-events-none absolute inset-0 bg-[#f6f3ee]/28" />
-            </>
-          )}
+          <Image
+            src={DISCUSS_VISION_IMAGE}
+            alt={c.pageImageAlt}
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-contain object-center"
+          />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[#f6f3ee]/28" />
         </div>
         <div className="min-w-0 px-6 pb-24 pt-12 sm:px-10 sm:pt-16 lg:px-14 lg:pb-28 lg:pt-20">
           <div className="mx-auto w-full max-w-[560px]" style={{ maxWidth: 560 }} data-testid="talisu-discuss-content">
@@ -200,25 +160,6 @@ export default function DiscussProjectClient({
                   {c.pageTitle}.
                 </h1>
                 <p className="mt-5 text-[19px] leading-relaxed text-neutral-600">{c.pageLead}</p>
-                {isWebster ? (
-                  <div className="mt-8 border-l-2 border-[#046BD9] pl-5" data-testid="webster-vision-writeup">
-                    <p className="text-[15px] font-semibold tracking-[-0.005em] text-[#1d1d1f]">
-                      {t.home.assistants.webster.projectTitle}
-                    </p>
-                    <p className="mt-2 whitespace-pre-line text-[19px] leading-relaxed text-[#1d1d1f]">
-                      {t.home.assistants.webster.projectIntro}
-                    </p>
-                  </div>
-                ) : (
-                  <Link
-                    href={websterHref}
-                    data-testid="discuss-webster"
-                    className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#046BD9] px-5 text-[15px] font-semibold text-white hover:bg-[#0358b3]"
-                  >
-                    {c.talkWebster}
-                    <span className="ml-2 font-medium text-white/85">{c.websterRole}</span>
-                  </Link>
-                )}
 
                 <form id={DISCUSS_FORM_ID} onSubmit={submit} noValidate={false} className="mt-14 scroll-mt-24 space-y-7">
                   <fieldset data-testid="discuss-topic" data-topic={topic}>

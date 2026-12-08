@@ -25,9 +25,10 @@ describe("first-time pitch and public agent codes", () => {
     expect(page).not.toContain("AishaConvaiWidget");
     expect(page).not.toContain("registrarPointer");
     expect(read("components/talispros/HomeAgentPair.tsx")).toContain('href="/aisha"');
-    // Webster is request-a-call-back only on the homepage (Ralf, launch checklist).
+    // Webster on the homepage (Ralf, Dec 8): no call-back pop-over; photo, bubble and Learn More open /talisu/discuss.
     expect(read("components/talispros/HomeAgentPair.tsx")).not.toContain('href="/webster/project"');
-    expect(read("components/talispros/HomeAgentPair.tsx")).toContain('channel="webster-callback"');
+    expect(read("components/talispros/HomeAgentPair.tsx")).not.toContain('channel="webster-callback"');
+    expect(read("components/talispros/HomeAgentPair.tsx")).toContain("callHref={TALISU_DISCUSS_PATH}");
     expect(read("components/talispros/TalisprosHomeGate.tsx")).not.toContain('data-testid="home-pitch-start"');
     expect(read("components/talispros/TalisprosHomeGate.tsx")).not.toContain('data-testid="home-describe-project"');
     expect(read("components/talispros/TalisprosHomeGate.tsx")).not.toContain('data-testid="home-talk-aisha"');
