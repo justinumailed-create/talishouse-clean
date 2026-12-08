@@ -255,7 +255,7 @@ export const TALISU_REGISTER = {
   /** Adviser landing (Oct 26): Aisha's photo + four structure tabs. */
   adviserKicker: "Registration options",
   adviserTitle:
-    "Register your Mapsite with Tsplits™. Aisha and her team will promote it globally and enable you to save or make money on your advertising.",
+    "Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.",
   leaderLine: "Team Leader: Aisha C., AMBA",
   structuresLabel: "Choose your structure",
   structures: [
@@ -293,7 +293,7 @@ export const TALISU_REGISTER = {
   /** Account checkouts on /register. Buttons go to first-party pages; SamCart URLs stay server-side.
    * Visible names are Root and Derivative (Ralf, Dec 3); routes stay /register/broker and /register/agent. */
   actions: {
-    label: "Choose an account or place a PIN:",
+    label: "Register the account, then your PIN:",
     propose: "Propose Project",
     claim: "Build Mapsite",
     terms: "Terms of Service",
@@ -428,6 +428,121 @@ export const TALISU_REGISTER = {
     entryNotReady: "Checkout is not available right now. Please try again shortly.",
     entryNeeded: "Checkout needs a registration code. Enter it to continue.",
     close: "Close",
+  },
+  /** FAST Code entry at the bottom of /register and its flow (Dec 7). */
+  /** Register PIN form (Ralf, Dec 8, approved 6:01 PM). */
+  pinForm: {
+    rootLabel: "Assign to which Root Account",
+    rootBlankHint: "Leave blank to register your own Root, FSBO or Adpro account with one PIN.",
+    rootDerivativeHint: "You register as a Derivative under this Root Account. Your PINs appear on its Mapsite.",
+    levelLabel: "Account level",
+    levelsAbout: "About these account levels",
+    levelHint: "Choose Root, FSBO or Adpro.",
+    onePinNote: "This registration covers one PIN.",
+    derivativeNote: "Derivative under Root Account {code}. Your PINs appear on that Mapsite.",
+    firstName: "First name",
+    middleName: "Middle name (optional)",
+    lastName: "Last name",
+    check: "Check FAST Code",
+    checking: "Checking\u2026",
+    assigned: "Your FAST Code: {code}",
+    takenAssigned: "{requested} is taken. Your FAST Code: {code}",
+    submit: "Register the Account",
+    submitNote: "Next, you register your PIN.",
+    needLevel: "Choose an account level.",
+    needCheck: "Check your FAST Code first.",
+    errors: {
+      name: "Enter your first and last name using letters only.",
+      rootAccount: "Enter the Root Account FAST Code using letters and digits only.",
+      rootNotFound: "We could not find that Root Account. Check the FAST Code or leave it blank.",
+      noneLeft: "No free FAST Code is left for these initials. Please contact us.",
+      unavailable: "Registration is not available right now. Please try again shortly.",
+      failed: "Something went wrong. Please try again.",
+    },
+    plan: {
+      accountStep: "Step 1 of 2: Register the Account",
+      pinStep: "Step 2 of 2: Register your PIN",
+      fastCode: "FAST Code: {code}",
+      level: "Account level: {level}",
+      rootAccount: "Root Account: {code}",
+      onePin: "This registration covers one PIN.",
+      derivativePins: "Your PINs appear on the Root Account Mapsite.",
+      next: "After the account checkout, register your PIN.",
+      continuePin: "Continue to PIN registration",
+    },
+    /** Side panel: explains the levels only, from the Terms of Service. */
+    levelsPanel: {
+      title: "Account levels",
+      intro: "Summaries from the Terms of Service.",
+      close: "Close",
+      terms: "Read the Terms of Service",
+      note: "No long term commitment required. Just stop paying annual, monthly or weekly instalments and all obligation stops.",
+      levels: [
+        {
+          id: "broker",
+          title: "Root Account",
+          items: [
+            "Fees: CAD 1,000 annually; CAD 100 monthly.",
+            "Reward: 70% of monthly account and PIN revenue derived from Derivative Account Holders.",
+          ],
+        },
+        {
+          id: "agent",
+          title: "Derivative Account",
+          items: [
+            "Subordinate agent listings under a Root Account.",
+            "Fees: CAD 200 annually; CAD 100 monthly; PIN: CAD 7 weekly.",
+            "Reward: none; benefit derives from exposure and relationship marketing advantages.",
+          ],
+        },
+        {
+          id: "fsbo",
+          title: "FSBO Account",
+          items: [
+            "Fees: CAD 1,000 annually; CAD 100 monthly.",
+            "Reward: none; benefit derives from savings in brokerage fees.",
+          ],
+        },
+        {
+          id: "adpro",
+          title: "Adpro Account",
+          items: [
+            "Fees: CAD 1,000 annually; CAD 100 monthly.",
+            "Reward: none; benefit derives from increased levels of exposure to highly targeted and differentiated user groups.",
+          ],
+        },
+      ],
+    },
+  },
+  fastCode: {
+    entryLabel: "FAST Code",
+    entryHint: "Register with your own FAST Code",
+    kicker: "FAST Code registration",
+    title: "Choose your FAST Code. Your Mapsite is created right away.",
+    intro: "Enter your name. We check whether your FAST Code is free and suggest the next free one if it is taken.",
+    firstName: "First name",
+    middleName: "Middle name (optional)",
+    lastName: "Last name",
+    email: "Email",
+    check: "Check FAST Code",
+    checking: "Checking…",
+    free: "{code} is free.",
+    taken: "{code} is not available. These FAST Codes are free:",
+    choose: "Your FAST Code",
+    ebookNote: "No e-book is needed to start. You can attach one later in your Tsplits™ account.",
+    submit: "Continue and create my Mapsite",
+    creating: "Creating your Mapsite…",
+    success: "Your FAST Code {code} is ready. Opening your Mapsite…",
+    back: "Back to Register",
+    errors: {
+      locked: "Registration needs a registration code. Enter it on the Register page.",
+      name: "Enter your first and last name using letters only.",
+      email: "Enter a valid email address.",
+      taken: "That FAST Code was just taken. Please choose one of the free FAST Codes.",
+      noneLeft: "No free FAST Code is left for these initials. Please contact us.",
+      unavailable: "Registration is not available right now. Please try again shortly.",
+      failed: "Something went wrong. Please try again.",
+    },
   },
 } as const;
 

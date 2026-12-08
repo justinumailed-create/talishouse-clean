@@ -91,8 +91,11 @@ export default async function TalisURegisterPage({
   const prefillCode = (firstParam(params.code)?.trim() ?? "").match(/^[A-Za-z0-9]{1,24}$/)?.[0] ?? "";
 
   if (!isTalisURegisterCheckoutStep(params.step)) {
-    // Landing: Aisha's portrait + account checkouts, then a PIN and Upgrades row.
-    // Root · Derivative · FSBO · Adpro (routes: broker, agent, fsbo, adpro).
+    // Landing (Ralf, Dec 8): "Place a PIN…", then one PIN form: "Assign to
+    // which Root Account", the account level (Root, Derivative, FSBO, Adpro;
+    // routes broker, agent, fsbo, adpro), the initials check for the next free
+    // FAST Code and "Register the Account", then the PIN registration.
+    // The Dec 7 FAST Code entry is no longer linked (/register/fast-code stays).
     // PIN and Upgrades: PIN, TEB, TVA, TTV (each has its own /register page).
     const wantsStructures =
       step === REGISTER_CHOOSE_STEP ||
@@ -110,7 +113,11 @@ export default async function TalisURegisterPage({
           title={TALISU_REGISTER.adviserTitle}
         >
           <RegisterActions
+            // Remount on ?locked=code / ?product=, so the agent-code panel
+            // opens on a client-side navigation too.
+            key={`${lockedParam}:${nextProduct ?? ""}`}
             labels={TALISU_REGISTER.actions}
+            form={TALISU_REGISTER.pinForm}
             entryGranted={checkoutGranted}
             nextProduct={nextProduct}
             initialCode={prefillCode}

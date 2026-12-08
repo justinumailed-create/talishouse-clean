@@ -16,6 +16,7 @@ vi.mock("@/lib/talisu/register-entry", () => ({
   hasCheckoutAccess: async () => env.entry,
 }));
 vi.mock("@/app/talisu/reg/actions", () => ({ redeemRegisterEntryAction: vi.fn() }));
+vi.mock("@/app/register/pin-form-actions", () => ({ checkRegisterPinAction: vi.fn() }));
 
 vi.mock("@/lib/talisu/pmc-gate", () => ({
   enforcePmcRegistrationGate: env.enforce,
@@ -390,7 +391,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     env.entry = false;
   });
 
-  it("bare landing: Root, Derivative, FSBO, Adpro, then a PIN and Upgrades row", async () => {
+  it("bare landing (Ralf, Dec 8): the PIN form with Root, Derivative, FSBO, Adpro levels, then a PIN and Upgrades row", async () => {
     for (const entry of [false, true]) {
       env.entry = entry;
       const tree = await renderReg({});
@@ -399,7 +400,10 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       expect(actions.props.entryGranted).toBe(entry);
       const html = renderToStaticMarkup(tree as ReactElement);
       const order = [...html.matchAll(/data-testid="register-action-(\w+)"/g)].map((m) => m[1]);
-      expect(order).toEqual(["broker", "agent", "fsbo", "adpro", "pin", "teb", "tva", "ttv"]);
+      expect(order).toEqual(["pin", "teb", "tva", "ttv"]);
+      const levels = [...html.matchAll(/data-testid="register-level-(\w+)"/g)].map((m) => m[1]);
+      expect(levels).toEqual(["broker", "agent", "fsbo", "adpro"]);
+      expect(html).toContain('data-testid="register-pin-form"');
       expect(html).toContain("PIN and Upgrades");
       // The upgrade buttons carry no prices; the checkout pages show them.
       expect(html).toContain(">TEB<");
@@ -411,10 +415,10 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       expect(html).not.toContain("first 20");
       expect(html).not.toContain("mysamcart");
       if (entry) {
-        expect(html).toContain('href="/register/broker"');
-        expect(html).toContain('href="/register/agent"');
-        expect(html).toContain('href="/register/fsbo"');
-        expect(html).toContain('href="/register/adpro"');
+        // The level is chosen in the form; no direct account checkout links.
+        for (const id of ["broker", "agent", "fsbo", "adpro"]) {
+          expect(html).not.toContain(`href="/register/${id}"`);
+        }
         expect(html).toContain('href="/register/pin"');
         expect(html).toContain('data-testid="register-action-teb"');
         // TEB / TVA / TTV each have their own checkout page.
@@ -450,7 +454,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(html).toContain(">TVA<");
     expect(html).toContain(">TTV<");
     expect(html).not.toContain("$7/Woche");
-    expect(html).toContain("Wählen Sie ein Konto oder setzen Sie einen PIN:");
+    expect(html).toContain("Registrieren Sie das Konto, dann Ihren PIN:");
     expect(html).toContain("Teamleiterin: Aisha C., AMBA");
     expect(html).not.toContain("Makler oder Teamleiter");
     expect(html).toContain("Nutzungsbedingungen");
@@ -561,13 +565,13 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     }
     expect(deCopy.find((item) => item.id === "pin")?.directoryLabel).toBe("Syndizierungsverzeichnis");
     expect(en.talisu.register.adviserTitle).toBe(
-      "Register your Mapsite with Tsplits™. Aisha and her team will promote it globally and enable you to save or make money on your advertising.",
+      "Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.",
     );
     expect(en.talisu.register.adviserKicker).toBe("Registration options");
-    expect(en.talisu.register.actions.label).toBe("Choose an account or place a PIN:");
+    expect(en.talisu.register.actions.label).toBe("Register the account, then your PIN:");
     expect(en.talisu.register.leaderLine).toBe("Team Leader: Aisha C., AMBA");
     expect(en.talisu.register.actions.consentBefore).toBe("Registration means you agree to the");
-    expect(de.talisu.register.adviserTitle).toContain("Tsplits™");
+    expect(de.talisu.register.adviserTitle).toMatch(/^Setzen Sie einen PIN\./);
     expect(de.talisu.register.adviserTitle).not.toBe(en.talisu.register.adviserTitle);
     expect(de.talisu.register.leaderLine).toBe("Teamleiterin: Aisha C., AMBA");
     expect(de.talisu.register.actions.checkouts.find((item) => item.id === "broker")?.listLabel).toBe("Root");
