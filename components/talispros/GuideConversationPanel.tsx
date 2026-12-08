@@ -52,6 +52,8 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
   const transcriptRef = useRef<HTMLDivElement>(null);
   const boot = useRef(false);
   const connectedOnce = useRef(false);
+  /** False once this page is gone. A call must never start or keep running after that. */
+  const alive = useRef(true);
 
   const clearTimers = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
@@ -148,14 +150,34 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
     },
   });
 
-  useEffect(
-    () => () => {
-      clearTimers();
-      releaseWarmMic();
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  /**
+   * Leaving the page ends the call at once (Ralf, Dec 8: Aisha kept talking in
+   * the background). Three ways out are covered: the component unmounting on a
+   * client-side navigation or Back, the browser page being hidden or closed
+   * (pagehide), and a call that was still waiting for the microphone when the
+   * visitor left (see begin).
+   */
+  const endCallNow = useRef<() => void>(() => {});
+  endCallNow.current = () => {
+    clearTimers();
+    releaseWarmMic();
+    try {
+      conversation.endSession();
+    } catch {
+      /* already closed */
+    }
+  };
+
+  useEffect(() => {
+    alive.current = true;
+    const leave = () => endCallNow.current();
+    window.addEventListener("pagehide", leave);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      alive.current = false;
+      endCallNow.current();
+    };
+  }, []);
 
   useEffect(() => {
     const node = transcriptRef.current;
@@ -193,6 +215,11 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
     setEnded(false);
     setRating(null);
     const deviceId = await openMicrophone();
+    if (!alive.current) {
+      // The visitor left while the browser was asking for the microphone.
+      releaseWarmMic();
+      return;
+    }
     if (deviceId === false) {
       setMicBlocked(true);
       return;
