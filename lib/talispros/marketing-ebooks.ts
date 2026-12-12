@@ -1,33 +1,26 @@
 /**
- * Marketing page (/mapsites): two sample eBooks side by side.
+ * Marketing page (/mapsites): two sample eBooks side by side, shown as covers.
  * Left: the North Shore Nature Centre TEB™ (Bay St. Lawrence, Nova Scotia).
- * Right: a scraped listings eBook, built by the system from a brokerage's own
+ * Right: a listings eBook, built by the system from a brokerage's own
  * public website in a market Tsplits™ is not in (Fredericton, New Brunswick).
- * Both open in the existing Talisbooks™ viewer.
+ * Each cover opens its eBook in the existing Talisbooks™ viewer.
+ * The cover images are captures of each book's front cover as the viewer shows it.
  */
-import { NSNC_BOOK_HREF, NSNC_PIN_IMAGE, NSNC_TITLE } from "@/lib/talispros/nsnc-book";
-import { DEMO_DISPLAY_PIN } from "@/lib/talispros/demo-builder";
+import { NSNC_BOOK_HREF, NSNC_TITLE } from "@/lib/talispros/nsnc-book";
 
-/** The system eBook preview slug for the scraped Fredericton brokerage (see system-ebook-previews). */
-export const SCRAPED_EBOOK_SLUG = "preview-dw01-system-ebook";
-export const SCRAPED_EBOOK_HREF = `/talisbooks/viewer/${SCRAPED_EBOOK_SLUG}`;
-/** Photo of the scraped book's cover town (the book's own cover image). */
-export const SCRAPED_EBOOK_PIN_IMAGE = "/system-ebook-preview/dw01/fredericton.jpg";
+export const MARKETING_COVER_ROOT = "/talisbooks/marketing";
+
+/** The system eBook preview slug for the Fredericton listings book (see system-ebook-previews). */
+export const LISTINGS_EBOOK_SLUG = "preview-dw01-system-ebook";
+export const LISTINGS_EBOOK_HREF = `/talisbooks/viewer/${LISTINGS_EBOOK_SLUG}`;
 
 export const MARKETING_NORTH_SHORE = {
-  pin: { ...DEMO_DISPLAY_PIN, id: "marketing-north-shore-pin" },
   href: NSNC_BOOK_HREF,
-  image: NSNC_PIN_IMAGE,
+  cover: `${MARKETING_COVER_ROOT}/north-shore-cover.webp`,
   title: NSNC_TITLE,
 } as const;
 
-export const MARKETING_SCRAPED = {
-  pin: {
-    id: "marketing-scraped-pin",
-    latitude: 45.974092,
-    longitude: -66.642588,
-    zoom: 12,
-  },
-  href: SCRAPED_EBOOK_HREF,
-  image: SCRAPED_EBOOK_PIN_IMAGE,
+export const MARKETING_LISTINGS = {
+  href: LISTINGS_EBOOK_HREF,
+  cover: `${MARKETING_COVER_ROOT}/listings-cover.webp`,
 } as const;

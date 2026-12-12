@@ -1146,10 +1146,10 @@ export const en = {
     marketing: {
       northShoreBody: "Bay St. Lawrence, Nova Scotia",
       northShoreOpen: "Open the North Shore Nature Centre TEB™",
-      scrapedTitle: "Scraped Listings eBook",
-      scrapedBody: "Fredericton, New Brunswick",
-      scrapedOpen: "Open the scraped listings TEB™",
-      weeklyNote: "These eBooks can be sent out automatically every week. Just ask us.",
+      listingsTitle: "Listings eBook",
+      listingsBody: "Fredericton, New Brunswick",
+      listingsOpen: "Open the listings TEB™",
+      weeklyNote: "This eBook can be sent out automatically every week. Just ask us.",
     },
     pdfEntry: {
       title: "Upload your PDF to build your Mapsite",

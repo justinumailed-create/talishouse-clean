@@ -63,10 +63,6 @@ export default function DemoHeroMap({
   accountLabel,
   testId = "demo-hero",
   cardOffsetClass = "top-4 lg:top-48",
-  bookHref = CENTREFOLD_BOOK_HREF,
-  pinImage = CENTREFOLD_PIN_IMAGE,
-  pinImageAlt = CENTREFOLD_TITLE,
-  openLabel,
 }: {
   pin?: DemoHeroMapPin;
   title?: string;
@@ -75,13 +71,6 @@ export default function DemoHeroMap({
   testId?: string;
   /** Placement of the open PIN card over the map. */
   cardOffsetClass?: string;
-  /** The eBook the PIN and its TEB™ button open (defaults to the Centrefolds TEB™). */
-  bookHref?: string;
-  /** Photo on top of the PIN card (defaults to the Centrefolds PIN photo). */
-  pinImage?: string;
-  pinImageAlt?: string;
-  /** Accessible label of the PIN and TEB™ links. */
-  openLabel?: string;
 } = {}) {
   const card = useT().demo.hero.pinCard;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -156,7 +145,6 @@ export default function DemoHeroMap({
   }, [title, body, accountLabel]);
 
   const cardTitle = title ?? CENTREFOLD_TITLE;
-  const openEbookLabel = openLabel ?? card.openEbook;
   const cardBody = body ?? card.body;
 
   return (
@@ -194,8 +182,8 @@ export default function DemoHeroMap({
 
       {/* The PIN itself opens its TEB™ (the map stays display only). */}
       <Link
-        href={bookHref}
-        aria-label={openEbookLabel}
+        href={CENTREFOLD_BOOK_HREF}
+        aria-label={card.openEbook}
         data-testid={`${testId}-pin-link`}
         className="absolute left-1/2 z-[5] block h-[78px] w-[78px] -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
         style={{ top: `calc(50% + ${pinOffsetY}px)` }}
@@ -211,14 +199,14 @@ export default function DemoHeroMap({
         >
           <div className="overflow-hidden rounded-2xl bg-white/75 shadow-[0_12px_40px_rgba(0,0,0,0.28)] ring-1 ring-black/5 backdrop-blur-sm">
             <Link
-              href={bookHref}
+              href={CENTREFOLD_BOOK_HREF}
               className="relative block h-16 w-full bg-neutral-200/80 sm:h-20 lg:h-28"
-              aria-label={openEbookLabel}
+              aria-label={card.openEbook}
               data-testid={`${testId}-pin-image`}
             >
               <Image
-                src={pinImage}
-                alt={pinImageAlt}
+                src={CENTREFOLD_PIN_IMAGE}
+                alt={CENTREFOLD_TITLE}
                 fill
                 className={MAPSITE_LISTING_IMAGE_CLASS}
                 sizes="280px"
@@ -246,8 +234,8 @@ export default function DemoHeroMap({
                     <PinActionExplainer key={label} action={explainer}>
                       {label === TEB_LABEL ? (
                         <Link
-                          href={bookHref}
-                          aria-label={openEbookLabel}
+                          href={CENTREFOLD_BOOK_HREF}
+                          aria-label={card.openEbook}
                           data-testid={`${testId}-pin-action`}
                           data-action="teb"
                           className={`${PIN_ACTION_CLASS} transition hover:bg-[#0558b3]`}

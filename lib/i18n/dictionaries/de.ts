@@ -1652,10 +1652,10 @@ export const de: Dictionary = {
     marketing: {
       northShoreBody: "Bay St. Lawrence, Neuschottland",
       northShoreOpen: "North Shore Nature Centre TEB™ öffnen",
-      scrapedTitle: "Inserate-eBook",
-      scrapedBody: "Fredericton, New Brunswick",
-      scrapedOpen: "Inserate-TEB™ öffnen",
-      weeklyNote: "Auf Wunsch: Diese eBooks werden jede Woche automatisch versendet. Sprechen Sie uns einfach an.",
+      listingsTitle: "Inserate-eBook",
+      listingsBody: "Fredericton, New Brunswick",
+      listingsOpen: "Inserate-TEB™ öffnen",
+      weeklyNote: "Auf Wunsch: Dieses eBook wird jede Woche automatisch versendet. Sprechen Sie uns einfach an.",
     },
     pdfEntry: {
       title: "Laden Sie Ihr PDF hoch, um Ihre Mapsite zu erstellen",
