@@ -21,7 +21,6 @@ import {
   TALISU_MKTS_PINS,
   localizeTalisUMktsPins,
   TALISU_MKTS_VIEWPORT,
-  talisuMktsMapCoordinates,
   talisuMktsToEnginePins,
   type TalisUMktsPin,
 } from "@/lib/talisu/markets-pins";
@@ -29,7 +28,6 @@ import {
   TALISU_US_MKTS_PINS,
   TALISU_US_MKTS_VIEWPORT,
   localizeTalisUUsMktsPins,
-  talisuUsMktsMapCoordinates,
   talisuUsMktsToEnginePins,
 } from "@/lib/talisu/us-markets-pins";
 import {
@@ -95,11 +93,15 @@ export default function TalisUMarketsMapApp({
   /** Sidebar (or other) focus asked for a camera move; map clicks do not. */
   const recenterOnSelectRef = useRef(false);
   const t = useT();
+  // Do More maps show only the flag market pins. The Talishouse™ Modular
+  // Spaces logo pin is left off both maps, desktop and mobile (Arun, Dec 13).
+  // Its data stays in the pin lists because Home Market reads it from there.
   const pins = useMemo<readonly TalisUMktsPin[]>(
     () =>
-      usa
+      (usa
         ? localizeTalisUUsMktsPins(TALISU_US_MKTS_PINS, t.markets)
-        : localizeTalisUMktsPins(TALISU_MKTS_PINS, t.markets),
+        : localizeTalisUMktsPins(TALISU_MKTS_PINS, t.markets)
+      ).filter((pin) => pin.kind === "market"),
     [t, usa],
   );
   // Engine pins keep the first-render labels (map re-init is avoided on switch).
@@ -108,8 +110,11 @@ export default function TalisUMarketsMapApp({
     [pins, usa],
   );
   const fitCoordinates = useMemo(
-    () => (usa ? talisuUsMktsMapCoordinates() : talisuMktsMapCoordinates()),
-    [usa],
+    () =>
+      pins
+        .filter((pin) => pin.showOnMap)
+        .map((pin) => ({ latitude: pin.latitude, longitude: pin.longitude })),
+    [pins],
   );
   const fitPadding = useMemo(
     () => ({
