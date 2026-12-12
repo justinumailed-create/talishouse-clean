@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  TALISU_MKTS_DEMO_HREF,
+  TALISU_MKTS_CLAIM_CA_HREF,
   TALISU_MKTS_DO_MORE_PIN_SIZE,
   TALISU_MKTS_FIT_PADDING,
   TALISU_MKTS_FLAG_CA,
@@ -23,14 +23,14 @@ describe("TalisU mkts Atlist pin export", () => {
     expect(ns?.label).toBe("Nova Scotia");
     expect(ns?.latitude).toBeCloseTo(45.0778473, 5);
     expect(ns?.longitude).toBeCloseTo(-63.5466822, 5);
-    expect(ns?.nextHref).toBe(TALISU_MKTS_DEMO_HREF);
+    expect(ns?.nextHref).toBe(TALISU_MKTS_CLAIM_CA_HREF);
     expect(ns?.nextLabel).toBe("Next Step...");
     expect(ns?.heroImageUrl).toContain("PIN-Map-1920L");
   });
 
-  it("routes every market Next Step to the Demo path", () => {
+  it("routes every Canada market pin to Claim with the country only", () => {
     for (const pin of talisuMktsMarketPins()) {
-      expect(pin.nextHref).toBe("/talisu/demo");
+      expect(pin.nextHref).toBe("/home-market?country=CA");
     }
   });
 

@@ -940,7 +940,7 @@ export const de: Dictionary = {
     },
     noMatches: "Keine Treffer",
     close: "Schließen",
-    nextLabel: "Nächster Schritt …",
+    nextLabel: "Diesen Markt beanspruchen",
     marketDescription:
       "Beanspruchen Sie einen branchennahen Marktplatz, indem Sie eine Demo-Mapsite erstellen.",
     pinLabels: {

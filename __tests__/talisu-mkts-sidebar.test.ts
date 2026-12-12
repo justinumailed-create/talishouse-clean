@@ -41,6 +41,8 @@ describe("Do More sidebar card", () => {
     expect(source).toContain('data-testid="mkts-link-service-agreement"');
     expect(source).toContain("{t.pmc.contract.title}");
     expect(source).not.toContain("ContractSignForm");
+    expect(source).not.toContain("mkts-claim-market");
+    expect(source).not.toContain("m.claimMarket");
     expect(source.match(/className=\{METAL_TAB_LABEL\}/g)).toHaveLength(2);
     expect(en.nav.markets).toBe("Do More");
     expect(de.nav.markets).toBe("Do More");

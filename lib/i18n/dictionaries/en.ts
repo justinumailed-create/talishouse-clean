@@ -424,7 +424,7 @@ export const en = {
     },
     noMatches: "No matches",
     close: "Close",
-    nextLabel: "Next Step...",
+    nextLabel: "Claim this market",
     marketDescription:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     /** Pin id → label (TALISU_MKTS_PINS). */

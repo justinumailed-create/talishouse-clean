@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { TalisUMktsPin } from "@/lib/talisu/markets-pins";
-import { TALISU_MKTS_DEMO_HREF, TALISU_MKTS_HEADER_MARKETS_DROPDOWN } from "@/lib/talisu/markets-pins";
+import { TALISU_MKTS_HEADER_MARKETS_DROPDOWN } from "@/lib/talisu/markets-pins";
 import { useT } from "@/lib/i18n/client";
 import { ADVISER_METAL_BG } from "@/components/talisu/AdviserLayout";
 import {
@@ -88,13 +88,6 @@ const TalisUMarketsSidebar: (props: Props) => ReactElement = ({ region = "ca" })
             className="mt-2.5 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#046BD9] px-4 text-center text-[15px] font-semibold text-[#046BD9]"
           >
             {t.pmc.contract.title}
-          </Link>
-          <Link
-            href={TALISU_MKTS_DEMO_HREF}
-            data-testid="mkts-claim-market"
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#046BD9] px-4 text-[16px] font-semibold text-white"
-          >
-            {m.claimMarket}
           </Link>
           <ul className="mt-3.5 space-y-1.5">
             {m.pmcBullets.map((bullet) => (

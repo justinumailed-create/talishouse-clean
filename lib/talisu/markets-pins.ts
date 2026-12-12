@@ -38,6 +38,13 @@ export const TALISU_MKTS_MODULAR_HERO = "/talisu/mkts/T-Dome-elevateNF.jpg";
 /** Mapsites panel. /talisu/demo redirects to /mapsites. */
 export const TALISU_MKTS_DEMO_HREF = "/talisu/demo";
 
+/**
+ * Claim page for a market pin. Same country query as the USA and Canada
+ * buttons. Claim does not read these pin ids, so the id is not sent.
+ */
+export const TALISU_MKTS_CLAIM_CA_HREF = `${HOME_MARKET_PATH}?country=CA`;
+export const TALISU_MKTS_CLAIM_US_HREF = `${HOME_MARKET_PATH}?country=US`;
+
 export const TALISU_MKTS_HEADER_BLUE = "#046BD9";
 
 export const TALISU_MKTS_VIEWPORT = {
@@ -175,7 +182,7 @@ export type TalisUMktsPin = {
 
 /**
  * Exact lat/lng from Atlist GraphQL getMap markers (2026-09-29 export).
- * Market pins → Demo path. Do More Modular Spaces → catalogue.
+ * Market pins → Claim (/home-market?country=CA). Do More Modular Spaces → catalogue.
  */
 export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
   {
@@ -188,7 +195,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 10,
@@ -203,7 +210,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 20,
@@ -218,7 +225,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 30,
@@ -233,7 +240,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 40,
@@ -248,7 +255,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 50,
@@ -263,7 +270,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 60,
@@ -278,7 +285,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 70,
@@ -293,7 +300,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 80,
@@ -308,7 +315,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 90,
@@ -323,7 +330,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 100,
@@ -338,7 +345,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 110,
@@ -353,7 +360,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 120,
@@ -368,7 +375,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 130,
@@ -383,7 +390,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 140,
@@ -398,7 +405,7 @@ export const TALISU_MKTS_PINS: readonly TalisUMktsPin[] = [
     description:
       "Claim an industry adjacent market place by building a Demo Mapsite.",
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_CA_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: 150,
@@ -441,7 +448,7 @@ export function localizeTalisUMktsPins(
       pin.kind === "market"
         ? copy.marketDescription
         : (copy.doMoreDescriptions[pin.id] ?? pin.description),
-    // Market pins share localized "Next Step…"; Modular Spaces keeps "Catalogue".
+    // Market pins share the localized Claim label; Modular Spaces keeps "Catalogue".
     nextLabel: pin.kind === "market" ? copy.nextLabel : pin.nextLabel,
   }));
 }

@@ -13,7 +13,7 @@
 import type { MapEnginePin } from "@/lib/talismaps/map-engine";
 import {
   TALISU_MKTS_DO_MORE_PIN_SIZE,
-  TALISU_MKTS_DEMO_HREF,
+  TALISU_MKTS_CLAIM_US_HREF,
   TALISU_MKTS_MARKET_HERO,
   TALISU_MKTS_MARKET_PIN_SIZE,
   TALISU_MKTS_MODULAR_HERO,
@@ -79,7 +79,7 @@ export type TalisUUsMktsPin = TalisUMktsPin & {
   anchors: readonly string[];
 };
 
-/** Market PINs (→ Demo path) plus the Talishouse™ Modular Spaces PIN. */
+/** Market PINs (→ Claim) plus the Talishouse™ Modular Spaces PIN. */
 export const TALISU_US_MKTS_PINS: readonly TalisUUsMktsPin[] = [
   ...TALISU_US_MARKETS.map((m, index) => ({
     id: m.id,
@@ -92,7 +92,7 @@ export const TALISU_US_MKTS_PINS: readonly TalisUUsMktsPin[] = [
     population: m.population,
     anchors: m.anchors,
     heroImageUrl: TALISU_MKTS_MARKET_HERO,
-    nextHref: TALISU_MKTS_DEMO_HREF,
+    nextHref: TALISU_MKTS_CLAIM_US_HREF,
     nextLabel: "Next Step...",
     showOnMap: true,
     sortOrder: (index + 1) * 10,
