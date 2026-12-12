@@ -7,16 +7,15 @@ import { persistLocale, stripLocaleQuery } from "@/lib/i18n/cookie";
 import { useLocale, useT } from "@/lib/i18n/client";
 
 /**
- * Blue-navbar language control. Visible order is EN, FR, ES, DE.
- * Only English switches the site. French, Spanish and German stay
- * visibly disabled, with a Coming soon label. German pages stay
- * available by direct URL (`?lang=de`); this control does not open them.
+ * Blue-navbar language control. Visible order is EN | DE, then FR and ES.
+ * English and German switch the site (cookie, same mechanism as `?lang=`).
+ * French and Spanish stay visibly disabled, with a Coming soon label.
  */
 const SWITCH_ITEMS = [
   { code: "en", label: "EN", enabled: true },
+  { code: "de", label: "DE", enabled: true },
   { code: "fr", label: "FR", enabled: false },
   { code: "es", label: "ES", enabled: false },
-  { code: "de", label: "DE", enabled: false },
 ] as const;
 
 export default function LanguageSwitch({
@@ -75,7 +74,7 @@ export default function LanguageSwitch({
               <button
                 type="button"
                 lang={item.code}
-                onClick={() => choose("en")}
+                onClick={() => choose(item.code)}
                 aria-pressed={active}
                 aria-label={names[item.code]}
                 title={names[item.code]}

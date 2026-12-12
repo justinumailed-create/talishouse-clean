@@ -23,6 +23,7 @@ import {
   parseRegisterPlan,
   registerPlanForCheckout,
   REGISTER_DERIVATIVE_LEVEL,
+  REGISTER_EXISTING_LEVEL,
   REGISTER_PIN_PATH,
   REGISTER_PLAN_COOKIE,
 } from "@/lib/talisu/register-plan";
@@ -57,6 +58,7 @@ export default async function RegisterProductCheckout({
     product,
   );
   const planCopy = copy.pinForm.plan;
+  const planIsExisting = plan?.level === REGISTER_EXISTING_LEVEL;
   const planLevel = plan
     ? (copy.actions.checkouts.find((item) => item.id === plan.level)?.label ?? plan.level)
     : "";
@@ -101,12 +103,16 @@ export default async function RegisterProductCheckout({
                 {planIsPinStep ? planCopy.pinStep : planCopy.accountStep}
               </div>
               <div className="mt-1.5">{fmt(planCopy.fastCode, { code: displayRegisterCode(plan.fastCode) })}</div>
-              <div>{fmt(planCopy.level, { level: planLevel })}</div>
+              {planIsExisting ? null : <div>{fmt(planCopy.level, { level: planLevel })}</div>}
               {plan.rootAccount ? (
                 <div>{fmt(planCopy.rootAccount, { code: displayRegisterCode(plan.rootAccount) })}</div>
               ) : null}
               <div className="mt-1.5 text-neutral-700">
-                {plan.level === REGISTER_DERIVATIVE_LEVEL ? planCopy.derivativePins : planCopy.onePin}
+                {planIsExisting
+                  ? planCopy.existingPin
+                  : plan.level === REGISTER_DERIVATIVE_LEVEL
+                    ? planCopy.derivativePins
+                    : planCopy.onePin}
               </div>
               {planIsPinStep ? null : (
                 <>

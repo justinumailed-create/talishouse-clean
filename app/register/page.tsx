@@ -91,12 +91,11 @@ export default async function TalisURegisterPage({
   const prefillCode = (firstParam(params.code)?.trim() ?? "").match(/^[A-Za-z0-9]{1,24}$/)?.[0] ?? "";
 
   if (!isTalisURegisterCheckoutStep(params.step)) {
-    // Landing (Ralf, Dec 8): "Place a PIN…", then one PIN form: "Assign to
-    // which Root Account", the account level (Root, Derivative, FSBO, Adpro;
-    // routes broker, agent, fsbo, adpro), the initials check for the next free
-    // FAST Code and "Register the Account", then the PIN registration.
+    // Landing (Ralf, Dec 11): a clean page with four plain choices, PIN, TEB,
+    // TVA and TTV (the last three upgrade a PIN). The PIN form (assign to which
+    // account, FAST Code, account level) opens only as a pop-up, so this page
+    // keeps room for SPLITS content below the choices later.
     // The Dec 7 FAST Code entry is no longer linked (/register/fast-code stays).
-    // PIN and Upgrades: PIN, TEB, TVA, TTV (each has its own /register page).
     const wantsStructures =
       step === REGISTER_CHOOSE_STEP ||
       params.structure !== undefined ||

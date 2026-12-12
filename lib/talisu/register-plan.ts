@@ -20,6 +20,9 @@ export const REGISTER_OWN_LEVELS = ["broker", "fsbo", "adpro"] as const;
 /** A Root Account entered: Derivative under that Root Account. */
 export const REGISTER_DERIVATIVE_LEVEL = "agent" as const;
 
+/** Visitor who already has a FAST Code: no account checkout, straight to the PIN. */
+export const REGISTER_EXISTING_LEVEL = "existing" as const;
+
 export const REGISTER_PLAN_COOKIE = "tsplits_register_plan";
 export const REGISTER_PLAN_MAX_AGE = 60 * 60 * 12; // 12 hours, like the agent-code entry
 
@@ -27,7 +30,7 @@ export const REGISTER_PLAN_MAX_AGE = 60 * 60 * 12; // 12 hours, like the agent-c
 export const REGISTER_PIN_PATH = registerCheckoutPath("pin");
 
 export type RegisterPlan = {
-  level: RegisterAccountLevel;
+  level: RegisterAccountLevel | typeof REGISTER_EXISTING_LEVEL;
   /** Lowercase, e.g. ns01. */
   fastCode: string;
   /** Lowercase Root Account FAST Code (or Mapsite address), only for a Derivative. */
@@ -80,9 +83,12 @@ export function parseRegisterPlan(raw: unknown): RegisterPlan | null {
   const parts = value.split(".");
   if (parts.length !== 3) return null;
   const [level, fastCode, root] = parts;
-  if (!isRegisterAccountLevel(level) || !FAST_CODE_SHAPE.test(fastCode)) return null;
+  if (!FAST_CODE_SHAPE.test(fastCode)) return null;
   const rootAccount = root || null;
   if (rootAccount && !ROOT_ACCOUNT_SHAPE.test(rootAccount)) return null;
+  // An existing FAST Code only goes on to the PIN and names no Root Account.
+  if (level === REGISTER_EXISTING_LEVEL) return rootAccount ? null : { level, fastCode, rootAccount };
+  if (!isRegisterAccountLevel(level)) return null;
   // A Derivative always names its Root Account; an own account never does.
   if ((level === REGISTER_DERIVATIVE_LEVEL) !== Boolean(rootAccount)) return null;
   return { level, fastCode, rootAccount };

@@ -428,17 +428,17 @@ export const de: Dictionary = {
       structureClose: "Schließen",
       structureChange: "Ändern",
       actions: {
-        label: "Registrieren Sie das Konto, dann Ihren PIN:",
+        label: "Was möchten Sie registrieren?",
         propose: "Projekt vorschlagen",
         claim: "Mapsite erstellen",
         terms: "Nutzungsbedingungen",
         register: "Registrieren",
-        upgradesLabel: "PIN und Upgrades",
+        upgradesLabel: "TEB, TVA und TTV sind PIN-Upgrades.",
         upgrades: [
-          { id: "pin", label: "PIN" },
-          { id: "teb", label: "TEB" },
-          { id: "tva", label: "TVA" },
-          { id: "ttv", label: "TTV" },
+          { id: "pin", label: "PIN", hint: "Ihr Angebot auf die Karte setzen" },
+          { id: "teb", label: "TEB", hint: "Ihr Talisbooks™ Bücherregal" },
+          { id: "tva", label: "TVA", hint: "Angebotsanalyse" },
+          { id: "ttv", label: "TTV", hint: "Ihr TalisTV™ Kanal" },
         ],
         checkouts: [
           {
@@ -565,9 +565,16 @@ export const de: Dictionary = {
         close: "Schließen",
       },
       pinForm: {
-        rootLabel: "Welchem Root Account zuordnen",
-        rootBlankHint: "Leer lassen, um Ihr eigenes Root-, FSBO- oder Adpro-Konto mit einem PIN zu registrieren.",
-        rootDerivativeHint: "Sie registrieren sich als Derivative unter diesem Root Account. Ihre PINs erscheinen auf seiner Mapsite.",
+        modalTitle: "PIN registrieren",
+        pathLabel: "FAST Code vorhanden?",
+        haveCode: "Ich habe schon einen FAST Code",
+        isNew: "Ich bin neu",
+        existingLabel: "Ihr FAST Code",
+        existingNote: "Ihr PIN kommt auf Ihr bestehendes Konto: Es wird kein neuer FAST Code erstellt.",
+        existingSubmit: "Weiter zum PIN",
+        rootLabel: "Welchem Konto zuordnen",
+        rootBlankHint: "Leer lassen: Ihr eigenes Konto.",
+        rootDerivativeHint: "Sie registrieren sich als Derivative unter diesem Konto: Ihre PINs erscheinen auf dessen Mapsite.",
         levelLabel: "Kontoart",
         levelsAbout: "Zu diesen Kontoarten",
         levelHint: "W\u00e4hlen Sie Root, FSBO oder Adpro.",
@@ -589,6 +596,8 @@ export const de: Dictionary = {
           rootAccount: "Geben Sie den FAST Code des Root Accounts nur mit Buchstaben und Ziffern ein.",
           rootNotFound: "Diesen Root Account haben wir nicht gefunden. Pr\u00fcfen Sie den FAST Code oder lassen Sie das Feld leer.",
           noneLeft: "F\u00fcr diese Initialen ist kein FAST Code mehr frei. Bitte kontaktieren Sie uns.",
+          fastCode: "FAST Code ungültig: nur Buchstaben und Ziffern, zum Beispiel NS01.",
+          fastCodeNotFound: "FAST Code nicht gefunden: Bitte prüfen oder „Ich bin neu“ wählen.",
           unavailable: "Die Registrierung ist gerade nicht verf\u00fcgbar. Bitte versuchen Sie es in K\u00fcrze erneut.",
           failed: "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
         },
@@ -602,6 +611,7 @@ export const de: Dictionary = {
           derivativePins: "Ihre PINs erscheinen auf der Mapsite des Root Accounts.",
           next: "Registrieren Sie nach dem Konto-Checkout Ihren PIN.",
           continuePin: "Weiter zur PIN-Registrierung",
+          existingPin: "Ihr PIN kommt auf Ihr bestehendes Konto.",
         },
         levelsPanel: {
           title: "Kontoarten",
@@ -614,7 +624,6 @@ export const de: Dictionary = {
               id: "broker",
               title: "Root Account",
               items: [
-                "Entgelte: 1.000 CAD j\u00e4hrlich; 100 CAD monatlich.",
                 "Beteiligung: 70 % der monatlichen Konto- und PIN-Erl\u00f6se aus Derivative Accounts.",
               ],
             },
@@ -623,7 +632,6 @@ export const de: Dictionary = {
               title: "Derivative Account",
               items: [
                 "Untergeordnete Agenten-Angebote unter einem Root Account.",
-                "Entgelte: 200 CAD j\u00e4hrlich; 100 CAD monatlich; PIN: 7 CAD w\u00f6chentlich.",
                 "Beteiligung: keine; der Nutzen liegt in Sichtbarkeit und Beziehungsmarketing.",
               ],
             },
@@ -631,7 +639,6 @@ export const de: Dictionary = {
               id: "fsbo",
               title: "FSBO Account",
               items: [
-                "Entgelte: 1.000 CAD j\u00e4hrlich; 100 CAD monatlich.",
                 "Beteiligung: keine; der Nutzen liegt in ersparten Maklergeb\u00fchren.",
               ],
             },
@@ -639,7 +646,6 @@ export const de: Dictionary = {
               id: "adpro",
               title: "Adpro Account",
               items: [
-                "Entgelte: 1.000 CAD j\u00e4hrlich; 100 CAD monatlich.",
                 "Beteiligung: keine; der Nutzen liegt in Sichtbarkeit bei gezielten Nutzergruppen.",
               ],
             },

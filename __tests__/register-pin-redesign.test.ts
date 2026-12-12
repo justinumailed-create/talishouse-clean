@@ -59,7 +59,7 @@ vi.mock("@/repositories/fast-code.repository", () => ({
 }));
 
 import TalisURegisterPage from "../app/register/page";
-import { checkRegisterPinAction } from "../app/register/pin-form-actions";
+import { checkExistingFastCodeAction, checkRegisterPinAction } from "../app/register/pin-form-actions";
 import {
   normalizeRootAccountInput,
   parseRegisterPlan,
@@ -141,6 +141,15 @@ describe("Register PIN form plan (Ralf, Dec 8)", () => {
     expect(registerPlanForCheckout(plan, "teb")).toBeNull();
     expect(registerPlanForCheckout(null, "pin")).toBeNull();
   });
+
+  it("an existing FAST Code goes straight to the PIN step and names no Root Account", () => {
+    const existing = { level: "existing", fastCode: "ns01", rootAccount: null } as const;
+    expect(parseRegisterPlan(serializeRegisterPlan(existing))).toEqual(existing);
+    expect(parseRegisterPlan("existing.ns01.ns02")).toBeNull();
+    expect(parseRegisterPlan("existing.n1.")).toBeNull();
+    expect(registerPlanForCheckout(existing, "pin")).toEqual(existing);
+    expect(registerPlanForCheckout(existing, "broker")).toBeNull();
+  });
 });
 
 describe("Register PIN form initials check (read-only)", () => {
@@ -172,45 +181,108 @@ describe("Register PIN form initials check (read-only)", () => {
   });
 });
 
-describe("Register landing (Ralf, Dec 8)", () => {
-  it("starts with Place a PIN and shows the PIN form, not the account buttons or the FAST Code entry", async () => {
+describe("Register existing FAST Code (read-only lookup)", () => {
+  it("only looks the code up: nothing is generated or written", async () => {
+    expect(await checkExistingFastCodeAction({ fastCode: "" })).toEqual({ ok: false, error: "fastCode" });
+    expect(await checkExistingFastCodeAction({ fastCode: "a,b" })).toEqual({ ok: false, error: "fastCode" });
+    expect(await checkExistingFastCodeAction({ fastCode: "ns1" })).toEqual({ ok: false, error: "fastCode" });
+    expect(await checkExistingFastCodeAction({ fastCode: "NS01" })).toEqual({ ok: false, error: "fastCodeNotFound" });
+    env.rootRows = [{ id: "m1" }];
+    expect(await checkExistingFastCodeAction({ fastCode: " NS01 " })).toEqual({ ok: true, fastCode: "ns01" });
+    expect(await checkExistingFastCodeAction({ fastCode: "tsplits.com/ns01" })).toEqual({ ok: true, fastCode: "ns01" });
+    expect(env.tables.every((t) => t === "mapsites")).toBe(true);
+    expect(env.writes).toBe(0);
+  });
+});
+
+describe("Register landing (Ralf, Dec 11)", () => {
+  it("is a clean page: Place a PIN, four plain choices, no form in the page", async () => {
     for (const entry of [false, true]) {
       env.entry = entry;
       const html = await landingHtml();
       expect(html).toContain("Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.");
-      expect(html).not.toContain("Register your Mapsite with Tsplits");
-      expect(html).toContain('data-testid="register-pin-form"');
-      expect(html).toContain("Assign to which Root Account");
-      const root = html.indexOf('data-testid="register-pin-root"');
-      const level = html.indexOf('data-testid="register-pin-level"');
-      const submit = html.indexOf('data-testid="register-pin-submit"');
-      expect(root).toBeGreaterThan(-1);
-      expect(level).toBeGreaterThan(root);
-      expect(submit).toBeGreaterThan(level);
-      expect(html).toContain(">Register the Account");
-      expect(html).toContain('data-testid="register-pin-check"');
-      expect(html).toContain('data-testid="register-levels-open"');
-      expect(html).toContain('data-testid="register-levels-drawer"');
-      expect(html).toContain('data-open="0"');
-      expect(html).not.toContain("register-fast-code-entry");
-      expect(html).not.toContain("/register/fast-code");
-      for (const id of ["broker", "agent", "fsbo", "adpro"]) {
-        expect(html).not.toContain(`data-testid="register-action-${id}"`);
-        expect(html).toContain(`data-testid="register-level-${id}"`);
+      expect(html).toContain("What would you like to register?");
+      const order = [...html.matchAll(/data-testid="register-action-(\w+)"/g)].map((m) => m[1]);
+      expect(order).toEqual(["pin", "teb", "tva", "ttv"]);
+      expect(html).toContain("TEB, TVA and TTV are PIN upgrades.");
+      // The PIN form, its level buttons and the account question open only as a pop-up.
+      for (const gone of [
+        'data-testid="register-pin-form"',
+        'data-testid="register-pin-root"',
+        'data-testid="register-pin-check"',
+        'data-testid="register-pin-submit"',
+        'data-testid="register-level-',
+        'data-testid="register-modal"',
+        "Assign to which",
+        "Register the Account",
+        "register-fast-code-entry",
+        "/register/fast-code",
+      ]) {
+        expect(html).not.toContain(gone);
       }
-      // Blank Root Account: Derivative is off until a Root Account is entered.
-      expect(html).toMatch(/disabled=""[^>]*data-testid="register-level-agent"/);
-      expect(html).toContain("Leave blank to register your own Root, FSBO or Adpro account with one PIN.");
-      expect(html).toContain('data-testid="register-upgrades"');
+      expect(html).not.toContain("Register your Mapsite with Tsplits");
+      // The slide-out panel is no longer linked from the page.
+      expect(html).not.toContain('data-testid="register-levels-drawer"');
+      expect(html).not.toContain("About these account levels");
+      expect(html).not.toMatch(/CAD\s?\d|\$\d/);
+      expect(html).not.toContain("Fees:");
     }
   });
 
-  it("German copy", async () => {
+  it("the pop-up holds the PIN form with the existing and new FAST Code paths", () => {
+    const ui = readFileSync(resolve("components/talisu/RegisterActions.tsx"), "utf8");
+    expect(ui).toContain('role="dialog"');
+    expect(ui).toContain('aria-modal="true"');
+    expect(ui).toContain('data-testid="register-modal"');
+    expect(ui).toContain("form.pathLabel");
+    expect(ui).toContain("form.haveCode");
+    expect(ui).toContain("form.isNew");
+    expect(ui).toContain("checkExistingFastCodeAction(");
+    expect(ui).toContain("checkRegisterPinAction(");
+    // The initials check and the new-code form belong to the new-person path only.
+    const newPath = ui.indexOf('path === "new"');
+    expect(ui.indexOf('data-testid="register-pin-check"')).toBeGreaterThan(newPath);
+    expect(ui.indexOf('data-testid="register-pin-root"')).toBeGreaterThan(newPath);
+    expect(ui.indexOf('data-testid="register-pin-existing-code"')).toBeLessThan(newPath);
+    expect(ui).toContain('setModal("pin")');
+  });
+
+  it("no account-level choice: the level follows 'Assign to which account' (Arun, Dec 12)", () => {
+    const ui = readFileSync(resolve("components/talisu/RegisterActions.tsx"), "utf8");
+    for (const gone of [
+      'data-testid="register-level-',
+      'data-testid="register-pin-level"',
+      'data-testid="register-levels-open"',
+      'data-testid="register-levels-drawer"',
+      "form.levelLabel",
+      "form.levelsAbout",
+      "form.levelHint",
+      "RegisterAccountLevelsDrawer",
+      "ownLevel",
+    ]) {
+      expect(ui).not.toContain(gone);
+    }
+    // Blank: own Root account. Entered: Derivative under that account.
+    expect(ui).toContain('registerLevelFor(rootValue, "broker")');
+    expect(registerLevelFor("", "broker")).toBe("broker");
+    expect(registerLevelFor("ns01", "broker")).toBe("agent");
+    // The panel component itself is kept in the code.
+    expect(readFileSync(resolve("components/talisu/RegisterAccountLevelsDrawer.tsx"), "utf8")).toContain(
+      "register-levels-drawer",
+    );
+  });
+
+  it("English and German copy for the pop-up", async () => {
+    expect(en.talisu.register.pinForm.rootLabel).toBe("Assign to which account");
+    expect(de.talisu.register.pinForm.rootLabel).toBe("Welchem Konto zuordnen");
+    expect(en.talisu.register.pinForm.haveCode).toBe("I already have a FAST Code");
+    expect(de.talisu.register.pinForm.haveCode).not.toBe(en.talisu.register.pinForm.haveCode);
     env.locale = "de";
     const html = await landingHtml();
     expect(html).toContain("Setzen Sie einen PIN.");
-    expect(html).toContain("Welchem Root Account zuordnen");
-    expect(html).toContain(">Konto registrieren");
+    expect(html).toContain("Was möchten Sie registrieren?");
+    expect(html).toContain("TEB, TVA und TTV sind PIN-Upgrades.");
+    expect(html).not.toContain("Welchem Root Account zuordnen");
   });
 
   it("side panel explains the levels with Terms of Service summaries", () => {
@@ -236,6 +308,10 @@ describe("Register landing (Ralf, Dec 8)", () => {
       de.talisu.register.adviserTitle,
       en.talisu.register.actions.label,
       de.talisu.register.actions.label,
+      ...strings(en.talisu.register.actions.upgrades),
+      ...strings(de.talisu.register.actions.upgrades),
+      en.talisu.register.actions.upgradesLabel,
+      de.talisu.register.actions.upgradesLabel,
     ];
     expect(all.length).toBeGreaterThan(100);
     for (const text of all) {

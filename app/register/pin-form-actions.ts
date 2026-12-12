@@ -17,6 +17,12 @@ export type RegisterPinCheckError =
   | "unavailable"
   | "failed";
 
+export type ExistingFastCodeError = "fastCode" | "fastCodeNotFound" | "unavailable" | "failed";
+
+export type ExistingFastCodeResult =
+  | { ok: true; fastCode: string }
+  | { ok: false; error: ExistingFastCodeError };
+
 export type RegisterPinCheckResult =
   | {
       ok: true;
@@ -81,6 +87,26 @@ export async function checkRegisterPinAction(
     };
   } catch (error) {
     console.error("[register/pin-form] Check failed:", error);
+    return { ok: false, error: "failed" };
+  }
+}
+
+/**
+ * Visitor who already has a FAST Code (Ralf, Dec 11): the code is only looked
+ * up. Nothing is generated, reserved or written; the PIN registration goes on
+ * to that account.
+ */
+export async function checkExistingFastCodeAction(input: {
+  fastCode?: string | null;
+}): Promise<ExistingFastCodeResult> {
+  const fastCode = normalizeRootAccountInput(input?.fastCode ?? "");
+  if (!/^[a-z]{2,3}\d{2}$/.test(fastCode)) return { ok: false, error: "fastCode" };
+  if (!isSupabaseAdminConfigured()) return { ok: false, error: "unavailable" };
+  try {
+    if (!(await rootAccountExists(fastCode))) return { ok: false, error: "fastCodeNotFound" };
+    return { ok: true, fastCode };
+  } catch (error) {
+    console.error("[register/pin-form] Existing FAST Code check failed:", error);
     return { ok: false, error: "failed" };
   }
 }
