@@ -1,0 +1,1012 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
+import { useRouter } from "next/navigation";
+import { useT } from "@/lib/i18n/client";
+import { signPmcContractAction } from "@/app/talisu/contract/actions";
+import { validateContractSignature } from "@/lib/talispros/mapsite-contract";
+import LegalDocument, {
+  type LegalTextRenderer,
+} from "@/components/talisu/pmc/LegalDocument";
+import type { LegalSection } from "@/lib/talisu/pmc-legal";
+
+/**
+ * DocuSign-style signing view for the Service Agreement.
+ *
+ * The agreement is the page. The blanks the client fills (date, name, address,
+ * property, initials, signature) are yellow tags placed in the text. Clicking
+ * the first signature or initials tag opens "Adopt your signature"; after that
+ * every later signature or initials tag applies with one click. A top bar walks
+ * the signer through the required tags and unlocks Finish. Finish submits with
+ * the existing signPmcContractAction.
+ */
+
+const SCRIPT_FONT =
+  "'Snell Roundhand','Apple Chancery','Segoe Script','Brush Script MT','Lucida Handwriting',cursive";
+
+type Adopted = {
+  name: string;
+  initials: string;
+  mode: "typed" | "drawn";
+  sigImg: string | null;
+  iniImg: string | null;
+};
+
+type TagId =
+  | "clientName"
+  | "clientAddress"
+  | "property"
+  | "printedName"
+  | "signature"
+  | "init3"
+  | "init10"
+  | "init11";
+
+const REQUIRED: TagId[] = [
+  "clientName",
+  "clientAddress",
+  "property",
+  "init3",
+  "printedName",
+  "signature",
+];
+
+function initialsOf(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("")
+    .slice(0, 3);
+}
+
+const tagFocus = "focus:ring-2 focus:ring-[#0069CF] focus:ring-offset-1";
+const tagActive =
+  "ring-2 ring-[#0069CF] ring-offset-2 shadow-[0_0_0_6px_rgba(0,105,207,0.15)]";
+const tagEmpty = "bg-[#fff2a8] border-b-2 border-[#f2b705]";
+const tagFilled = "bg-[#eaf2ff] border-b border-neutral-400";
+
+function TextTag({
+  id,
+  placeholder,
+  value,
+  onChange,
+  active,
+  multiline,
+  maxLength,
+  autoComplete,
+  className = "",
+}: {
+  id: TagId;
+  placeholder: string;
+  value: string;
+  onChange: (v: string) => void;
+  active: boolean;
+  multiline?: boolean;
+  maxLength: number;
+  autoComplete?: string;
+  className?: string;
+}) {
+  const done = value.trim().length >= 2;
+  const cls =
+    "block w-full max-w-full rounded-sm px-2.5 py-1.5 text-[14px] text-[#06182f] outline-none transition placeholder:font-semibold placeholder:text-amber-900/70 sm:w-[26rem] " +
+    (done ? tagFilled : tagEmpty) +
+    " " +
+    tagFocus +
+    " " +
+    (active ? tagActive : "") +
+    " " +
+    className;
+  const common = {
+    "data-sign-tag": id,
+    "data-required": "true",
+    "data-done": done ? "true" : "false",
+    "data-testid": "pmc-tag-" + id,
+    "aria-label": placeholder,
+    placeholder,
+    value,
+    maxLength,
+    autoComplete,
+    className: cls,
+  };
+  return multiline ? (
+    <textarea
+      {...common}
+      rows={3}
+      onChange={(e) => onChange(e.target.value)}
+      className={cls + " resize-y sm:w-full"}
+    />
+  ) : (
+    <input {...common} type="text" onChange={(e) => onChange(e.target.value)} />
+  );
+}
+
+function StampTag({
+  id,
+  kind,
+  label,
+  placed,
+  adopted,
+  required,
+  active,
+  onClick,
+}: {
+  id: TagId;
+  kind: "signature" | "initials";
+  label: string;
+  placed: boolean;
+  adopted: Adopted | null;
+  required: boolean;
+  active: boolean;
+  onClick: () => void;
+}) {
+  const big = kind === "signature";
+  const img = big ? adopted?.sigImg : adopted?.iniImg;
+  const text = big ? adopted?.name : adopted?.initials;
+  return (
+    <button
+      type="button"
+      data-sign-tag={id}
+      data-required={required ? "true" : "false"}
+      data-done={placed ? "true" : "false"}
+      data-testid={"pmc-tag-" + id}
+      aria-label={label}
+      onClick={onClick}
+      className={
+        "inline-flex items-center justify-center gap-1.5 rounded-sm text-left align-middle outline-none transition " +
+        (big
+          ? "min-h-[3.25rem] min-w-[11rem] px-3 "
+          : "min-h-[2.5rem] min-w-[4.5rem] px-2.5 ") +
+        (placed
+          ? "bg-transparent border-b border-neutral-500 "
+          : tagEmpty + " px-3 text-sm font-bold text-amber-900 ") +
+        tagFocus +
+        " " +
+        (active ? tagActive : "")
+      }
+    >
+      {placed ? (
+        img ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={img}
+            alt={label}
+            className={big ? "max-h-12 w-auto" : "max-h-9 w-auto"}
+          />
+        ) : (
+          <span
+            style={{ fontFamily: SCRIPT_FONT }}
+            className={
+              "italic leading-none text-[#06182f] " +
+              (big ? "text-[2rem]" : "text-[1.5rem]")
+            }
+          >
+            {text}
+          </span>
+        )
+      ) : (
+        <>
+          <span aria-hidden="true">✎</span>
+          {label}
+          {required ? (
+            <span aria-hidden="true" className="text-red-600">
+              *
+            </span>
+          ) : null}
+        </>
+      )}
+    </button>
+  );
+}
+
+function DateChip({ value }: { value: string }) {
+  return (
+    <span
+      data-testid="pmc-date-chip"
+      className={
+        "inline-block min-w-[2.5rem] rounded-sm px-2 py-0.5 text-center text-[#06182f] " +
+        (value ? tagFilled : tagEmpty)
+      }
+    >
+      {value || "\u00a0"}
+    </span>
+  );
+}
+
+function DrawPad({
+  label,
+  heightClass,
+  clearLabel,
+  onChange,
+}: {
+  label: string;
+  heightClass: string;
+  clearLabel: string;
+  onChange: (dataUrl: string | null) => void;
+}) {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  const drawing = useRef(false);
+  const [inked, setInked] = useState(false);
+
+  useEffect(() => {
+    const c = ref.current;
+    if (!c) return;
+    const ratio = window.devicePixelRatio || 1;
+    c.width = Math.max(1, Math.round(c.offsetWidth * ratio));
+    c.height = Math.max(1, Math.round(c.offsetHeight * ratio));
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#06182f";
+  }, []);
+
+  const at = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top] as const;
+  };
+
+  return (
+    <div>
+      <p className="text-[12px] font-semibold text-neutral-700">{label}</p>
+      <canvas
+        ref={ref}
+        data-testid="pmc-draw-pad"
+        aria-label={label}
+        className={
+          "mt-1 w-full touch-none rounded-lg border-2 border-dashed border-black/20 bg-[#fbfdff] " +
+          heightClass
+        }
+        onPointerDown={(e) => {
+          drawing.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const ctx = e.currentTarget.getContext("2d");
+          const [x, y] = at(e);
+          ctx?.beginPath();
+          ctx?.moveTo(x, y);
+          ctx?.lineTo(x + 0.01, y + 0.01);
+          ctx?.stroke();
+        }}
+        onPointerMove={(e) => {
+          if (!drawing.current) return;
+          const ctx = e.currentTarget.getContext("2d");
+          const [x, y] = at(e);
+          ctx?.lineTo(x, y);
+          ctx?.stroke();
+        }}
+        onPointerUp={(e) => {
+          if (!drawing.current) return;
+          drawing.current = false;
+          setInked(true);
+          onChange(e.currentTarget.toDataURL("image/png"));
+        }}
+        onPointerCancel={() => {
+          drawing.current = false;
+        }}
+      />
+      <div className="mt-1 text-right">
+        <button
+          type="button"
+          disabled={!inked}
+          className="text-[12px] font-semibold text-[#0069CF] disabled:text-neutral-300"
+          onClick={() => {
+            const c = ref.current;
+            const ctx = c?.getContext("2d");
+            if (c && ctx) {
+              ctx.save();
+              ctx.setTransform(1, 0, 0, 1, 0, 0);
+              ctx.clearRect(0, 0, c.width, c.height);
+              ctx.restore();
+            }
+            setInked(false);
+            onChange(null);
+          }}
+        >
+          {clearLabel}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Modal({
+  title,
+  onClose,
+  children,
+  testId,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  testId: string;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        data-testid={testId}
+        className="max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:max-w-lg sm:rounded-2xl sm:p-6"
+      >
+        <h2 className="text-xl font-black text-[#06182f]">{title}</h2>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const modalField =
+  "mt-1 w-full min-w-0 rounded-lg border border-black/15 bg-white px-3 py-2 text-[15px] outline-none focus:border-[#0069CF] focus:ring-2 focus:ring-[#0069CF]/20";
+
+function AdoptModal({
+  initialName,
+  onAdopt,
+  onClose,
+}: {
+  initialName: string;
+  onAdopt: (a: Adopted) => void;
+  onClose: () => void;
+}) {
+  const t = useT().pmc.contract;
+  const s = t.sign;
+  const [name, setName] = useState(initialName);
+  const [initials, setInitials] = useState(initialsOf(initialName));
+  const [iniTouched, setIniTouched] = useState(false);
+  const [mode, setMode] = useState<"typed" | "drawn">("typed");
+  const [sigImg, setSigImg] = useState<string | null>(null);
+  const [iniImg, setIniImg] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => nameRef.current?.focus(), []);
+
+  const can =
+    name.trim().length >= 2 &&
+    initials.trim().length >= 1 &&
+    (mode === "typed" || (!!sigImg && !!iniImg));
+
+  return (
+    <Modal title={s.adoptTitle} onClose={onClose} testId="pmc-adopt-modal">
+      <p className="mt-1 text-[14px] text-neutral-600">{s.adoptBody}</p>
+      <div className="mt-4 grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-3">
+        <label className="block text-[12px] font-semibold text-neutral-700">
+          {s.fullName}
+          <input
+            ref={nameRef}
+            data-testid="pmc-adopt-name"
+            className={modalField}
+            value={name}
+            maxLength={120}
+            autoComplete="name"
+            onChange={(e) => {
+              setName(e.target.value);
+              if (!iniTouched) setInitials(initialsOf(e.target.value));
+            }}
+          />
+        </label>
+        <label className="block text-[12px] font-semibold text-neutral-700">
+          {s.initials}
+          <input
+            data-testid="pmc-adopt-initials"
+            className={modalField + " uppercase"}
+            value={initials}
+            maxLength={4}
+            onChange={(e) => {
+              setIniTouched(true);
+              setInitials(e.target.value);
+            }}
+          />
+        </label>
+      </div>
+
+      <div
+        className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 text-[13px] font-semibold"
+        role="tablist"
+      >
+        {(["typed", "drawn"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            data-testid={"pmc-adopt-tab-" + m}
+            onClick={() => {
+              if (m !== mode) {
+                setSigImg(null);
+                setIniImg(null);
+              }
+              setMode(m);
+            }}
+            className={
+              "rounded-lg px-2 py-2 " +
+              (mode === m
+                ? "bg-white text-[#0069CF] shadow"
+                : "text-neutral-600")
+            }
+          >
+            {m === "typed" ? s.typeTab : s.drawTab}
+          </button>
+        ))}
+      </div>
+
+      {mode === "typed" ? (
+        <div
+          className="mt-3 rounded-xl border border-black/10 bg-[#fbfdff] p-4"
+          data-testid="pmc-adopt-preview"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+            {s.preview}
+          </p>
+          <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
+            <span
+              style={{ fontFamily: SCRIPT_FONT }}
+              className="min-h-[2.75rem] break-words text-[2.25rem] italic leading-tight text-[#06182f]"
+            >
+              {name.trim() || "\u00a0"}
+            </span>
+            <span
+              style={{ fontFamily: SCRIPT_FONT }}
+              className="min-h-[2rem] text-[1.6rem] italic leading-tight text-[#06182f]"
+            >
+              {initials.trim().toUpperCase() || "\u00a0"}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-3 space-y-3">
+          <DrawPad
+            label={s.drawSignature}
+            heightClass="h-28"
+            clearLabel={t.clear}
+            onChange={setSigImg}
+          />
+          <DrawPad
+            label={s.drawInitials}
+            heightClass="h-20"
+            clearLabel={t.clear}
+            onChange={setIniImg}
+          />
+        </div>
+      )}
+
+      <p className="mt-4 text-[12px] leading-snug text-neutral-500">
+        {s.adoptNote}
+      </p>
+      <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-neutral-400"
+        >
+          {s.cancel}
+        </button>
+        <button
+          type="button"
+          disabled={!can}
+          data-testid="pmc-adopt-confirm"
+          onClick={() =>
+            onAdopt({
+              name: name.trim(),
+              initials: initials.trim().toUpperCase(),
+              mode,
+              sigImg: mode === "drawn" ? sigImg : null,
+              iniImg: mode === "drawn" ? iniImg : null,
+            })
+          }
+          className="rounded-full bg-[#0069CF] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:opacity-50"
+        >
+          {s.adoptButton}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+export function ContractSigner({
+  sections,
+  intro,
+  version,
+  fastCode,
+}: {
+  sections: LegalSection[];
+  intro: string;
+  version: string;
+  /** The visitor's claimed Mapsite, when known. Derived by the page, never asked for. */
+  fastCode: string | null;
+}) {
+  const t = useT().pmc.contract;
+  const s = t.sign;
+  const router = useRouter();
+  const [today, setToday] = useState<Date | null>(null);
+  const [vals, setVals] = useState({
+    clientName: "",
+    clientAddress: "",
+    property: "",
+    printedName: "",
+  });
+  const [adopted, setAdopted] = useState<Adopted | null>(null);
+  const [placed, setPlaced] = useState<Partial<Record<TagId, boolean>>>({});
+  const [modal, setModal] = useState<
+    null | { kind: "adopt"; target: TagId | null } | { kind: "finish" }
+  >(null);
+  const [active, setActive] = useState<string | null>(null);
+  const [started, setStarted] = useState(false);
+  const slotRef = useRef<HTMLDivElement | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const [stuck, setStuck] = useState(false);
+  const [barH, setBarH] = useState(0);
+  const [email, setEmail] = useState("");
+  const [notABrokerage, setNotABrokerage] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    const id = setTimeout(() => setToday(new Date()), 0);
+    return () => clearTimeout(id);
+  }, []);
+
+  // The site's own header does not stay put when scrolling, so a CSS sticky bar
+  // would scroll away with it. Pin the bar to the top of the window once its
+  // place in the page has scrolled past.
+  useEffect(() => {
+    const onScroll = () => {
+      const slot = slotRef.current;
+      const bar = barRef.current;
+      if (!slot || !bar) return;
+      const isStuck = slot.getBoundingClientRect().top <= 0;
+      if (!isStuck) setBarH(bar.offsetHeight);
+      setStuck(isStuck);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const setVal = (k: keyof typeof vals) => (v: string) => {
+    setActive(null);
+    setVals((p) => ({ ...p, [k]: v }));
+  };
+
+  const status: Record<TagId, boolean> = {
+    clientName: vals.clientName.trim().length >= 2,
+    clientAddress: vals.clientAddress.trim().length >= 2,
+    property: vals.property.trim().length >= 2,
+    printedName: vals.printedName.trim().length >= 2,
+    signature: !!placed.signature,
+    init3: !!placed.init3,
+    init10: !!placed.init10,
+    init11: !!placed.init11,
+  };
+  const doneCount = REQUIRED.filter((k) => status[k]).length;
+  const allDone = doneCount === REQUIRED.length && !!today;
+
+  const dayOrdinal = today ? String(today.getDate()) : "";
+  const month = today
+    ? today.toLocaleDateString("en-US", { month: "long" })
+    : "";
+  const yy = today ? String(today.getFullYear()).slice(-2) : "";
+  const dateLong = today
+    ? today.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : "";
+
+  const goNext = useCallback(() => {
+    const el = document.querySelector<HTMLElement>(
+      '[data-sign-tag][data-required="true"][data-done="false"]',
+    );
+    if (!el) return;
+    setStarted(true);
+    setActive(el.dataset.signTag ?? null);
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (el.tagName === "INPUT" || el.tagName === "TEXTAREA")
+      el.focus({ preventScroll: true });
+  }, []);
+
+  function stamp(id: TagId) {
+    setActive(null);
+    if (!adopted || placed[id]) {
+      setModal({ kind: "adopt", target: placed[id] ? null : id });
+      return;
+    }
+    setPlaced((p) => ({ ...p, [id]: true }));
+  }
+
+  function onAdopt(a: Adopted) {
+    const target = modal && modal.kind === "adopt" ? modal.target : null;
+    setAdopted(a);
+    setPlaced((p) => (target ? { ...p, [target]: true } : p));
+    setVals((p) => (p.printedName.trim() ? p : { ...p, printedName: a.name }));
+    setModal(null);
+  }
+
+  function submit() {
+    setError(null);
+    if (!allDone || !adopted) {
+      setError(s.incomplete);
+      return;
+    }
+    const signerName = vals.printedName.trim();
+    const clientName = vals.clientName.trim();
+    const input = {
+      signerName,
+      signerBusiness:
+        clientName.toLowerCase() === signerName.toLowerCase() ? "" : clientName,
+      signerEmail: email,
+      fastCode,
+      signatureType: adopted.mode,
+      signatureText: adopted.mode === "typed" ? adopted.name : null,
+      signatureImage: adopted.mode === "drawn" ? adopted.sigImg : null,
+      notABrokerage,
+      consent,
+      fields: {
+        effectiveDate: dateLong,
+        clientName,
+        clientAddress: vals.clientAddress,
+        property: vals.property,
+        initials: adopted.initials,
+      },
+    };
+    const invalid = validateContractSignature(input);
+    if (invalid) {
+      setError(t[invalid]);
+      return;
+    }
+    startTransition(async () => {
+      const res = await signPmcContractAction(input);
+      if (!res.ok) {
+        if (res.error === "locked") router.refresh();
+        setError(
+          res.error in t
+            ? ((t as unknown as Record<string, string>)[res.error] ?? res.error)
+            : res.error,
+        );
+        return;
+      }
+      setDone(true);
+      router.push(res.href);
+    });
+  }
+
+  const renderText: LegalTextRenderer = (text, { section, index }) => {
+    const key = section.id ?? "n" + section.n;
+    if (key === "parties") {
+      if (text.startsWith("This Agreement is made effective")) {
+        return (
+          <>
+            This Agreement is made effective as of the{" "}
+            <DateChip value={dayOrdinal} /> day of <DateChip value={month} />,
+            20
+            <DateChip value={yy} />.
+          </>
+        );
+      }
+      if (/^Name: _+$/.test(text)) {
+        return (
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            Name:
+            <TextTag
+              id="clientName"
+              placeholder={s.tagName}
+              value={vals.clientName}
+              onChange={setVal("clientName")}
+              active={active === "clientName"}
+              maxLength={200}
+              autoComplete="organization"
+            />
+          </span>
+        );
+      }
+      if (/^Address: _+$/.test(text)) {
+        return (
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+            Address:
+            <TextTag
+              id="clientAddress"
+              placeholder={s.tagAddress}
+              value={vals.clientAddress}
+              onChange={setVal("clientAddress")}
+              active={active === "clientAddress"}
+              maxLength={400}
+              autoComplete="street-address"
+            />
+          </span>
+        );
+      }
+    }
+    if (section.n === 1) {
+      if (text.startsWith("Property Identification")) {
+        return (
+          <>
+            Property Identification / Location / Description:
+            <span className="mt-1.5 block">
+              <TextTag
+                id="property"
+                placeholder={s.tagProperty}
+                value={vals.property}
+                onChange={setVal("property")}
+                active={active === "property"}
+                maxLength={1000}
+                multiline
+              />
+            </span>
+          </>
+        );
+      }
+      if (/^_+$/.test(text)) return null;
+    }
+    if (
+      (section.n === 3 || section.n === 10 || section.n === 11) &&
+      text.startsWith("Client Initials:")
+    ) {
+      const id = (
+        section.n === 3 ? "init3" : section.n === 10 ? "init10" : "init11"
+      ) as TagId;
+      return (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          Client Initials:
+          <StampTag
+            id={id}
+            kind="initials"
+            label={s.tagInitial}
+            placed={!!placed[id]}
+            adopted={adopted}
+            required={id === "init3"}
+            active={active === id}
+            onClick={() => stamp(id)}
+          />
+        </span>
+      );
+    }
+    if (section.n === 12) {
+      const afterTsplits = section.blocks
+        .slice(0, index)
+        .includes("TSPLITS INC.");
+      if (
+        !afterTsplits &&
+        text.startsWith("Name:") &&
+        text.includes("Signature:")
+      ) {
+        return (
+          <span className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              Name:
+              <TextTag
+                id="printedName"
+                placeholder={s.tagName}
+                value={vals.printedName}
+                onChange={setVal("printedName")}
+                active={active === "printedName"}
+                maxLength={120}
+                autoComplete="name"
+                className="sm:w-[18rem]"
+              />
+            </span>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              Signature:
+              <StampTag
+                id="signature"
+                kind="signature"
+                label={s.tagSign}
+                placed={!!placed.signature}
+                adopted={adopted}
+                required
+                active={active === "signature"}
+                onClick={() => stamp("signature")}
+              />
+            </span>
+          </span>
+        );
+      }
+      if (!afterTsplits && text.startsWith("Date:")) {
+        return (
+          <span className="flex flex-wrap items-center gap-x-2">
+            Date: <DateChip value={dateLong} />
+          </span>
+        );
+      }
+    }
+    return undefined;
+  };
+
+  const barBtn = "rounded-full px-5 py-2 text-sm font-bold transition";
+
+  return (
+    <div data-testid="pmc-contract-sign" className="bg-[#eef1f6] pb-10">
+      <div ref={slotRef} style={{ height: stuck ? barH : undefined }}>
+        <div
+          ref={barRef}
+          data-testid="pmc-contract-bar"
+          className={
+            "z-[55] border-b border-black/10 bg-white/95 shadow-sm backdrop-blur " +
+            (stuck ? "fixed inset-x-0 top-0" : "relative")
+          }
+        >
+          <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6">
+            <div className="min-w-0 flex-1 basis-60">
+              <p
+                className="text-[13px] font-semibold leading-snug text-[#06182f]"
+                data-testid="pmc-contract-hint"
+              >
+                {allDone ? s.barDone : s.barHint}
+              </p>
+              <div className="mt-1 flex items-center gap-2">
+                <div className="h-1.5 w-24 overflow-hidden rounded-full bg-neutral-200">
+                  <div
+                    className="h-full rounded-full bg-[#0069CF] transition-all"
+                    style={{ width: (doneCount / REQUIRED.length) * 100 + "%" }}
+                  />
+                </div>
+                <span
+                  className="text-[12px] text-neutral-500"
+                  data-testid="pmc-contract-progress"
+                >
+                  {s.progress
+                    .replace("{done}", String(doneCount))
+                    .replace("{total}", String(REQUIRED.length))}
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              {allDone ? null : (
+                <button
+                  type="button"
+                  onClick={goNext}
+                  data-testid="pmc-contract-next"
+                  className={
+                    barBtn +
+                    " bg-[#ffd33d] text-[#3b2b00] shadow hover:bg-[#f5c518]"
+                  }
+                >
+                  {started ? s.next : s.start}
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={!allDone || done}
+                onClick={() => {
+                  setError(null);
+                  setModal({ kind: "finish" });
+                }}
+                data-testid="pmc-contract-finish"
+                className={
+                  barBtn +
+                  " bg-[#0069CF] text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none"
+                }
+              >
+                {s.finish}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-4xl px-2 pt-5 sm:px-6 sm:pt-8">
+        <article
+          data-testid="pmc-contract-document"
+          className="rounded-md bg-white px-4 py-7 shadow-[0_1px_3px_rgba(0,0,0,0.12),0_12px_40px_rgba(6,24,47,0.08)] sm:px-14 sm:py-12"
+        >
+          <h1 className="text-2xl font-black text-[#06182f]">
+            Service Agreement
+          </h1>
+          <p className="mt-1 text-[12px] text-neutral-500">Version {version}</p>
+          <div className="mt-6" data-testid="pmc-contract-scroll">
+            <LegalDocument
+              sections={sections}
+              intro={intro}
+              compact
+              renderText={renderText}
+            />
+          </div>
+        </article>
+      </div>
+
+      {modal?.kind === "adopt" ? (
+        <AdoptModal
+          initialName={adopted?.name ?? vals.printedName}
+          onAdopt={onAdopt}
+          onClose={() => setModal(null)}
+        />
+      ) : null}
+
+      {modal?.kind === "finish" ? (
+        <Modal
+          title={s.finishTitle}
+          onClose={() => (pending ? undefined : setModal(null))}
+          testId="pmc-finish-modal"
+        >
+          <p className="mt-1 text-[14px] text-neutral-600">{s.finishBody}</p>
+          <label className="mt-4 block text-[12px] font-semibold text-neutral-700">
+            {s.emailLabel}
+            <input
+              data-testid="pmc-finish-email"
+              className={modalField}
+              type="email"
+              value={email}
+              autoComplete="email"
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+          <label className="mt-4 flex items-start gap-3 text-[14px] leading-snug text-neutral-700">
+            <input
+              type="checkbox"
+              checked={notABrokerage}
+              onChange={(e) => setNotABrokerage(e.target.checked)}
+              data-testid="pmc-contract-brokerage-ack"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#0069CF]"
+            />
+            <span>{t.notABrokerage}</span>
+          </label>
+          <label className="mt-3 flex items-start gap-3 text-[14px] leading-snug text-neutral-700">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              data-testid="pmc-contract-consent"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#0069CF]"
+            />
+            <span>{t.consent}</span>
+          </label>
+          {error ? (
+            <p className="mt-3 text-sm font-medium text-red-600">{error}</p>
+          ) : null}
+          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              disabled={pending || done}
+              onClick={() => setModal(null)}
+              className="rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-neutral-400 disabled:opacity-50"
+            >
+              {s.backToAgreement}
+            </button>
+            <button
+              type="button"
+              onClick={submit}
+              disabled={pending || done}
+              data-testid="pmc-contract-submit"
+              className="rounded-full bg-[#0069CF] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:opacity-60"
+            >
+              {done ? t.signed : pending ? t.signing : t.submit + " →"}
+            </button>
+          </div>
+          <p className="mt-3 text-[12px] leading-snug text-neutral-500">
+            {t.recordNote}
+          </p>
+        </Modal>
+      ) : null}
+    </div>
+  );
+}

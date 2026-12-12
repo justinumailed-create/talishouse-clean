@@ -1,7 +1,27 @@
+import type { ReactNode } from "react";
 import { legalSectionId, type LegalBlock, type LegalSection } from "@/lib/talisu/pmc-legal";
 
-function Block({ block }: { block: LegalBlock }) {
-  if (typeof block === "string") return <p>{block}</p>;
+export type LegalTextRenderer = (
+  text: string,
+  ctx: { section: LegalSection; index: number },
+) => ReactNode | undefined;
+
+function Block({
+  block,
+  section,
+  index,
+  renderText,
+}: {
+  block: LegalBlock;
+  section: LegalSection;
+  index: number;
+  renderText?: LegalTextRenderer;
+}) {
+  if (typeof block === "string") {
+    const custom = renderText?.(block, { section, index });
+    if (custom === null) return null;
+    return <p>{custom === undefined ? block : custom}</p>;
+  }
   if ("list" in block) {
     return (
       <ul className="list-disc space-y-1.5 pl-5">
@@ -25,10 +45,13 @@ export default function LegalDocument({
   sections,
   intro,
   compact = false,
+  renderText,
 }: {
   sections: LegalSection[];
   intro?: string;
   compact?: boolean;
+  /** Optional: replace a plain text block (for example to show fillable fields in place of blanks). */
+  renderText?: LegalTextRenderer;
 }) {
   return (
     <div className={`space-y-7 text-[15px] leading-relaxed text-neutral-700 ${compact ? "text-[14px]" : ""}`}>
@@ -51,7 +74,7 @@ export default function LegalDocument({
           </h2>
           <div className="space-y-3">
             {s.blocks.map((b, i) => (
-              <Block key={i} block={b} />
+              <Block key={i} block={b} section={s} index={i} renderText={renderText} />
             ))}
           </div>
         </section>

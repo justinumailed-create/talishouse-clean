@@ -17,6 +17,7 @@ import {
 } from "@/lib/talispros/mapsite-contract-service";
 import {
   PMC_PATHS,
+  contractFieldsText,
   normalizeFastCodeParam,
   pmcHref,
   validateContractSignature,
@@ -83,17 +84,21 @@ export async function signPmcContractAction(
   const invalid = validateContractSignature(input);
   if (invalid) return { ok: false, error: invalid };
 
-  // FAST Code required: must be the visitor's claimed (non-demo) Mapsite.
-  const claimed = await findClaimedMapSite(normalizeFastCodeParam(input.fastCode));
-  if (!claimed) return { ok: false, error: "needFastCode" };
-  const fastCode = claimed.fastCode;
-  const mapsiteId: string | null = claimed.id;
+  // FAST Code is derived, never asked for. When the page passes the visitor's
+  // claimed Mapsite it is verified and attached; a code that is not a claimed
+  // (non-demo) Mapsite is still refused; with none, the agreement is recorded
+  // against the agent only.
+  const requestedFastCode = normalizeFastCodeParam(input.fastCode);
+  const claimed = requestedFastCode ? await findClaimedMapSite(requestedFastCode) : null;
+  if (requestedFastCode && !claimed) return { ok: false, error: "needFastCode" };
+  const fastCode: string | null = claimed?.fastCode ?? null;
+  const mapsiteId: string | null = claimed?.id ?? null;
   // Already signed by THIS browser for this FAST Code → just continue. Another
   // visitor's signature on file never blocks or stands in for this signer:
   // they record their own (insert only; existing records are never changed).
   const ownId = await readSignedContractId();
   const own = ownId ? await getSignedContractById(ownId) : null;
-  if (own && own.fastCode?.toLowerCase() === fastCode.toLowerCase()) {
+  if (fastCode && own && own.fastCode?.toLowerCase() === fastCode.toLowerCase()) {
     return { ok: true, href: pmcHref(PMC_PATHS.register, { fastCode }) };
   }
   const email = input.signerEmail?.trim() || null;
@@ -103,6 +108,7 @@ export async function signPmcContractAction(
   const agent = await readUnlockedContractAgent();
   if (!agent) return { ok: false, error: "locked" };
   const meta = await requestMeta();
+  const filled = contractFieldsText(input.fields);
   const result = await recordServiceAgreementSignature({
     mapsiteId,
     fastCode,
@@ -116,6 +122,7 @@ export async function signPmcContractAction(
     contractText: [
       serviceAgreementPlainText(),
       "",
+      ...(filled ? [filled, ""] : []),
       `Acknowledgement: ${SERVICE_AGREEMENT_NOT_A_BROKERAGE}`,
       `Agreement version: ${SERVICE_AGREEMENT_VERSION}`,
     ].join("\n"),

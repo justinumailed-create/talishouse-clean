@@ -54,12 +54,41 @@ export function normalizeAgentCode(value: unknown): string {
   return `TP-${body}`;
 }
 
+export type ContractSignatureFields = {
+  effectiveDate?: string | null;
+  clientName?: string | null;
+  clientAddress?: string | null;
+  property?: string | null;
+  initials?: string | null;
+};
+
+/** Plain-text lines for the filled form fields (appended to the stored agreement text). */
+export function contractFieldsText(fields: ContractSignatureFields | null | undefined): string {
+  if (!fields) return "";
+  const clean = (v: string | null | undefined, max: number) =>
+    (v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+  const rows: Array<[string, string]> = [
+    ["Effective date", clean(fields.effectiveDate, 60)],
+    ["Client / Property Owner name", clean(fields.clientName, 200)],
+    ["Client / Property Owner address", clean(fields.clientAddress, 400)],
+    ["Property identification / location / description", clean(fields.property, 1000)],
+    ["Client initials", clean(fields.initials, 12)],
+  ];
+  const lines = rows.filter(([, v]) => v).map(([k, v]) => k + ": " + v);
+  return lines.length ? ["Completed by the Client:", ...lines].join("\n") : "";
+}
+
 export type ContractSignatureInput = {
   signerName: string;
   signerBusiness?: string | null;
   signerEmail?: string | null;
-  /** Required: the claimed Mapsite's FAST Code. */
-  fastCode: string;
+  /**
+   * Optional: the visitor's claimed Mapsite FAST Code, derived by the page
+   * (never asked for). When present it must be a claimed Mapsite.
+   */
+  fastCode?: string | null;
+  /** Values the signer filled into the agreement's form fields. */
+  fields?: ContractSignatureFields | null;
   signatureType: "typed" | "drawn";
   signatureText?: string | null;
   signatureImage?: string | null;
@@ -80,7 +109,8 @@ export function isValidSignatureImage(value: unknown): value is string {
 export function validateContractSignature(
   input: ContractSignatureInput,
 ): "needFastCode" | "needName" | "needSignature" | "needBrokerageAck" | "needConsent" | null {
-  if (!normalizeFastCodeParam(input.fastCode)) return "needFastCode";
+  // FAST Code is optional (derived by the page); a non-empty one must be well formed.
+  if (input.fastCode?.trim() && !normalizeFastCodeParam(input.fastCode)) return "needFastCode";
   const name = input.signerName?.trim() || "";
   if (name.length < 2 || name.length > 120) return "needName";
   if (input.signatureType === "typed") {
