@@ -54,8 +54,8 @@ describe("sourced lead days", () => {
     expect(panel).toContain('event.key !== "Enter"');
     expect(panel).toContain("requestSubmit()");
     expect(panel).not.toContain("disabled={folderPending || !folderCode.trim()}");
-    expect(css).toContain(".demo-hero__rail");
-    expect(css).toMatch(/\.demo-hero__rail\s*\{[^}]*overflow:\s*hidden/);
+    expect(css).toContain(".demo-hero__list");
+    expect(css).toMatch(/\.demo-hero__list\s*\{[^}]*overflow-y:\s*auto/);
     expect(panel).toContain("overflow-y-auto");
   });
 });

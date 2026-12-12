@@ -46,6 +46,10 @@ describe("Do More sidebar card", () => {
     expect(source.match(/className=\{METAL_TAB_LABEL\}/g)).toHaveLength(2);
     expect(en.nav.markets).toBe("Do More");
     expect(de.nav.markets).toBe("Do More");
+    expect(en.nav.marketsMenu.usa).toBe("USA Pins");
+    expect(en.nav.marketsMenu.canada).toBe("Canada Pins");
+    expect(de.nav.marketsMenu.usa).toBe("USA-PINs");
+    expect(de.nav.marketsMenu.canada).toBe("Kanada-PINs");
     expect(en.pmc.contract.notABrokerage).toContain("Tsplits™ is not a brokerage");
   });
 });

@@ -66,7 +66,7 @@ describe("FAST Code slots on the Mapsites page (Ralf, Nov 3)", () => {
     expect(builder).not.toContain("_19rem]");
     expect(builder).not.toContain("d.hero.body1");
     expect(builder).not.toContain("d.hero.body2");
-    expect(builder.indexOf("{d.hero.headline}")).toBeLessThan(builder.indexOf("<FastCodeSlotsPanel"));
+    expect(builder).not.toContain("<FastCodeSlotsPanel");
     const route = read("app/talispros/demo-mapsite/open/[slotId]/route.ts");
     expect(route).toContain("noindex");
     const actions = read("app/talispros/demo-mapsite/slots-actions.ts");

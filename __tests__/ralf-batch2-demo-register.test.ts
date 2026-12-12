@@ -86,7 +86,7 @@ describe("Ralf follow-ups — blue navbar Register + Webster CAD", () => {
       "Markets",
       "Service Agreement",
       "Marketing",
-      "Mapsites Built",
+      "Adminland",
     ]);
     for (const item of [...pins.TALISU_MKTS_HEADER_NAV, ...pins.TALISU_MKTS_HEADER_MARKETS_DROPDOWN]) {
       expect(item.href).not.toContain("mysamcart");

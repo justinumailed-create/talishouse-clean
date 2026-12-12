@@ -67,7 +67,7 @@ describe("TalisU blue header dropdown", () => {
       ["Markets", "/markets"],
       ["Service Agreement", "/talisu/contract"],
       ["Marketing", "/mapsites"],
-      ["Mapsites Built", "/markets/mapsites"],
+      ["Adminland", "/admin/login"],
     ]);
     expect(header).toContain("<MarketsNavDropdown");
     expect(header).toContain("TALISU_MKTS_HEADER_MARKETS_DROPDOWN");

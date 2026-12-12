@@ -56,10 +56,10 @@ export const de: Dictionary = {
     },
     marketsMenu: {
       markets: "Märkte",
-      usa: "USA",
-      canada: "Kanada",
+      usa: "USA-PINs",
+      canada: "Kanada-PINs",
       marketing: "Marketing",
-      built: "Erstellte Mapsites",
+      built: "Adminland",
     },
     talisuMenu: {
       tsplits: "Tsplits™",
@@ -1973,8 +1973,6 @@ export const de: Dictionary = {
     searchLabel: "Suchen Sie Ihre Adresse oder PLZ / Postleitzahl",
     searchPlaceholder: "Ihre Adresse oder PLZ / Postleitzahl",
     addressLabel: "Adresse",
-    haveFastCode: "Sie haben schon einen FAST Code™? Geben Sie ihn ein",
-    orClaimBelow: "oder Ihren Markt unten beanspruchen",
     searchHint: "Suchen oder auf die Karte tippen, um Ihren PIN zu setzen",
     searchNotFound: "Diesen Ort haben wir nicht gefunden. Versuchen Sie eine Adresse oder PLZ / Postleitzahl.",
     zoomIn: "Vergrößern",

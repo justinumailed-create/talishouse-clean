@@ -2,10 +2,14 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import PmcStepper from "@/components/talisu/pmc/PmcStepper";
 import PmcFooter from "@/components/talisu/pmc/PmcFooter";
 import LegalDocument from "@/components/talisu/pmc/LegalDocument";
-import { ContractSignForm, ContractUnlockForm } from "@/components/talisu/pmc/ContractClient";
+import {
+  ContractSignActions,
+  ContractSignFields,
+  ContractSignForm,
+  ContractUnlockForm,
+} from "@/components/talisu/pmc/ContractClient";
 import { readSignedContractId, readUnlockedContractAgent } from "@/app/talisu/contract/actions";
 import { getSignedContractById } from "@/lib/talispros/mapsite-contract-service";
 import { PMC_CLAIM_START, findClaimedMapSite, resolveVisitorFastCode } from "@/lib/talisu/pmc-gate";
@@ -54,15 +58,6 @@ export default async function PmcContractPage({ searchParams }: Props) {
 
   return (
     <div data-testid="pmc-contract" className="pmc-page">
-      <section className="bg-gradient-to-br from-[#06182f] to-[#0069CF] text-white">
-        <div className="mx-auto max-w-5xl px-4 pb-10 pt-8 sm:px-6">
-          <PmcStepper current={3} labels={t.steps} fastCode={fastCode} tone="dark" />
-          <p className="mt-10 text-sm font-bold uppercase tracking-[0.25em] text-[#9fd0ff]">{t.contract.kicker}</p>
-          <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">{t.contract.title}</h1>
-          <p className="mt-3 text-white/80">Tsplits Inc.: Global Digital Media Marketing Agreement</p>
-        </div>
-      </section>
-
       <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         {signed ? (
           <div className="mb-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-800">
@@ -97,27 +92,37 @@ export default async function PmcContractPage({ searchParams }: Props) {
         {signed ? null : !agent ? (
           <ContractUnlockForm fastCode={fastCode} initialCode={normalizeAgentCode(params.agent ?? "")} />
         ) : (
-          <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
-            <article className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-8" data-testid="pmc-contract-document">
-              <h2 className="text-2xl font-black text-[#06182f]">Service Agreement</h2>
-              <p className="mt-1 text-[12px] text-neutral-500">Version {SERVICE_AGREEMENT_VERSION}</p>
-              <div className="mt-5 max-h-[70vh] overflow-y-auto pr-2" data-testid="pmc-contract-scroll">
-                <LegalDocument sections={SERVICE_AGREEMENT_SIGNED} intro={SERVICE_AGREEMENT_INTRO} compact />
-                <div className="mt-8 rounded-2xl bg-neutral-50 p-5 text-[14px] text-neutral-700" data-testid="pmc-contract-acceptance">
-                  <p className="font-bold text-neutral-900">Acceptance</p>
-                  <p className="mt-1">{SERVICE_AGREEMENT_ACCEPTANCE}</p>
-                  <p className="mt-4 font-bold uppercase tracking-wide text-neutral-900">{t.contract.provider}</p>
-                  <p>Business: {SERVICE_AGREEMENT_PROVIDER.business}</p>
-                  <p>Authorized Representative: {SERVICE_AGREEMENT_PROVIDER.representative}</p>
-                  <p className="font-[cursive] text-2xl italic text-[#06182f]">{SERVICE_AGREEMENT_PROVIDER.representative}</p>
-                  <p>Date: {SERVICE_AGREEMENT_PROVIDER.signedOn}</p>
+          <ContractSignForm agentName={agent.name} fastCode={fastCode} claimHref={PMC_CLAIM_START}>
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,4fr)] lg:gap-8">
+              <div className="contents lg:col-start-2 lg:row-start-1 lg:grid lg:min-w-0 lg:gap-3 lg:self-start">
+                <article
+                  className="order-1 min-w-0 rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-8 lg:order-none"
+                  data-testid="pmc-contract-document"
+                >
+                  <h2 className="text-2xl font-black text-[#06182f]">Service Agreement</h2>
+                  <p className="mt-1 text-[12px] text-neutral-500">Version {SERVICE_AGREEMENT_VERSION}</p>
+                  <div className="mt-5 max-h-[70vh] overflow-y-auto pr-2" data-testid="pmc-contract-scroll">
+                    <LegalDocument sections={SERVICE_AGREEMENT_SIGNED} intro={SERVICE_AGREEMENT_INTRO} compact />
+                    <div className="mt-8 rounded-2xl bg-neutral-50 p-5 text-[14px] text-neutral-700" data-testid="pmc-contract-acceptance">
+                      <p className="font-bold text-neutral-900">Acceptance</p>
+                      <p className="mt-1">{SERVICE_AGREEMENT_ACCEPTANCE}</p>
+                      <p className="mt-4 font-bold uppercase tracking-wide text-neutral-900">{t.contract.provider}</p>
+                      <p>Business: {SERVICE_AGREEMENT_PROVIDER.business}</p>
+                      <p>Authorized Representative: {SERVICE_AGREEMENT_PROVIDER.representative}</p>
+                      <p className="font-[cursive] text-2xl italic text-[#06182f]">{SERVICE_AGREEMENT_PROVIDER.representative}</p>
+                      <p>Date: {SERVICE_AGREEMENT_PROVIDER.signedOn}</p>
+                    </div>
+                  </div>
+                </article>
+                <div className="order-3 min-w-0 lg:order-none">
+                  <ContractSignActions />
                 </div>
               </div>
-            </article>
-            <div className="lg:sticky lg:top-20 lg:self-start">
-              <ContractSignForm agentName={agent.name} fastCode={fastCode} claimHref={PMC_CLAIM_START} />
+              <div className="order-2 min-w-0 lg:sticky lg:top-20 lg:order-none lg:col-start-1 lg:row-start-1 lg:self-start">
+                <ContractSignFields />
+              </div>
             </div>
-          </div>
+          </ContractSignForm>
         )}
       </section>
 

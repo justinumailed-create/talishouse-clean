@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import {
@@ -69,16 +77,57 @@ export function ContractUnlockForm({
   );
 }
 
+const railField =
+  "mt-1 w-full min-w-0 rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-[13px] outline-none focus:border-[#0069CF] focus:ring-2 focus:ring-[#0069CF]/20";
+
+type ContractSignApi = {
+  agentName: string;
+  fastCode: string | null;
+  claimHref?: string;
+  business: string;
+  setBusiness: (value: string) => void;
+  name: string;
+  setName: (value: string) => void;
+  email: string;
+  setEmail: (value: string) => void;
+  fc: string;
+  setFc: (value: string) => void;
+  mode: "typed" | "drawn";
+  setMode: (value: "typed" | "drawn") => void;
+  typed: string;
+  setTyped: (value: string) => void;
+  setImage: (value: string | null) => void;
+  notABrokerage: boolean;
+  setNotABrokerage: (value: boolean) => void;
+  consent: boolean;
+  setConsent: (value: boolean) => void;
+  error: string | null;
+  pending: boolean;
+  done: boolean;
+  submit: () => void;
+  clearAgent: () => void;
+};
+
+const ContractSignContext = createContext<ContractSignApi | null>(null);
+
+function useContractSign() {
+  const api = useContext(ContractSignContext);
+  if (!api) throw new Error("Contract sign controls must render inside ContractSignForm");
+  return api;
+}
+
 /** Step B: e-signature (typed or drawn) → record → Register (Aisha). */
 export function ContractSignForm({
   agentName,
   fastCode,
   claimHref,
+  children,
 }: {
   agentName: string;
   fastCode: string | null;
   /** Where a visitor without a claimed Mapsite gets their FAST Code. */
   claimHref?: string;
+  children: ReactNode;
 }) {
   const t = useT().pmc.contract;
   const router = useRouter();
@@ -96,27 +145,6 @@ export function ContractSignForm({
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const drawing = useRef(false);
-
-  useEffect(() => {
-    const c = canvasRef.current;
-    if (!c || mode !== "drawn") return;
-    const ratio = window.devicePixelRatio || 1;
-    c.width = c.offsetWidth * ratio;
-    c.height = c.offsetHeight * ratio;
-    const ctx = c.getContext("2d");
-    if (!ctx) return;
-    ctx.scale(ratio, ratio);
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = "round";
-    ctx.strokeStyle = "#06182f";
-  }, [mode]);
-
-  const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    return [e.clientX - r.left, e.clientY - r.top] as const;
-  };
 
   function submit() {
     setError(null);
@@ -150,42 +178,125 @@ export function ContractSignForm({
     });
   }
 
+  function clearAgent() {
+    start(async () => {
+      await clearPmcContractAgentAction();
+      router.refresh();
+    });
+  }
+
   return (
-    <div data-testid="pmc-contract-sign" className="rounded-3xl border border-black/10 bg-white p-6 shadow-xl sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-[13px] font-semibold text-emerald-700">
+    <ContractSignContext.Provider
+      value={{
+        agentName,
+        fastCode,
+        claimHref,
+        business,
+        setBusiness,
+        name,
+        setName,
+        email,
+        setEmail,
+        fc,
+        setFc,
+        mode,
+        setMode,
+        typed,
+        setTyped,
+        setImage,
+        notABrokerage,
+        setNotABrokerage,
+        consent,
+        setConsent,
+        error,
+        pending,
+        done,
+        submit,
+        clearAgent,
+      }}
+    >
+      {children}
+    </ContractSignContext.Provider>
+  );
+}
+
+/** Narrow fill-in rail: names, FAST Code, and signature. */
+export function ContractSignFields() {
+  const t = useT().pmc.contract;
+  const {
+    agentName,
+    fastCode,
+    claimHref,
+    business,
+    setBusiness,
+    name,
+    setName,
+    email,
+    setEmail,
+    fc,
+    setFc,
+    mode,
+    setMode,
+    typed,
+    setTyped,
+    setImage,
+    clearAgent,
+  } = useContractSign();
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const drawing = useRef(false);
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c || mode !== "drawn") return;
+    const ratio = window.devicePixelRatio || 1;
+    c.width = c.offsetWidth * ratio;
+    c.height = c.offsetHeight * ratio;
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#06182f";
+  }, [mode]);
+
+  const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top] as const;
+  };
+
+  return (
+    <div data-testid="pmc-contract-sign" className="min-w-0 rounded-2xl border border-black/10 bg-white p-3 shadow-sm">
+      <div className="flex flex-col items-start gap-2">
+        <span className="inline-flex max-w-full rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold leading-snug text-emerald-700">
           ✓ {t.authorisedBy.replace("{name}", agentName)}
         </span>
         <button
           type="button"
-          className="text-[12px] font-medium text-neutral-500 underline hover:text-neutral-800"
-          onClick={() => start(async () => {
-            await clearPmcContractAgentAction();
-            router.refresh();
-          })}
+          className="text-left text-[11px] font-medium leading-snug text-neutral-500 underline hover:text-neutral-800"
+          onClick={clearAgent}
         >
           {t.changeAgent}
         </button>
       </div>
-      <h2 className="mt-5 text-xl font-black text-[#06182f]">{t.customer}</h2>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <label className="text-[13px] font-semibold text-neutral-700">
+      <h2 className="mt-3 text-sm font-black text-[#06182f]">{t.customer}</h2>
+      <div className="mt-3 flex flex-col gap-3">
+        <label className="block text-[11px] font-semibold leading-snug text-neutral-700">
           {t.business}
-          <input className={`${field} mt-1.5`} value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={200} />
+          <input className={railField} value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={200} />
         </label>
-        <label className="text-[13px] font-semibold text-neutral-700">
+        <label className="block text-[11px] font-semibold leading-snug text-neutral-700">
           {t.representative}
-          <input className={`${field} mt-1.5`} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" />
+          <input className={railField} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" />
         </label>
-        <label className="text-[13px] font-semibold text-neutral-700">
+        <label className="block text-[11px] font-semibold leading-snug text-neutral-700">
           {t.email}
-          <input className={`${field} mt-1.5`} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          <input className={railField} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         </label>
-        <label className="text-[13px] font-semibold text-neutral-700">
+        <label className="block text-[11px] font-semibold leading-snug text-neutral-700">
           {t.fastCode}
           <input
             data-testid="pmc-contract-fastcode"
-            className={`${field} mt-1.5 font-mono uppercase`}
+            className={`${railField} font-mono uppercase`}
             value={fc}
             onChange={(e) => setFc(e.target.value.toUpperCase().slice(0, 40))}
             autoComplete="off"
@@ -194,7 +305,7 @@ export function ContractSignForm({
         </label>
       </div>
       {claimHref && !fastCode ? (
-        <p className="mt-2 text-[12px] text-neutral-500" data-testid="pmc-contract-claim-hint">
+        <p className="mt-2 text-[11px] leading-snug text-neutral-500" data-testid="pmc-contract-claim-hint">
           {t.fastCodeHint}{" "}
           <Link href={claimHref} className="font-semibold text-[#0069CF] underline-offset-2 hover:underline">
             {t.fastCodeClaim}
@@ -202,34 +313,34 @@ export function ContractSignForm({
         </p>
       ) : null}
 
-      <div className="mt-6 inline-flex rounded-full bg-neutral-100 p-1 text-[13px] font-semibold">
+      <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 text-[11px] font-semibold">
         {(["typed", "drawn"] as const).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => setMode(m)}
-            className={`rounded-full px-4 py-1.5 ${mode === m ? "bg-white text-[#0069CF] shadow" : "text-neutral-600"}`}
+            className={`rounded-lg px-1 py-1.5 text-center leading-tight ${mode === m ? "bg-white text-[#0069CF] shadow" : "text-neutral-600"}`}
           >
             {m === "typed" ? t.typed : t.drawn}
           </button>
         ))}
       </div>
       {mode === "typed" ? (
-        <div className="mt-3">
+        <div className="mt-2">
           <input
-            className={`${field} font-[cursive] text-3xl italic`}
+            className={`${railField} font-[cursive] text-xl italic`}
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
             placeholder={name || "Your name"}
             maxLength={120}
           />
-          <p className="mt-1 text-[12px] text-neutral-500">{t.typedHint}</p>
+          <p className="mt-1 text-[11px] leading-snug text-neutral-500">{t.typedHint}</p>
         </div>
       ) : (
-        <div className="mt-3">
+        <div className="mt-2">
           <canvas
             ref={canvasRef}
-            className="h-40 w-full touch-none rounded-xl border-2 border-dashed border-black/20 bg-[#fbfdff]"
+            className="h-24 w-full touch-none rounded-lg border-2 border-dashed border-black/20 bg-[#fbfdff]"
             onPointerDown={(e) => {
               drawing.current = true;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -250,11 +361,11 @@ export function ContractSignForm({
               setImage(e.currentTarget.toDataURL("image/png"));
             }}
           />
-          <div className="mt-1 flex items-center justify-between text-[12px] text-neutral-500">
+          <div className="mt-1 flex items-center justify-between gap-2 text-[11px] leading-snug text-neutral-500">
             <span>{t.drawHint}</span>
             <button
               type="button"
-              className="font-semibold text-[#0069CF]"
+              className="shrink-0 font-semibold text-[#0069CF]"
               onClick={() => {
                 const c = canvasRef.current;
                 c?.getContext("2d")?.clearRect(0, 0, c.width, c.height);
@@ -266,31 +377,47 @@ export function ContractSignForm({
           </div>
         </div>
       )}
+    </div>
+  );
+}
 
-      <label className="mt-5 flex items-start gap-3 text-[14px] text-neutral-700">
+/** Acknowledgements and the sign button, rendered under the agreement. */
+export function ContractSignActions() {
+  const t = useT().pmc.contract;
+  const { notABrokerage, setNotABrokerage, consent, setConsent, error, pending, done, submit } = useContractSign();
+
+  return (
+    <div data-testid="pmc-contract-sign-actions">
+      <label className="flex items-start gap-3 text-[14px] leading-snug text-neutral-700">
         <input
           type="checkbox"
           checked={notABrokerage}
           onChange={(e) => setNotABrokerage(e.target.checked)}
           data-testid="pmc-contract-brokerage-ack"
-          className="mt-1 h-4 w-4 accent-[#0069CF]"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[#0069CF]"
         />
-        {t.notABrokerage}
+        <span>{t.notABrokerage}</span>
       </label>
-      <label className="mt-3 flex items-start gap-3 text-[14px] text-neutral-700">
-        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 accent-[#0069CF]" />
-        {t.consent}
+      <label className="mt-3 flex items-start gap-3 text-[14px] leading-snug text-neutral-700">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          className="mt-0.5 h-4 w-4 shrink-0 accent-[#0069CF]"
+        />
+        <span>{t.consent}</span>
       </label>
-      <p className="mt-2 text-[12px] text-neutral-500">{t.recordNote}</p>
       {error ? <p className="mt-3 text-sm font-medium text-red-600">{error}</p> : null}
       <button
         type="button"
         onClick={submit}
         disabled={pending || done}
-        className="mt-5 w-full rounded-full bg-[#0069CF] py-3.5 text-base font-bold text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:opacity-60"
+        data-testid="pmc-contract-submit"
+        className="mt-4 w-full rounded-full bg-[#0069CF] py-3.5 text-base font-bold text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:opacity-60"
       >
         {done ? t.signed : pending ? t.signing : `${t.submit} →`}
       </button>
+      <p className="mt-2 text-[12px] leading-snug text-neutral-500">{t.recordNote}</p>
     </div>
   );
 }

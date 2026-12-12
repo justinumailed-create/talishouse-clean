@@ -7,6 +7,7 @@
 import type { MapEnginePin } from "@/lib/talismaps/map-engine";
 import { HOME_MARKET_PATH } from "@/lib/talisu/home-market-path";
 import { PMC_PATHS } from "@/lib/talispros/mapsite-contract";
+import { ROUTES } from "@/lib/routes";
 
 export const TALISU_MKTS_ATLIST_MAP_ID =
   "dd00462f-d929-4aac-a777-32017c2523b1" as const;
@@ -127,7 +128,7 @@ export const TALISU_MKTS_HEADER_MARKETS_DROPDOWN = [
   { href: "/markets", label: "Markets", menuKey: "markets" },
   { href: PMC_PATHS.contract, label: "Service Agreement", menuKey: "agreement" },
   { href: "/mapsites", label: "Marketing", menuKey: "marketing" },
-  { href: "/markets/mapsites", label: "Mapsites Built", menuKey: "built" },
+  { href: ROUTES.ADMIN_LOGIN, label: "Adminland", menuKey: "built" },
 ] as const;
 
 /** Placeholder marker — Mapsites dropdown is rendered in TalisUMktsHeader. */

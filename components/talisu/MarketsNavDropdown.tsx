@@ -8,7 +8,7 @@ import { useT } from "@/lib/i18n/client";
 
 function itemActive(href: string, pathname: string): boolean {
   const path = href.split("?")[0] || href;
-  // The map pages only. /markets/mapsites is the Mapsites Built item.
+  // The map pages only. Other destinations, including Adminland, match their path.
   if (path === "/markets") return pathname === "/markets" || pathname === "/markets/usa";
   if (path === "/talisu/mkts") return pathname === "/talisu/mkts";
   return pathname === path || pathname.startsWith(`${path}/`);

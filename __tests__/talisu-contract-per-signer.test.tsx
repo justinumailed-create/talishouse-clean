@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Oct 31 contract bug: the Service Agreement showed one signer's completed
@@ -54,12 +56,20 @@ vi.mock("@/lib/talispros/mapsite-contract-service", () => ({
 }));
 vi.mock("@/components/talisu/pmc/ContractClient", () => ({
   ContractUnlockForm: () => <div data-testid="stub-unlock" />,
-  ContractSignForm: ({ fastCode }: { fastCode: string | null }) => (
-    <div data-testid="stub-sign" data-fast-code={fastCode ?? ""} />
+  ContractSignForm: ({
+    fastCode,
+    children,
+  }: {
+    fastCode: string | null;
+    children?: ReactNode;
+  }) => (
+    <div data-testid="stub-sign" data-fast-code={fastCode ?? ""}>
+      {children}
+    </div>
   ),
+  ContractSignFields: () => <div data-testid="stub-sign-fields" />,
+  ContractSignActions: () => <div data-testid="stub-sign-actions" />,
 }));
-vi.mock("@/components/talisu/pmc/PmcStepper", () => ({ default: () => null }));
-vi.mock("@/components/talisu/pmc/PmcFooter", () => ({ default: () => null }));
 
 import PmcContractPage from "../app/talisu/contract/page";
 import { signPmcContractAction } from "../app/talisu/contract/actions";
@@ -84,9 +94,41 @@ describe("Service Agreement is per signer", () => {
     const html = await render();
     expect(html).toContain('data-testid="stub-unlock"');
     expect(html).not.toContain("Signer One");
+    expect(html).not.toContain("Tsplits Inc.: Global Digital Media Marketing Agreement");
+    expect(html).not.toContain("Step 3 · Contract");
+    expect(html).not.toContain("pmc-legal-footer");
+    expect(html).not.toContain("You are here — Tsplits™ serves Canada (CAD).");
+    expect(html).not.toContain("TalisALL PMC · promote – manage – cooperate");
     env.agent = { id: "a1", name: "Agent" };
     const signable = await render();
     expect(signable).toContain('data-testid="stub-sign" data-fast-code=""');
+    expect(signable).toContain('data-testid="pmc-contract-document"');
+    expect(signable.indexOf('data-testid="pmc-contract-document"')).toBeLessThan(
+      signable.indexOf('data-testid="stub-sign-actions"'),
+    );
+  });
+
+  it("puts the fill-in rail on the left and the acknowledgements under the agreement", () => {
+    const page = readFileSync(resolve("app/talisu/contract/page.tsx"), "utf8");
+    const client = readFileSync(resolve("components/talisu/pmc/ContractClient.tsx"), "utf8");
+    expect(page).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(0,4fr)]");
+    expect(page.indexOf("<ContractSignFields")).toBeGreaterThan(page.indexOf("pmc-contract-document"));
+    expect(page.indexOf("<ContractSignActions")).toBeGreaterThan(page.indexOf("pmc-contract-scroll"));
+    expect(page.indexOf("<ContractSignActions")).toBeLessThan(page.indexOf("<ContractSignFields"));
+    const fields = client.slice(
+      client.indexOf("export function ContractSignFields"),
+      client.indexOf("export function ContractSignActions"),
+    );
+    const actions = client.slice(client.indexOf("export function ContractSignActions"));
+    expect(fields).toContain('data-testid="pmc-contract-sign"');
+    expect(fields).not.toContain("pmc-contract-brokerage-ack");
+    expect(fields).not.toContain("t.submit");
+    expect(fields).toContain("pmc-contract-fastcode");
+    expect(actions).toContain('data-testid="pmc-contract-brokerage-ack"');
+    expect(actions).toContain("t.notABrokerage");
+    expect(actions).toContain("t.consent");
+    expect(actions).toContain("t.submit");
+    expect(actions).not.toContain('data-testid="pmc-contract-sign"');
   });
 
   it("someone else with the same FAST Code (owner cookie or link) does not see the signer's banner", async () => {

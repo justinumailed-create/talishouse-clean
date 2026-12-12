@@ -384,19 +384,15 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     expect(page).toContain("lookupHomeMarketQuery");
     expect(page).not.toContain("home-market-postal");
     expect(page).not.toContain("postalLabel");
-    expect(page).toContain("orClaimBelow");
-    expect(page).toContain('data-testid="claim-or-divider"');
-    expect(page).toContain("haveFastCode");
-    expect(page).toContain("TalisprosHomeFastCodeEntry");
+    expect(page).not.toContain("orClaimBelow");
+    expect(page).not.toContain('data-testid="claim-fast-code-entry"');
+    expect(page).not.toContain("haveFastCode");
+    expect(page).not.toContain("TalisprosHomeFastCodeEntry");
     expect(page).not.toContain("generateFastCode");
     expect(page).not.toContain("checkRegisterPinAction");
-    expect(read("components/talispros/TalisprosHomeFastCodeEntry.tsx")).toContain(
-      "openClaimedMapSiteFromHomeFastCode",
-    );
-    expect(read("app/register/pin-form-actions.ts")).toContain("fastCodeAvailability");
-    expect(en.homeMarket.haveFastCode).toBe("Already have a FAST Code™? Enter it");
-    expect(en.homeMarket.orClaimBelow).toBe("or Claim your Market below");
-    expect(de.homeMarket.orClaimBelow).toBe("oder Ihren Markt unten beanspruchen");
+    expect("haveFastCode" in en.homeMarket).toBe(false);
+    expect("orClaimBelow" in en.homeMarket).toBe(false);
+    expect("orClaimBelow" in de.homeMarket).toBe(false);
     expect(en.homeMarket.addressLabel).toBe("Address");
     expect("postalLabel" in en.homeMarket).toBe(false);
     expect(read("components/talispros/home-market/HomeMarketMap.tsx")).toContain('href="/catalogue"');

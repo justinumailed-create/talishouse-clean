@@ -36,7 +36,8 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
     expect(builder).not.toContain("<FastCodeSlotsPanel");
     expect(mapsites).not.toContain("DemoPdfEntry");
     expect(mapsites).toContain("<DemoHeroMap />");
-    expect(mapsites).toContain("<FastCodeSlotsPanel");
+    expect(mapsites).not.toContain("<FastCodeSlotsPanel");
+    expect(mapsites).not.toContain("demo-hero__rail");
     expect(en.demo.pdfEntry.title).toBe("Upload your PDF to build your Mapsite");
     expect(de.demo.pdfEntry.title).toBe("Laden Sie Ihr PDF hoch, um Ihre Mapsite zu erstellen");
     const copy = `${en.demo.pdfEntry.title} ${en.demo.pdfEntry.hint} ${de.demo.pdfEntry.title} ${de.demo.pdfEntry.hint}`;
@@ -59,19 +60,20 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
     expect(builder).toContain("if (demoBuilderStartsOpen(searchParamsObject())) syncFromUrl();");
   });
 
-  it("puts the FAST Codes inside the write-up, with no side card (Arun, Nov 4)", () => {
-    expect(mapsites).toContain("<FastCodeSlotsPanel");
+  it("fills the panel with the map and does not mount the week calendar", () => {
+    expect(mapsites).not.toContain("<FastCodeSlotsPanel");
+    expect(mapsites).not.toContain("demo-hero__rail");
     expect(mapsites).not.toContain("lg:grid-cols-[minmax(0,1fr)_19rem]");
     expect(mapsites).not.toContain("d.hero.body1");
     expect(mapsites).not.toContain("d.hero.body2");
-    expect(mapsites.indexOf("{d.hero.headline}")).toBeLessThan(mapsites.indexOf("<FastCodeSlotsPanel"));
-    expect(mapsites.indexOf("<FastCodeSlotsPanel")).toBeLessThan(mapsites.indexOf("</section>"));
+    expect(mapsites.indexOf("{d.hero.headline}")).toBeLessThan(mapsites.indexOf("<DemoHeroMap"));
     const page = read("app/mapsites/page.tsx");
-    expect(page).toContain("loadFastCodeSlotsPanel()");
-    expect(page).toContain("slotsPanel={slotsPanel}");
+    expect(page).not.toContain("loadFastCodeSlotsPanel()");
+    expect(page).not.toContain("slotsPanel={slotsPanel}");
+    expect(page).toContain("<DemoMapsitesPanel />");
     expect(page).toContain('pageMetadata("/mapsites")');
-    expect(page).toContain("getAdminSessionAccount");
-    expect(page).toContain("<MarketsAdminGate");
+    expect(page).not.toContain("getAdminSessionAccount");
+    expect(page).not.toContain("MarketsAdminGate");
     expect(page).toContain("index: false");
   });
 
@@ -103,6 +105,7 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
     expect(builder).not.toContain("<nav");
     const writeup = mapsites.slice(mapsites.indexOf('id="demo-hero-title"'), mapsites.indexOf("</section>"));
     expect(writeup).not.toContain("<a");
+    expect(writeup).not.toContain("demo-hero__rail");
     expect(existsSync(resolve("components/talispros/demo-mapsite/DemoMapsiteSlides.tsx"))).toBe(false);
     for (const name of ["mapsite", "ebooks", "bookshelf", "knowledge", "pins"]) {
       expect(existsSync(resolve(`public/talispros/demo-slides/feature-${name}.webp`))).toBe(false);
@@ -148,13 +151,14 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
     expect(480 / 2 + short + 39).toBeLessThanOrEqual(480 - 16);
   });
 
-  it("stacks the map above the write-up on mobile, a wider rail on desktop", () => {
+  it("lets the map fill the whole panel", () => {
     expect(mapsites).not.toContain("lg:grid-cols-2");
-    expect(mapsites.indexOf("<DemoHeroMap")).toBeLessThan(mapsites.indexOf("{d.hero.headline}"));
+    expect(mapsites).not.toContain("demo-hero__rail");
     const css = read("app/globals.css");
     expect(css).toContain(".demo-hero__media {\n  height: 32rem;");
-    expect(css).toContain("grid-template-columns: minmax(0, 0.9fr) minmax(26rem, 1.15fr);");
-    expect(css).toContain(".demo-hero__list");
+    expect(css).toContain("grid-template-columns: minmax(0, 1fr);");
+    expect(css).not.toContain("minmax(0, 0.9fr) minmax(26rem, 1.15fr)");
+    expect(css).not.toContain(".demo-hero__rail");
   });
 
   it("does not look like a login field to Safari / iCloud Keychain", () => {

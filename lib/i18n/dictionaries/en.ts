@@ -78,10 +78,10 @@ export const en = {
     },
     marketsMenu: {
       markets: "Markets",
-      usa: "USA",
-      canada: "Canada",
+      usa: "USA Pins",
+      canada: "Canada Pins",
       marketing: "Marketing",
-      built: "Mapsites Built",
+      built: "Adminland",
     },
     talisuMenu: {
       tsplits: "Tsplits™",
@@ -1473,8 +1473,6 @@ export const en = {
     searchLabel: "Search your address or zip / postal code",
     searchPlaceholder: "Your address or zip / postal code",
     addressLabel: "Address",
-    haveFastCode: "Already have a FAST Code™? Enter it",
-    orClaimBelow: "or Claim your Market below",
     searchHint: "Search, or tap the map to place your PIN",
     searchNotFound: "We could not find that place. Try a street address or zip / postal code.",
     zoomIn: "Zoom in",
