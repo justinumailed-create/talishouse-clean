@@ -447,7 +447,7 @@ export default function RegisterActions({
                 ["last", form.lastName, lastName, setLastName, "family-name"],
               ] as const
             ).map(([key, label, value, setValue, autoComplete]) => (
-              <label key={key} className={LABEL}>
+              <label key={key} className={`${LABEL} flex flex-col`}>
                 {label}
                 <input
                   autoComplete={autoComplete}
@@ -458,7 +458,7 @@ export default function RegisterActions({
                     setCheck(null);
                     setFormError(null);
                   }}
-                  className={FIELD}
+                  className={`${FIELD} mt-auto!`}
                 />
               </label>
             ))}
