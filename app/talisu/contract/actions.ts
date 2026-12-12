@@ -5,10 +5,9 @@ import { getLocale } from "@/lib/i18n/server";
 import { findClaimedMapSite } from "@/lib/talisu/pmc-gate";
 import {
   CONTRACT_AGENT_COOKIE,
-  CONTRACT_SIGNED_COOKIE,
-  CONTRACT_SIGNED_COOKIE_MAX_AGE,
   getContractAgentById,
-  getSignedContractById,
+  getSignedContractForFastCode,
+  getLatestSignedContractForAgentCode,
   recordServiceAgreementSignature,
   redeemAgentContractCode,
   signCookieValue,
@@ -61,7 +60,7 @@ export async function unlockPmcContractAction(input: {
   code: string;
   fastCode?: string | null;
 }): Promise<
-  | { ok: true; agentName: string; token: string }
+  | { ok: true; agentName: string; token: string; signed: SignedForSession | null }
   | { ok: false; error: "badCode" | "tooMany" | "notReady" }
 > {
   const meta = await requestMeta();
@@ -72,15 +71,40 @@ export async function unlockPmcContractAction(input: {
   });
   if ("error" in result) return { ok: false, error: result.error };
   (await cookies()).delete(CONTRACT_AGENT_COOKIE);
+  const claimed = await findClaimedMapSite(normalizeFastCodeParam(input.fastCode));
   return {
     ok: true,
     agentName: result.agent.name,
     token: signCookieValue(SIGN_SESSION_SCOPE, result.agent.id, CONTRACT_SIGN_SESSION_MAX_AGE),
+    signed: await findSignedForSession(result.agent, claimed?.fastCode ?? null),
   };
 }
 
 export async function clearPmcContractAgentAction(): Promise<void> {
   (await cookies()).delete(CONTRACT_AGENT_COOKIE);
+}
+
+export type SignedForSession = {
+  signerName: string;
+  fastCode: string | null;
+  signedAt: string;
+};
+
+/**
+ * Read-only lookup of an existing signature for this signing session
+ * (Arun, Dec 13: signed status is not a browser thing).
+ * With a claimed Mapsite FAST Code: the latest Service Agreement signed for
+ * that FAST Code. Without one: the latest signature recorded with this
+ * agent's code (agent_code).
+ */
+async function findSignedForSession(
+  agent: { id: string; code: string },
+  fastCode: string | null,
+): Promise<SignedForSession | null> {
+  const row = fastCode
+    ? await getSignedContractForFastCode(fastCode)
+    : await getLatestSignedContractForAgentCode(agent.code);
+  return row ? { signerName: row.signerName, fastCode: row.fastCode, signedAt: row.signedAt } : null;
 }
 
 /** Agent for this signing session, from the in-memory token the page sends back. */
@@ -95,9 +119,6 @@ export async function readUnlockedContractAgent() {
   return id ? getContractAgentById(id) : null;
 }
 
-export async function readSignedContractId(): Promise<string | null> {
-  return verifyCookieValue("signed", (await cookies()).get(CONTRACT_SIGNED_COOKIE)?.value);
-}
 
 /** Sign the Service Agreement → attribute to the agent → go to Register (Aisha). */
 export async function signPmcContractAction(
@@ -115,14 +136,8 @@ export async function signPmcContractAction(
   if (requestedFastCode && !claimed) return { ok: false, error: "needFastCode" };
   const fastCode: string | null = claimed?.fastCode ?? null;
   const mapsiteId: string | null = claimed?.id ?? null;
-  // Already signed by THIS browser for this FAST Code → just continue. Another
-  // visitor's signature on file never blocks or stands in for this signer:
-  // they record their own (insert only; existing records are never changed).
-  const ownId = await readSignedContractId();
-  const own = ownId ? await getSignedContractById(ownId) : null;
-  if (fastCode && own && own.fastCode?.toLowerCase() === fastCode.toLowerCase()) {
-    return { ok: true, href: pmcHref(PMC_PATHS.register, { fastCode }) };
-  }
+  // Every signing records its own signature (insert only; existing records
+  // are never changed).
   const email = input.signerEmail?.trim() || null;
   if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
     return { ok: false, error: "badEmail" };
@@ -160,11 +175,6 @@ export async function signPmcContractAction(
     REGISTER_ENTRY_COOKIE,
     signCookieValue(REGISTER_ENTRY_COOKIE_SCOPE, agent.id, REGISTER_ENTRY_COOKIE_MAX_AGE),
     cookieOpts(REGISTER_ENTRY_COOKIE_MAX_AGE),
-  );
-  jar.set(
-    CONTRACT_SIGNED_COOKIE,
-    signCookieValue("signed", result.id, CONTRACT_SIGNED_COOKIE_MAX_AGE),
-    cookieOpts(CONTRACT_SIGNED_COOKIE_MAX_AGE),
   );
   return { ok: true, href: pmcHref(PMC_PATHS.register, { fastCode }) };
 }

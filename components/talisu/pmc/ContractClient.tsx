@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useT } from "@/lib/i18n/client";
-import { unlockPmcContractAction } from "@/app/talisu/contract/actions";
+import { unlockPmcContractAction, type SignedForSession } from "@/app/talisu/contract/actions";
 
 const field =
   "w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-[15px] outline-none focus:border-[#0069CF] focus:ring-2 focus:ring-[#0069CF]/20";
@@ -16,7 +16,7 @@ export function ContractUnlockForm({
   fastCode: string | null;
   initialCode: string;
   /** Receives the in-memory signing session token. */
-  onUnlocked: (token: string) => void;
+  onUnlocked: (token: string, signed: SignedForSession | null) => void;
 }) {
   const t = useT().pmc.contract;
   const [code, setCode] = useState(initialCode);
@@ -32,7 +32,7 @@ export function ContractUnlockForm({
         setError(null);
         start(async () => {
           const res = await unlockPmcContractAction({ code, fastCode });
-          if (res.ok) onUnlocked(res.token);
+          if (res.ok) onUnlocked(res.token, res.signed);
           else setError(res.error === "tooMany" ? t.tooMany : t.badCode);
         });
       }}

@@ -255,6 +255,28 @@ export async function getSignedContractForFastCode(
   }
 }
 
+/** Latest signed Service Agreement recorded with this agent's code (read-only). */
+export async function getLatestSignedContractForAgentCode(
+  agentCode: string | null | undefined,
+): Promise<SignedContractSummary | null> {
+  const code = agentCode?.trim() || "";
+  if (!code || !isSupabaseAdminConfigured()) return null;
+  try {
+    const { data, error } = await db()
+      .from("mapsite_contract_signatures")
+      .select(SIG_COLUMNS)
+      .eq("document", "service-agreement")
+      .ilike("agent_code", code)
+      .order("signed_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error || !data) return null;
+    return toSummary(data as unknown as SigRow);
+  } catch {
+    return null;
+  }
+}
+
 /** FAST Code → agent attribution map (for CRM / admin tables). */
 export async function contractAgentsByFastCode(): Promise<Map<string, SignedContractSummary>> {
   const rows = await listSignedContracts({ limit: 1000 });

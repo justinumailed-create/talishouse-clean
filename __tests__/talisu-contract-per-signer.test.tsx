@@ -39,6 +39,10 @@ vi.mock("@/lib/talisu/pmc-gate", () => ({
   },
   resolveVisitorFastCode: async (explicit?: string | null) => explicit || env.visitorFastCode,
 }));
+vi.mock("@/lib/mapsite-edit-auth", () => ({
+  getMapSiteOwnerSession: async () => env.visitorFastCode,
+  getRegisteredMapSiteFastCode: async () => null,
+}));
 vi.mock("@/lib/talispros/mapsite-contract-service", () => ({
   CONTRACT_AGENT_COOKIE: "talis_contract_agent",
   CONTRACT_AGENT_COOKIE_MAX_AGE: 1,
@@ -48,6 +52,9 @@ vi.mock("@/lib/talispros/mapsite-contract-service", () => ({
   signCookieValue: (scope: string, id: string) => `${scope}:${id}`,
   getContractAgentById: async () => env.agent,
   getSignedContractById: async (id: string) => env.records.get(id) ?? null,
+  getSignedContractForFastCode: async (code: string) =>
+    [...env.records.values()].find((r) => r.fastCode === code?.toLowerCase()) ?? null,
+  getLatestSignedContractForAgentCode: async () => null,
   redeemAgentContractCode: vi.fn(),
   recordServiceAgreementSignature: async (input: unknown) => {
     env.recorded.push(input);
@@ -132,13 +139,16 @@ describe("Service Agreement is per signer", () => {
     }
   });
 
-  it("only the signer's own browser sees the completed contract, and can start a new one", async () => {
+  it("a browser holding the old 90-day signed cookie still gets the code gate, never the banner", async () => {
     env.signedCookieId = SIGNED.id;
-    const html = await render();
-    expect(html).toContain("Signer One");
-    expect(html).toContain('data-testid="pmc-contract-new"');
-    expect(await render({ fastCode: "yy8test" })).not.toContain("Signer One");
-    expect(await render({ new: "1" })).not.toContain("Signer One");
+    for (const html of [await render(), await render({ fastCode: "zz9test" }), await render({ new: "1" })]) {
+      expect(html).not.toContain("Signer One");
+      expect(html).not.toContain('data-testid="pmc-contract-signed-banner"');
+      expect(html).toContain('data-testid="stub-session"');
+    }
+    const page = readFileSync(resolve("app/talisu/contract/page.tsx"), "utf8");
+    expect(page).not.toContain("readSignedContractId");
+    expect(page).not.toContain("resolveVisitorFastCode");
   });
 
   it("signing records a new contract for a new signer and never touches the existing one", async () => {
@@ -165,13 +175,9 @@ describe("Service Agreement is per signer", () => {
     expect(stored.contractText).toContain("I acknowledge that Tsplits™ is not a brokerage.");
     expect(stored.contractText).toContain("Agreement version:");
     expect(env.records.get(SIGNED.id)).toEqual(SIGNED);
-    expect(env.setCookie).toHaveBeenCalledWith("talis_contract_signed", "signed:new-record", expect.anything());
-
-    // The signer's own browser re-submitting just continues (no duplicate).
-    env.recorded = [];
-    env.signedCookieId = SIGNED.id;
-    expect((await signPmcContractAction({ ...input, unlockToken: "sign-session:a1" })).ok).toBe(true);
-    expect(env.recorded).toHaveLength(0);
+    // No browser "signed" cookie is written any more (Arun, Dec 13).
+    expect(env.setCookie).not.toHaveBeenCalledWith("talis_contract_signed", expect.anything(), expect.anything());
+    expect(env.setCookie).toHaveBeenCalledWith("talisu_reg_entry", "reg-entry:a1", expect.anything());
 
     // Unclaimed FAST Codes are still refused server-side.
     env.signedCookieId = null;
@@ -207,7 +213,7 @@ describe("Service Agreement is per signer", () => {
     expect(stored.contractText).toContain("Completed by the Client:");
     expect(stored.contractText).toContain("Client / Property Owner address: 12 Harbour Street, Halifax");
     expect(stored.contractText).toContain("Client initials: JM");
-    expect(env.setCookie).toHaveBeenCalledWith("talis_contract_signed", "signed:new-record", expect.anything());
+    expect(env.setCookie).not.toHaveBeenCalledWith("talis_contract_signed", expect.anything(), expect.anything());
   });
 
   it("a locked browser (no agent code) cannot sign", async () => {
@@ -263,5 +269,18 @@ describe("Signing session unlock token (Dec 13)", () => {
     expect(session).toContain("persisted");
     const actions = readFileSync(resolve("app/talisu/contract/actions.ts"), "utf8");
     expect(actions).not.toContain("cookieOpts(CONTRACT_AGENT_COOKIE_MAX_AGE)");
+  });
+});
+
+describe("Already signed comes from the server records after the code (Dec 13)", () => {
+  it("the session shows the green banner only after a valid code, and the unlock returns the record", () => {
+    const session = readFileSync(resolve("components/talisu/pmc/ContractSession.tsx"), "utf8");
+    expect(session).toContain('data-testid="pmc-contract-signed-banner"');
+    expect(session.indexOf("<ContractUnlockForm")).toBeLessThan(session.indexOf("pmc-contract-signed-banner"));
+    expect(session).not.toMatch(/document\.cookie|localStorage|sessionStorage/);
+    const actions = readFileSync(resolve("app/talisu/contract/actions.ts"), "utf8");
+    expect(actions).toContain("getSignedContractForFastCode(fastCode)");
+    expect(actions).toContain("getLatestSignedContractForAgentCode(agent.code)");
+    expect(actions).not.toContain("CONTRACT_SIGNED_COOKIE");
   });
 });

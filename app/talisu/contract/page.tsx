@@ -1,15 +1,14 @@
-import Link from "next/link";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import PmcFooter from "@/components/talisu/pmc/PmcFooter";
 import { ContractSession } from "@/components/talisu/pmc/ContractSession";
-import { readSignedContractId } from "@/app/talisu/contract/actions";
-import { getSignedContractById } from "@/lib/talispros/mapsite-contract-service";
-import { findClaimedMapSite, resolveVisitorFastCode } from "@/lib/talisu/pmc-gate";
+import { findClaimedMapSite } from "@/lib/talisu/pmc-gate";
+import { getMapSiteOwnerSession, getRegisteredMapSiteFastCode } from "@/lib/mapsite-edit-auth";
 import {
   PMC_PATHS,
   normalizeAgentCode,
+  normalizeFastCodeParam,
   pmcHref,
 } from "@/lib/talispros/mapsite-contract";
 import {
@@ -30,66 +29,26 @@ export default async function PmcContractPage({ searchParams }: Props) {
   const locale = await getLocale();
   const t = getDictionary(locale).pmc;
   const params = (await searchParams) ?? {};
-  // Per-signer contract (Oct 31 fix). The page used to resolve "the
-  // visitor's" FAST Code through every fallback (90-day signed cookie, Mapsite
-  // owner/root cookies), redirect anyone without one to the demo builder, and
-  // show the latest signature on file for that FAST Code to whoever opened it.
-  // Now: everyone gets the agreement to sign; the FAST Code is only prefilled
-  // (editable) and the signed banner is shown only to the browser that signed
-  // that very record (its signed-contract cookie), never to other visitors.
-  const fresh = params.new === "1";
-  const signedId = fresh ? null : await readSignedContractId();
-  const ownSigned = signedId ? await getSignedContractById(signedId) : null;
-  const claimed = fresh
-    ? await findClaimedMapSite(params.fastCode)
-    : await findClaimedMapSite(await resolveVisitorFastCode(params.fastCode));
+  // Every visit starts at the code gate (Arun, Dec 13). Whether the agreement
+  // is already signed is decided after a valid code, from the server-side
+  // signature records, never from a browser cookie.
+  // FAST Code of the visitor's claimed Mapsite: explicit param, else the
+  // Mapsite owner/root cookies (the old signed-contract cookie is not used).
+  const explicit = normalizeFastCodeParam(params.fastCode);
+  const claimed = await findClaimedMapSite(
+    explicit || (await getMapSiteOwnerSession()) || (await getRegisteredMapSiteFastCode()) || null,
+  );
   const fastCode = claimed?.fastCode ?? null;
-  const signed =
-    ownSigned && (!fastCode || ownSigned.fastCode?.toLowerCase() === fastCode) ? ownSigned : null;
-  // The agent code unlock lives only in the open page (in-memory token), so
-  // every fresh load of this page starts at the code gate.
 
   return (
     <div data-testid="pmc-contract" className="pmc-page">
-      {signed ? (
-      <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-          <div className="mb-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-800">
-            <p className="font-semibold">
-              ✓ {t.contract.alreadySigned}{" "}
-              <span className="font-normal">
-                ({signed.signerName}
-                {signed.fastCode ? " · " + signed.fastCode.toUpperCase() : ""} ·{" "}
-                {t.contract.signedOn.replace(
-                  "{date}",
-                  new Date(signed.signedAt).toLocaleDateString(locale === "de" ? "de-CA" : "en-CA"),
-                )}
-                )
-              </span>
-            </p>
-            <Link
-              href={pmcHref(PMC_PATHS.register, { fastCode: signed.fastCode })}
-              className="mt-3 inline-flex rounded-full bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-700"
-            >
-              {t.contract.continue} →
-            </Link>
-            <Link
-              href={PMC_PATHS.contract + "?new=1"}
-              data-testid="pmc-contract-new"
-              className="ml-4 mt-3 inline-flex text-sm font-semibold text-emerald-800 underline-offset-2 hover:underline"
-            >
-              {t.contract.signAnother}
-            </Link>
-          </div>
-      </section>
-      ) : (
-        <ContractSession
-          sections={SERVICE_AGREEMENT_SIGNED}
-          intro={SERVICE_AGREEMENT_INTRO}
-          version={SERVICE_AGREEMENT_VERSION}
-          fastCode={fastCode}
-          initialCode={normalizeAgentCode(params.agent ?? "")}
-        />
-      )}
+      <ContractSession
+        sections={SERVICE_AGREEMENT_SIGNED}
+        intro={SERVICE_AGREEMENT_INTRO}
+        version={SERVICE_AGREEMENT_VERSION}
+        fastCode={fastCode}
+        initialCode={normalizeAgentCode(params.agent ?? "")}
+      />
 
       <PmcFooter
         labels={t}
