@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import { unlockPmcContractAction } from "@/app/talisu/contract/actions";
 
@@ -12,12 +11,14 @@ const field =
 export function ContractUnlockForm({
   fastCode,
   initialCode,
+  onUnlocked,
 }: {
   fastCode: string | null;
   initialCode: string;
+  /** Receives the in-memory signing session token. */
+  onUnlocked: (token: string) => void;
 }) {
   const t = useT().pmc.contract;
-  const router = useRouter();
   const [code, setCode] = useState(initialCode);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -31,7 +32,7 @@ export function ContractUnlockForm({
         setError(null);
         start(async () => {
           const res = await unlockPmcContractAction({ code, fastCode });
-          if (res.ok) router.refresh();
+          if (res.ok) onUnlocked(res.token);
           else setError(res.error === "tooMany" ? t.tooMany : t.badCode);
         });
       }}

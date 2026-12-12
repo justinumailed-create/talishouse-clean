@@ -51,16 +51,77 @@ type TagId =
   | "signature"
   | "init3"
   | "init10"
-  | "init11";
+  | "init11"
+  | "fee"
+  | "optionalServices"
+  | "legalRep"
+  | "province"
+  | "country";
 
+// Every blank the Client fills is required (Arun, Dec 13): no empty blanks
+// may be left before Finish is enabled.
 const REQUIRED: TagId[] = [
   "clientName",
   "clientAddress",
   "property",
+  "fee",
+  "optionalServices",
   "init3",
+  "legalRep",
+  "init10",
+  "province",
+  "country",
+  "init11",
   "printedName",
   "signature",
 ];
+const TEXT_TAGS: TagId[] = [
+  "clientName",
+  "clientAddress",
+  "property",
+  "fee",
+  "optionalServices",
+  "legalRep",
+  "province",
+  "country",
+  "printedName",
+];
+
+const TSPLITS_SIGNATORY = "Ralf P. Meyer";
+const TSPLITS_INITIALS = "RPM";
+
+/** Read-only value placed by Tsplits (Ralf P. Meyer's signature, initials or date). */
+function FixedValue({
+  id,
+  kind,
+  children,
+}: {
+  id: string;
+  kind: "signature" | "initials" | "date" | "name";
+  children: ReactNode;
+}) {
+  return (
+    <span
+      data-testid={"pmc-fixed-" + id}
+      data-fixed="true"
+      className={
+        "inline-flex items-center border-b border-neutral-500 px-2 align-middle text-[#06182f] " +
+        (kind === "signature" ? "min-h-[3.25rem]" : "min-h-[2.25rem]")
+      }
+    >
+      {kind === "signature" || kind === "initials" ? (
+        <span
+          style={{ fontFamily: SCRIPT_FONT }}
+          className={"italic leading-none " + (kind === "signature" ? "text-[2rem]" : "text-[1.5rem]")}
+        >
+          {children}
+        </span>
+      ) : (
+        <span className="text-[14px]">{children}</span>
+      )}
+    </span>
+  );
+}
 
 function initialsOf(name: string): string {
   return name
@@ -573,12 +634,18 @@ export function ContractSigner({
   intro,
   version,
   fastCode,
+  unlockToken,
+  onExit,
 }: {
   sections: LegalSection[];
   intro: string;
   version: string;
   /** The visitor's claimed Mapsite, when known. Derived by the page, never asked for. */
   fastCode: string | null;
+  /** In-memory signing session token from the code gate. */
+  unlockToken: string;
+  /** Ends this signing session and returns to the code gate. */
+  onExit: () => void;
 }) {
   const t = useT().pmc.contract;
   const s = t.sign;
@@ -592,11 +659,17 @@ export function ContractSigner({
     clientAddress: "",
     property: "",
     printedName: "",
+    fee: "",
+    optionalServices: "",
+    legalRep: "",
+    province: "",
+    country: "",
   });
   const [adopted, setAdopted] = useState<Adopted | null>(null);
   const [placed, setPlaced] = useState<Partial<Record<TagId, boolean>>>({});
   const [modal, setModal] = useState<
     null | { kind: "adopt"; target: TagId | null } | { kind: "finish" }
+  | { kind: "exit" }
   >(null);
   const [active, setActive] = useState<string | null>(null);
   const [started, setStarted] = useState(false);
@@ -651,20 +724,66 @@ export function ContractSigner({
     };
   }, []);
 
+  // Freeze the site navbar once Start is clicked, until signing ends.
+  const frozen = started && !done;
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>('[data-testid="site-header"]');
+    if (!header) return;
+    if (frozen) {
+      header.setAttribute("inert", "");
+      header.setAttribute("data-sign-frozen", "true");
+      header.setAttribute("aria-disabled", "true");
+      header.style.opacity = "0.55";
+    } else {
+      header.removeAttribute("inert");
+      header.removeAttribute("data-sign-frozen");
+      header.removeAttribute("aria-disabled");
+      header.style.opacity = "";
+    }
+    return () => {
+      header.removeAttribute("inert");
+      header.removeAttribute("data-sign-frozen");
+      header.removeAttribute("aria-disabled");
+      header.style.opacity = "";
+    };
+  }, [frozen]);
+
+  // Leaving the page mid-signing asks the browser to confirm.
+  const inProgress = !done;
+  useEffect(() => {
+    if (!inProgress) return;
+    const onLeave = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onLeave);
+    return () => window.removeEventListener("beforeunload", onLeave);
+  }, [inProgress]);
+
   const setVal = (k: keyof typeof vals) => (v: string) => {
     setActive(null);
     setVals((p) => ({ ...p, [k]: v }));
   };
 
+  // Initials are entered once (adopt modal or first initials tag) and then
+  // fill every Client Initials spot.
+  const initialsPlaced = !!adopted && !!(placed.init3 || placed.init10 || placed.init11);
+  const textDone = (k: keyof typeof vals) =>
+    vals[k].trim().length >= (k === "fee" || k === "optionalServices" ? 1 : 2);
   const status: Record<TagId, boolean> = {
-    clientName: vals.clientName.trim().length >= 2,
-    clientAddress: vals.clientAddress.trim().length >= 2,
-    property: vals.property.trim().length >= 2,
-    printedName: vals.printedName.trim().length >= 2,
+    clientName: textDone("clientName"),
+    clientAddress: textDone("clientAddress"),
+    property: textDone("property"),
+    fee: textDone("fee"),
+    optionalServices: textDone("optionalServices"),
+    legalRep: textDone("legalRep"),
+    province: textDone("province"),
+    country: textDone("country"),
+    printedName: textDone("printedName"),
     signature: !!placed.signature,
-    init3: !!placed.init3,
-    init10: !!placed.init10,
-    init11: !!placed.init11,
+    init3: initialsPlaced,
+    init10: initialsPlaced,
+    init11: initialsPlaced,
   };
   const doneCount = REQUIRED.filter((k) => status[k]).length;
   const effectiveDate = normalizeEffectiveDate(eff.day, eff.month, eff.year);
@@ -676,13 +795,17 @@ export function ContractSigner({
     !!eff.year.trim() &&
     !effectiveDate;
   const datesComplete = !!effectiveDate && !!signatureDate;
-  const totalRequired = REQUIRED.length + 4;
+  const totalRequired = REQUIRED.length + 4 + 2; // fields + date parts + 2 acknowledgements
   const datesDone =
     (eff.day.trim() && effectiveDate ? 1 : 0) +
     (eff.month.trim() && effectiveDate ? 1 : 0) +
     (eff.year.trim() && effectiveDate ? 1 : 0) +
     (signatureDate ? 1 : 0);
-  const allDone = doneCount === REQUIRED.length && datesComplete;
+  const acksDone = notABrokerage && consent;
+  const allDone = doneCount === REQUIRED.length && datesComplete && acksDone;
+  const progressDone =
+    doneCount + datesDone + (notABrokerage ? 1 : 0) + (consent ? 1 : 0);
+  void TEXT_TAGS;
 
   const setDatePart = (k: "day" | "month" | "year") => (v: string) => {
     setActive(null);
@@ -703,6 +826,12 @@ export function ContractSigner({
 
   function stamp(id: TagId) {
     setActive(null);
+    const isInit = id === "init3" || id === "init10" || id === "init11";
+    if (isInit && adopted) {
+      // Initials were given once: place them in every Client Initials spot.
+      setPlaced((p) => ({ ...p, init3: true, init10: true, init11: true }));
+      return;
+    }
     if (!adopted || placed[id]) {
       setModal({ kind: "adopt", target: placed[id] ? null : id });
       return;
@@ -713,7 +842,14 @@ export function ContractSigner({
   function onAdopt(a: Adopted) {
     const target = modal && modal.kind === "adopt" ? modal.target : null;
     setAdopted(a);
-    setPlaced((p) => (target ? { ...p, [target]: true } : p));
+    setPlaced((p) => ({
+      ...(target && target !== "init3" && target !== "init10" && target !== "init11"
+        ? { ...p, [target]: true }
+        : p),
+      init3: true,
+      init10: true,
+      init11: true,
+    }));
     setVals((p) => (p.printedName.trim() ? p : { ...p, printedName: a.name }));
     setModal(null);
   }
@@ -744,6 +880,11 @@ export function ContractSigner({
         clientAddress: vals.clientAddress,
         property: vals.property,
         initials: adopted.initials,
+        fee: vals.fee,
+        optionalServices: vals.optionalServices,
+        legalRepresentation: vals.legalRep,
+        province: vals.province,
+        country: vals.country,
       },
     };
     const invalid = validateContractSignature(input);
@@ -752,7 +893,7 @@ export function ContractSigner({
       return;
     }
     startTransition(async () => {
-      const res = await signPmcContractAction(input);
+      const res = await signPmcContractAction({ ...input, unlockToken });
       if (!res.ok) {
         if (res.error === "locked") router.refresh();
         setError(
@@ -869,6 +1010,36 @@ export function ContractSigner({
       }
       if (/^_+$/.test(text)) return null;
     }
+    if (section.n === 3 && /^(FEE|OPTIONAL SERVICES): _+$/.test(text)) {
+      const fee = text.startsWith("FEE:");
+      const id: TagId = fee ? "fee" : "optionalServices";
+      return (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          {fee ? "FEE:" : "OPTIONAL SERVICES:"}
+          <TextTag
+            id={id}
+            placeholder={fee ? s.tagFee : s.tagOptionalServices}
+            value={vals[id]}
+            onChange={setVal(id)}
+            active={active === id}
+            maxLength={300}
+          />
+        </span>
+      );
+    }
+    if (
+      (section.n === 3 || section.n === 10 || section.n === 11) &&
+      text.startsWith("Tsplits Inc. Initials:")
+    ) {
+      return (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          Tsplits Inc. Initials:
+          <FixedValue id={"tsplits-initials-" + section.n} kind="initials">
+            {TSPLITS_INITIALS}
+          </FixedValue>
+        </span>
+      );
+    }
     if (
       (section.n === 3 || section.n === 10 || section.n === 11) &&
       text.startsWith("Client Initials:")
@@ -883,11 +1054,49 @@ export function ContractSigner({
             id={id}
             kind="initials"
             label={s.tagInitial}
-            placed={!!placed[id]}
+            placed={initialsPlaced}
             adopted={adopted}
-            required={id === "init3"}
+            required
             active={active === id}
             onClick={() => stamp(id)}
+          />
+        </span>
+      );
+    }
+    if (
+      section.n === 10 &&
+      /^Client legal representation: _+$/.test(text)
+    ) {
+      return (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          Client legal representation:
+          <TextTag
+            id="legalRep"
+            placeholder={s.tagLegalRep}
+            value={vals.legalRep}
+            onChange={setVal("legalRep")}
+            active={active === "legalRep"}
+            maxLength={300}
+          />
+        </span>
+      );
+    }
+    if (
+      section.n === 11 &&
+      /^(Province \/ State|Country): _+$/.test(text)
+    ) {
+      const prov = text.startsWith("Province");
+      const id: TagId = prov ? "province" : "country";
+      return (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+          {prov ? "Province / State:" : "Country:"}
+          <TextTag
+            id={id}
+            placeholder={prov ? s.tagProvince : s.tagCountry}
+            value={vals[id]}
+            onChange={setVal(id)}
+            active={active === id}
+            maxLength={120}
           />
         </span>
       );
@@ -959,6 +1168,34 @@ export function ContractSigner({
           </span>
         );
       }
+      if (afterTsplits && text.startsWith("Name:") && text.includes("Signature:")) {
+        return (
+          <span className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              Name:
+              <FixedValue id="tsplits-name" kind="name">
+                {TSPLITS_SIGNATORY}
+              </FixedValue>
+            </span>
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              Signature:
+              <FixedValue id="tsplits-signature" kind="signature">
+                {TSPLITS_SIGNATORY}
+              </FixedValue>
+            </span>
+          </span>
+        );
+      }
+      if (afterTsplits && text.startsWith("Date:")) {
+        return (
+          <span className="flex flex-wrap items-center gap-x-2">
+            Date:{" "}
+            <FixedValue id="tsplits-date" kind="date">
+              {effectiveDate ?? "\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0"}
+            </FixedValue>
+          </span>
+        );
+      }
     }
     return undefined;
   };
@@ -990,7 +1227,7 @@ export function ContractSigner({
                     className="h-full rounded-full bg-[#0069CF] transition-all"
                     style={{
                       width:
-                        ((doneCount + datesDone) / totalRequired) * 100 + "%",
+                        (progressDone / totalRequired) * 100 + "%",
                     }}
                   />
                 </div>
@@ -999,12 +1236,23 @@ export function ContractSigner({
                   data-testid="pmc-contract-progress"
                 >
                   {s.progress
-                    .replace("{done}", String(doneCount + datesDone))
+                    .replace("{done}", String(progressDone))
                     .replace("{total}", String(totalRequired))}
                 </span>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setModal({ kind: "exit" })}
+                data-testid="pmc-contract-exit"
+                className={
+                  barBtn +
+                  " border border-black/15 bg-white text-neutral-700 hover:border-neutral-400"
+                }
+              >
+                {s.closeExit}
+              </button>
               {allDone ? null : (
                 <button
                   type="button"
@@ -1056,7 +1304,81 @@ export function ContractSigner({
             />
           </div>
         </article>
+
+        <div
+          data-testid="pmc-contract-acks"
+          className="mt-5 rounded-md bg-white px-4 py-5 shadow-[0_1px_3px_rgba(0,0,0,0.12),0_12px_40px_rgba(6,24,47,0.08)] sm:px-8"
+        >
+          <label className="flex items-start gap-3 text-[14px] leading-snug text-neutral-700">
+            <input
+              type="checkbox"
+              checked={notABrokerage}
+              onChange={(e) => setNotABrokerage(e.target.checked)}
+              data-testid="pmc-contract-brokerage-ack"
+              data-sign-tag="ack-brokerage"
+              data-required="true"
+              data-done={notABrokerage ? "true" : "false"}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#0069CF]"
+            />
+            <span>
+              {t.notABrokerage}{" "}
+              <span aria-hidden="true" className="text-red-600">*</span>
+            </span>
+          </label>
+          <label className="mt-3 flex items-start gap-3 text-[14px] leading-snug text-neutral-700">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              data-testid="pmc-contract-consent"
+              data-sign-tag="ack-consent"
+              data-required="true"
+              data-done={consent ? "true" : "false"}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#0069CF]"
+            />
+            <span>
+              {t.consent}{" "}
+              <span aria-hidden="true" className="text-red-600">*</span>
+            </span>
+          </label>
+          {error && !modal ? (
+            <p className="mt-3 text-sm font-medium text-red-600">{error}</p>
+          ) : null}
+        </div>
       </div>
+
+      {modal?.kind === "exit" ? (
+        <Modal
+          title={s.closeExit}
+          onClose={() => setModal(null)}
+          testId="pmc-exit-modal"
+        >
+          <p className="mt-2 text-[15px] text-neutral-700" data-testid="pmc-exit-question">
+            {s.exitQuestion}
+          </p>
+          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setModal(null)}
+              data-testid="pmc-exit-keep"
+              className="rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-neutral-400"
+            >
+              {s.keepSigning}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModal(null);
+                onExit();
+              }}
+              data-testid="pmc-exit-confirm"
+              className="rounded-full bg-red-600 px-6 py-2.5 text-sm font-bold text-white shadow hover:bg-red-700"
+            >
+              {s.exitConfirm}
+            </button>
+          </div>
+        </Modal>
+      ) : null}
 
       {modal?.kind === "adopt" ? (
         <AdoptModal
@@ -1083,26 +1405,6 @@ export function ContractSigner({
               autoComplete="email"
               onChange={(e) => setEmail(e.target.value)}
             />
-          </label>
-          <label className="mt-4 flex items-start gap-3 text-[14px] leading-snug text-neutral-700">
-            <input
-              type="checkbox"
-              checked={notABrokerage}
-              onChange={(e) => setNotABrokerage(e.target.checked)}
-              data-testid="pmc-contract-brokerage-ack"
-              className="mt-0.5 h-4 w-4 shrink-0 accent-[#0069CF]"
-            />
-            <span>{t.notABrokerage}</span>
-          </label>
-          <label className="mt-3 flex items-start gap-3 text-[14px] leading-snug text-neutral-700">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              data-testid="pmc-contract-consent"
-              className="mt-0.5 h-4 w-4 shrink-0 accent-[#0069CF]"
-            />
-            <span>{t.consent}</span>
           </label>
           {error ? (
             <p className="mt-3 text-sm font-medium text-red-600">{error}</p>

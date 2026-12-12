@@ -62,6 +62,11 @@ export type ContractSignatureFields = {
   initials?: string | null;
   /** Date under the Client's signature at the end of the agreement. */
   signatureDate?: string | null;
+  fee?: string | null;
+  optionalServices?: string | null;
+  legalRepresentation?: string | null;
+  province?: string | null;
+  country?: string | null;
 };
 
 const MONTH_NAMES_EN = [
@@ -140,6 +145,11 @@ export function contractFieldsText(fields: ContractSignatureFields | null | unde
     ["Property identification / location / description", clean(fields.property, 1000)],
     ["Client initials", clean(fields.initials, 12)],
     ["Client signature date", clean(fields.signatureDate, 60)],
+    ["Fee", clean(fields.fee, 300)],
+    ["Optional services", clean(fields.optionalServices, 300)],
+    ["Client legal representation", clean(fields.legalRepresentation, 300)],
+    ["Governing law: Province / State", clean(fields.province, 120)],
+    ["Governing law: Country", clean(fields.country, 120)],
   ];
   const lines = rows.filter(([, v]) => v).map(([k, v]) => k + ": " + v);
   return lines.length ? ["Completed by the Client:", ...lines].join("\n") : "";

@@ -3,9 +3,8 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import PmcFooter from "@/components/talisu/pmc/PmcFooter";
-import { ContractSigner } from "@/components/talisu/pmc/ContractSigner";
-import { ContractUnlockForm } from "@/components/talisu/pmc/ContractClient";
-import { readSignedContractId, readUnlockedContractAgent } from "@/app/talisu/contract/actions";
+import { ContractSession } from "@/components/talisu/pmc/ContractSession";
+import { readSignedContractId } from "@/app/talisu/contract/actions";
 import { getSignedContractById } from "@/lib/talispros/mapsite-contract-service";
 import { findClaimedMapSite, resolveVisitorFastCode } from "@/lib/talisu/pmc-gate";
 import {
@@ -47,19 +46,19 @@ export default async function PmcContractPage({ searchParams }: Props) {
   const fastCode = claimed?.fastCode ?? null;
   const signed =
     ownSigned && (!fastCode || ownSigned.fastCode?.toLowerCase() === fastCode) ? ownSigned : null;
-  const agent = signed ? null : await readUnlockedContractAgent();
+  // The agent code unlock lives only in the open page (in-memory token), so
+  // every fresh load of this page starts at the code gate.
 
   return (
     <div data-testid="pmc-contract" className="pmc-page">
-      {signed || !agent ? (
+      {signed ? (
       <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        {signed ? (
           <div className="mb-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-800">
             <p className="font-semibold">
               ✓ {t.contract.alreadySigned}{" "}
               <span className="font-normal">
                 ({signed.signerName}
-                {signed.fastCode ? ` · ${signed.fastCode.toUpperCase()}` : ""} ·{" "}
+                {signed.fastCode ? " · " + signed.fastCode.toUpperCase() : ""} ·{" "}
                 {t.contract.signedOn.replace(
                   "{date}",
                   new Date(signed.signedAt).toLocaleDateString(locale === "de" ? "de-CA" : "en-CA"),
@@ -74,25 +73,21 @@ export default async function PmcContractPage({ searchParams }: Props) {
               {t.contract.continue} →
             </Link>
             <Link
-              href={`${PMC_PATHS.contract}?new=1`}
+              href={PMC_PATHS.contract + "?new=1"}
               data-testid="pmc-contract-new"
               className="ml-4 mt-3 inline-flex text-sm font-semibold text-emerald-800 underline-offset-2 hover:underline"
             >
               {t.contract.signAnother}
             </Link>
           </div>
-        ) : null}
-
-        {signed || agent ? null : (
-          <ContractUnlockForm fastCode={fastCode} initialCode={normalizeAgentCode(params.agent ?? "")} />
-        )}
       </section>
       ) : (
-        <ContractSigner
+        <ContractSession
           sections={SERVICE_AGREEMENT_SIGNED}
           intro={SERVICE_AGREEMENT_INTRO}
           version={SERVICE_AGREEMENT_VERSION}
           fastCode={fastCode}
+          initialCode={normalizeAgentCode(params.agent ?? "")}
         />
       )}
 

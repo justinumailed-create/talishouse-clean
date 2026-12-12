@@ -18,7 +18,7 @@ describe("Do More page is open; the Service Agreement keeps its own gate", () =>
     expect(sidebar).toContain('data-testid="mkts-link-service-agreement"');
     expect(sidebar).toContain('menuHref("agreement")');
     expect(read("lib/talisu/markets-pins.ts")).toContain('href: PMC_PATHS.contract');
-    expect(read("app/talisu/contract/page.tsx")).toContain("ContractUnlockForm");
+    expect(read("app/talisu/contract/page.tsx")).toContain("ContractSession");
   });
 
   it("resolves Agent Admin sessions (agent_session cookie, site-wide path) as well as admin sessions", () => {
