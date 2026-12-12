@@ -20,7 +20,7 @@ type Props = {
 };
 
 /**
- * Atlist-style pin modal: hero image, title, claim copy, Next Step… → Demo.
+ * Atlist-style pin modal: hero image, title, claim copy, then Claim.
  * Positioned by the parent against the selected pin's screen coordinates.
  */
 export default function TalisUMarketsPinCard({

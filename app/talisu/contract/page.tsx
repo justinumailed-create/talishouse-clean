@@ -59,7 +59,7 @@ export default async function PmcContractPage({ searchParams }: Props) {
           <PmcStepper current={3} labels={t.steps} fastCode={fastCode} tone="dark" />
           <p className="mt-10 text-sm font-bold uppercase tracking-[0.25em] text-[#9fd0ff]">{t.contract.kicker}</p>
           <h1 className="mt-2 text-4xl font-black tracking-tight sm:text-5xl">{t.contract.title}</h1>
-          <p className="mt-3 text-white/80">TalisALL PMC · Appendix A</p>
+          <p className="mt-3 text-white/80">Tsplits Inc.: Global Digital Media Marketing Agreement</p>
         </div>
       </section>
 
@@ -98,12 +98,12 @@ export default async function PmcContractPage({ searchParams }: Props) {
           <ContractUnlockForm fastCode={fastCode} initialCode={normalizeAgentCode(params.agent ?? "")} />
         ) : (
           <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
-            <article className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-8">
+            <article className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-8" data-testid="pmc-contract-document">
               <h2 className="text-2xl font-black text-[#06182f]">Service Agreement</h2>
               <p className="mt-1 text-[12px] text-neutral-500">Version {SERVICE_AGREEMENT_VERSION}</p>
-              <div className="mt-5 max-h-[70vh] overflow-y-auto pr-2">
+              <div className="mt-5 max-h-[70vh] overflow-y-auto pr-2" data-testid="pmc-contract-scroll">
                 <LegalDocument sections={SERVICE_AGREEMENT_SIGNED} intro={SERVICE_AGREEMENT_INTRO} compact />
-                <div className="mt-8 rounded-2xl bg-neutral-50 p-5 text-[14px] text-neutral-700">
+                <div className="mt-8 rounded-2xl bg-neutral-50 p-5 text-[14px] text-neutral-700" data-testid="pmc-contract-acceptance">
                   <p className="font-bold text-neutral-900">Acceptance</p>
                   <p className="mt-1">{SERVICE_AGREEMENT_ACCEPTANCE}</p>
                   <p className="mt-4 font-bold uppercase tracking-wide text-neutral-900">{t.contract.provider}</p>

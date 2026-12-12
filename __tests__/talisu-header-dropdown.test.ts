@@ -64,15 +64,14 @@ describe("TalisU blue header dropdown", () => {
     // Markets is its own navbar dropdown (USA, then Canada), not a TalisU admin row.
     expect(TALISU_MKTS_HEADER_NAV.some((i) => (i.label as string) === "Markets")).toBe(false);
     expect(TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((i) => [i.label, i.href])).toEqual([
-      ["USA", "/markets/usa"],
-      ["Canada", "/markets"],
+      ["Markets", "/markets"],
+      ["Service Agreement", "/talisu/contract"],
       ["Marketing", "/mapsites"],
       ["Mapsites Built", "/markets/mapsites"],
     ]);
     expect(header).toContain("<MarketsNavDropdown");
     expect(header).toContain("TALISU_MKTS_HEADER_MARKETS_DROPDOWN");
-    expect(header).toContain("t.nav.marketsMenu.usa");
-    expect(header).toContain("t.nav.marketsMenu.canada");
+    expect(header).toContain("t.nav.marketsMenu.markets");
     expect(header).toContain("t.nav.marketsMenu.marketing");
     expect(header).not.toContain('fetch("/api/talisu/admin-status"');
     expect(header).toContain("t.nav.markets");

@@ -16,15 +16,18 @@ import pages from "@/lib/seo/pages.json";
 
 const read = (p: string) => readFileSync(resolve(p), "utf8");
 
-describe("USA Markets (/markets/usa): native page, no Taliswebs redirect", () => {
-  it("is a Tsplits™ route gated exactly like Canada Markets", () => {
+describe("Do More, USA (/markets/usa): native page, no Taliswebs redirect", () => {
+  it("is a public Tsplits™ route, same open map as Do More", () => {
     expect(ROUTES.TALISU_US_MARKETS).toBe("/markets/usa");
     const page = read("app/markets/usa/page.tsx");
+    const gate = read("components/talisu/MarketsMapOrGate.tsx");
     expect(page).toContain('export const dynamic = "force-dynamic"');
     expect(page).toContain("<MarketsMapOrGate region=\"us\" />");
-    expect(read("components/talisu/MarketsMapOrGate.tsx")).toContain("await getAdminSessionAccount()");
+    expect(gate).toContain("<TalisUMarketsMapApp");
+    expect(gate).not.toContain("getAdminSessionAccount");
+    expect(gate).not.toContain("MarketsAdminGate");
     expect(page).not.toContain('redirect("/")');
-    expect(page).toContain("index: false");
+    expect(page).not.toContain("index: false");
     expect(page).toContain('pageMetadata("/markets/usa")');
     expect(page.toLowerCase()).not.toContain("taliswebs.com");
   });
@@ -42,6 +45,11 @@ describe("USA Markets (/markets/usa): native page, no Taliswebs redirect", () =>
 
   it("has the 30 US markets with US-flag pins, Canada pins unchanged", () => {
     expect(TALISU_US_MARKETS).toHaveLength(30);
+    for (const pin of TALISU_US_MKTS_PINS.filter((p) => p.kind === "market")) {
+      expect(pin.nextHref).toBe("/home-market?country=US");
+    }
+    expect(en.markets.nextLabel).toBe("Claim this market");
+    expect(de.markets.nextLabel).toBe("Diesen Markt beanspruchen");
     expect(TALISU_US_MARKETS.map((m) => m.code)).toEqual(
       Array.from({ length: 30 }, (_, i) => `M${String(i + 1).padStart(2, "0")}`),
     );
@@ -77,8 +85,8 @@ describe("USA Markets (/markets/usa): native page, no Taliswebs redirect", () =>
         pages: Record<string, { image: string; en: { title: string }; de: { title: string } }>;
       }
     ).pages["/markets/usa"];
-    expect(entry.en.title).toContain("USA Markets");
-    expect(entry.de.title).toContain("Märkte USA");
+    expect(entry.en.title).toContain("Do More");
+    expect(entry.de.title).toContain("Do More");
     for (const lang of ["en", "de"]) {
       expect(existsSync(resolve("public", `${entry.image.slice(1)}-${lang}.jpg`))).toBe(true);
     }

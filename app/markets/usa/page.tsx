@@ -4,19 +4,14 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  const meta = await pageMetadata("/markets/usa");
-  // Admin-only page: keep the EN/DE SEO + OG tags, but never index it.
-  return { ...meta, robots: { index: false, follow: false } };
+  return pageMetadata("/markets/usa");
 }
 
 /**
- * USA Markets: native Talismaps™ map of the 30 US market PINs (US-flag pins),
- * same look, sidebar and Next Step… flow as Canada Markets (/talisu/mkts).
- * No redirect or link to Taliswebs.
- *
- * Gated exactly like Canada Markets: signed-in admins see the map; everyone
- * else enters the existing Global Admin password, which also opens admin access.
+ * Do More, USA: native Talismaps™ map of the 30 US market PINs.
+ * Open to everyone, same as /markets. No redirect or link to Taliswebs.
+ * The USA and Canada buttons on this page go to Claim.
  */
-export default async function TalisUUsMarketsPage() {
+export default function TalisUUsMarketsPage() {
   return <MarketsMapOrGate region="us" />;
 }

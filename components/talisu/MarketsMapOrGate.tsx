@@ -1,15 +1,11 @@
-import MarketsAdminGate from "@/components/talisu/MarketsAdminGate";
 import TalisUMarketsMapApp from "@/components/talisu/TalisUMarketsMapApp";
-import { getAdminSessionAccount } from "@/lib/admin-auth";
 import type { MarketsRegion } from "@/components/talisu/TalisUMarketsMapApp";
 
 /**
- * Signed-in admins (Global Admin, grants, Agent Admins) see the map.
- * Everyone else gets the Global Admin password form. A correct password
- * creates the same admin session as /admin/login, then this page shows the map.
+ * Do More map. Open to everyone: no password and no admin session.
+ * USA and Canada on this page go to Claim. The Service Agreement link
+ * opens the existing contract page, which keeps its agent-code gate.
  */
-export default async function MarketsMapOrGate({ region }: { region: MarketsRegion }) {
-  const account = await getAdminSessionAccount();
-  if (!account) return <MarketsAdminGate />;
+export default function MarketsMapOrGate({ region }: { region: MarketsRegion }) {
   return <TalisUMarketsMapApp region={region} />;
 }

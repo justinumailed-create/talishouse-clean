@@ -29,7 +29,7 @@ export function legalSectionId(s: LegalSection): string {
  * stores its own full text snapshot + SHA-256, so older signed records stay
  * valid when the text changes; bump this whenever the signed text changes.
  */
-export const SERVICE_AGREEMENT_VERSION = "2026-10-17 (Deliverables draft)";
+export const SERVICE_AGREEMENT_VERSION = "2026-12-12 (Global Digital Media Marketing Agreement)";
 
 export const DELIVERABLES_DRAFT_LABEL = "Draft — pending Ralf’s approval";
 
@@ -64,8 +64,11 @@ export function deliverablesSection(variant: "tos" | "contract"): LegalSection {
   };
 }
 
+const FORM_LINE = "________________________________________________________________";
+const SHORT_LINE = "____________________";
+
 export const SERVICE_AGREEMENT_INTRO =
-  "This Service Agreement (“Agreement”) is entered into between TalisALL PMC (“Provider”), and the undersigned (“Customer”), effective as of the date signed (“Effective Date”).";
+  "Tsplits Inc. WWW.TSPLITS.COM. Global Digital Media Marketing & Promotional Services Agreement. Real Estate Asset Marketing: International Distribution.";
 
 export const SERVICE_AGREEMENT: LegalSection[] = [
   {
@@ -245,8 +248,184 @@ function withDeliverables(sections: LegalSection[], variant: "tos" | "contract")
   return [...sections.slice(0, i + 1), deliverablesSection(variant), ...sections.slice(i + 1)];
 }
 
-/** Contract (signed): full Service Agreement incl. section 12 + Deliverables (with CAD fees). */
-export const SERVICE_AGREEMENT_SIGNED: LegalSection[] = withDeliverables(SERVICE_AGREEMENT, "contract");
+/**
+ * Agreement shown and signed at /talisu/contract (12 Dec 2026).
+ * Public Terms of Service stay on the earlier text above.
+ * Blank lines are the PDF form fields. The visitor signs in the existing form.
+ */
+export const SERVICE_AGREEMENT_SIGNED: LegalSection[] = [
+  {
+    id: "parties",
+    title: "Parties",
+    blocks: [
+      "This Agreement is made effective as of the ________ day of _____________________, 20 ________.",
+      "BETWEEN:",
+      "CLIENT / PROPERTY OWNER",
+      `Name: ${FORM_LINE}`,
+      `Address: ${FORM_LINE}`,
+      "AND",
+      "TSPLITS INC.",
+      "Address: 342 Eskasoni Road, Northside East Bay, Nova Scotia, Canada, B1J 1K8.",
+      "Hereinafter referred to as \"Tsplits\".",
+      "Collectively referred to as \"the Parties\".",
+    ],
+  },
+  {
+    n: 1,
+    title: "Purpose of Agreement",
+    blocks: [
+      "The Client engages Tsplits Inc. to provide global digital media marketing, advertising and promotional services relating to the following asset:",
+      `Property Identification / Location / Description: ${FORM_LINE}`,
+      FORM_LINE,
+      "The objective is to increase international visibility and exposure through digital publishing, electronic media and online promotional channels.",
+    ],
+  },
+  {
+    n: 2,
+    title: "Scope of Marketing Services",
+    blocks: [
+      "Tsplits Inc. may promote the asset through one or more of the following:",
+      {
+        lettered: [
+          "Standard: electronic publications and other digital asset presentations;",
+          "Standard: mapsites and other digital advertising methods;",
+          "Standard: social media and other digital distribution networks;",
+          "Optional: in-house online audio programming;",
+          "Optional: in-house online TV broadcasts;",
+          "Optional: alternative transaction structures, including lease-to-own, fractionalization and tokenization.",
+        ],
+      },
+      "Tsplits Inc. facilitates the development, production, publishing and distribution of promotional content using mutually approved asset information and materials.",
+    ],
+  },
+  {
+    n: 3,
+    title: "Marketing and Promotional Services Fee",
+    blocks: [
+      "In consideration of the Section 2 optional marketing and promotional services provided under this Agreement, the Client agrees to compensate Tsplits Inc. in accordance with the following mutually agreed upon amounts in Canadian dollars, or in percent:",
+      `FEE: ${FORM_LINE}`,
+      `OPTIONAL SERVICES: ${FORM_LINE}`,
+      `Client Initials: ${SHORT_LINE}`,
+      `Tsplits Inc. Initials: ${SHORT_LINE}`,
+      "The following terms apply:",
+      {
+        lettered: [
+          "If expressed as a percentage, the amount shall be based upon the gross purchase price received or payable to the Client upon completion of a sale of the asset.",
+          "The selected fee level shall be confirmed by the initials of both Parties above.",
+          "Payment shall be made upon completion of the transaction, subject to applicable law and the agreed contractual terms.",
+          "Payment may be made from closing proceeds where authorized and legally permissible, or directly by the Client following closing.",
+          "Applicable sales taxes shall be additional where required by law.",
+        ],
+      },
+    ],
+  },
+  {
+    n: 4,
+    title: "International Marketing Authorization",
+    blocks: [
+      "The Client authorizes Tsplits Inc. to promote the asset internationally through digital media channels and as identified in this Agreement.",
+      "The Client grants Tsplits Inc. a non-exclusive right to use approved asset descriptions, photographs, videos and related information for the purposes of this Agreement.",
+      "Tsplits Inc. shall not knowingly publish materially inaccurate information, or make unauthorized representations concerning the asset.",
+    ],
+  },
+  {
+    n: 5,
+    title: "Limitation of Role",
+    blocks: [
+      "Tsplits Inc. acts as independent digital media marketing and promotional services provider.",
+      "Tsplits Inc. is not authorized under this Agreement to:",
+      {
+        lettered: [
+          "Act as a real estate broker or agent;",
+          "Negotiate purchase prices or transaction terms;",
+          "Accept purchase offers, deposits or purchase funds;",
+          "Make binding representations or warranties on behalf of the Client; or",
+          "Execute purchase agreements on behalf of the Client.",
+        ],
+      },
+      "All negotiations, offers, due diligence and transaction arrangements remain the sole responsibility of the Client, or appropriately licensed professionals engaged by the Client.",
+    ],
+  },
+  {
+    n: 6,
+    title: "Client Responsibilities",
+    blocks: [
+      "The Client agrees to:",
+      {
+        lettered: [
+          "Provide accurate asset information and promotional materials;",
+          "Ensure it has the necessary rights to authorize the use of supplied materials;",
+          "Prepare, or cooperate reasonably in the preparation of marketing content;",
+          "Review and approve promotional content where reasonably required; and",
+          "Honour all lawful payment obligations under this Agreement.",
+        ],
+      },
+    ],
+  },
+  {
+    n: 7,
+    title: "Term and Termination",
+    blocks: [
+      "This Agreement shall commence on the date of execution and remain in effect for twelve (12) months. It can be renewed an unlimited number of times.",
+      "Either Party may terminate this Agreement by refusing renewal in writing, or letting it lapse, annually.",
+      "Termination shall not affect outstanding lawful payment obligations for services performed or other rights accrued before termination.",
+    ],
+  },
+  {
+    n: 8,
+    title: "Confidentiality and Intellectual Property",
+    blocks: [
+      "Both Parties agree to maintain the confidentiality of non-public commercial, financial and Property information received under this Agreement, except where disclosure is required by law or necessary for the marketing engagement.",
+      "Tsplits Inc. retains ownership of its original marketing formats, production materials and intellectual property.",
+      "The Client assigns a permanent and unlimited licence of its asset information, photographs, video and all other materials supplied to Tsplits Inc.",
+    ],
+  },
+  {
+    n: 9,
+    title: "Independent Contractor",
+    blocks: [
+      "Tsplits Inc. operates as an independent contractor. Nothing in this Agreement creates an employment relationship, partnership, joint venture or real estate agency relationship between the Parties.",
+    ],
+  },
+  {
+    n: 10,
+    title: "Regulatory Compliance",
+    blocks: [
+      "The Parties intend that the services contemplated herein shall be performed in compliance with applicable laws in the jurisdictions where the services are provided and where Properties are located.",
+      `Client legal representation: ${FORM_LINE}`,
+      `Client Initials: ${SHORT_LINE}`,
+      `Tsplits Inc. Initials: ${SHORT_LINE}`,
+    ],
+  },
+  {
+    n: 11,
+    title: "General Provisions",
+    blocks: [
+      "This Agreement constitutes the entire understanding between the Parties concerning the services described herein. Amendments must be made in writing and signed by both Parties.",
+      "If any provision is found unenforceable, the remaining provisions shall continue in effect to the extent permitted by law.",
+      "GOVERNING LAW:",
+      `Province / State: ${FORM_LINE}`,
+      `Country: ${FORM_LINE}`,
+      "Additionally, the mandatory laws of the jurisdiction where the Property is located may also apply. It is the Client's responsibility to ensure these are satisfied through his or her solicitor / closing entity.",
+      `Client Initials: ${SHORT_LINE}`,
+      `Tsplits Inc. Initials: ${SHORT_LINE}`,
+    ],
+  },
+  {
+    n: 12,
+    title: "Acceptance and Signatures",
+    blocks: [
+      "The Parties acknowledge that they have read, understood and agreed to the terms of this Agreement, including the selected fee level in Section 3.",
+      "CLIENT / PROPERTY OWNER",
+      `Name: ${SHORT_LINE} Signature: ${SHORT_LINE}`,
+      `Date: ${SHORT_LINE}`,
+      "TSPLITS INC.",
+      "Authorizing Representative: Ralf P. Meyer, CEO",
+      `Name: ${SHORT_LINE} Signature: ${SHORT_LINE}`,
+      `Date: ${SHORT_LINE}`,
+    ],
+  },
+];
 
 /**
  * Terms of Service = Service Agreement minus section 12 (Governing Law), with
@@ -258,13 +437,17 @@ export const TERMS_OF_SERVICE: LegalSection[] = withDeliverables(
 );
 
 export const SERVICE_AGREEMENT_PROVIDER = {
-  business: "TalisALL PMC",
-  representative: "Ralf P. Meyer",
-  signedOn: "October 13, 2026",
+  business: "Tsplits Inc.",
+  representative: "Ralf P. Meyer, CEO",
+  signedOn: "____________________",
 };
 
 export const SERVICE_AGREEMENT_ACCEPTANCE =
-  "By signing below, the parties acknowledge that they have read, understood, and agreed to this Service Agreement.";
+  "The Parties acknowledge that they have read, understood and agreed to the terms of this Agreement, including the selected fee level in Section 3.";
+
+/** Tick on the existing sign form. Stored with each signature. Not new agreement text. */
+export const SERVICE_AGREEMENT_NOT_A_BROKERAGE =
+  "I acknowledge that Tsplits™ is not a brokerage.";
 
 export const PRIVACY_POLICY_META = {
   effectiveDate: "October 14, 2026",
@@ -442,7 +625,7 @@ export function serviceAgreementPlainText(): string {
   }
   lines.push(SERVICE_AGREEMENT_ACCEPTANCE, "");
   lines.push(
-    `PROVIDER — Business: ${SERVICE_AGREEMENT_PROVIDER.business}; Authorized Representative: ${SERVICE_AGREEMENT_PROVIDER.representative}; Signed: ${SERVICE_AGREEMENT_PROVIDER.signedOn}`,
+    `Provider: ${SERVICE_AGREEMENT_PROVIDER.business}. Authorized Representative: ${SERVICE_AGREEMENT_PROVIDER.representative}. Date: ${SERVICE_AGREEMENT_PROVIDER.signedOn}`,
   );
   return lines.join("\n");
 }

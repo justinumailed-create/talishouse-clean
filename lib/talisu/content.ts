@@ -12,7 +12,7 @@ export type TalisUNavItem = {
 
 export const TALISU_PRIMARY_NAV: TalisUNavItem[] = [
   { href: "/talisu", label: "Welcome", section: "primary" },
-  { href: "/markets", label: "Markets", section: "primary" },
+  { href: "/markets", label: "Do More", section: "primary" },
   { href: "/catalogue/bookshelf", label: "E-Book", section: "primary" },
   { href: "/talisu/au", label: "Audio", section: "primary" },
   { href: "/register", label: "Register", section: "primary" },
@@ -168,7 +168,7 @@ export const TALISU_FAQ: {
 };
 
 export const TALISU_MARKETS_COPY = {
-  title: "Markets served",
+  title: "Do More",
   body: "Select the PIN nearest you to claim a market of 80 kilometres around a centre point as semi-exclusive territory. Semi-exclusive means no other markets will be granted within that circle, but neighbouring markets will not be prevented from pinning Listings for which they have written and verified listing documentation.",
   /** Mapsites panel. /talisu/demo redirects to /mapsites. */
   claimHref: "/talisu/demo",

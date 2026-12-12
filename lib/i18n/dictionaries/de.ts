@@ -39,7 +39,7 @@ export const de: Dictionary = {
     tagline: "Branchennahe Mapsite-Märkte",
     brandSr: "Marke: Tsplits™",
     home: "Startseite",
-    markets: "Märkte",
+    markets: "Do More",
     mapsites: "Sichern",
     bookshelf: "Bücherregal",
     catalogue: "Katalog",
@@ -55,6 +55,7 @@ export const de: Dictionary = {
       pin: "PIN registrieren",
     },
     marketsMenu: {
+      markets: "Märkte",
       usa: "USA",
       canada: "Kanada",
       marketing: "Marketing",
@@ -940,7 +941,7 @@ export const de: Dictionary = {
     },
     noMatches: "Keine Treffer",
     close: "Schließen",
-    nextLabel: "Nächster Schritt …",
+    nextLabel: "Diesen Markt beanspruchen",
     marketDescription:
       "Beanspruchen Sie einen branchennahen Marktplatz, indem Sie eine Demo-Mapsite erstellen.",
     pinLabels: {
@@ -1347,7 +1348,7 @@ export const de: Dictionary = {
       kicker: "Schritt 3 · Vertrag",
       title: "Dienstleistungsvertrag",
       lockedTitle: "Agenten-Code eingeben",
-      lockedBody: "Der Vertrag wird von Ihrem Tsplits™-Agenten freigegeben. Geben Sie den Agenten-Code ein, den Sie erhalten haben, um ihn zu öffnen und zu unterschreiben.",
+      lockedBody: "Geben Sie den Code ein, den Sie erhalten haben, um diesen Vertrag zu öffnen und zu unterschreiben.",
       codeLabel: "Agenten-Code",
       unlock: "Vertrag öffnen",
       unlocking: "Wird geprüft…",
@@ -1370,12 +1371,14 @@ export const de: Dictionary = {
       typedHint: "Ihr getippter Name gilt als Unterschrift.",
       drawHint: "Mit Maus oder Finger zeichnen.",
       clear: "Löschen",
+      notABrokerage: "Ich bestätige, dass Tsplits™ kein Maklerunternehmen ist.",
       consent: "Ich stimme zu, diesen Dienstleistungsvertrag elektronisch zu unterschreiben, und dass meine elektronische Unterschrift rechtsverbindlich ist.",
       submit: "Unterschreiben und weiter zur Registrierung",
       signing: "Wird unterschrieben…",
       signed: "Unterschrieben. Weiter zur Registrierung…",
       needName: "Geben Sie den vollständigen Namen der bevollmächtigten Person ein.",
       needSignature: "Fügen Sie Ihre Unterschrift hinzu.",
+      needBrokerageAck: "Bitte bestätigen Sie, dass Tsplits™ kein Maklerunternehmen ist.",
       needConsent: "Bitte bestätigen Sie die Zustimmung zur E-Signatur.",
       recordNote: "Wir speichern Name, Unterschrift, Uhrzeit, IP-Adresse, Ihren Agenten und einen Fingerabdruck dieses Vertrags.",
       alreadySigned: "Dieser Vertrag wurde unterschrieben. Weiter zur Registrierung.",
@@ -2041,7 +2044,7 @@ export const de: Dictionary = {
         "Hören Sie Tsplits™-Audios: eine kurze Begrüßung startet automatisch, dazu Aisha und Thorsten P über die digitale Fraktionalisierung von Immobilien.",
     },
     talisuMarkets: {
-      title: "Tsplits™ | Unsere Märkte",
+      title: "Do More | Tsplits™",
       description:
         "Setzen Sie Ihren eigenen PIN in Kanada oder den USA. Ihr Home-PIN wird der geografische Mittelpunkt von etwa 50 Meilen / 80 Kilometern auf der Tsplits™ Mapsites-Karte sein.",
     },

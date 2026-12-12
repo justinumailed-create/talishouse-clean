@@ -6,6 +6,7 @@ import {
   isCheckoutAgentCode,
   normalizeCheckoutAgentCode,
   publicAgentFollowUp,
+  publicAgentGrantId,
 } from "../lib/talisu/checkout-codes";
 
 describe("checkout agent codes", () => {
@@ -27,6 +28,13 @@ describe("checkout agent codes", () => {
     }
     expect(publicAgentFollowUp("Websterr")).toBe("Ralf");
     expect(publicAgentFollowUp("Aishaa")).toBe("Jonathan");
+    expect(publicAgentGrantId("  aIsHaA ")).toBe("c0de0000-0000-4000-8000-0000000000b2");
+    expect(publicAgentGrantId(" websterr")).toBe("c0de0000-0000-4000-8000-0000000000b1");
+    const gate = readFileSync(resolve("lib/talispros/mapsite-contract-service.ts"), "utf8");
+    const page = readFileSync(resolve("app/talisu/contract/page.tsx"), "utf8");
+    expect(gate.indexOf("publicAgentGrantId")).toBeLessThan(gate.indexOf('return { error: "notReady" }'));
+    expect(page.indexOf("<ContractUnlockForm")).toBeLessThan(page.indexOf("pmc-contract-document"));
+    expect(page).toContain("signed ? null : !agent ?");
     expect(publicAgentFollowUp("ralf")).toBe(null);
     expect(normalizeCheckoutAgentCode("  Ralf\n")).toBe("ralf");
   });

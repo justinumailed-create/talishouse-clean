@@ -7,18 +7,30 @@ import { TALISU_MKTS_HEADER_MARKETS_DROPDOWN } from "@/lib/talisu/markets-pins";
 import { useT } from "@/lib/i18n/client";
 
 function itemActive(href: string, pathname: string): boolean {
-  if (href === "/talisu/mkts") return pathname === "/talisu/mkts";
-  return pathname === href || pathname.startsWith(`${href}/`);
+  const path = href.split("?")[0] || href;
+  // The map pages only. /markets/mapsites is the Mapsites Built item.
+  if (path === "/markets") return pathname === "/markets" || pathname === "/markets/usa";
+  if (path === "/talisu/mkts") return pathname === "/talisu/mkts";
+  return pathname === path || pathname.startsWith(`${path}/`);
 }
 
-/** Blue-navbar Markets menu: USA and Canada. Visible before anyone is signed in. */
+function menuLabel(menuKey: string, t: ReturnType<typeof useT>): string {
+  if (menuKey === "markets") return t.nav.marketsMenu.markets;
+  if (menuKey === "agreement") return t.pmc.contract.title;
+  if (menuKey === "built") return t.nav.marketsMenu.built;
+  return t.nav.marketsMenu.marketing;
+}
+
+/** Blue-navbar Do More menu. Visible before anyone is signed in. */
 export default function MarketsNavDropdown() {
   const pathname = usePathname() || "";
   const t = useT();
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const active = TALISU_MKTS_HEADER_MARKETS_DROPDOWN.some((item) => itemActive(item.href, pathname));
+  const onDoMore = pathname === "/markets" || pathname.startsWith("/markets/");
+  const active =
+    onDoMore || TALISU_MKTS_HEADER_MARKETS_DROPDOWN.some((item) => itemActive(item.href, pathname));
 
   useEffect(() => {
     if (!open) return;
@@ -58,33 +70,26 @@ export default function MarketsNavDropdown() {
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 z-50 mt-1.5 min-w-[9.5rem] overflow-hidden rounded-lg border border-white/20 bg-[#035bb8] py-1 shadow-lg"
+          className="absolute right-0 z-50 mt-1.5 min-w-[13rem] overflow-hidden rounded-lg border border-white/20 bg-[#035bb8] py-1 shadow-lg"
         >
           {TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((item) => {
-            const label =
-              item.menuKey === "usa"
-                ? t.nav.marketsMenu.usa
-                : item.menuKey === "canada"
-                  ? t.nav.marketsMenu.canada
-                  : item.menuKey === "built"
-                    ? t.nav.marketsMenu.built
-                    : t.nav.marketsMenu.marketing;
+            const label = menuLabel(item.menuKey, t);
             return (
               <Link
-                key={item.href}
+                key={item.menuKey}
                 href={item.href}
                 role="menuitem"
                 data-testid={
-                  item.menuKey === "usa"
-                    ? "nav-markets-usa"
-                    : item.menuKey === "canada"
-                      ? "nav-markets-canada"
+                  item.menuKey === "markets"
+                    ? "nav-markets-map"
+                    : item.menuKey === "agreement"
+                      ? "nav-markets-agreement"
                       : item.menuKey === "built"
                         ? "nav-markets-built"
                         : "nav-markets-marketing"
                 }
                 onClick={() => setOpen(false)}
-                className={`block px-3.5 py-2 text-[13px] font-medium transition sm:text-[14px] ${
+                className={`block whitespace-nowrap px-3.5 py-2 text-[13px] font-medium transition sm:text-[14px] ${
                   itemActive(item.href, pathname) ? "bg-white/20 text-white" : "text-white/95 hover:bg-white/15"
                 }`}
               >

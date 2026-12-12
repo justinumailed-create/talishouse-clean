@@ -14,37 +14,38 @@ const tabsSource = readFileSync(
   "utf8",
 );
 
-describe("Markets sidebar card", () => {
-  it("shows the market buttons above the PMC bullets, stacked full width", () => {
+describe("Do More sidebar card", () => {
+  it("shows the country buttons above the PMC bullets, stacked full width", () => {
     const nav = source.indexOf('data-testid="mkts-site-links"');
     const bullets = source.indexOf("m.pmcBullets.map");
-    expect(source).toContain('data-testid="mkts-windswept-logo"');
+    expect(source).not.toContain("mkts-windswept-logo");
+    expect(source).not.toContain("do-more-title");
     expect(source).not.toContain("m.pmcTitle");
     expect(source).not.toContain("m.pmcTagline");
-    expect(nav).toBeGreaterThan(source.indexOf("mkts-windswept-logo"));
+    expect(nav).toBeGreaterThan(-1);
     expect(nav).toBeLessThan(bullets);
-    expect(source).toContain('className="mt-3 flex flex-col gap-2.5"');
+    expect(source).toContain('className="flex flex-col gap-2.5"');
     expect(METAL_TAB).toContain("w-full");
   });
 
-  it("styles the market links as Aisha's metal structure tabs, the current region selected", () => {
+  it("styles USA and Canada as metal tabs that open Claim, then links the existing Service Agreement", () => {
     expect(tabsSource).toContain("isSelected ? `${METAL_TAB_SELECTED} ${TAB_CHECKED}` : METAL_TAB_UNSELECTED");
-    expect(source).toContain("const MARKET_BUTTON_SELECTED = `${METAL_TAB} ${METAL_TAB_SELECTED}`");
-    expect(source).toContain("const MARKET_BUTTON_UNSELECTED = `${METAL_TAB} ${METAL_TAB_UNSELECTED}`");
-    expect(source).toMatch(
-      /href=\{ROUTES\.TALISU_MARKETS\}\s*aria-current=\{usa \? undefined : "page"\}\s*className=\{usa \? MARKET_BUTTON_UNSELECTED : MARKET_BUTTON_SELECTED\}\s*style=\{\{ backgroundImage: ADVISER_METAL_BG \}\}\s*data-testid="mkts-link-canada"/,
-    );
-    expect(source).toMatch(
-      /href=\{ROUTES\.TALISU_US_MARKETS\}\s*aria-current=\{usa \? "page" : undefined\}\s*className=\{usa \? MARKET_BUTTON_SELECTED : MARKET_BUTTON_UNSELECTED\}\s*style=\{\{ backgroundImage: ADVISER_METAL_BG \}\}\s*data-testid="mkts-link-usa"/,
-    );
+    expect(source).toContain("const MARKET_BUTTON = `${METAL_TAB} ${METAL_TAB_UNSELECTED}`");
+    expect(source).not.toContain('data-testid="do-more-title"');
+    expect(source).toContain('href={menuHref("usa")}');
+    expect(source).toContain('href={menuHref("canada")}');
+    expect(source).toContain('data-testid="mkts-link-usa"');
+    expect(source).toContain('data-testid="mkts-link-canada"');
+    expect(source).toContain("{t.nav.marketsMenu.usa}");
+    expect(source).toContain("{t.nav.marketsMenu.canada}");
+    expect(source).toContain('data-testid="mkts-link-service-agreement"');
+    expect(source).toContain("{t.pmc.contract.title}");
+    expect(source).not.toContain("ContractSignForm");
+    expect(source).not.toContain("mkts-claim-market");
+    expect(source).not.toContain("m.claimMarket");
     expect(source.match(/className=\{METAL_TAB_LABEL\}/g)).toHaveLength(2);
-  });
-
-  it("has no Do More button or section", () => {
-    expect(source).not.toContain("mkts-link-do-more");
-    expect(source).not.toContain("mkts-do-more");
-    expect(source).not.toMatch(/doMore/);
-    expect("doMoreLink" in en.markets).toBe(false);
-    expect("doMoreLink" in de.markets).toBe(false);
+    expect(en.nav.markets).toBe("Do More");
+    expect(de.nav.markets).toBe("Do More");
+    expect(en.pmc.contract.notABrokerage).toContain("Tsplits™ is not a brokerage");
   });
 });
