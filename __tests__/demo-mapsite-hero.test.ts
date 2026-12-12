@@ -35,7 +35,7 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
     expect(builder).not.toContain("<DemoHeroMap");
     expect(builder).not.toContain("<FastCodeSlotsPanel");
     expect(mapsites).not.toContain("DemoPdfEntry");
-    expect(mapsites).toContain("<DemoHeroMap />");
+    expect(mapsites).not.toContain("DemoHeroMap");
     expect(mapsites).not.toContain("<FastCodeSlotsPanel");
     expect(mapsites).not.toContain("demo-hero__rail");
     expect(en.demo.pdfEntry.title).toBe("Upload your PDF to build your Mapsite");
@@ -66,7 +66,7 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
     expect(mapsites).not.toContain("lg:grid-cols-[minmax(0,1fr)_19rem]");
     expect(mapsites).not.toContain("d.hero.body1");
     expect(mapsites).not.toContain("d.hero.body2");
-    expect(mapsites.indexOf("{d.hero.headline}")).toBeLessThan(mapsites.indexOf("<DemoHeroMap"));
+    expect(mapsites.indexOf("{d.hero.headline}")).toBeLessThan(mapsites.indexOf("marketing-half-north-shore"));
     const page = read("app/mapsites/page.tsx");
     expect(page).not.toContain("loadFastCodeSlotsPanel()");
     expect(page).not.toContain("slotsPanel={slotsPanel}");
@@ -99,7 +99,7 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
   });
 
   it("shows one Mapsite display map and an open PIN card, with no slider or feature links", () => {
-    expect(mapsites).toContain("<DemoHeroMap />");
+    expect(mapsites).not.toContain("DemoHeroMap");
     expect(builder).not.toContain("DemoMapsiteSlides");
     expect(builder).not.toContain("demo-hero-feature");
     expect(builder).not.toContain("<nav");
@@ -152,7 +152,6 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
   });
 
   it("lets the map fill the whole panel", () => {
-    expect(mapsites).not.toContain("lg:grid-cols-2");
     expect(mapsites).not.toContain("demo-hero__rail");
     const css = read("app/globals.css");
     expect(css).toContain(".demo-hero__media {\n  height: 32rem;");
@@ -204,5 +203,44 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
     expect(de.demo.hero.pinCard.body).toBe("Bay St. Lawrence, Neuschottland");
     expect(en.demo.hero.pinCard.openEbook).toContain("TEB™");
     expect(de.demo.hero.pinCard.openEbook).toContain("TEB™");
+  });
+});
+
+describe("Marketing page: two halves (Ralf Dec 11, Arun Dec 13)", () => {
+  it("puts the North Shore eBook left and the listings eBook right, stacked on mobile", () => {
+    expect(mapsites).toContain("grid-cols-1");
+    expect(mapsites).toContain("lg:grid-cols-2");
+    expect(mapsites.indexOf("marketing-half-north-shore")).toBeLessThan(mapsites.indexOf("marketing-half-listings"));
+    expect(mapsites).not.toContain("DemoHeroMap");
+    expect(mapsites).not.toContain("demo-hero__media");
+    expect(mapsites.match(/<EbookCover/g)?.length).toBe(2);
+    expect(mapsites).toContain("MARKETING_NORTH_SHORE.href");
+    expect(mapsites).toContain("MARKETING_LISTINGS.href");
+    expect(mapsites).toContain('data-testid="marketing-weekly-note"');
+  });
+
+  it("opens the existing North Shore viewer and the existing Fredericton system eBook preview", () => {
+    const lib = read("lib/talispros/marketing-ebooks.ts");
+    expect(lib).toContain("NSNC_BOOK_HREF");
+    expect(lib).toContain('"preview-dw01-system-ebook"');
+    expect(existsSync(resolve("public/system-ebook-preview/dw01/fredericton.jpg"))).toBe(true);
+    expect(existsSync(resolve("public/talisbooks/marketing/north-shore-cover.webp"))).toBe(true);
+    expect(existsSync(resolve("public/talisbooks/marketing/listings-cover.webp"))).toBe(true);
+  });
+
+  it("carries the weekly auto-send note in EN and DE with clean copy", () => {
+    expect(en.demo.marketing.weeklyNote).toBe("This eBook can be sent out automatically every week. Just ask us.");
+    expect(de.demo.marketing.weeklyNote).toBe("Auf Wunsch: Dieses eBook wird jede Woche automatisch versendet. Sprechen Sie uns einfach an.");
+    // The note sits inside the right half, under the listings eBook only.
+    const right = mapsites.slice(mapsites.indexOf("marketing-half-listings"));
+    expect(right).toContain('data-testid="marketing-weekly-note"');
+    expect(mapsites.match(/marketing-weekly-note/g)?.length).toBe(1);
+    expect(de.demo.marketing.weeklyNote).toContain("Auf Wunsch:");
+    const copy = Object.values({ ...en.demo.marketing, ...Object.fromEntries(Object.entries(de.demo.marketing).map(([k, v]) => ["de" + k, v])) }).join(" ");
+    expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD/);
+    expect(copy).not.toMatch(/scrap|gesammelt|Sammel/i);
+    expect(en.demo.marketing.listingsTitle).toBe("Listings eBook");
+    expect(de.demo.marketing.listingsTitle).toBe("Inserate-eBook");
+    expect(mapsites).not.toMatch(/scrap/i);
   });
 });
