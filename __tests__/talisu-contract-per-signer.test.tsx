@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Oct 31 contract bug: the Service Agreement showed one signer's completed
@@ -56,19 +56,11 @@ vi.mock("@/lib/talispros/mapsite-contract-service", () => ({
 }));
 vi.mock("@/components/talisu/pmc/ContractClient", () => ({
   ContractUnlockForm: () => <div data-testid="stub-unlock" />,
-  ContractSignForm: ({
-    fastCode,
-    children,
-  }: {
-    fastCode: string | null;
-    children?: ReactNode;
-  }) => (
-    <div data-testid="stub-sign" data-fast-code={fastCode ?? ""}>
-      {children}
-    </div>
+}));
+vi.mock("@/components/talisu/pmc/ContractSigner", () => ({
+  ContractSigner: ({ fastCode }: { fastCode: string | null }) => (
+    <div data-testid="stub-sign" data-fast-code={fastCode ?? ""} />
   ),
-  ContractSignFields: () => <div data-testid="stub-sign-fields" />,
-  ContractSignActions: () => <div data-testid="stub-sign-actions" />,
 }));
 
 import PmcContractPage from "../app/talisu/contract/page";
@@ -102,33 +94,28 @@ describe("Service Agreement is per signer", () => {
     env.agent = { id: "a1", name: "Agent" };
     const signable = await render();
     expect(signable).toContain('data-testid="stub-sign" data-fast-code=""');
-    expect(signable).toContain('data-testid="pmc-contract-document"');
-    expect(signable.indexOf('data-testid="pmc-contract-document"')).toBeLessThan(
-      signable.indexOf('data-testid="stub-sign-actions"'),
-    );
+    expect(signable).not.toContain('data-testid="stub-unlock"');
   });
 
-  it("puts the fill-in rail on the left and the acknowledgements under the agreement", () => {
+  it("signs inside the agreement: no left rail, no agent pill, no FAST Code or business fields", () => {
     const page = readFileSync(resolve("app/talisu/contract/page.tsx"), "utf8");
     const client = readFileSync(resolve("components/talisu/pmc/ContractClient.tsx"), "utf8");
-    expect(page).toContain("lg:grid-cols-[minmax(0,1fr)_minmax(0,4fr)]");
-    expect(page.indexOf("<ContractSignFields")).toBeGreaterThan(page.indexOf("pmc-contract-document"));
-    expect(page.indexOf("<ContractSignActions")).toBeGreaterThan(page.indexOf("pmc-contract-scroll"));
-    expect(page.indexOf("<ContractSignActions")).toBeLessThan(page.indexOf("<ContractSignFields"));
-    const fields = client.slice(
-      client.indexOf("export function ContractSignFields"),
-      client.indexOf("export function ContractSignActions"),
-    );
-    const actions = client.slice(client.indexOf("export function ContractSignActions"));
-    expect(fields).toContain('data-testid="pmc-contract-sign"');
-    expect(fields).not.toContain("pmc-contract-brokerage-ack");
-    expect(fields).not.toContain("t.submit");
-    expect(fields).toContain("pmc-contract-fastcode");
-    expect(actions).toContain('data-testid="pmc-contract-brokerage-ack"');
-    expect(actions).toContain("t.notABrokerage");
-    expect(actions).toContain("t.consent");
-    expect(actions).toContain("t.submit");
-    expect(actions).not.toContain('data-testid="pmc-contract-sign"');
+    const signer = readFileSync(resolve("components/talisu/pmc/ContractSigner.tsx"), "utf8");
+    expect(page).not.toContain("lg:grid-cols-[minmax(0,1fr)_minmax(0,4fr)]");
+    expect(page).not.toContain("ContractSignFields");
+    expect(page).not.toContain("ContractSignActions");
+    expect(page).toContain("<ContractSigner");
+    for (const gone of ["authorisedBy", "changeAgent", "pmc-contract-fastcode", "t.business", "t.representative", "t.fastCode"]) {
+      expect(client).not.toContain(gone);
+      expect(signer).not.toContain(gone);
+    }
+    expect(signer).toContain("data-sign-tag");
+    expect(signer).toContain("signPmcContractAction");
+    expect(signer).toContain('testId="pmc-adopt-modal"');
+    expect(signer).toContain('testId="pmc-finish-modal"');
+    expect(signer).toContain('data-testid="pmc-contract-submit"');
+    expect(signer).toContain("t.notABrokerage");
+    expect(signer).toContain("t.consent");
   });
 
   it("someone else with the same FAST Code (owner cookie or link) does not see the signer's banner", async () => {
@@ -181,8 +168,53 @@ describe("Service Agreement is per signer", () => {
     expect((await signPmcContractAction(input)).ok).toBe(true);
     expect(env.recorded).toHaveLength(0);
 
-    // Unclaimed FAST Codes are refused server-side.
+    // Unclaimed FAST Codes are still refused server-side.
     env.signedCookieId = null;
     expect(await signPmcContractAction({ ...input, fastCode: "NOPE00" })).toEqual({ ok: false, error: "needFastCode" });
+  });
+
+  it("signing needs no FAST Code: records against the agent only and keeps the filled fields", async () => {
+    env.agent = { id: "a1", name: "Agent" };
+    const res = await signPmcContractAction({
+      signerName: "Jordan Meyer",
+      signerBusiness: "Maple Grove Holdings",
+      signerEmail: "",
+      fastCode: null,
+      signatureType: "typed",
+      signatureText: "Jordan Meyer",
+      signatureImage: null,
+      notABrokerage: true,
+      consent: true,
+      fields: {
+        effectiveDate: "December 12, 2026",
+        clientName: "Maple Grove Holdings",
+        clientAddress: "12 Harbour Street, Halifax",
+        property: "Lot 4, Cabot Trail",
+        initials: "JM",
+      },
+    });
+    expect(res).toEqual({ ok: true, href: "/register" });
+    const stored = env.recorded[0] as { fastCode: string | null; mapsiteId: string | null; contractText: string; signerBusiness: string };
+    expect(stored.fastCode).toBeNull();
+    expect(stored.mapsiteId).toBeNull();
+    expect(stored.signerBusiness).toBe("Maple Grove Holdings");
+    expect(stored.contractText).toContain("Completed by the Client:");
+    expect(stored.contractText).toContain("Client / Property Owner address: 12 Harbour Street, Halifax");
+    expect(stored.contractText).toContain("Client initials: JM");
+    expect(env.setCookie).toHaveBeenCalledWith("talis_contract_signed", "signed:new-record", expect.anything());
+  });
+
+  it("a locked browser (no agent code) cannot sign", async () => {
+    env.agent = null;
+    expect(
+      await signPmcContractAction({
+        signerName: "Jordan Meyer",
+        signatureType: "typed",
+        signatureText: "Jordan Meyer",
+        notABrokerage: true,
+        consent: true,
+      }),
+    ).toEqual({ ok: false, error: "locked" });
+    expect(env.recorded).toHaveLength(0);
   });
 });

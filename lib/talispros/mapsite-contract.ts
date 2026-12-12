@@ -54,12 +54,108 @@ export function normalizeAgentCode(value: unknown): string {
   return `TP-${body}`;
 }
 
+export type ContractSignatureFields = {
+  effectiveDate?: string | null;
+  clientName?: string | null;
+  clientAddress?: string | null;
+  property?: string | null;
+  initials?: string | null;
+  /** Date under the Client's signature at the end of the agreement. */
+  signatureDate?: string | null;
+};
+
+const MONTH_NAMES_EN = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** English full month name or common abbreviation → 1-12, else null. */
+export function monthNumber(value: string): number | null {
+  const v = value.trim().toLowerCase().replace(/\.$/, "");
+  if (!v) return null;
+  const i = MONTH_NAMES_EN.findIndex(
+    (m) => m.toLowerCase() === v || (v.length === 3 && m.toLowerCase().startsWith(v)),
+  );
+  if (i >= 0) return i + 1;
+  if (v === "sept") return 9;
+  return null;
+}
+
+function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/**
+ * Effective date written as "the {day} day of {month}, 20{year}" (year is two digits).
+ * Returns a normalized "Month D, 20YY" or null when the parts are not a real date.
+ */
+export function normalizeEffectiveDate(day: string, month: string, year: string): string | null {
+  const d = day.trim().replace(/(st|nd|rd|th)$/i, "");
+  const y = year.trim();
+  if (!/^\d{1,2}$/.test(d) || !/^\d{2}$/.test(y)) return null;
+  const m = monthNumber(month);
+  if (!m) return null;
+  const dn = Number(d);
+  const yn = 2000 + Number(y);
+  if (dn < 1 || dn > daysInMonth(yn, m)) return null;
+  return MONTH_NAMES_EN[m - 1] + " " + dn + ", " + yn;
+}
+
+/**
+ * Signature date written as "Month D, YYYY". Returns a normalized value or null
+ * when it is not a real date.
+ */
+export function normalizeSignatureDate(value: string): string | null {
+  const v = value.trim().replace(/\s+/g, " ");
+  const m = /^([A-Za-z]+)\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})$/.exec(v);
+  if (!m) return null;
+  const month = monthNumber(m[1]);
+  if (!month) return null;
+  const day = Number(m[2]);
+  const year = Number(m[3]);
+  if (year < 1900 || year > 2199) return null;
+  if (day < 1 || day > daysInMonth(year, month)) return null;
+  return MONTH_NAMES_EN[month - 1] + " " + day + ", " + year;
+}
+
+/** Plain-text lines for the filled form fields (appended to the stored agreement text). */
+export function contractFieldsText(fields: ContractSignatureFields | null | undefined): string {
+  if (!fields) return "";
+  const clean = (v: string | null | undefined, max: number) =>
+    (v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+  const rows: Array<[string, string]> = [
+    ["Effective date", clean(fields.effectiveDate, 60)],
+    ["Client / Property Owner name", clean(fields.clientName, 200)],
+    ["Client / Property Owner address", clean(fields.clientAddress, 400)],
+    ["Property identification / location / description", clean(fields.property, 1000)],
+    ["Client initials", clean(fields.initials, 12)],
+    ["Client signature date", clean(fields.signatureDate, 60)],
+  ];
+  const lines = rows.filter(([, v]) => v).map(([k, v]) => k + ": " + v);
+  return lines.length ? ["Completed by the Client:", ...lines].join("\n") : "";
+}
+
 export type ContractSignatureInput = {
   signerName: string;
   signerBusiness?: string | null;
   signerEmail?: string | null;
-  /** Required: the claimed Mapsite's FAST Code. */
-  fastCode: string;
+  /**
+   * Optional: the visitor's claimed Mapsite FAST Code, derived by the page
+   * (never asked for). When present it must be a claimed Mapsite.
+   */
+  fastCode?: string | null;
+  /** Values the signer filled into the agreement's form fields. */
+  fields?: ContractSignatureFields | null;
   signatureType: "typed" | "drawn";
   signatureText?: string | null;
   signatureImage?: string | null;
@@ -80,7 +176,8 @@ export function isValidSignatureImage(value: unknown): value is string {
 export function validateContractSignature(
   input: ContractSignatureInput,
 ): "needFastCode" | "needName" | "needSignature" | "needBrokerageAck" | "needConsent" | null {
-  if (!normalizeFastCodeParam(input.fastCode)) return "needFastCode";
+  // FAST Code is optional (derived by the page); a non-empty one must be well formed.
+  if (input.fastCode?.trim() && !normalizeFastCodeParam(input.fastCode)) return "needFastCode";
   const name = input.signerName?.trim() || "";
   if (name.length < 2 || name.length > 120) return "needName";
   if (input.signatureType === "typed") {
