@@ -1648,6 +1648,15 @@ export const de: Dictionary = {
         openEbook: "Centrefolds TEB™ öffnen",
       },
     },
+    /** Marketing page (Ralf, Dec 11; Arun, Dec 13): two sample eBooks side by side. */
+    marketing: {
+      northShoreBody: "Bay St. Lawrence, Neuschottland",
+      northShoreOpen: "North Shore Nature Centre TEB™ öffnen",
+      scrapedTitle: "Inserate-eBook",
+      scrapedBody: "Fredericton, New Brunswick",
+      scrapedOpen: "Inserate-TEB™ öffnen",
+      weeklyNote: "Auf Wunsch: Diese eBooks werden jede Woche automatisch versendet. Sprechen Sie uns einfach an.",
+    },
     pdfEntry: {
       title: "Laden Sie Ihr PDF hoch, um Ihre Mapsite zu erstellen",
       hint: "Wir machen daraus Ihr Talisbook™ und Ihren FAST Code. Danach können Sie ihn einem bestehenden Konto zuordnen oder als Demo behalten.",

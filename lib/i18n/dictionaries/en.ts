@@ -1142,6 +1142,15 @@ export const en = {
         openEbook: "Open the Centrefolds TEB™",
       },
     },
+    /** Marketing page (Ralf, Dec 11; Arun, Dec 13): two sample eBooks side by side. */
+    marketing: {
+      northShoreBody: "Bay St. Lawrence, Nova Scotia",
+      northShoreOpen: "Open the North Shore Nature Centre TEB™",
+      scrapedTitle: "Scraped Listings eBook",
+      scrapedBody: "Fredericton, New Brunswick",
+      scrapedOpen: "Open the scraped listings TEB™",
+      weeklyNote: "These eBooks can be sent out automatically every week. Just ask us.",
+    },
     pdfEntry: {
       title: "Upload your PDF to build your Mapsite",
       hint: "We turn it into your Talisbook™ and your FAST Code. Then attach it to an existing account, or keep it as a demo.",
