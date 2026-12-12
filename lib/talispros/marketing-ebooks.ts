@@ -1,8 +1,9 @@
 /**
  * Marketing page (/mapsites): two sample eBooks side by side, shown as covers.
  * Left: the North Shore Nature Centre TEB™ (Bay St. Lawrence, Nova Scotia).
- * Right: a listings eBook, built by the system from a brokerage's own
- * public website in a market Tsplits™ is not in (Fredericton, New Brunswick).
+ * Right: the listings eBook the system built for The Right Choice Realty
+ * (Fredericton, New Brunswick) from the brokerage's own listings, with the
+ * listing photos that carry no board watermark.
  * Each cover opens its eBook in the existing Talisbooks™ viewer.
  * The cover images are captures of each book's front cover as the viewer shows it.
  */
@@ -10,8 +11,13 @@ import { NSNC_BOOK_HREF, NSNC_TITLE } from "@/lib/talispros/nsnc-book";
 
 export const MARKETING_COVER_ROOT = "/talisbooks/marketing";
 
-/** The system eBook preview slug for the Fredericton listings book (see system-ebook-previews). */
-export const LISTINGS_EBOOK_SLUG = "preview-dw01-system-ebook";
+/**
+ * The published dw01 system eBook for The Right Choice Realty (Fredericton).
+ * It holds the six listing pages with the brokerage's listing photos. The
+ * preview-dw01-system-ebook slug is the earlier approved review with map
+ * stills and no listing pages.
+ */
+export const LISTINGS_EBOOK_SLUG = "dw01-the-right-choice-realty-89dt";
 export const LISTINGS_EBOOK_HREF = `/talisbooks/viewer/${LISTINGS_EBOOK_SLUG}`;
 
 export const MARKETING_NORTH_SHORE = {
