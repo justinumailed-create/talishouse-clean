@@ -6,9 +6,6 @@ import { useT } from "@/lib/i18n/client";
 import WorkingPageShell from "@/components/talispros/WorkingPageShell";
 import { MARKETING_NORTH_SHORE, MARKETING_LISTINGS } from "@/lib/talispros/marketing-ebooks";
 
-const HALF_CLASS =
-  "flex min-w-0 items-center justify-center rounded-[20px] bg-white px-4 py-6 shadow-[0_1px_2px_rgba(0,0,0,0.05),0_18px_48px_rgba(0,0,0,0.10)] sm:px-8 lg:py-8";
-
 /** One eBook cover: the cover itself opens the eBook in the Talisbooks™ viewer. */
 function EbookCover({
   href,
@@ -55,7 +52,7 @@ function EbookCover({
 
 /**
  * Marketing page: two halves side by side (stacked on mobile), each showing
- * just its eBook. Left is the North Shore Nature Centre eBook, right is the
+ * just its eBook cover on the page background, with no card behind it. Left is the North Shore Nature Centre eBook, right is the
  * listings eBook. The weekly auto-send note belongs to the listings eBook only
  * and sits under that half.
  */
@@ -73,9 +70,9 @@ export default function DemoMapsitesPanel() {
         <h1 id="demo-hero-title" className="sr-only">
           {d.hero.headline}
         </h1>
-        <div className="grid min-w-0 grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col" data-testid="marketing-half-north-shore">
-            <div className={`${HALF_CLASS} flex-1`}>
+            <div className="flex min-w-0 flex-1 items-center justify-center px-4 py-6 sm:px-8 lg:py-8">
               <EbookCover
                 testId="marketing-north-shore"
                 href={MARKETING_NORTH_SHORE.href}
@@ -87,7 +84,7 @@ export default function DemoMapsitesPanel() {
             </div>
           </div>
           <div className="flex min-w-0 flex-col" data-testid="marketing-half-listings">
-            <div className={`${HALF_CLASS} flex-1`}>
+            <div className="flex min-w-0 flex-1 items-center justify-center px-4 py-6 sm:px-8 lg:py-8">
               <EbookCover
                 testId="marketing-listings"
                 href={MARKETING_LISTINGS.href}
@@ -98,7 +95,7 @@ export default function DemoMapsitesPanel() {
               />
             </div>
             <p
-              className="mt-3 rounded-2xl bg-white px-5 py-3 text-center text-[14px] font-medium leading-snug text-neutral-800 shadow-[0_1px_2px_rgba(0,0,0,0.05),0_8px_24px_rgba(0,0,0,0.08)] sm:text-[15px]"
+              className="mt-3 px-5 py-2 text-center text-[14px] font-medium leading-snug text-neutral-800 sm:text-[15px]"
               data-testid="marketing-weekly-note"
             >
               {m.weeklyNote}

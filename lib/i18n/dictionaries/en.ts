@@ -1163,7 +1163,7 @@ export const en = {
       listingsTitle: "Listings eBook",
       listingsBody: "Fredericton, New Brunswick",
       listingsOpen: "Open the listings TEB™",
-      weeklyNote: "This eBook can be sent out automatically every week. Just ask us.",
+      weeklyNote: "Brokers: get a fresh listings eBook like this every week.",
     },
     pdfEntry: {
       title: "Upload your PDF to build your Mapsite",

@@ -219,28 +219,36 @@ describe("Marketing page: two halves (Ralf Dec 11, Arun Dec 13)", () => {
     expect(mapsites).toContain('data-testid="marketing-weekly-note"');
   });
 
-  it("opens the existing North Shore viewer and the existing Fredericton system eBook preview", () => {
+  it("opens the existing North Shore viewer and the published dw01 listings eBook", () => {
     const lib = read("lib/talispros/marketing-ebooks.ts");
     expect(lib).toContain("NSNC_BOOK_HREF");
-    expect(lib).toContain('"preview-dw01-system-ebook"');
+    expect(lib).toContain('"dw01-the-right-choice-realty-89dt"');
+    expect(lib).not.toContain('"preview-dw01-system-ebook"');
     expect(existsSync(resolve("public/system-ebook-preview/dw01/fredericton.jpg"))).toBe(true);
     expect(existsSync(resolve("public/talisbooks/marketing/north-shore-cover.webp"))).toBe(true);
     expect(existsSync(resolve("public/talisbooks/marketing/listings-cover.webp"))).toBe(true);
   });
 
   it("carries the weekly auto-send note in EN and DE with clean copy", () => {
-    expect(en.demo.marketing.weeklyNote).toBe("This eBook can be sent out automatically every week. Just ask us.");
-    expect(de.demo.marketing.weeklyNote).toBe("Auf Wunsch: Dieses eBook wird jede Woche automatisch versendet. Sprechen Sie uns einfach an.");
+    expect(en.demo.marketing.weeklyNote).toBe("Brokers: get a fresh listings eBook like this every week.");
+    expect(de.demo.marketing.weeklyNote).toBe("Für Makler: Jede Woche ein neues Inserate-eBook wie dieses.");
     // The note sits inside the right half, under the listings eBook only.
     const right = mapsites.slice(mapsites.indexOf("marketing-half-listings"));
     expect(right).toContain('data-testid="marketing-weekly-note"');
     expect(mapsites.match(/marketing-weekly-note/g)?.length).toBe(1);
-    expect(de.demo.marketing.weeklyNote).toContain("Auf Wunsch:");
+    expect(de.demo.marketing.weeklyNote).toContain("Für Makler:");
     const copy = Object.values({ ...en.demo.marketing, ...Object.fromEntries(Object.entries(de.demo.marketing).map(([k, v]) => ["de" + k, v])) }).join(" ");
     expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD/);
     expect(copy).not.toMatch(/scrap|gesammelt|Sammel/i);
     expect(en.demo.marketing.listingsTitle).toBe("Listings eBook");
     expect(de.demo.marketing.listingsTitle).toBe("Inserate-eBook");
     expect(mapsites).not.toMatch(/scrap/i);
+  });
+
+  it("shows the covers on the page background, with no white card behind the books or the note", () => {
+    expect(mapsites).not.toContain("bg-white");
+    expect(mapsites).not.toContain("HALF_CLASS");
+    expect(mapsites).not.toContain("rounded-[20px]");
+    expect(mapsites).not.toContain("rounded-2xl");
   });
 });
