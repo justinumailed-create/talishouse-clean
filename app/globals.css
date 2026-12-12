@@ -6345,3 +6345,20 @@ p.guide-user {
     animation: none;
   }
 }
+
+/* Marketing page (/mapsites), Dec 13 2026: the two eBook covers scale up to
+   fill the content area, leaving only margins at the edges and between them.
+   Stacked on phones at nearly full width; side by side from 1024 px, where the
+   cover width is also capped by the viewport height so covers and the note
+   stay above the fold. Aspect ratio is kept, nothing is cropped. */
+.marketing-books {
+  max-width: none;
+}
+.marketing-cover {
+  width: 100%;
+}
+@media (min-width: 1024px) {
+  .marketing-cover {
+    width: min(100%, calc((100dvh - 19rem) * 990 / 1112));
+  }
+}
