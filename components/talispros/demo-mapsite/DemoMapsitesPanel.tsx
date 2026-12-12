@@ -23,19 +23,19 @@ function EbookCover({
   testId: string;
 }) {
   return (
-    <figure className="m-0 flex w-full flex-col items-center" data-testid={testId}>
+    <figure className="marketing-cover m-0 flex flex-col items-center" data-testid={testId}>
       <Link
         href={href}
         aria-label={openLabel}
         data-testid={`${testId}-link`}
-        className="block w-[min(100%,17rem)] overflow-hidden rounded-md shadow-[0_10px_30px_rgba(0,0,0,0.22)] ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,0.26)] sm:w-[min(100%,19rem)] lg:w-[min(100%,24rem)]"
+        className="block w-full overflow-hidden rounded-md shadow-[0_10px_30px_rgba(0,0,0,0.22)] ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(0,0,0,0.26)]"
       >
         <Image
           src={cover}
           alt={title}
           width={990}
           height={1112}
-          sizes="(min-width: 1024px) 384px, (min-width: 640px) 304px, 272px"
+          sizes="(min-width: 1024px) 640px, 100vw"
           className="block h-auto w-full"
           priority
         />
@@ -63,16 +63,16 @@ export default function DemoMapsitesPanel() {
   return (
     <WorkingPageShell testId="mapsites-page" contentTestId="mapsites-content">
       <section
-        className="demo-hero mx-auto w-full"
+        className="demo-hero marketing-books mx-auto w-full"
         data-testid="demo-hero"
         aria-labelledby="demo-hero-title"
       >
         <h1 id="demo-hero-title" className="sr-only">
           {d.hero.headline}
         </h1>
-        <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:gap-10 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col" data-testid="marketing-half-north-shore">
-            <div className="flex min-w-0 flex-1 items-center justify-center px-4 py-6 sm:px-8 lg:py-8">
+            <div className="flex min-w-0 flex-1 items-center justify-center px-1 py-3 sm:px-2 lg:py-4">
               <EbookCover
                 testId="marketing-north-shore"
                 href={MARKETING_NORTH_SHORE.href}
@@ -84,7 +84,7 @@ export default function DemoMapsitesPanel() {
             </div>
           </div>
           <div className="flex min-w-0 flex-col" data-testid="marketing-half-listings">
-            <div className="flex min-w-0 flex-1 items-center justify-center px-4 py-6 sm:px-8 lg:py-8">
+            <div className="flex min-w-0 flex-1 items-center justify-center px-1 py-3 sm:px-2 lg:py-4">
               <EbookCover
                 testId="marketing-listings"
                 href={MARKETING_LISTINGS.href}

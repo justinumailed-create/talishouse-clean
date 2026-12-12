@@ -1668,7 +1668,7 @@ export const de: Dictionary = {
       listingsTitle: "Inserate-eBook",
       listingsBody: "Fredericton, New Brunswick",
       listingsOpen: "Inserate-TEB™ öffnen",
-      weeklyNote: "Für Makler: Jede Woche ein neues Inserate-eBook wie dieses.",
+      weeklyNote: "Für Makler: Muster mit Ihren eigenen Inseraten, wie ein Wochenprospekt.",
     },
     pdfEntry: {
       title: "Laden Sie Ihr PDF hoch, um Ihre Mapsite zu erstellen",

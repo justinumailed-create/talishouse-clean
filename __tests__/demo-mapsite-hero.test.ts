@@ -230,8 +230,8 @@ describe("Marketing page: two halves (Ralf Dec 11, Arun Dec 13)", () => {
   });
 
   it("carries the weekly auto-send note in EN and DE with clean copy", () => {
-    expect(en.demo.marketing.weeklyNote).toBe("Brokers: get a fresh listings eBook like this every week.");
-    expect(de.demo.marketing.weeklyNote).toBe("Für Makler: Jede Woche ein neues Inserate-eBook wie dieses.");
+    expect(en.demo.marketing.weeklyNote).toBe("Brokers: a sample with your own listings, like a weekly circular.");
+    expect(de.demo.marketing.weeklyNote).toBe("Für Makler: Muster mit Ihren eigenen Inseraten, wie ein Wochenprospekt.");
     // The note sits inside the right half, under the listings eBook only.
     const right = mapsites.slice(mapsites.indexOf("marketing-half-listings"));
     expect(right).toContain('data-testid="marketing-weekly-note"');
