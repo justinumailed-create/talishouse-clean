@@ -597,6 +597,11 @@ export const en = {
       close: "Close",
       untitled: "PIN {n}",
     },
+    /** Shortcuts to the other PINs while one PIN card is open. */
+    pinShortcuts: {
+      title: "Other PINs",
+      untitled: "PIN {n}",
+    },
     /** Owners unlink a misplaced PIN and drag it to the exact spot. */
     pinMove: {
       start: "Unlink & Move PINs",

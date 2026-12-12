@@ -8,8 +8,20 @@ export const PIN_FOCUS_MAX_ZOOM = 19;
 
 const TILE = 256;
 
-export function pinFocusZoom(_currentZoom: number): number {
-  return PIN_FOCUS_TARGET_ZOOM;
+/** Close-in floor for a Mapsite that has several PINs (Arun, Dec 13). */
+export const PIN_FOCUS_MULTI_MIN_ZOOM = 15;
+
+/**
+ * Zoom used when a PIN is clicked. A single-PIN Mapsite keeps the level 8
+ * regional overview. With several PINs a level 8 view stacks them on top of
+ * each other, so the PIN underneath cannot be clicked and the map zooms out
+ * instead of in. A multi-PIN Mapsite therefore zooms in to at least level 15,
+ * and never zooms out from a closer view the visitor already chose.
+ */
+export function pinFocusZoom(currentZoom: number, multiPin = false): number {
+  if (!multiPin) return PIN_FOCUS_TARGET_ZOOM;
+  const base = Number.isFinite(currentZoom) ? currentZoom : PIN_FOCUS_MULTI_MIN_ZOOM;
+  return Math.min(PIN_FOCUS_MAX_ZOOM, Math.max(PIN_FOCUS_MULTI_MIN_ZOOM, base));
 }
 
 function worldPoint(latitude: number, longitude: number): { x: number; y: number } {

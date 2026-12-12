@@ -78,6 +78,7 @@ import {
 } from "@/app/talispros/mapsite/pin-actions";
 import { applyPinStacks, stackForPin, type PinStack } from "@/lib/talismaps/map-engine/pin-stacks";
 import MapSitePinStackPicker from "./MapSitePinStackPicker";
+import MapSitePinShortcuts from "./MapSitePinShortcuts";
 import MapSitePinMoveToolbar, { type PinMoveStatus } from "./MapSitePinMoveToolbar";
 import {
   defaultMapSitePinDashboard,
@@ -852,7 +853,7 @@ function MapSiteChrome({
     const pin = visiblePins.find((item) => item.id === selectedPinId);
     if (!pin) return;
     lastFocusedForSelectionRef.current = selectedPinId;
-    const zoom = pinFocusZoom(viewportZoomRef.current);
+    const zoom = pinFocusZoom(viewportZoomRef.current, visiblePins.length > 1);
     focusZoomRef.current = zoom;
     beginFocusGuard();
     // One pin: the center stays locked and the offset keeps it under the tip.
@@ -1678,6 +1679,11 @@ function MapSiteChrome({
               listingUrl={listingUrl || null}
               onListingUrlSaved={(url) => setListingUrl(url ?? "")}
               onClose={() => setSelectedPinId(null)}
+            />
+            <MapSitePinShortcuts
+              pins={visiblePins}
+              selectedPinId={selectedPinId}
+              onPick={setSelectedPinId}
             />
             <MapSiteStartHereOverlay
               mapsiteId={mapsite.id}
