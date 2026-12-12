@@ -41,6 +41,11 @@ import {
   isGetOwnMapsiteButton,
 } from "@/lib/talispros/get-own-mapsite";
 import { getGetOwnMapsiteButtonEnabled } from "@/lib/talispros/get-own-mapsite-settings";
+import { getPublicSiteContext, type PublicSiteContext } from "@/lib/public-site/server";
+import {
+  DEFAULT_PUBLIC_SITE_BASE_DOMAINS_PRODUCTION,
+  publicSitePathFor,
+} from "@/lib/public-site/host";
 
 export const dynamic = "force-dynamic";
 
@@ -94,6 +99,38 @@ export async function generateMetadata({ params }: PersonalHomePageProps) {
 }
 
 /**
+ * Link targets on a public FAST Code site (<code>.tsplits.com): this account's
+ * own pages stay on the subdomain (Open Mapsite becomes /map), everything else
+ * opens on the main site, which has the full navigation.
+ */
+function publicSiteHref(href: string, code: string, site: PublicSiteContext): string {
+  let target = href;
+  // Stored buttons may hold this account's own pages as absolute main-site URLs.
+  if (/^https?:\/\//i.test(href)) {
+    try {
+      const abs = new URL(href);
+      const mainHosts = [
+        new URL(site.wwwOrigin).host,
+        "www." + site.host.baseDomain,
+        ...DEFAULT_PUBLIC_SITE_BASE_DOMAINS_PRODUCTION.map((d) => "www." + d),
+      ];
+      if (!mainHosts.includes(abs.host.toLowerCase())) return href;
+      target = abs.pathname + abs.search + abs.hash;
+    } catch {
+      return href;
+    }
+  }
+  if (!target.startsWith("/") || target.startsWith("//")) return href;
+  const url = new URL(target, "http://public-site.invalid");
+  const rest = url.search + url.hash;
+  const path = url.pathname.toLowerCase();
+  if (path === "/home/" + code) return "/" + rest;
+  const own = publicSitePathFor(path, code);
+  if (own) return own + rest;
+  return site.wwwOrigin + target;
+}
+
+/**
  * Personal home page of a root account holder (owner of a FAST Code™ /
  * Mapsite), shown before their Mapsite. Adviser layout (as on /talisu/reg and
  * /talisu/engage) with the owner's photo, write-up and buttons; content falls
@@ -106,7 +143,8 @@ export default async function PersonalHomePage({
   const { fastCode } = await params;
   const query = (await searchParams) ?? {};
   const locale = await getLocale();
-  const [lookup, facts, agentAccess, showGetOwnMapsite] = await Promise.all([
+  const [publicSite, lookup, facts, agentAccess, showGetOwnMapsite] = await Promise.all([
+    getPublicSiteContext(fastCode),
     loadPersonalHomePage(fastCode, locale),
     readSystemFastCodeFacts(fastCode),
     hasProspectAccess().catch(() => false),
@@ -124,7 +162,8 @@ export default async function PersonalHomePage({
   const { resolved } = data;
   // A system code has no owner session. The entry action clears a matching
   // cookie before redirect; this render only ignores it (canEdit stays false).
-  const canEdit = !publicSystem && (await canEditPersonalHome(data.code));
+  // Public FAST Code site: never an owner session, whatever cookies exist.
+  const canEdit = !publicSite && !publicSystem && (await canEditPersonalHome(data.code));
   if (!canEdit && (await isFastCodeDisqualified(data.code))) notFound();
   const homeMap = publicSystem ? await loadPersonalHomeMap(data.code) : null;
   const mapsiteHref = publicSystem ? `${data.homeHref}#mapsite` : data.mapsiteHref;
@@ -152,12 +191,18 @@ export default async function PersonalHomePage({
     },
   );
   const offerProject = !data.isDemo && (canEdit || facts.registeredOrClaimed);
-  const visibleButtons = buttons.filter((button) => {
+  const visibleButtons = buttons
+    .filter((button) => {
     if (!canEdit && !isVisitorPersonalHomeOpen(button.kind)) return false;
     if (publicSystem && button.kind === "link" && isOwnerOnlyPersonalHomeHref(button.href)) return false;
     if (offerProject && isRegistrationOfferHref(button.href)) return false;
     return true;
-  });
+  })
+    .map((button) =>
+      publicSite
+        ? { ...button, href: publicSiteHref(button.href, data.code, publicSite) }
+        : button,
+    );
 
   return (
     <div
@@ -167,6 +212,7 @@ export default async function PersonalHomePage({
       data-agent={agentAccess ? "1" : "0"}
     >
       <div className="flex min-h-dvh flex-col">
+        {publicSite ? null : (
         <PersonalHomeNav
           homeHref={data.homeHref}
           mapsiteHref={mapsiteHref}
@@ -181,6 +227,7 @@ export default async function PersonalHomePage({
               : null
           }
         />
+        )}
         <main className="flex flex-1 flex-col [&>.talis-adviser]:flex-1">
         <PersonalHomeBody
           fastCode={data.code}

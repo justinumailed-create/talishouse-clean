@@ -176,6 +176,7 @@ describe("homepage FAST Code → claimed Mapsite", () => {
     expect(constants).toContain("2 * 60 * 1000");
     expect(page).toContain("isOwner={isOwner}");
     expect(page).toContain("accountTypeSegment={accountType}");
-    expect(page).toContain("const isOwner = await isOwnMapSite(fastCode)");
+    // A public FAST Code site never has an owner session.
+    expect(page).toContain("const isOwner = publicSite ? false : await isOwnMapSite(fastCode)");
   });
 });

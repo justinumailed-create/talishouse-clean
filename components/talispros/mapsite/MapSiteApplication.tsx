@@ -60,6 +60,7 @@ import MapSiteBookshelfEditor from "./MapSiteBookshelfEditor";
 import MapSiteEbookEditorPanel from "./MapSiteEbookEditorPanel";
 import DemoClaimMarketButton from "./DemoClaimMarketButton";
 import PersonalHomeNav from "@/components/talispros/personal-home/PersonalHomeNav";
+import PublicSiteBar from "@/components/talispros/mapsite/PublicSiteBar";
 import MapSiteOwnerIdleLogout from "@/components/talispros/mapsite/MapSiteOwnerIdleLogout";
 import MapSitePaymentCard from "./MapSitePaymentCard";
 import MapSitePropertyPopup from "./MapSitePropertyPopup";
@@ -223,6 +224,11 @@ interface MapSiteApplicationProps {
     mapsiteHref: string;
     owner?: PersonalHomeOwnerPill | null;
   } | null;
+  /**
+   * Public FAST Code site (<code>.tsplits.com/map): no Tsplits™ navbar, a slim
+   * name + Home bar instead. The page also passes no owner or admin state.
+   */
+  publicSite?: { homeHref: string; name: string } | null;
   /** Client home-page photo and contact fields for the left card (public). */
   clientCard?: PersonalHomePublicCard | null;
   /** Rendered under the Mapsite write-up card (e.g. Aisha's four buttons). */
@@ -258,6 +264,7 @@ export default function MapSiteApplication({
   initialOwnerCustomizations = null,
   initialRootContext = null,
   personalHomeNav = null,
+  publicSite = null,
   clientCard = null,
   belowWriteUp = null,
 }: MapSiteApplicationProps) {
@@ -698,6 +705,7 @@ export default function MapSiteApplication({
         categoryFilter={categoryFilter}
         onCategoryFilterChange={setCategoryFilter}
         personalHomeNav={personalHomeNav}
+        publicSite={publicSite}
         clientCard={clientCard}
         belowWriteUp={belowWriteUp}
       />
@@ -771,6 +779,7 @@ function MapSiteChrome({
   categoryFilter,
   onCategoryFilterChange,
   personalHomeNav,
+  publicSite,
   clientCard,
   belowWriteUp,
 }: {
@@ -821,6 +830,7 @@ function MapSiteChrome({
     mapsiteHref: string;
     owner?: PersonalHomeOwnerPill | null;
   } | null;
+  publicSite: { homeHref: string; name: string } | null;
   clientCard: PersonalHomePublicCard | null;
   belowWriteUp: ReactNode;
 }) {
@@ -911,10 +921,12 @@ function MapSiteChrome({
   }, [selectedPinId, visiblePins, beginFocusGuard, setViewport]);
 
   useEffect(() => {
-    if (!openPinOnLoad || !isReady || didOpenOnLoadRef.current) return;
+    // A public site with a single PIN (an FSBO property) opens its card right away.
+    const openOnLoad = openPinOnLoad || (Boolean(publicSite) && totalPinCount === 1);
+    if (!openOnLoad || !isReady || didOpenOnLoadRef.current) return;
     didOpenOnLoadRef.current = true;
     focusPinAndOpen();
-  }, [openPinOnLoad, isReady, focusPinAndOpen]);
+  }, [openPinOnLoad, publicSite, totalPinCount, isReady, focusPinAndOpen]);
 
   useLayoutEffect(() => {
     const el = rootRef.current;
@@ -1475,7 +1487,10 @@ function MapSiteChrome({
 
   return (
     <div className="relative flex h-dvh max-h-dvh w-screen flex-col overflow-hidden overscroll-none bg-neutral-900">
-      {claimed && !personalHomeNav ? (
+      {publicSite ? (
+        <PublicSiteBar homeHref={publicSite.homeHref} name={publicSite.name} />
+      ) : null}
+      {claimed && !personalHomeNav && !publicSite ? (
         <TalisUMktsHeader
           variant="claimed-mapsite"
           dashboardUnlocked={dashboardUnlocked}
