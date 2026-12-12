@@ -5,11 +5,9 @@ import { getLocale } from "@/lib/i18n/server";
 import { findClaimedMapSite } from "@/lib/talisu/pmc-gate";
 import {
   CONTRACT_AGENT_COOKIE,
-  CONTRACT_AGENT_COOKIE_MAX_AGE,
-  CONTRACT_SIGNED_COOKIE,
-  CONTRACT_SIGNED_COOKIE_MAX_AGE,
   getContractAgentById,
-  getSignedContractById,
+  getSignedContractForFastCode,
+  getLatestSignedContractForAgentCode,
   recordServiceAgreementSignature,
   redeemAgentContractCode,
   signCookieValue,
@@ -44,11 +42,27 @@ const cookieOpts = (maxAge: number) => ({
   maxAge,
 });
 
-/** Client enters their agent's permanent code → Contract unlocks (12 h). */
+/** How long one signing session's unlock token stays valid (server-side cap). */
+const CONTRACT_SIGN_SESSION_MAX_AGE = 60 * 60 * 4; // 4 hours
+const SIGN_SESSION_SCOPE = "sign-session";
+// Same values as lib/talisu/register-entry.ts (not imported: that module is server-only).
+const REGISTER_ENTRY_COOKIE = "talisu_reg_entry";
+const REGISTER_ENTRY_COOKIE_SCOPE = "reg-entry";
+const REGISTER_ENTRY_COOKIE_MAX_AGE = 60 * 60 * 12;
+
+/**
+ * Client enters their agent's permanent code → Contract unlocks for THIS page
+ * visit only (Arun, Dec 13). No cookie is set: the signed token is returned to
+ * the page and kept in memory, so a reload, a new tab or a new visit asks for
+ * the code again. Any older 12 h unlock cookie is cleared.
+ */
 export async function unlockPmcContractAction(input: {
   code: string;
   fastCode?: string | null;
-}): Promise<{ ok: true; agentName: string } | { ok: false; error: "badCode" | "tooMany" | "notReady" }> {
+}): Promise<
+  | { ok: true; agentName: string; token: string; signed: SignedForSession | null }
+  | { ok: false; error: "badCode" | "tooMany" | "notReady" }
+> {
   const meta = await requestMeta();
   const result = await redeemAgentContractCode({
     code: input.code,
@@ -56,30 +70,59 @@ export async function unlockPmcContractAction(input: {
     ...meta,
   });
   if ("error" in result) return { ok: false, error: result.error };
-  (await cookies()).set(
-    CONTRACT_AGENT_COOKIE,
-    signCookieValue("agent", result.agent.id, CONTRACT_AGENT_COOKIE_MAX_AGE),
-    cookieOpts(CONTRACT_AGENT_COOKIE_MAX_AGE),
-  );
-  return { ok: true, agentName: result.agent.name };
+  (await cookies()).delete(CONTRACT_AGENT_COOKIE);
+  const claimed = await findClaimedMapSite(normalizeFastCodeParam(input.fastCode));
+  return {
+    ok: true,
+    agentName: result.agent.name,
+    token: signCookieValue(SIGN_SESSION_SCOPE, result.agent.id, CONTRACT_SIGN_SESSION_MAX_AGE),
+    signed: await findSignedForSession(result.agent, claimed?.fastCode ?? null),
+  };
 }
 
 export async function clearPmcContractAgentAction(): Promise<void> {
   (await cookies()).delete(CONTRACT_AGENT_COOKIE);
 }
 
+export type SignedForSession = {
+  signerName: string;
+  fastCode: string | null;
+  signedAt: string;
+};
+
+/**
+ * Read-only lookup of an existing signature for this signing session
+ * (Arun, Dec 13: signed status is not a browser thing).
+ * With a claimed Mapsite FAST Code: the latest Service Agreement signed for
+ * that FAST Code. Without one: the latest signature recorded with this
+ * agent's code (agent_code).
+ */
+async function findSignedForSession(
+  agent: { id: string; code: string },
+  fastCode: string | null,
+): Promise<SignedForSession | null> {
+  const row = fastCode
+    ? await getSignedContractForFastCode(fastCode)
+    : await getLatestSignedContractForAgentCode(agent.code);
+  return row ? { signerName: row.signerName, fastCode: row.fastCode, signedAt: row.signedAt } : null;
+}
+
+/** Agent for this signing session, from the in-memory token the page sends back. */
+async function readSessionAgent(token: string | null | undefined) {
+  const id = verifyCookieValue(SIGN_SESSION_SCOPE, token);
+  return id ? getContractAgentById(id) : null;
+}
+
+/** @deprecated The unlock cookie no longer opens the Contract page. */
 export async function readUnlockedContractAgent() {
   const id = verifyCookieValue("agent", (await cookies()).get(CONTRACT_AGENT_COOKIE)?.value);
   return id ? getContractAgentById(id) : null;
 }
 
-export async function readSignedContractId(): Promise<string | null> {
-  return verifyCookieValue("signed", (await cookies()).get(CONTRACT_SIGNED_COOKIE)?.value);
-}
 
 /** Sign the Service Agreement → attribute to the agent → go to Register (Aisha). */
 export async function signPmcContractAction(
-  input: ContractSignatureInput,
+  input: ContractSignatureInput & { unlockToken?: string | null },
 ): Promise<{ ok: true; href: string } | { ok: false; error: string }> {
   const invalid = validateContractSignature(input);
   if (invalid) return { ok: false, error: invalid };
@@ -93,19 +136,13 @@ export async function signPmcContractAction(
   if (requestedFastCode && !claimed) return { ok: false, error: "needFastCode" };
   const fastCode: string | null = claimed?.fastCode ?? null;
   const mapsiteId: string | null = claimed?.id ?? null;
-  // Already signed by THIS browser for this FAST Code → just continue. Another
-  // visitor's signature on file never blocks or stands in for this signer:
-  // they record their own (insert only; existing records are never changed).
-  const ownId = await readSignedContractId();
-  const own = ownId ? await getSignedContractById(ownId) : null;
-  if (fastCode && own && own.fastCode?.toLowerCase() === fastCode.toLowerCase()) {
-    return { ok: true, href: pmcHref(PMC_PATHS.register, { fastCode }) };
-  }
+  // Every signing records its own signature (insert only; existing records
+  // are never changed).
   const email = input.signerEmail?.trim() || null;
   if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
     return { ok: false, error: "badEmail" };
   }
-  const agent = await readUnlockedContractAgent();
+  const agent = await readSessionAgent(input.unlockToken);
   if (!agent) return { ok: false, error: "locked" };
   const meta = await requestMeta();
   const filled = contractFieldsText(input.fields);
@@ -131,10 +168,13 @@ export async function signPmcContractAction(
   });
   if ("error" in result) return { ok: false, error: result.error };
   const jar = await cookies();
+  jar.delete(CONTRACT_AGENT_COOKIE);
+  // The contract unlock used to double as the Register entry. Keep that flow
+  // working for the signer who just signed, without reopening the Contract.
   jar.set(
-    CONTRACT_SIGNED_COOKIE,
-    signCookieValue("signed", result.id, CONTRACT_SIGNED_COOKIE_MAX_AGE),
-    cookieOpts(CONTRACT_SIGNED_COOKIE_MAX_AGE),
+    REGISTER_ENTRY_COOKIE,
+    signCookieValue(REGISTER_ENTRY_COOKIE_SCOPE, agent.id, REGISTER_ENTRY_COOKIE_MAX_AGE),
+    cookieOpts(REGISTER_ENTRY_COOKIE_MAX_AGE),
   );
   return { ok: true, href: pmcHref(PMC_PATHS.register, { fastCode }) };
 }

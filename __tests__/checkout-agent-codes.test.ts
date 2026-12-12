@@ -33,10 +33,12 @@ describe("checkout agent codes", () => {
     const gate = readFileSync(resolve("lib/talispros/mapsite-contract-service.ts"), "utf8");
     const page = readFileSync(resolve("app/talisu/contract/page.tsx"), "utf8");
     expect(gate.indexOf("publicAgentGrantId")).toBeLessThan(gate.indexOf('return { error: "notReady" }'));
-    expect(page.indexOf("<ContractUnlockForm")).toBeLessThan(page.indexOf("<ContractSigner"));
-    // The signing view only renders for a browser that holds the unlocked-agent cookie.
-    expect(page).toContain("signed || agent ? null");
-    expect(page).toContain("signed || !agent ?");
+    // The code gate and the signing view live in ContractSession; the unlock is
+    // held in memory only, so no cookie opens the signing view (Dec 13).
+    expect(page).toContain("<ContractSession");
+    expect(page).not.toContain("readUnlockedContractAgent");
+    const session = readFileSync(resolve("components/talisu/pmc/ContractSession.tsx"), "utf8");
+    expect(session.indexOf("<ContractUnlockForm")).toBeLessThan(session.indexOf("<ContractSigner"));
     expect(publicAgentFollowUp("ralf")).toBe(null);
     expect(normalizeCheckoutAgentCode("  Ralf\n")).toBe("ralf");
   });

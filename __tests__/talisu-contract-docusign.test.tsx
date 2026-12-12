@@ -28,6 +28,8 @@ const render = (locale: "en" | "de" = "en") =>
         intro={SERVICE_AGREEMENT_INTRO}
         version={SERVICE_AGREEMENT_VERSION}
         fastCode={null}
+        unlockToken="test-token"
+        onExit={() => {}}
       />
     </LocaleProvider>,
   );
@@ -39,9 +41,9 @@ describe("DocuSign-style Service Agreement signing view", () => {
     for (const id of ["clientName", "clientAddress", "property", "printedName", "signature", "init3"]) {
       expect(html).toContain('data-sign-tag="' + id + '"');
     }
-    // Section 10 and 11 initials are optional tags.
-    expect(html).toContain('data-sign-tag="init10" data-required="false"');
-    expect(html).toContain('data-sign-tag="init11" data-required="false"');
+    // Section 10 and 11 initials are required too: every blank must be filled (Dec 13).
+    expect(html).toContain('data-sign-tag="init10" data-required="true"');
+    expect(html).toContain('data-sign-tag="init11" data-required="true"');
     // Six required tags, in document order.
     const order = ["clientName", "clientAddress", "property", "init3", "printedName", "signature"].map((id) =>
       html.indexOf('data-sign-tag="' + id + '"'),
@@ -51,10 +53,14 @@ describe("DocuSign-style Service Agreement signing view", () => {
     expect(html).toContain("Acceptance and Signatures");
   });
 
-  it("leaves Fee, Optional services and the Tsplits Inc. lines blank for Tsplits", () => {
-    expect(html).toContain("FEE: ________");
-    expect(html).toContain("OPTIONAL SERVICES: ________");
-    expect(html).toContain("Tsplits Inc. Initials: ____");
+  it("makes Fee and Optional services fillable and fixes the Tsplits Inc. lines for Tsplits", () => {
+    expect(html).toContain('data-sign-tag="fee"');
+    expect(html).toContain('data-sign-tag="optionalServices"');
+    expect(html).not.toContain("FEE: ________");
+    expect(html).not.toContain("OPTIONAL SERVICES: ________");
+    expect(html).toContain('data-testid="pmc-fixed-tsplits-initials-3"');
+    expect(html).toContain('data-testid="pmc-fixed-tsplits-signature"');
+    expect(html).toContain('data-testid="pmc-fixed-tsplits-date"');
     expect(html).toContain("Authorizing Representative: Ralf P. Meyer, CEO");
   });
 
@@ -113,9 +119,24 @@ describe("DocuSign-style Service Agreement signing view", () => {
     expect(html.indexOf('data-sign-tag="date-signature"')).toBeGreaterThan(html.indexOf('data-sign-tag="signature"'));
   });
 
-  it("leaves the section 10 and 11 initials optional", () => {
-    expect(html).toContain('data-sign-tag="init10" data-required="false"');
-    expect(html).toContain('data-sign-tag="init11" data-required="false"');
+  it("requires the section 10 and 11 initials and every other client blank", () => {
+    expect(html).toContain('data-sign-tag="init10" data-required="true"');
+    expect(html).toContain('data-sign-tag="init11" data-required="true"');
+    for (const id of ["legalRep", "province", "country"]) {
+      expect(html).toContain('data-sign-tag="' + id + '" data-required="true"');
+    }
+    expect(html).not.toMatch(/_{6,}/);
+  });
+
+  it("shows both acknowledgements below the agreement and a Close and exit button", () => {
+    expect(html).toContain('data-testid="pmc-contract-acks"');
+    expect(html.indexOf('data-testid="pmc-contract-acks"')).toBeGreaterThan(html.indexOf('data-testid="pmc-contract-document"'));
+    expect(html).toContain('data-testid="pmc-contract-brokerage-ack"');
+    expect(html).toContain('data-testid="pmc-contract-consent"');
+    expect(html).toContain('data-testid="pmc-contract-exit"');
+    expect(html).toContain("Close and exit");
+    const deHtml = render("de");
+    expect(deHtml).toContain("Schließen und beenden");
   });
 
   it("validates edited dates and stores both of them", () => {
