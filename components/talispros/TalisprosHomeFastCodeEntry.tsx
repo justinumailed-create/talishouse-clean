@@ -10,6 +10,12 @@ type TalisprosHomeFastCodeEntryProps = {
   autoFocus?: boolean;
   /** Compact embedded styling for the homepage gate drop-down. */
   embedded?: boolean;
+  /** Replaces the short field label. Homepage keeps "FAST Code™". */
+  prompt?: string;
+  /** Replaces the submit label. Homepage keeps "Mapsite". */
+  submitLabel?: string;
+  /** DOM id for the input. Homepage keeps home-fast-code. */
+  inputId?: string;
 };
 
 /**
@@ -19,6 +25,9 @@ type TalisprosHomeFastCodeEntryProps = {
 export default function TalisprosHomeFastCodeEntry({
   autoFocus = false,
   embedded = false,
+  prompt,
+  submitLabel,
+  inputId = "home-fast-code",
 }: TalisprosHomeFastCodeEntryProps = {}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const t = useT();
@@ -49,6 +58,7 @@ export default function TalisprosHomeFastCodeEntry({
       const result = await openClaimedMapSiteFromHomeFastCode(trimmed);
       if (!result.success || !result.href) {
         setError(result.error || f.errOpen);
+        setLoading(false);
         inputRef.current?.focus();
         return;
       }
@@ -80,19 +90,21 @@ export default function TalisprosHomeFastCodeEntry({
         aria-label={f.formAria}
       >
         <label
-          htmlFor="home-fast-code"
+          htmlFor={inputId}
           className={
-            embedded
-              ? "shrink-0 text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500"
-              : "shrink-0 text-center text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500 sm:text-left"
+            prompt
+              ? "text-[15px] font-semibold text-neutral-950"
+              : embedded
+                ? "shrink-0 text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500"
+                : "shrink-0 text-center text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500 sm:text-left"
           }
         >
-          {f.label}
+          {prompt ?? f.label}
         </label>
         <div className="flex min-w-0 flex-1 gap-2">
           <input
             ref={inputRef}
-            id="home-fast-code"
+            id={inputId}
             type="text"
             value={value}
             onChange={(event) => {
@@ -110,20 +122,20 @@ export default function TalisprosHomeFastCodeEntry({
                 : "min-w-0 flex-1 border border-neutral-300 bg-white px-3 py-2.5 text-center font-mono text-sm uppercase tracking-[0.18em] text-neutral-900 placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/20 disabled:opacity-50 sm:text-left"
             }
             aria-invalid={Boolean(error)}
-            aria-describedby={error ? "home-fast-code-error" : undefined}
+            aria-describedby={error ? `${inputId}-error` : undefined}
           />
           <button
             type="submit"
             disabled={loading}
             className="shrink-0 bg-[var(--talis-nav-blue)] px-4 py-2.5 text-sm font-medium tracking-wide text-white transition hover:bg-[var(--talis-nav-blue-hover)] active:scale-[0.98] disabled:opacity-50 sm:px-5"
           >
-            {loading ? f.opening : f.submit}
+            {loading ? f.opening : submitLabel ?? f.submit}
           </button>
         </div>
       </form>
       {error ? (
         <p
-          id="home-fast-code-error"
+          id={`${inputId}-error`}
           role="alert"
           className={
             embedded
