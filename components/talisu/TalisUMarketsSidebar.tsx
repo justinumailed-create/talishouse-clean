@@ -1,10 +1,13 @@
 "use client";
 
 import type { ReactElement } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { TalisUMktsPin } from "@/lib/talisu/markets-pins";
-import { TALISU_MKTS_HEADER_MARKETS_DROPDOWN } from "@/lib/talisu/markets-pins";
+import {
+  TALISU_MKTS_CLAIM_CA_HREF,
+  TALISU_MKTS_CLAIM_US_HREF,
+  TALISU_MKTS_HEADER_MARKETS_DROPDOWN,
+} from "@/lib/talisu/markets-pins";
 import { useT } from "@/lib/i18n/client";
 import { ADVISER_METAL_BG } from "@/components/talisu/AdviserLayout";
 import {
@@ -18,8 +21,10 @@ import {
 const MARKET_BUTTON = `${METAL_TAB} ${METAL_TAB_UNSELECTED}`;
 
 function menuHref(menuKey: "usa" | "canada" | "agreement"): string {
+  if (menuKey === "usa") return TALISU_MKTS_CLAIM_US_HREF;
+  if (menuKey === "canada") return TALISU_MKTS_CLAIM_CA_HREF;
   const item = TALISU_MKTS_HEADER_MARKETS_DROPDOWN.find((entry) => entry.menuKey === menuKey);
-  return item?.href ?? "/home-market";
+  return item?.href ?? "/talisu/contract";
 }
 
 type Props = {
@@ -32,8 +37,8 @@ type Props = {
 };
 
 /**
- * Do More left panel: title, USA and Canada (both open Claim), then the
- * Service Agreement (existing contract page), then the PMC bullets.
+ * Do More left panel: USA and Canada (both open Claim), then the
+ * Service Agreement, then the PMC bullets.
  */
 const TalisUMarketsSidebar: (props: Props) => ReactElement = ({ region = "ca" }) => {
   const t = useT();
@@ -46,23 +51,9 @@ const TalisUMarketsSidebar: (props: Props) => ReactElement = ({ region = "ca" })
       data-region={region}
     >
       <div className="pointer-events-auto flex min-h-0 flex-col overflow-y-auto rounded-2xl bg-white shadow-[0_12px_36px_rgba(0,0,0,0.18)] ring-1 ring-black/5">
-        <div className="px-4 pb-4 pt-3.5">
-          <Image
-            src="/talisu/mkts/talisu-mark.png"
-            alt={m.logoAlt}
-            width={72}
-            height={78}
-            className="h-16 w-auto rounded-md object-contain"
-            data-testid="mkts-windswept-logo"
-          />
-          <h1
-            data-testid="do-more-title"
-            className="m-0 mt-3 text-[18px] font-semibold leading-tight text-neutral-950"
-          >
-            {t.nav.markets}
-          </h1>
+        <div className="px-4 py-4">
           {/* USA and Canada open Claim. Plain anchors so the Claim page loads fully. */}
-          <nav className="mt-3 flex flex-col gap-2.5" data-testid="mkts-site-links">
+          <nav className="flex flex-col gap-2.5" data-testid="mkts-site-links">
             <a
               href={menuHref("usa")}
               className={MARKET_BUTTON}

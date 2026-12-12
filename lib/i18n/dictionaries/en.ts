@@ -77,6 +77,7 @@ export const en = {
       pin: "Register PIN",
     },
     marketsMenu: {
+      markets: "Markets",
       usa: "USA",
       canada: "Canada",
       marketing: "Marketing",

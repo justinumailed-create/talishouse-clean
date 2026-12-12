@@ -716,20 +716,18 @@ export default function TalisUMktsHeader({
               {TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((item) => {
                 const path = item.href.split("?")[0] || item.href;
                 const itemActive =
-                  path === HOME_MARKET_PATH
-                    ? false
+                  path === "/markets"
+                    ? pathname === "/markets" || pathname === "/markets/usa"
                     : pathname === path || pathname.startsWith(`${path}/`);
                 return renderMobileLink(
                   item.href,
-                  item.menuKey === "usa"
-                    ? t.nav.marketsMenu.usa
-                    : item.menuKey === "canada"
-                      ? t.nav.marketsMenu.canada
-                      : item.menuKey === "agreement"
-                        ? t.pmc.contract.title
-                        : item.menuKey === "built"
-                          ? t.nav.marketsMenu.built
-                          : t.nav.marketsMenu.marketing,
+                  item.menuKey === "markets"
+                    ? t.nav.marketsMenu.markets
+                    : item.menuKey === "agreement"
+                      ? t.pmc.contract.title
+                      : item.menuKey === "built"
+                        ? t.nav.marketsMenu.built
+                        : t.nav.marketsMenu.marketing,
                   itemActive,
                   true,
                 );

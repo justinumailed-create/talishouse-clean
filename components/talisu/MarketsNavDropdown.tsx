@@ -4,26 +4,24 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { TALISU_MKTS_HEADER_MARKETS_DROPDOWN } from "@/lib/talisu/markets-pins";
-import { HOME_MARKET_PATH } from "@/lib/talisu/home-market-path";
 import { useT } from "@/lib/i18n/client";
 
 function itemActive(href: string, pathname: string): boolean {
   const path = href.split("?")[0] || href;
-  // USA and Canada leave this menu for Claim. Claim highlights its own nav item.
-  if (path === HOME_MARKET_PATH) return false;
+  // The map pages only. /markets/mapsites is the Mapsites Built item.
+  if (path === "/markets") return pathname === "/markets" || pathname === "/markets/usa";
   if (path === "/talisu/mkts") return pathname === "/talisu/mkts";
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
 function menuLabel(menuKey: string, t: ReturnType<typeof useT>): string {
-  if (menuKey === "usa") return t.nav.marketsMenu.usa;
-  if (menuKey === "canada") return t.nav.marketsMenu.canada;
+  if (menuKey === "markets") return t.nav.marketsMenu.markets;
   if (menuKey === "agreement") return t.pmc.contract.title;
   if (menuKey === "built") return t.nav.marketsMenu.built;
   return t.nav.marketsMenu.marketing;
 }
 
-/** Blue-navbar Do More menu: USA, Canada, and the Service Agreement. Visible before anyone is signed in. */
+/** Blue-navbar Do More menu. Visible before anyone is signed in. */
 export default function MarketsNavDropdown() {
   const pathname = usePathname() || "";
   const t = useT();
@@ -82,15 +80,13 @@ export default function MarketsNavDropdown() {
                 href={item.href}
                 role="menuitem"
                 data-testid={
-                  item.menuKey === "usa"
-                    ? "nav-markets-usa"
-                    : item.menuKey === "canada"
-                      ? "nav-markets-canada"
-                      : item.menuKey === "agreement"
-                        ? "nav-markets-agreement"
-                        : item.menuKey === "built"
-                          ? "nav-markets-built"
-                          : "nav-markets-marketing"
+                  item.menuKey === "markets"
+                    ? "nav-markets-map"
+                    : item.menuKey === "agreement"
+                      ? "nav-markets-agreement"
+                      : item.menuKey === "built"
+                        ? "nav-markets-built"
+                        : "nav-markets-marketing"
                 }
                 onClick={() => setOpen(false)}
                 className={`block whitespace-nowrap px-3.5 py-2 text-[13px] font-medium transition sm:text-[14px] ${

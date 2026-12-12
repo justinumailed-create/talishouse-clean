@@ -111,7 +111,7 @@ export const TALISU_MKTS_HEADER_LOGO_HREF = "/";
  * header dropdown (not here) rendered right AFTER Register:
  * Home, Claim, Register, | Do More. TalisU is not in the navbar.
  * Do More is a navbar dropdown. The map is open to everyone.
- * USA and Canada go to Claim. Service Agreement opens the existing contract page.
+ * The menu item Markets opens this map. Service Agreement opens the existing contract page.
  */
 export const TALISU_MKTS_HEADER_NAV = [
   /** Plain Home link (client request) — first item, even though the logo also links home. */
@@ -121,12 +121,10 @@ export const TALISU_MKTS_HEADER_NAV = [
 
 /**
  * Do More navbar menu.
- * USA and Canada open Claim (/home-market) and carry the country on the URL.
- * Service Agreement opens the existing contract page (agent-code gate, in-house signing).
+ * Markets opens this map (/markets). Service Agreement keeps the contract gate.
  */
 export const TALISU_MKTS_HEADER_MARKETS_DROPDOWN = [
-  { href: `${HOME_MARKET_PATH}?country=US`, label: "USA", menuKey: "usa" },
-  { href: `${HOME_MARKET_PATH}?country=CA`, label: "Canada", menuKey: "canada" },
+  { href: "/markets", label: "Markets", menuKey: "markets" },
   { href: PMC_PATHS.contract, label: "Service Agreement", menuKey: "agreement" },
   { href: "/mapsites", label: "Marketing", menuKey: "marketing" },
   { href: "/markets/mapsites", label: "Mapsites Built", menuKey: "built" },

@@ -83,8 +83,7 @@ describe("Ralf follow-ups — blue navbar Register + Webster CAD", () => {
     const register = pins.TALISU_MKTS_HEADER_NAV.find((i) => i.label === "Register");
     expect(register?.href).toBe("/register");
     expect(pins.TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((i) => i.label)).toEqual([
-      "USA",
-      "Canada",
+      "Markets",
       "Service Agreement",
       "Marketing",
       "Mapsites Built",

@@ -55,6 +55,7 @@ export const de: Dictionary = {
       pin: "PIN registrieren",
     },
     marketsMenu: {
+      markets: "Märkte",
       usa: "USA",
       canada: "Kanada",
       marketing: "Marketing",
