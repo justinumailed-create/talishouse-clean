@@ -9,7 +9,7 @@ export async function generateMetadata() {
 
 /**
  * Do More: the Talismaps™ map (formerly Markets).
- * Open to everyone. USA and Canada go to Claim. Service Agreement links
+ * Open to everyone. USA Pins and Canada Pins open their own pins maps. Service Agreement links
  * to the existing contract page.
  */
 export default function TalisUMarketsPage() {

@@ -10,7 +10,7 @@ export async function generateMetadata() {
 /**
  * Do More, USA: native Talismaps™ map of the 30 US market PINs.
  * Open to everyone, same as /markets. No redirect or link to Taliswebs.
- * The USA and Canada buttons on this page go to Claim.
+ * The USA Pins and Canada Pins buttons on this page open their own pins maps.
  */
 export default function TalisUUsMarketsPage() {
   return <MarketsMapOrGate region="us" />;

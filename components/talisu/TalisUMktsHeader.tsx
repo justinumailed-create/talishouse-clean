@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { ShieldCheck } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   TALISU_MKTS_HEADER_BLUE,
@@ -714,6 +715,37 @@ export default function TalisUMktsHeader({
                 {t.nav.markets}
               </div>
               {TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((item) => {
+                if (item.menuKey === "built") {
+                  const adminActive =
+                    pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  return (
+                    <Fragment key={`m-${item.menuKey}`}>
+                      <div
+                        role="separator"
+                        data-testid="mobile-markets-admin-divider"
+                        className="my-1 border-t border-white/25"
+                      />
+                      <Link
+                        href={item.href}
+                        aria-current={adminActive ? "page" : undefined}
+                        onClick={() => setMobileOpen(false)}
+                        className={`${MOBILE_LINK_CLASS} pl-6 ${
+                          adminActive ? "bg-white/20" : "hover:bg-white/15"
+                        }`}
+                      >
+                        <span className="flex items-center justify-between gap-3">
+                          <span>{t.nav.marketsMenu.built}</span>
+                          <ShieldCheck
+                            aria-hidden
+                            data-testid="mobile-markets-admin-icon"
+                            className="h-4 w-4 shrink-0 text-white/90"
+                            strokeWidth={2}
+                          />
+                        </span>
+                      </Link>
+                    </Fragment>
+                  );
+                }
                 const path = item.href.split("?")[0] || item.href;
                 const itemActive =
                   path === "/markets"
@@ -725,9 +757,7 @@ export default function TalisUMktsHeader({
                     ? t.nav.marketsMenu.markets
                     : item.menuKey === "agreement"
                       ? t.pmc.contract.title
-                      : item.menuKey === "built"
-                        ? t.nav.marketsMenu.built
-                        : t.nav.marketsMenu.marketing,
+                      : t.nav.marketsMenu.marketing,
                   itemActive,
                   true,
                 );

@@ -28,11 +28,14 @@ describe("Do More sidebar card", () => {
     expect(METAL_TAB).toContain("w-full");
   });
 
-  it("styles USA and Canada as metal tabs that open Claim, then links the existing Service Agreement", () => {
+  it("styles USA and Canada as metal tabs that open their own pins maps, then links the existing Service Agreement", () => {
     expect(tabsSource).toContain("isSelected ? `${METAL_TAB_SELECTED} ${TAB_CHECKED}` : METAL_TAB_UNSELECTED");
     expect(source).toContain("const MARKET_BUTTON = `${METAL_TAB} ${METAL_TAB_UNSELECTED}`");
     expect(source).not.toContain('data-testid="do-more-title"');
     expect(source).toContain('href={menuHref("usa")}');
+    expect(source).toContain('if (menuKey === "usa") return ROUTES.TALISU_US_MARKETS;');
+    expect(source).toContain('if (menuKey === "canada") return ROUTES.TALISU_MARKETS;');
+    expect(source).not.toContain("TALISU_MKTS_CLAIM");
     expect(source).toContain('href={menuHref("canada")}');
     expect(source).toContain('data-testid="mkts-link-usa"');
     expect(source).toContain('data-testid="mkts-link-canada"');

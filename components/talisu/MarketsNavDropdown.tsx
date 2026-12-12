@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment } from "react";
+import { ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { TALISU_MKTS_HEADER_MARKETS_DROPDOWN } from "@/lib/talisu/markets-pins";
@@ -74,9 +76,18 @@ export default function MarketsNavDropdown() {
         >
           {TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((item) => {
             const label = menuLabel(item.menuKey, t);
+            const admin = item.menuKey === "built";
             return (
+              <Fragment key={item.menuKey}>
+              {/* Adminland sits apart as its own admin section. */}
+              {admin ? (
+                <div
+                  role="separator"
+                  data-testid="nav-markets-admin-divider"
+                  className="my-1 border-t border-white/25"
+                />
+              ) : null}
               <Link
-                key={item.menuKey}
                 href={item.href}
                 role="menuitem"
                 data-testid={
@@ -93,8 +104,21 @@ export default function MarketsNavDropdown() {
                   itemActive(item.href, pathname) ? "bg-white/20 text-white" : "text-white/95 hover:bg-white/15"
                 }`}
               >
-                {label}
+                {admin ? (
+                  <span className="flex items-center justify-between gap-3">
+                    <span>{label}</span>
+                    <ShieldCheck
+                      aria-hidden
+                      data-testid="nav-markets-admin-icon"
+                      className="h-4 w-4 shrink-0 text-white/90"
+                      strokeWidth={2}
+                    />
+                  </span>
+                ) : (
+                  label
+                )}
               </Link>
+              </Fragment>
             );
           })}
         </div>
