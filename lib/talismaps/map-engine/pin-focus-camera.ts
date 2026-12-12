@@ -1,4 +1,4 @@
-/** Target zoom when clicking a Mapsite pin (regional overview at zoom 8). */
+/** Legacy regional zoom a single-PIN click used to return to (kept for callers/tests). */
 export const PIN_FOCUS_TARGET_ZOOM = 8;
 /** Kept for compatibility with callers/tests referencing zoom constants. */
 export const PIN_FOCUS_ZOOM_STEP = 0;
@@ -8,20 +8,21 @@ export const PIN_FOCUS_MAX_ZOOM = 19;
 
 const TILE = 256;
 
-/** Close-in floor for a Mapsite that has several PINs (Arun, Dec 13). */
+/** Close-in floor for a PIN click on any Mapsite (Arun, Dec 13). */
 export const PIN_FOCUS_MULTI_MIN_ZOOM = 15;
+/** Same floor, named for every Mapsite: one PIN or several. */
+export const PIN_FOCUS_CLICK_MIN_ZOOM = PIN_FOCUS_MULTI_MIN_ZOOM;
 
 /**
- * Zoom used when a PIN is clicked. A single-PIN Mapsite keeps the level 8
- * regional overview. With several PINs a level 8 view stacks them on top of
- * each other, so the PIN underneath cannot be clicked and the map zooms out
- * instead of in. A multi-PIN Mapsite therefore zooms in to at least level 15,
- * and never zooms out from a closer view the visitor already chose.
+ * Zoom used when a PIN is clicked, on any Mapsite. A single-PIN Mapsite used
+ * to return to the level 8 regional view, which zoomed OUT from its opening
+ * view (DC06 opens at 10), so every PIN click now zooms in to at least level
+ * 15, and never zooms out from a closer view the visitor already chose.
+ * The PIN count argument is kept so existing callers stay valid.
  */
-export function pinFocusZoom(currentZoom: number, multiPin = false): number {
-  if (!multiPin) return PIN_FOCUS_TARGET_ZOOM;
-  const base = Number.isFinite(currentZoom) ? currentZoom : PIN_FOCUS_MULTI_MIN_ZOOM;
-  return Math.min(PIN_FOCUS_MAX_ZOOM, Math.max(PIN_FOCUS_MULTI_MIN_ZOOM, base));
+export function pinFocusZoom(currentZoom: number, _multiPin = false): number {
+  const base = Number.isFinite(currentZoom) ? currentZoom : PIN_FOCUS_CLICK_MIN_ZOOM;
+  return Math.min(PIN_FOCUS_MAX_ZOOM, Math.max(PIN_FOCUS_CLICK_MIN_ZOOM, base));
 }
 
 function worldPoint(latitude: number, longitude: number): { x: number; y: number } {

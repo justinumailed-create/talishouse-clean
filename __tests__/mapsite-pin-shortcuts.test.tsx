@@ -24,15 +24,16 @@ const render = (selected: string | null, pins: MapEnginePin[], locale: "en" | "d
   );
 
 describe("Mapsite pin click zoom with several PINs (Dec 13)", () => {
-  it("zooms a multi-PIN Mapsite in, never out, and keeps level 8 for a single PIN", () => {
+  it("zooms any Mapsite in on a PIN click, never out, single PIN included", () => {
     expect(pinFocusZoom(13, true)).toBe(PIN_FOCUS_MULTI_MIN_ZOOM);
     expect(pinFocusZoom(11, true)).toBe(PIN_FOCUS_MULTI_MIN_ZOOM);
     expect(pinFocusZoom(6, true)).toBeGreaterThan(8);
     expect(pinFocusZoom(17, true)).toBe(17);
     expect(pinFocusZoom(25, true)).toBe(PIN_FOCUS_MAX_ZOOM);
     expect(pinFocusZoom(Number.NaN, true)).toBe(PIN_FOCUS_MULTI_MIN_ZOOM);
-    expect(pinFocusZoom(13)).toBe(8);
-    expect(pinFocusZoom(13, false)).toBe(8);
+    expect(pinFocusZoom(13)).toBe(PIN_FOCUS_MULTI_MIN_ZOOM);
+    expect(pinFocusZoom(13, false)).toBe(PIN_FOCUS_MULTI_MIN_ZOOM);
+    expect(pinFocusZoom(10, false)).toBe(PIN_FOCUS_MULTI_MIN_ZOOM);
   });
 
   it("passes the visible PIN count to the click zoom", () => {

@@ -13,16 +13,19 @@ import {
 const read = (path: string) => readFileSync(resolve(path), "utf8");
 
 describe("pin focus camera", () => {
-  it("sets pin click-zoom to level 8 regardless of current zoom", () => {
+  it("zooms a single-PIN Mapsite in to at least level 15 on a PIN click (DC06, Dec 13)", () => {
     expect(PIN_FOCUS_ZOOM_STEP).toBe(0);
     expect(PIN_FOCUS_MIN_ZOOM).toBe(8);
     expect(PIN_FOCUS_MAX_ZOOM).toBe(19);
-    expect(pinFocusZoom(6)).toBe(8);
-    expect(pinFocusZoom(8)).toBe(8);
-    expect(pinFocusZoom(10)).toBe(8);
-    expect(pinFocusZoom(15)).toBe(8);
-    expect(pinFocusZoom(19)).toBe(8);
-    expect(pinFocusZoom(Number.NaN)).toBe(8);
+    expect(pinFocusZoom(6)).toBe(15);
+    expect(pinFocusZoom(8)).toBe(15);
+    expect(pinFocusZoom(10)).toBe(15);
+    expect(pinFocusZoom(10, false)).toBe(15);
+    expect(pinFocusZoom(15)).toBe(15);
+    expect(pinFocusZoom(17)).toBe(17);
+    expect(pinFocusZoom(19)).toBe(19);
+    expect(pinFocusZoom(25)).toBe(19);
+    expect(pinFocusZoom(Number.NaN)).toBe(15);
   });
 
   it("moves the camera north when the pin must sit below center", () => {
