@@ -21,6 +21,8 @@ type Props = {
 
 /**
  * Atlist-style pin modal: hero image, title, claim copy, then Claim.
+ * The Talishouse™ Modular Spaces pin shows only image, title and description,
+ * with no Catalogue button (Arun, Dec 12).
  * Positioned by the parent against the selected pin's screen coordinates.
  */
 export default function TalisUMarketsPinCard({
@@ -101,12 +103,14 @@ export default function TalisUMarketsPinCard({
           <p className="mt-1.5 text-[13px] leading-snug text-neutral-700">
             {pin.description}
           </p>
-          <Link
-            href={pin.nextHref}
-            className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl bg-[#0069CF] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#145de3]"
-          >
-            {pin.nextLabel}
-          </Link>
+          {pin.kind === "do-more" ? null : (
+            <Link
+              href={pin.nextHref}
+              className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl bg-[#0069CF] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#145de3]"
+            >
+              {pin.nextLabel}
+            </Link>
+          )}
         </div>
       </div>
 
