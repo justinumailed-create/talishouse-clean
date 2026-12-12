@@ -372,6 +372,36 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     }
   });
 
+  it("keeps one Address field on the left, Contact Us below, and the PIN at the bottom", () => {
+    const page = read("components/talispros/home-market/HomeMarketPage.tsx");
+    const searchAt = page.indexOf("<HomeMarketPlaceFields");
+    const contactAt = page.indexOf("<ContactColumn");
+    const pinAt = page.indexOf('data-testid="home-market-pin-slot"');
+    expect(searchAt).toBeGreaterThan(-1);
+    expect(searchAt).toBeLessThan(contactAt);
+    expect(contactAt).toBeLessThan(pinAt);
+    expect(page).toContain("addressLabel");
+    expect(page).toContain("lookupHomeMarketQuery");
+    expect(page).not.toContain("home-market-postal");
+    expect(page).not.toContain("postalLabel");
+    expect(page).toContain("orClaimBelow");
+    expect(page).toContain('data-testid="claim-or-divider"');
+    expect(page).toContain("haveFastCode");
+    expect(page).toContain("TalisprosHomeFastCodeEntry");
+    expect(page).not.toContain("generateFastCode");
+    expect(page).not.toContain("checkRegisterPinAction");
+    expect(read("components/talispros/TalisprosHomeFastCodeEntry.tsx")).toContain(
+      "openClaimedMapSiteFromHomeFastCode",
+    );
+    expect(read("app/register/pin-form-actions.ts")).toContain("fastCodeAvailability");
+    expect(en.homeMarket.haveFastCode).toBe("Already have a FAST Code™? Enter it");
+    expect(en.homeMarket.orClaimBelow).toBe("or Claim your Market below");
+    expect(de.homeMarket.orClaimBelow).toBe("oder Ihren Markt unten beanspruchen");
+    expect(en.homeMarket.addressLabel).toBe("Address");
+    expect("postalLabel" in en.homeMarket).toBe(false);
+    expect(read("components/talispros/home-market/HomeMarketMap.tsx")).toContain('href="/catalogue"');
+  });
+
   it("uses Zip / Postal Code wording on the Home Market search (Ralf, Nov 23)", () => {
     expect(en.homeMarket.intro).toContain("zip / postal code");
     expect(en.homeMarket.searchLabel).toBe("Search your address or zip / postal code");

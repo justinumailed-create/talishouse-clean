@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import GoogleAddressInput from "@/components/build-mapsite/GoogleAddressInput";
+import { createPortal } from "react-dom";
 import MapEngineFitBounds from "@/components/talismaps/map-engine/MapEngineFitBounds";
 import { MapEngineProvider, useMapEngine } from "@/components/talismaps/map-engine/MapEngineProvider";
 import { useT } from "@/lib/i18n/client";
@@ -43,6 +43,19 @@ async function geocode(query: string): Promise<GeocodeResult | null> {
   }
 }
 
+/** Address or ZIP / postal code lookup used by the Claim page fields. */
+export async function lookupHomeMarketQuery(
+  query: string,
+): Promise<{ latitude: number; longitude: number; address: string } | null> {
+  const value = query.trim();
+  if (value.length < 3) return null;
+  const result = await geocode(`/api/talismaps/geocode?q=${encodeURIComponent(value)}`);
+  const latitude = Number(result?.latitude);
+  const longitude = Number(result?.longitude);
+  if (!result?.found || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  return { latitude, longitude, address: result.address || value };
+}
+
 /**
  * Public Mapsites map (Ralf, Nov 23). No fixed market PINs: one old regional
  * PIN covered many Home Markets of about 100,000 people. The visitor places
@@ -55,10 +68,13 @@ export default function HomeMarketMap({
   placed,
   onPlace,
   onPersonalize,
+  pinHost = null,
 }: {
   placed: HomeMarketPin | null;
   onPlace: (market: HomeMarketPin | null) => void;
   onPersonalize: (market: HomeMarketPin) => void;
+  /** Left-column slot. The visitor PIN card renders here, at the bottom of Claim. */
+  pinHost?: HTMLElement | null;
 }) {
   const t = useT().homeMarket;
   const [selectedId, setSelectedId] = useState<string | null>(placed?.id ?? null);
@@ -74,6 +90,12 @@ export default function HomeMarketMap({
     [],
   );
   const lookupRef = useRef(0);
+  const placedId = placed?.id ?? null;
+
+  useEffect(() => {
+    if (!placedId) return;
+    setSelectedId((current) => (current === HOME_MARKET_TALISHOUSE_PIN?.id ? current : placedId));
+  }, [placedId]);
 
   const placeAt = useCallback(
     async (latitude: number, longitude: number, address?: string) => {
@@ -116,7 +138,6 @@ export default function HomeMarketMap({
       >
         {placed ? null : <MapEngineFitBounds coordinates={[...HOME_MARKET_NORTH_AMERICA_FIT]} padding={FIT_PADDING} />}
         <MapEngineCanvas className="h-full w-full" />
-        <PlaceSearch hasPin={Boolean(placed)} onPlace={(lat, lng, address) => void placeAt(lat, lng, address)} />
         <FlyToPlaced placed={placed} />
         <HomeMarketZoomControls />
       </MapEngineProvider>
@@ -124,13 +145,25 @@ export default function HomeMarketMap({
       {selectedTalishouse && HOME_MARKET_TALISHOUSE_PIN ? (
         <TalishouseCard onClose={() => setSelectedId(null)} />
       ) : null}
-      {selectedPlaced ? (
-        <PlacedCard
-          pin={selectedPlaced}
-          onClose={() => setSelectedId(null)}
-          onPersonalize={() => onPersonalize(selectedPlaced)}
-        />
-      ) : null}
+      {selectedPlaced
+        ? pinHost
+          ? createPortal(
+              <PlacedCard
+                docked
+                pin={selectedPlaced}
+                onClose={() => setSelectedId(null)}
+                onPersonalize={() => onPersonalize(selectedPlaced)}
+              />,
+              pinHost,
+            )
+          : (
+              <PlacedCard
+                pin={selectedPlaced}
+                onClose={() => setSelectedId(null)}
+                onPersonalize={() => onPersonalize(selectedPlaced)}
+              />
+            )
+        : null}
     </div>
   );
 }
@@ -165,82 +198,6 @@ function FlyToPlaced({ placed }: { placed: HomeMarketPin | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isReady, latitude, longitude, setViewport]);
   return null;
-}
-
-/** Address / postal code / town search over the map (Canada and the USA). */
-function PlaceSearch({
-  hasPin,
-  onPlace,
-}: {
-  hasPin: boolean;
-  onPlace: (latitude: number, longitude: number, address: string) => void;
-}) {
-  const t = useT().homeMarket;
-  const [query, setQuery] = useState("");
-  const [notFound, setNotFound] = useState(false);
-
-  async function searchTyped() {
-    const value = query.trim();
-    if (value.length < 3) return;
-    const result = await geocode(`/api/talismaps/geocode?q=${encodeURIComponent(value)}`);
-    const lat = Number(result?.latitude);
-    const lng = Number(result?.longitude);
-    if (!result?.found || !Number.isFinite(lat) || !Number.isFinite(lng)) {
-      setNotFound(true);
-      return;
-    }
-    setNotFound(false);
-    onPlace(lat, lng, result.address || value);
-  }
-
-  return (
-    <div
-      className="absolute left-1/2 top-3 w-[min(94%,30rem)] -translate-x-1/2"
-      style={{ zIndex: 30 }}
-      data-testid="home-market-search"
-    >
-      <div className="rounded-2xl bg-white/95 p-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.28)] ring-1 ring-black/5 backdrop-blur-sm">
-        <GoogleAddressInput
-          id="home-market-place-search"
-          inputTestId="home-market-place-search"
-          label={t.searchLabel}
-          hideLabel
-          value={query}
-          onChange={(value) => {
-            setQuery(value);
-            setNotFound(false);
-          }}
-          onPlaceSelected={(place) => {
-            setQuery(place.address);
-            setNotFound(false);
-            onPlace(Number(place.latitude), Number(place.longitude), place.address);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              void searchTyped();
-            }
-          }}
-          placeholder={t.searchPlaceholder}
-          placeTypes={["geocode"]}
-          countries={["ca", "us"]}
-          autoComplete="off"
-          ignorePasswordManagers
-          fallbackHintText=" "
-          inputClassName="h-11 w-full rounded-xl border-0 bg-transparent px-3.5 text-[15px] text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#046BD9]/30"
-        />
-      </div>
-      {notFound || !hasPin ? (
-        <p
-          className="m-0 mx-auto mt-1.5 w-fit rounded-full bg-black/55 px-3 py-1 text-center text-[12px] font-medium text-white"
-          style={{ color: "#fff" }}
-          role={notFound ? "alert" : undefined}
-        >
-          {notFound ? t.searchNotFound : t.searchHint}
-        </p>
-      ) : null}
-    </div>
-  );
 }
 
 const ZOOM_BUTTON: CSSProperties = {
@@ -316,6 +273,10 @@ export function HomeMarketZoomControls() {
 const CARD_CLASS =
   "absolute left-1/2 top-[6.75rem] w-[min(92%,21rem)] -translate-x-1/2 overflow-hidden rounded-2xl bg-white/95 shadow-[0_14px_40px_rgba(0,0,0,0.3)] ring-1 ring-black/5 backdrop-blur-sm";
 
+/** Same card, sitting in the left column instead of floating on the map. */
+const DOCKED_CARD_CLASS =
+  "w-full overflow-hidden rounded-2xl bg-white/95 shadow-[0_14px_40px_rgba(0,0,0,0.12)] ring-1 ring-black/5";
+
 function CloseButton({ onClose }: { onClose: () => void }) {
   const t = useT().homeMarket;
   return (
@@ -335,14 +296,21 @@ function PlacedCard({
   pin,
   onClose,
   onPersonalize,
+  docked = false,
 }: {
   pin: HomeMarketPin;
   onClose: () => void;
   onPersonalize: () => void;
+  docked?: boolean;
 }) {
   const t = useT().homeMarket;
   return (
-    <article className={CARD_CLASS} style={{ zIndex: 31 }} data-testid="home-market-card" data-market-id={pin.id}>
+    <article
+      className={docked ? DOCKED_CARD_CLASS : CARD_CLASS}
+      style={docked ? undefined : { zIndex: 31 }}
+      data-testid="home-market-card"
+      data-market-id={pin.id}
+    >
       <div className="flex items-start gap-3 px-4 pb-3 pt-4">
         <span className="relative mt-0.5 h-9 w-9 shrink-0 overflow-hidden rounded-full bg-white ring-2 ring-[#046BD9]">
           <Image src={pin.flagUrl} alt="" fill sizes="36px" className="object-contain p-1" />
