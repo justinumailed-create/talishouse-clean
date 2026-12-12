@@ -293,17 +293,17 @@ export const TALISU_REGISTER = {
   /** Account checkouts on /register. Buttons go to first-party pages; SamCart URLs stay server-side.
    * Visible names are Root and Derivative (Ralf, Dec 3); routes stay /register/broker and /register/agent. */
   actions: {
-    label: "Register the account, then your PIN:",
+    label: "What would you like to register?",
     propose: "Propose Project",
     claim: "Build Mapsite",
     terms: "Terms of Service",
     register: "Register",
-    upgradesLabel: "PIN and Upgrades",
+    upgradesLabel: "TEB, TVA and TTV are PIN upgrades.",
     upgrades: [
-      { id: "pin", label: "PIN" },
-      { id: "teb", label: "TEB" },
-      { id: "tva", label: "TVA" },
-      { id: "ttv", label: "TTV" },
+      { id: "pin", label: "PIN", hint: "Place your listing on the map" },
+      { id: "teb", label: "TEB", hint: "Your Talisbooks\u2122 bookshelf" },
+      { id: "tva", label: "TVA", hint: "Listing analysis" },
+      { id: "ttv", label: "TTV", hint: "Your TalisTV\u2122 channel" },
     ],
     checkouts: [
       {
@@ -432,9 +432,16 @@ export const TALISU_REGISTER = {
   /** FAST Code entry at the bottom of /register and its flow (Dec 7). */
   /** Register PIN form (Ralf, Dec 8, approved 6:01 PM). */
   pinForm: {
-    rootLabel: "Assign to which Root Account",
-    rootBlankHint: "Leave blank to register your own Root, FSBO or Adpro account with one PIN.",
-    rootDerivativeHint: "You register as a Derivative under this Root Account. Your PINs appear on its Mapsite.",
+    modalTitle: "Register your PIN",
+    pathLabel: "Do you have a FAST Code?",
+    haveCode: "I already have a FAST Code",
+    isNew: "I\u2019m new",
+    existingLabel: "Your FAST Code",
+    existingNote: "Your PIN goes onto your existing account. No new FAST Code is created.",
+    existingSubmit: "Continue to PIN",
+    rootLabel: "Assign to which account",
+    rootBlankHint: "Leave blank to register your own account.",
+    rootDerivativeHint: "You register as a Derivative under this account. Your PINs appear on its Mapsite.",
     levelLabel: "Account level",
     levelsAbout: "About these account levels",
     levelHint: "Choose Root, FSBO or Adpro.",
@@ -456,6 +463,8 @@ export const TALISU_REGISTER = {
       rootAccount: "Enter the Root Account FAST Code using letters and digits only.",
       rootNotFound: "We could not find that Root Account. Check the FAST Code or leave it blank.",
       noneLeft: "No free FAST Code is left for these initials. Please contact us.",
+      fastCode: "Enter your FAST Code using letters and digits only, for example NS01.",
+      fastCodeNotFound: "We could not find that FAST Code. Check it or choose I\u2019m new.",
       unavailable: "Registration is not available right now. Please try again shortly.",
       failed: "Something went wrong. Please try again.",
     },
@@ -469,6 +478,7 @@ export const TALISU_REGISTER = {
       derivativePins: "Your PINs appear on the Root Account Mapsite.",
       next: "After the account checkout, register your PIN.",
       continuePin: "Continue to PIN registration",
+      existingPin: "Your PIN goes onto your existing account.",
     },
     /** Side panel: explains the levels only, from the Terms of Service. */
     levelsPanel: {
@@ -482,7 +492,6 @@ export const TALISU_REGISTER = {
           id: "broker",
           title: "Root Account",
           items: [
-            "Fees: CAD 1,000 annually; CAD 100 monthly.",
             "Reward: 70% of monthly account and PIN revenue derived from Derivative Account Holders.",
           ],
         },
@@ -491,7 +500,6 @@ export const TALISU_REGISTER = {
           title: "Derivative Account",
           items: [
             "Subordinate agent listings under a Root Account.",
-            "Fees: CAD 200 annually; CAD 100 monthly; PIN: CAD 7 weekly.",
             "Reward: none; benefit derives from exposure and relationship marketing advantages.",
           ],
         },
@@ -499,7 +507,6 @@ export const TALISU_REGISTER = {
           id: "fsbo",
           title: "FSBO Account",
           items: [
-            "Fees: CAD 1,000 annually; CAD 100 monthly.",
             "Reward: none; benefit derives from savings in brokerage fees.",
           ],
         },
@@ -507,7 +514,6 @@ export const TALISU_REGISTER = {
           id: "adpro",
           title: "Adpro Account",
           items: [
-            "Fees: CAD 1,000 annually; CAD 100 monthly.",
             "Reward: none; benefit derives from increased levels of exposure to highly targeted and differentiated user groups.",
           ],
         },

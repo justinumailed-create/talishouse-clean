@@ -391,7 +391,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     env.entry = false;
   });
 
-  it("bare landing (Ralf, Dec 8): the PIN form with Root, Derivative, FSBO, Adpro levels, then a PIN and Upgrades row", async () => {
+  it("bare landing (Ralf, Dec 11): four plain choices, PIN, TEB, TVA and TTV; the PIN form is only a pop-up", async () => {
     for (const entry of [false, true]) {
       env.entry = entry;
       const tree = await renderReg({});
@@ -401,10 +401,11 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       const html = renderToStaticMarkup(tree as ReactElement);
       const order = [...html.matchAll(/data-testid="register-action-(\w+)"/g)].map((m) => m[1]);
       expect(order).toEqual(["pin", "teb", "tva", "ttv"]);
-      const levels = [...html.matchAll(/data-testid="register-level-(\w+)"/g)].map((m) => m[1]);
-      expect(levels).toEqual(["broker", "agent", "fsbo", "adpro"]);
-      expect(html).toContain('data-testid="register-pin-form"');
-      expect(html).toContain("PIN and Upgrades");
+      // The PIN form is not in the page; it opens as a pop-up.
+      expect(html).not.toContain('data-testid="register-pin-form"');
+      expect(html).not.toContain('data-testid="register-level-');
+      expect(html).not.toContain('data-testid="register-modal"');
+      expect(html).toContain("TEB, TVA and TTV are PIN upgrades.");
       // The upgrade buttons carry no prices; the checkout pages show them.
       expect(html).toContain(">TEB<");
       expect(html).toContain(">TVA<");
@@ -419,7 +420,8 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
         for (const id of ["broker", "agent", "fsbo", "adpro"]) {
           expect(html).not.toContain(`href="/register/${id}"`);
         }
-        expect(html).toContain('href="/register/pin"');
+        // PIN opens the pop-up; the upgrades link to their checkout.
+        expect(html).not.toContain('href="/register/pin"');
         expect(html).toContain('data-testid="register-action-teb"');
         // TEB / TVA / TTV each have their own checkout page.
         expect(html.match(/data-testid="register-action-teb"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/teb");
@@ -428,13 +430,9 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       } else {
         expect(html).not.toContain("/register/");
       }
-      expect(html).toContain(">Root<");
-      expect(html).not.toContain(">Broker or Team Leader<");
-      expect(html).not.toContain(">Broker<");
-      expect(html).toContain(">Derivative<");
-      expect(html).not.toContain(">Agent<");
-      expect(html).toContain(">FSBO<");
-      expect(html).toContain(">Adpro<");
+      expect(html).not.toContain(">Root<");
+      expect(html).not.toContain(">Derivative<");
+      expect(html).not.toContain("Assign to which");
       expect(html).toContain(">PIN<");
       expect(html).toContain('data-testid="register-consent"');
       expect(html).toContain('href="/terms"');
@@ -446,15 +444,13 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
   it("German labels", async () => {
     env.locale = "de";
     const html = renderToStaticMarkup((await renderReg({})) as ReactElement);
-    for (const label of ["Root", "Derivative", "FSBO", "Adpro", "PIN"]) {
-      expect(html).toContain(`>${label}<`);
-    }
-    expect(html).toContain("PIN und Upgrades");
+    expect(html).toContain(">PIN<");
+    expect(html).toContain("TEB, TVA und TTV sind PIN-Upgrades.");
     expect(html).toContain(">TEB<");
     expect(html).toContain(">TVA<");
     expect(html).toContain(">TTV<");
     expect(html).not.toContain("$7/Woche");
-    expect(html).toContain("Registrieren Sie das Konto, dann Ihren PIN:");
+    expect(html).toContain("Was möchten Sie registrieren?");
     expect(html).toContain("Teamleiterin: Aisha C., AMBA");
     expect(html).not.toContain("Makler oder Teamleiter");
     expect(html).toContain("Nutzungsbedingungen");
@@ -568,7 +564,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       "Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.",
     );
     expect(en.talisu.register.adviserKicker).toBe("Registration options");
-    expect(en.talisu.register.actions.label).toBe("Register the account, then your PIN:");
+    expect(en.talisu.register.actions.label).toBe("What would you like to register?");
     expect(en.talisu.register.leaderLine).toBe("Team Leader: Aisha C., AMBA");
     expect(en.talisu.register.actions.consentBefore).toBe("Registration means you agree to the");
     expect(de.talisu.register.adviserTitle).toMatch(/^Setzen Sie einen PIN\./);
@@ -628,12 +624,11 @@ describe("TEB, TVA and TTV checkout pages (Dec 8)", () => {
     }
   });
 
-  it("keeps the upgrade buttons out of the account row", async () => {
+  it("shows no account-level buttons on the page itself", async () => {
     env.entry = true;
     const html = renderToStaticMarkup((await renderReg({})) as ReactElement);
-    const accountRow = html.split('data-testid="register-upgrades-label"')[0];
-    for (const id of ["teb", "tva", "ttv", "pin"]) {
-      expect(accountRow).not.toContain(`data-testid="register-action-${id}"`);
+    for (const id of ["broker", "agent", "fsbo", "adpro"]) {
+      expect(html).not.toContain(`data-testid="register-action-${id}"`);
     }
   });
 });

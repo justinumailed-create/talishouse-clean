@@ -37,7 +37,7 @@ export default function RegisterAccountLevelsDrawer({
 
   return (
     <div
-      className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`}
+      className={`fixed inset-0 z-[70] ${open ? "" : "pointer-events-none"}`}
       aria-hidden={open ? undefined : true}
       data-testid="register-levels-drawer"
       data-open={open ? "1" : "0"}

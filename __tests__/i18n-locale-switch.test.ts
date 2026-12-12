@@ -67,7 +67,14 @@ describe("EN | DE switch", () => {
     expect(switchSrc).toContain('role="tooltip"');
   });
 
-  it("keeps EN active and labels FR, ES and DE as coming soon", () => {
+  it("switches EN and DE, and labels only FR and ES as coming soon", () => {
+    const switchSrc = readFileSync(resolve("components/i18n/LanguageSwitch.tsx"), "utf8");
+    expect(switchSrc).toContain('{ code: "de", label: "DE", enabled: true }');
+    expect(switchSrc).toContain('{ code: "fr", label: "FR", enabled: false }');
+    expect(switchSrc).toContain('{ code: "es", label: "ES", enabled: false }');
+    expect(switchSrc.indexOf('code: "de"')).toBeLessThan(switchSrc.indexOf('code: "fr"'));
+    expect(switchSrc).toContain("choose(item.code)");
+    expect(switchSrc).not.toContain('choose("en")');
     expect(en.langSwitch.comingSoon).toBe("Coming soon");
     expect(de.langSwitch.comingSoon).toBe("Demnächst");
     expect(de.langSwitch.deName).toBe("Deutsch");
