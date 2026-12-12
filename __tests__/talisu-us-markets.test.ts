@@ -48,8 +48,8 @@ describe("Do More, USA (/markets/usa): native page, no Taliswebs redirect", () =
     for (const pin of TALISU_US_MKTS_PINS.filter((p) => p.kind === "market")) {
       expect(pin.nextHref).toBe("/home-market?country=US");
     }
-    expect(en.markets.nextLabel).toBe("Claim this market");
-    expect(de.markets.nextLabel).toBe("Diesen Markt beanspruchen");
+    expect(en.markets.nextLabel).toBe("Claim a market");
+    expect(de.markets.nextLabel).toBe("Einen Markt beanspruchen");
     expect(TALISU_US_MARKETS.map((m) => m.code)).toEqual(
       Array.from({ length: 30 }, (_, i) => `M${String(i + 1).padStart(2, "0")}`),
     );

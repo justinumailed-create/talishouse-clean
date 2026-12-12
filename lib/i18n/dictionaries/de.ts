@@ -947,7 +947,7 @@ export const de: Dictionary = {
     },
     noMatches: "Keine Treffer",
     close: "Schließen",
-    nextLabel: "Diesen Markt beanspruchen",
+    nextLabel: "Einen Markt beanspruchen",
     marketDescription:
       "Beanspruchen Sie einen branchennahen Marktplatz, indem Sie eine Demo-Mapsite erstellen.",
     pinLabels: {
