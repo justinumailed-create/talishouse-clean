@@ -221,9 +221,9 @@ describe("Register landing (Ralf, Dec 11)", () => {
         expect(html).not.toContain(gone);
       }
       expect(html).not.toContain("Register your Mapsite with Tsplits");
-      // The slide-out panel stays out of the way and shows no prices.
-      expect(html).toContain('data-testid="register-levels-drawer"');
-      expect(html).toContain('data-open="0"');
+      // The slide-out panel is no longer linked from the page.
+      expect(html).not.toContain('data-testid="register-levels-drawer"');
+      expect(html).not.toContain("About these account levels");
       expect(html).not.toMatch(/CAD\s?\d|\$\d/);
       expect(html).not.toContain("Fees:");
     }
@@ -245,6 +245,31 @@ describe("Register landing (Ralf, Dec 11)", () => {
     expect(ui.indexOf('data-testid="register-pin-root"')).toBeGreaterThan(newPath);
     expect(ui.indexOf('data-testid="register-pin-existing-code"')).toBeLessThan(newPath);
     expect(ui).toContain('setModal("pin")');
+  });
+
+  it("no account-level choice: the level follows 'Assign to which account' (Arun, Dec 12)", () => {
+    const ui = readFileSync(resolve("components/talisu/RegisterActions.tsx"), "utf8");
+    for (const gone of [
+      'data-testid="register-level-',
+      'data-testid="register-pin-level"',
+      'data-testid="register-levels-open"',
+      'data-testid="register-levels-drawer"',
+      "form.levelLabel",
+      "form.levelsAbout",
+      "form.levelHint",
+      "RegisterAccountLevelsDrawer",
+      "ownLevel",
+    ]) {
+      expect(ui).not.toContain(gone);
+    }
+    // Blank: own Root account. Entered: Derivative under that account.
+    expect(ui).toContain('registerLevelFor(rootValue, "broker")');
+    expect(registerLevelFor("", "broker")).toBe("broker");
+    expect(registerLevelFor("ns01", "broker")).toBe("agent");
+    // The panel component itself is kept in the code.
+    expect(readFileSync(resolve("components/talisu/RegisterAccountLevelsDrawer.tsx"), "utf8")).toContain(
+      "register-levels-drawer",
+    );
   });
 
   it("English and German copy for the pop-up", async () => {

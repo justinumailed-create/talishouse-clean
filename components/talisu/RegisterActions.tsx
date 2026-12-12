@@ -7,11 +7,9 @@ import { ADVISER_METAL_BG } from "@/components/talisu/AdviserLayout";
 import {
   METAL_TAB,
   METAL_TAB_LABEL,
-  METAL_TAB_SELECTED,
   METAL_TAB_SHEEN,
   METAL_TAB_UNSELECTED,
 } from "@/components/talisu/metal-tab";
-import RegisterAccountLevelsDrawer from "@/components/talisu/RegisterAccountLevelsDrawer";
 import { redeemRegisterEntryAction } from "@/app/talisu/reg/actions";
 import {
   checkExistingFastCodeAction,
@@ -30,8 +28,6 @@ import {
   normalizeRootAccountInput,
   registerAccountCheckoutPath,
   registerLevelFor,
-  REGISTER_ACCOUNT_LEVELS,
-  REGISTER_DERIVATIVE_LEVEL,
   REGISTER_EXISTING_LEVEL,
   writeRegisterPlanCookie,
   type RegisterAccountLevel,
@@ -76,7 +72,6 @@ export type RegisterActionHrefs = {
   register: string;
 };
 
-const LEVEL_GRID = "grid grid-cols-2 gap-2.5 @min-[28rem]:grid-cols-4";
 const CHOICE_GRID = "grid grid-cols-2 gap-x-2.5 gap-y-3 sm:grid-cols-4";
 const FIELD =
   "mt-1.5 block w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-[16px] text-neutral-950 outline-none focus:border-[#046BD9] focus:ring-2 focus:ring-[#046BD9]/20";
@@ -107,8 +102,8 @@ type PathChoice = "existing" | "new";
  * PIN pop-up:
  * 1. "I already have a FAST Code": the code is looked up (read-only), nothing
  *    is generated, and the visitor goes on to PIN registration.
- * 2. "I'm new": "Assign to which account" (blank: own account, one PIN;
- *    entered: Derivative under that Root Account), the account level, the
+ * 2. "I'm new": "Assign to which account" (blank: own Root account, one PIN;
+ *    entered: Derivative under that Root Account), the
  *    initials check for the next free FAST Code (read-only), then
  *    "Register the Account", which opens that level's checkout (after the
  *    agent code), and the checkout leads on to the PIN registration.
@@ -148,22 +143,18 @@ export default function RegisterActions({
   const [path, setPath] = useState<PathChoice | null>(null);
   const [existingCode, setExistingCode] = useState("");
   const [rootAccount, setRootAccount] = useState("");
-  const [ownLevel, setOwnLevel] = useState<RegisterAccountLevel | null>(null);
   const [firstName, setFirstName] = useState("");
   const [middleName, setMiddleName] = useState("");
   const [lastName, setLastName] = useState("");
   const [check, setCheck] = useState<CheckState | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [checking, startCheck] = useTransition();
-  const [levelsOpen, setLevelsOpen] = useState(false);
-  const closeLevels = useCallback(() => setLevelsOpen(false), []);
 
   const rootValue = normalizeRootAccountInput(rootAccount);
-  const level = registerLevelFor(rootValue, ownLevel);
-  const levelLabel = (id: string) => {
-    const item = labels.checkouts.find((c) => c.id === id);
-    return item?.listLabel ?? item?.label ?? id;
-  };
+  // No account-level choice any more (Arun, Dec 12): blank "Assign to which
+  // account" is the visitor's own Root account, an entered account makes a
+  // Derivative under it.
+  const level: RegisterAccountLevel = registerLevelFor(rootValue, "broker") ?? "broker";
 
   const closeModal = useCallback(() => {
     setModal(null);
@@ -174,7 +165,7 @@ export default function RegisterActions({
   useEffect(() => {
     if (!modal) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !levelsOpen) closeModal();
+      if (event.key === "Escape") closeModal();
     };
     document.addEventListener("keydown", onKey);
     const previous = document.body.style.overflow;
@@ -184,7 +175,7 @@ export default function RegisterActions({
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = previous;
     };
-  }, [modal, levelsOpen, closeModal]);
+  }, [modal, closeModal]);
 
   const tab = `${METAL_TAB} ${METAL_TAB_UNSELECTED} cursor-pointer`;
 
@@ -263,10 +254,6 @@ export default function RegisterActions({
   }
 
   function registerAccount() {
-    if (!level) {
-      setFormError(form.needLevel);
-      return;
-    }
     if (!check) {
       setFormError(form.needCheck);
       return;
@@ -357,12 +344,6 @@ export default function RegisterActions({
       </button>
     </form>
   );
-
-  const levelNote = !level
-    ? form.levelHint
-    : level === REGISTER_DERIVATIVE_LEVEL
-      ? fmt(form.derivativeNote, { code: displayRegisterCode(rootValue) })
-      : form.onePinNote;
 
   function pathButton(id: PathChoice, text: string) {
     const on = path === id;
@@ -457,48 +438,6 @@ export default function RegisterActions({
             {rootValue ? form.rootDerivativeHint : form.rootBlankHint}
           </p>
 
-          <fieldset className="mt-5" data-testid="register-pin-level" data-level={level ?? ""}>
-            <legend className="flex w-full flex-wrap items-center justify-between gap-2">
-              <span className={LABEL}>{form.levelLabel}</span>
-              <button
-                type="button"
-                data-testid="register-levels-open"
-                onClick={() => setLevelsOpen(true)}
-                className="text-[13px] font-semibold text-[#046BD9] underline-offset-2 hover:underline"
-              >
-                {form.levelsAbout}
-              </button>
-            </legend>
-            <div className={`mt-2 ${LEVEL_GRID}`}>
-              {REGISTER_ACCOUNT_LEVELS.map((id) => {
-                const on = level === id;
-                const disabled = rootValue ? id !== REGISTER_DERIVATIVE_LEVEL : id === REGISTER_DERIVATIVE_LEVEL;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={on}
-                    disabled={disabled}
-                    data-testid={`register-level-${id}`}
-                    onClick={() => {
-                      setOwnLevel(id);
-                      setFormError(null);
-                    }}
-                    className={`${METAL_TAB} ${on ? METAL_TAB_SELECTED : METAL_TAB_UNSELECTED} ${
-                      disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"
-                    }`}
-                    style={{ backgroundImage: ADVISER_METAL_BG }}
-                  >
-                    <span className={METAL_TAB_SHEEN} aria-hidden />
-                    <span className={`${METAL_TAB_LABEL} text-balance leading-tight`}>{levelLabel(id)}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-2 text-[13px] leading-snug text-neutral-700" data-testid="register-pin-level-note">
-              {levelNote}
-            </p>
-          </fieldset>
 
           <div className="mt-5 grid grid-cols-1 gap-3 @min-[28rem]:grid-cols-3">
             {(
@@ -643,7 +582,6 @@ export default function RegisterActions({
         </div>
       ) : null}
 
-      <RegisterAccountLevelsDrawer open={levelsOpen} onClose={closeLevels} labels={form.levelsPanel} />
     </div>
   );
 }
