@@ -284,3 +284,75 @@ export function viewportForMapsiteShowAll(input: {
     mode: pins.length > 1 ? "multi" : pins.length === 1 ? "single" : "empty",
   };
 }
+
+/** Widest overview zoom for a multi-PIN Mapsite (Arun, Dec 13: "the zoomed out view should be this much"). */
+export const MAPSITE_OVERVIEW_MAX_ZOOM = 9;
+/** Pins closer than this on screen count as overlapping click areas. */
+export const MAPSITE_OVERVIEW_MIN_PIN_GAP_PX = 56;
+
+function screenGap(
+  a: { latitude: number; longitude: number },
+  b: { latitude: number; longitude: number },
+  zoom: number,
+): number {
+  const scale = 2 ** zoom;
+  const dx = (mercatorX(a.longitude) - mercatorX(b.longitude)) * scale;
+  const dy = (mercatorY(a.latitude) - mercatorY(b.latitude)) * scale;
+  return Math.hypot(dx, dy);
+}
+
+/**
+ * Overview camera for a multi-PIN Mapsite: first load, Show All and a click on
+ * the empty map all use it. It starts from the Show All fit (every PIN plus a
+ * 10 mile margin) and zooms out to at most level 9 so the region around the
+ * PINs stays visible. If that would bring two PINs closer than one click area,
+ * the zoom steps back in until every PIN is separately clickable.
+ */
+export function viewportForMapsiteOverview(input: {
+  pins: ReadonlyArray<{ latitude: number; longitude: number }>;
+  fallbackCenter: { latitude: number; longitude: number };
+  mapWidth?: number;
+  mapHeight?: number;
+  padding?: MapsiteFitPadding;
+  bufferKm?: number;
+}): MapsiteOpeningViewport {
+  const fitted = viewportForMapsiteShowAll(input);
+  const pins = validPins(input.pins);
+  if (pins.length < 2) return fitted;
+  const width =
+    input.mapWidth && input.mapWidth > 0 ? input.mapWidth : SYSTEM_MAPSITE_FALLBACK_PX;
+  const height =
+    input.mapHeight && input.mapHeight > 0 ? input.mapHeight : SYSTEM_MAPSITE_FALLBACK_PX;
+  const padding =
+    input.padding ?? mapsiteInitialFitPadding({ mapWidth: width, mapHeight: height });
+  let zoom = Math.min(fitted.zoom, MAPSITE_OVERVIEW_MAX_ZOOM);
+  const separated = (z: number) => {
+    for (let i = 0; i < pins.length; i += 1) {
+      for (let j = i + 1; j < pins.length; j += 1) {
+        if (screenGap(pins[i]!, pins[j]!, z) < MAPSITE_OVERVIEW_MIN_PIN_GAP_PX) return false;
+      }
+    }
+    return true;
+  };
+  while (zoom < fitted.zoom && !separated(zoom)) zoom += 1;
+  if (zoom === fitted.zoom) return fitted;
+  // Same framing as the fit, only wider: shift the centre by the same screen offset.
+  const availW = Math.max(1, width - padding.left - padding.right);
+  const availH = Math.max(1, height - padding.top - padding.bottom);
+  const source = pins;
+  const corners = bufferedPinBounds(source, input.bufferKm ?? MAPSITE_SHOW_ALL_BUFFER_KM);
+  const mid = {
+    x: (mercatorX(corners[0]!.longitude) + mercatorX(corners[1]!.longitude)) / 2,
+    y: (mercatorY(corners[0]!.latitude) + mercatorY(corners[1]!.latitude)) / 2,
+  };
+  const geoCenter = latLngFromWorld(mid.x, mid.y);
+  const offset = {
+    x: padding.left + availW / 2 - width / 2,
+    y: padding.top + availH / 2 - height / 2,
+  };
+  return {
+    center: cameraCenterForScreenOffset(geoCenter, zoom, offset),
+    zoom,
+    mode: "multi",
+  };
+}

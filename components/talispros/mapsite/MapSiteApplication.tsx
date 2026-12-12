@@ -127,6 +127,7 @@ import {
   mapsiteInitialFitPadding,
   shouldApplyMapsiteOpeningFit,
   viewportForMapsitePins,
+  viewportForMapsiteOverview,
   viewportForMapsiteShowAll,
 } from "@/lib/talispros/mapsite-initial-bounds";
 
@@ -424,6 +425,46 @@ export default function MapSiteApplication({
     setSelectedPinId(null);
   }, []);
 
+  /**
+   * A real click on the empty map (Arun, Dec 13): close the open PIN card and
+   * fly back to the overview. A click that merely ends a drag or pan is ignored.
+   */
+  const [overviewRequest, setOverviewRequest] = useState(0);
+  const pointerDownRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerDraggedRef = useRef(false);
+  useEffect(() => {
+    const onDown = (event: PointerEvent) => {
+      pointerDownRef.current = { x: event.clientX, y: event.clientY };
+      pointerDraggedRef.current = false;
+    };
+    const onMove = (event: PointerEvent) => {
+      const start = pointerDownRef.current;
+      if (!start || (event.buttons === 0 && event.pointerType === "mouse")) return;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) {
+        pointerDraggedRef.current = true;
+      }
+    };
+    window.addEventListener("pointerdown", onDown, true);
+    window.addEventListener("pointermove", onMove, true);
+    return () => {
+      window.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("pointermove", onMove, true);
+    };
+  }, []);
+  const handleEmptyMapClick = useCallback(() => {
+    if (pointerDraggedRef.current) {
+      pointerDraggedRef.current = false;
+      return;
+    }
+    if (pinMoveMode || pinEditor.kind !== "idle") {
+      dismissIfUserGesture();
+      return;
+    }
+    userMovedMapRef.current = true;
+    setSelectedPinId(null);
+    setOverviewRequest((n) => n + 1);
+  }, [dismissIfUserGesture, pinEditor.kind, pinMoveMode]);
+
   const pinEditorActive = pinEditor.kind !== "idle";
   const lockMapCenter = visiblePins.length <= 1 && !pinEditorActive && !pinMoveMode;
 
@@ -587,7 +628,7 @@ export default function MapSiteApplication({
           void placeAdditionalAt(latitude, longitude);
           return;
         }
-        dismissIfUserGesture();
+        handleEmptyMapClick();
       }}
       onPinDrag={(pinId, coordinates) => {
         const latitude = normalizePinCoordinate(coordinates.latitude, "lat");
@@ -628,6 +669,7 @@ export default function MapSiteApplication({
         setSelectedPinId={setSelectedPinId}
         beginFocusGuard={beginFocusGuard}
         userMovedMapRef={userMovedMapRef}
+        overviewRequest={overviewRequest}
         showClaimedNav={showClaimedNav}
         onLockCenterOffsetChange={setLockCenterOffsetSafe}
         pinDashboard={pinDashboard}
@@ -710,6 +752,7 @@ function MapSiteChrome({
   setSelectedPinId,
   beginFocusGuard,
   userMovedMapRef,
+  overviewRequest,
   showClaimedNav,
   onLockCenterOffsetChange,
   pinDashboard,
@@ -754,6 +797,7 @@ function MapSiteChrome({
   setSelectedPinId: (id: string | null) => void;
   beginFocusGuard: () => void;
   userMovedMapRef: MutableRefObject<boolean>;
+  overviewRequest: number;
   showClaimedNav: boolean;
   onLockCenterOffsetChange: (offset: { x: number; y: number }) => void;
   pinDashboard: MapSitePinDashboardState;
@@ -1269,7 +1313,8 @@ function MapSiteChrome({
             (rootRef.current?.getBoundingClientRect().left ?? 0),
         )
       : 0;
-    return viewportForMapsitePins({
+    const fitPins = visiblePins.length > 1 ? viewportForMapsiteOverview : viewportForMapsitePins;
+    return fitPins({
       pins: visiblePins,
       fallbackCenter: { latitude: mapsite.lat, longitude: mapsite.lng },
       mapWidth: mapSize.width,
@@ -1328,7 +1373,8 @@ function MapSiteChrome({
             (rootRef.current?.getBoundingClientRect().left ?? 0),
         )
       : 0;
-    const next = viewportForMapsiteShowAll({
+    const fitAll = visiblePins.length > 1 ? viewportForMapsiteOverview : viewportForMapsiteShowAll;
+    const next = fitAll({
       pins: visiblePins,
       fallbackCenter: { latitude: mapsite.lat, longitude: mapsite.lng },
       mapWidth: mapSize.width,
@@ -1352,6 +1398,14 @@ function MapSiteChrome({
     userMovedMapRef,
     visiblePins,
   ]);
+
+  // A click on the empty map asks for the overview, the same camera as Show All.
+  const handledOverviewRequestRef = useRef(0);
+  useEffect(() => {
+    if (overviewRequest === handledOverviewRequestRef.current) return;
+    handledOverviewRequestRef.current = overviewRequest;
+    showAllPins();
+  }, [overviewRequest, showAllPins]);
 
   const bookHref =
     talisBookHref ||
