@@ -6,8 +6,8 @@
  *
  * The Contract (Service Agreement) is unlocked with the client's agent's
  * permanent agent code (agent_admins.contract_code, migration 108). The
- * signature is captured in-app (typed or drawn) and attributed to that agent.
- * DocuSign is not wired (no credentials); `provider = 'in-app'`.
+ * signature is captured in-house (typed name or drawn) and attributed to
+ * that agent. `provider = 'in-app'`.
  */
 
 export const PMC_PATHS = {
@@ -63,6 +63,8 @@ export type ContractSignatureInput = {
   signatureType: "typed" | "drawn";
   signatureText?: string | null;
   signatureImage?: string | null;
+  /** Visitor ticks that Tsplits™ is not a brokerage. */
+  notABrokerage: boolean;
   consent: boolean;
 };
 
@@ -77,7 +79,7 @@ export function isValidSignatureImage(value: unknown): value is string {
 
 export function validateContractSignature(
   input: ContractSignatureInput,
-): "needFastCode" | "needName" | "needSignature" | "needConsent" | null {
+): "needFastCode" | "needName" | "needSignature" | "needBrokerageAck" | "needConsent" | null {
   if (!normalizeFastCodeParam(input.fastCode)) return "needFastCode";
   const name = input.signerName?.trim() || "";
   if (name.length < 2 || name.length > 120) return "needName";
@@ -88,6 +90,7 @@ export function validateContractSignature(
   } else {
     return "needSignature";
   }
+  if (!input.notABrokerage) return "needBrokerageAck";
   if (!input.consent) return "needConsent";
   return null;
 }

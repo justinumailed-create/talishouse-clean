@@ -266,6 +266,10 @@ export const SERVICE_AGREEMENT_PROVIDER = {
 export const SERVICE_AGREEMENT_ACCEPTANCE =
   "By signing below, the parties acknowledge that they have read, understood, and agreed to this Service Agreement.";
 
+/** Tick on the existing sign form. Stored with each signature. Not new agreement text. */
+export const SERVICE_AGREEMENT_NOT_A_BROKERAGE =
+  "I acknowledge that Tsplits™ is not a brokerage.";
+
 export const PRIVACY_POLICY_META = {
   effectiveDate: "October 14, 2026",
   company: "TalisALL",

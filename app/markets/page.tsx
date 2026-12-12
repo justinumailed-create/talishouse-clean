@@ -4,18 +4,14 @@ import { pageMetadata } from "@/lib/seo/page-metadata";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  const meta = await pageMetadata("/markets");
-  // Admin-only page: keep the EN/DE SEO + OG tags, but never index it.
-  return { ...meta, robots: { index: false, follow: false } };
+  return pageMetadata("/markets");
 }
 
 /**
- * First-party Talismaps™ rebuild of the live Atlist Markets UI
- * (talisu.com/mkts). Flag pins + sidebar + Next Step… → /talisu/demo.
- *
- * Signed-in admins see the map. Everyone else gets the Global Admin password
- * form; a correct password opens this map and an admin session.
+ * Do More: the Talismaps™ map (formerly Markets).
+ * Open to everyone. USA and Canada go to Claim. Service Agreement links
+ * to the existing contract page.
  */
-export default async function TalisUMarketsPage() {
+export default function TalisUMarketsPage() {
   return <MarketsMapOrGate region="ca" />;
 }

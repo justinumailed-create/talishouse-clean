@@ -22,7 +22,11 @@ import {
   validateContractSignature,
   type ContractSignatureInput,
 } from "@/lib/talispros/mapsite-contract";
-import { serviceAgreementPlainText } from "@/lib/talisu/pmc-legal";
+import {
+  SERVICE_AGREEMENT_NOT_A_BROKERAGE,
+  SERVICE_AGREEMENT_VERSION,
+  serviceAgreementPlainText,
+} from "@/lib/talisu/pmc-legal";
 
 async function requestMeta() {
   const h = await headers();
@@ -109,7 +113,12 @@ export async function signPmcContractAction(
     signatureType: input.signatureType,
     signatureText: input.signatureType === "typed" ? input.signatureText?.trim() || null : null,
     signatureImage: input.signatureType === "drawn" ? input.signatureImage ?? null : null,
-    contractText: serviceAgreementPlainText(),
+    contractText: [
+      serviceAgreementPlainText(),
+      "",
+      `Acknowledgement: ${SERVICE_AGREEMENT_NOT_A_BROKERAGE}`,
+      `Agreement version: ${SERVICE_AGREEMENT_VERSION}`,
+    ].join("\n"),
     locale: await getLocale(),
     ...meta,
   });

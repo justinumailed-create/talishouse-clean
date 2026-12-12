@@ -64,8 +64,9 @@ describe("TalisU blue header dropdown", () => {
     // Markets is its own navbar dropdown (USA, then Canada), not a TalisU admin row.
     expect(TALISU_MKTS_HEADER_NAV.some((i) => (i.label as string) === "Markets")).toBe(false);
     expect(TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((i) => [i.label, i.href])).toEqual([
-      ["USA", "/markets/usa"],
-      ["Canada", "/markets"],
+      ["USA", "/home-market?country=US"],
+      ["Canada", "/home-market?country=CA"],
+      ["Service Agreement", "/talisu/contract"],
       ["Marketing", "/mapsites"],
       ["Mapsites Built", "/markets/mapsites"],
     ]);

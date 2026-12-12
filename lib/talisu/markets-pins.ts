@@ -5,6 +5,8 @@
  */
 
 import type { MapEnginePin } from "@/lib/talismaps/map-engine";
+import { HOME_MARKET_PATH } from "@/lib/talisu/home-market-path";
+import { PMC_PATHS } from "@/lib/talispros/mapsite-contract";
 
 export const TALISU_MKTS_ATLIST_MAP_ID =
   "dd00462f-d929-4aac-a777-32017c2523b1" as const;
@@ -100,9 +102,9 @@ export const TALISU_MKTS_HEADER_LOGO_HREF = "/";
  * Primary top-bar links (home + claimed Mapsites blue header).
  * Catalogue is the book link (Bookshelf lives in the TalisU dropdown); Mapsites is a
  * header dropdown (not here) rendered right AFTER Register:
- * Home, Claim, Register, | Markets. TalisU is not in the navbar.
- * Markets is a navbar dropdown. Both maps ask for the Global Admin password
- * when there is no admin session.
+ * Home, Claim, Register, | Do More. TalisU is not in the navbar.
+ * Do More is a navbar dropdown. The map is open to everyone.
+ * USA and Canada go to Claim. Service Agreement opens the existing contract page.
  */
 export const TALISU_MKTS_HEADER_NAV = [
   /** Plain Home link (client request) — first item, even though the logo also links home. */
@@ -110,10 +112,15 @@ export const TALISU_MKTS_HEADER_NAV = [
   { href: "/register", label: "Register" },
 ] as const;
 
-/** Markets navbar dropdown: USA (30 market pins) then Canada (15 market pins). */
+/**
+ * Do More navbar menu.
+ * USA and Canada open Claim (/home-market) and carry the country on the URL.
+ * Service Agreement opens the existing contract page (agent-code gate, in-house signing).
+ */
 export const TALISU_MKTS_HEADER_MARKETS_DROPDOWN = [
-  { href: "/markets/usa", label: "USA", menuKey: "usa" },
-  { href: "/markets", label: "Canada", menuKey: "canada" },
+  { href: `${HOME_MARKET_PATH}?country=US`, label: "USA", menuKey: "usa" },
+  { href: `${HOME_MARKET_PATH}?country=CA`, label: "Canada", menuKey: "canada" },
+  { href: PMC_PATHS.contract, label: "Service Agreement", menuKey: "agreement" },
   { href: "/mapsites", label: "Marketing", menuKey: "marketing" },
   { href: "/markets/mapsites", label: "Mapsites Built", menuKey: "built" },
 ] as const;

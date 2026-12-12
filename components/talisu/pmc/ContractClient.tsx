@@ -91,6 +91,7 @@ export function ContractSignForm({
   const [mode, setMode] = useState<"typed" | "drawn">("typed");
   const [typed, setTyped] = useState("");
   const [image, setImage] = useState<string | null>(null);
+  const [notABrokerage, setNotABrokerage] = useState(false);
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -127,6 +128,7 @@ export function ContractSignForm({
       signatureType: mode,
       signatureText: mode === "typed" ? typed : null,
       signatureImage: mode === "drawn" ? image : null,
+      notABrokerage,
       consent,
     };
     const invalid = validateContractSignature(input);
@@ -266,6 +268,16 @@ export function ContractSignForm({
       )}
 
       <label className="mt-5 flex items-start gap-3 text-[14px] text-neutral-700">
+        <input
+          type="checkbox"
+          checked={notABrokerage}
+          onChange={(e) => setNotABrokerage(e.target.checked)}
+          data-testid="pmc-contract-brokerage-ack"
+          className="mt-1 h-4 w-4 accent-[#0069CF]"
+        />
+        {t.notABrokerage}
+      </label>
+      <label className="mt-3 flex items-start gap-3 text-[14px] text-neutral-700">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 accent-[#0069CF]" />
         {t.consent}
       </label>

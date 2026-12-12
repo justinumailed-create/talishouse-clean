@@ -117,11 +117,19 @@ describe("Service Agreement is per signer", () => {
       signatureType: "typed" as const,
       signatureText: "New Signer",
       signatureImage: null,
+      notABrokerage: true,
       consent: true,
     };
+    expect(await signPmcContractAction({ ...input, notABrokerage: false })).toEqual({
+      ok: false,
+      error: "needBrokerageAck",
+    });
     const res = await signPmcContractAction(input);
     expect(res.ok).toBe(true);
     expect(env.recorded).toHaveLength(1);
+    const stored = env.recorded[0] as { contractText?: string };
+    expect(stored.contractText).toContain("I acknowledge that Tsplits™ is not a brokerage.");
+    expect(stored.contractText).toContain("Agreement version:");
     expect(env.records.get(SIGNED.id)).toEqual(SIGNED);
     expect(env.setCookie).toHaveBeenCalledWith("talis_contract_signed", "signed:new-record", expect.anything());
 

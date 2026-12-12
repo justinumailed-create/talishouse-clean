@@ -76,8 +76,8 @@ export const TALISU_KB_DEFAULT_LEARNING: readonly TalisUKbItem[] = [
   },
   {
     id: "lm-markets",
-    title: "Markets Overview",
-    description: "Explore industry-adjacent markets on the TalisU™ map.",
+    title: "Do More",
+    description: "Open Do More on the Tsplits™ map.",
     href: "/markets",
     kind: "Guide",
   },

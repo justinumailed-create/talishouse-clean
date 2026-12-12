@@ -54,7 +54,7 @@ export type TalisUMktsHeaderVariant = "default" | "claimed-mapsite";
 export type TalisUMktsHeaderProps = {
   /**
    * `claimed-mapsite`: replace Register with Dashboard (lock until real payment).
-   * `default`: Home + Claim + Register | Markets. TalisU is not in the navbar.
+   * `default`: Home + Claim + Register | Do More. TalisU is not in the navbar.
    */
   variant?: TalisUMktsHeaderVariant;
   /**
@@ -713,22 +713,27 @@ export default function TalisUMktsHeader({
               >
                 {t.nav.markets}
               </div>
-              {TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((item) =>
-                renderMobileLink(
+              {TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((item) => {
+                const path = item.href.split("?")[0] || item.href;
+                const itemActive =
+                  path === HOME_MARKET_PATH
+                    ? false
+                    : pathname === path || pathname.startsWith(`${path}/`);
+                return renderMobileLink(
                   item.href,
                   item.menuKey === "usa"
                     ? t.nav.marketsMenu.usa
                     : item.menuKey === "canada"
                       ? t.nav.marketsMenu.canada
-                      : item.menuKey === "built"
-                        ? t.nav.marketsMenu.built
-                        : t.nav.marketsMenu.marketing,
-                  item.href === "/markets"
-                    ? pathname === "/markets"
-                    : pathname === item.href || pathname.startsWith(`${item.href}/`),
+                      : item.menuKey === "agreement"
+                        ? t.pmc.contract.title
+                        : item.menuKey === "built"
+                          ? t.nav.marketsMenu.built
+                          : t.nav.marketsMenu.marketing,
+                  itemActive,
                   true,
-                ),
-              )}
+                );
+              })}
 
               <div className="mt-2 flex items-center justify-between border-t border-white/25 pt-2">
                 <span className="text-[13px] font-medium text-white">

@@ -31,6 +31,7 @@ import {
   TALISU_MKTS_PMC_BULLETS,
   TALISU_MKTS_PMC_TITLE,
 } from "@/lib/talisu/markets-pins";
+import { SERVICE_AGREEMENT_NOT_A_BROKERAGE } from "@/lib/talisu/pmc-legal";
 
 export const en = {
   langSwitch: {
@@ -60,7 +61,7 @@ export const en = {
     tagline: TALISU_MKTS_HEADER_TAGLINE,
     brandSr: "Brand: Tsplits™",
     home: "Home",
-    markets: "Markets",
+    markets: "Do More",
     mapsites: "Claim",
     bookshelf: "Bookshelf",
     catalogue: "Catalogue",
@@ -860,12 +861,14 @@ export const en = {
       typedHint: "Your typed name is your signature.",
       drawHint: "Draw with your mouse or finger.",
       clear: "Clear",
+      notABrokerage: SERVICE_AGREEMENT_NOT_A_BROKERAGE,
       consent: "I agree to sign this Service Agreement electronically and that my electronic signature is legally binding.",
       submit: "Sign and continue to Register",
       signing: "Signing…",
       signed: "Signed. Taking you to Register…",
       needName: "Enter the authorized representative’s full name.",
       needSignature: "Add your signature.",
+      needBrokerageAck: "Please acknowledge that Tsplits™ is not a brokerage.",
       needConsent: "Please confirm the e-signature consent.",
       recordNote: "We record your name, signature, time, IP address, your agent and a fingerprint of this agreement.",
       alreadySigned: "This agreement has been signed. Continue to Register.",
@@ -1537,7 +1540,7 @@ export const en = {
         "Listen to Tsplits™ audio: a short welcome autoplays, plus Aisha and Thorsten P on digital property fractionalization.",
     },
     talisuMarkets: {
-      title: "Tsplits™ | Markets served",
+      title: "Tsplits™ | Do More",
       description:
         "Place your own PIN in Canada or the USA. Your Home Pin will be the geographic centre to about 50 miles / 80 kilometres on the Tsplits™ Mapsites map.",
     },
