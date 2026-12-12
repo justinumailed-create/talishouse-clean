@@ -94,32 +94,31 @@ export default async function PmcContractPage({ searchParams }: Props) {
           </div>
         ) : null}
 
-        <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
-          <article className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-8" data-testid="pmc-contract-document">
-            <h2 className="text-2xl font-black text-[#06182f]">Service Agreement</h2>
-            <p className="mt-1 text-[12px] text-neutral-500">Version {SERVICE_AGREEMENT_VERSION}</p>
-            <div className="mt-5 max-h-[70vh] overflow-y-auto pr-2" data-testid="pmc-contract-scroll">
-              <LegalDocument sections={SERVICE_AGREEMENT_SIGNED} intro={SERVICE_AGREEMENT_INTRO} compact />
-              <div className="mt-8 rounded-2xl bg-neutral-50 p-5 text-[14px] text-neutral-700" data-testid="pmc-contract-acceptance">
-                <p className="font-bold text-neutral-900">Acceptance</p>
-                <p className="mt-1">{SERVICE_AGREEMENT_ACCEPTANCE}</p>
-                <p className="mt-4 font-bold uppercase tracking-wide text-neutral-900">{t.contract.provider}</p>
-                <p>Business: {SERVICE_AGREEMENT_PROVIDER.business}</p>
-                <p>Authorized Representative: {SERVICE_AGREEMENT_PROVIDER.representative}</p>
-                <p className="font-[cursive] text-2xl italic text-[#06182f]">{SERVICE_AGREEMENT_PROVIDER.representative}</p>
-                <p>Date: {SERVICE_AGREEMENT_PROVIDER.signedOn}</p>
+        {signed ? null : !agent ? (
+          <ContractUnlockForm fastCode={fastCode} initialCode={normalizeAgentCode(params.agent ?? "")} />
+        ) : (
+          <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
+            <article className="rounded-3xl border border-black/10 bg-white p-6 shadow-sm sm:p-8" data-testid="pmc-contract-document">
+              <h2 className="text-2xl font-black text-[#06182f]">Service Agreement</h2>
+              <p className="mt-1 text-[12px] text-neutral-500">Version {SERVICE_AGREEMENT_VERSION}</p>
+              <div className="mt-5 max-h-[70vh] overflow-y-auto pr-2" data-testid="pmc-contract-scroll">
+                <LegalDocument sections={SERVICE_AGREEMENT_SIGNED} intro={SERVICE_AGREEMENT_INTRO} compact />
+                <div className="mt-8 rounded-2xl bg-neutral-50 p-5 text-[14px] text-neutral-700" data-testid="pmc-contract-acceptance">
+                  <p className="font-bold text-neutral-900">Acceptance</p>
+                  <p className="mt-1">{SERVICE_AGREEMENT_ACCEPTANCE}</p>
+                  <p className="mt-4 font-bold uppercase tracking-wide text-neutral-900">{t.contract.provider}</p>
+                  <p>Business: {SERVICE_AGREEMENT_PROVIDER.business}</p>
+                  <p>Authorized Representative: {SERVICE_AGREEMENT_PROVIDER.representative}</p>
+                  <p className="font-[cursive] text-2xl italic text-[#06182f]">{SERVICE_AGREEMENT_PROVIDER.representative}</p>
+                  <p>Date: {SERVICE_AGREEMENT_PROVIDER.signedOn}</p>
+                </div>
               </div>
-            </div>
-          </article>
-          <div className="lg:sticky lg:top-20 lg:self-start">
-            {!signed && !agent ? (
-              <ContractUnlockForm fastCode={fastCode} initialCode={normalizeAgentCode(params.agent ?? "")} />
-            ) : null}
-            {!signed && agent ? (
+            </article>
+            <div className="lg:sticky lg:top-20 lg:self-start">
               <ContractSignForm agentName={agent.name} fastCode={fastCode} claimHref={PMC_CLAIM_START} />
-            ) : null}
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       <PmcFooter

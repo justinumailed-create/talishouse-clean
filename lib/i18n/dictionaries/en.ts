@@ -839,7 +839,7 @@ export const en = {
       kicker: "Step 3 · Contract",
       title: "Service Agreement",
       lockedTitle: "Enter your agent code",
-      lockedBody: "The contract is authorised by your Tsplits™ agent. Enter the agent code they gave you to open and sign it.",
+      lockedBody: "Enter the code you were given to open and sign this agreement.",
       codeLabel: "Agent code",
       unlock: "Open contract",
       unlocking: "Checking…",

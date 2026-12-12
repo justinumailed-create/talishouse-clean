@@ -51,7 +51,7 @@ export function ContractUnlockForm({
         <input
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
-          placeholder="TP-XXXXXX"
+          placeholder=""
           autoComplete="off"
           spellCheck={false}
           className={`${field} mt-1.5 text-center font-mono text-xl tracking-[0.25em]`}

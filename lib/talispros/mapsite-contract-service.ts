@@ -3,6 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from "crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import { normalizeAgentCode } from "@/lib/talispros/mapsite-contract";
+import { PUBLIC_AGENT_CODES, publicAgentGrantId } from "@/lib/talisu/checkout-codes";
 
 /** Server-only PMC contract storage (migrations 107 + 108). */
 
@@ -77,6 +78,8 @@ export async function logContractEvent(entry: {
 export type ContractAgent = { id: string; name: string; code: string };
 
 export async function getContractAgentById(id: string): Promise<ContractAgent | null> {
+  const pub = PUBLIC_AGENT_CODES.find((item) => item.id === id);
+  if (pub) return { id: pub.id, name: pub.label, code: pub.label };
   if (!isSupabaseAdminConfigured() || !id) return null;
   const { data } = await db()
     .from("agent_admins")
@@ -112,13 +115,28 @@ async function recentFailures(ip: string | null): Promise<number> {
   return count ?? 0;
 }
 
-/** Visitor enters their agent's code; logs success / failure. */
+/** Visitor enters their agent's code, or Aishaa / Websterr; logs success / failure. */
 export async function redeemAgentContractCode(input: {
   code: string;
   fastCode?: string | null;
   ip: string | null;
   userAgent: string | null;
 }): Promise<{ agent: ContractAgent } | { error: "badCode" | "tooMany" | "notReady" }> {
+  const publicId = publicAgentGrantId(input.code);
+  if (publicId) {
+    const pub = PUBLIC_AGENT_CODES.find((item) => item.id === publicId);
+    if (!pub) return { error: "badCode" };
+    if (isSupabaseAdminConfigured() && (await recentFailures(input.ip)) >= FAILED_LIMIT) {
+      return { error: "tooMany" };
+    }
+    await logContractEvent({
+      fastCode: input.fastCode,
+      event: "unlocked",
+      ip: input.ip,
+      userAgent: input.userAgent,
+    });
+    return { agent: { id: pub.id, name: pub.label, code: pub.label } };
+  }
   if (!isSupabaseAdminConfigured()) return { error: "notReady" };
   if ((await recentFailures(input.ip)) >= FAILED_LIMIT) return { error: "tooMany" };
   const code = normalizeAgentCode(input.code);
@@ -281,7 +299,7 @@ export async function recordServiceAgreementSignature(input: {
     .insert({
       mapsite_id: input.mapsiteId,
       fast_code: fastCode,
-      agent_id: input.agent.id,
+      agent_id: PUBLIC_AGENT_CODES.some((item) => item.id === input.agent.id) ? null : input.agent.id,
       agent_code: input.agent.code,
       signer_name: input.signerName,
       signer_business: input.signerBusiness,

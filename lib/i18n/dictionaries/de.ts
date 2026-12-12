@@ -1348,7 +1348,7 @@ export const de: Dictionary = {
       kicker: "Schritt 3 · Vertrag",
       title: "Dienstleistungsvertrag",
       lockedTitle: "Agenten-Code eingeben",
-      lockedBody: "Der Vertrag wird von Ihrem Tsplits™-Agenten freigegeben. Geben Sie den Agenten-Code ein, den Sie erhalten haben, um ihn zu öffnen und zu unterschreiben.",
+      lockedBody: "Geben Sie den Code ein, den Sie erhalten haben, um diesen Vertrag zu öffnen und zu unterschreiben.",
       codeLabel: "Agenten-Code",
       unlock: "Vertrag öffnen",
       unlocking: "Wird geprüft…",
