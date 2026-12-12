@@ -11,7 +11,7 @@ import HomeMarketPersonalize from "./HomeMarketPersonalize";
 
 /**
  * Public Home Market page (Claim in the nav). Left column, top to bottom:
- * an existing FAST Code entry, Address beside ZIP / postal code, Contact Us,
+ * an existing FAST Code entry, one Address field, Contact Us,
  * then the visitor PIN. The map stays on the right, including the Windswept
  * Talishouse pin. `?market=pin-<lat>_<lng>&place=<label>` reopens Personalize.
  */
@@ -93,15 +93,19 @@ function ClaimFastCodeEntry() {
         submitLabel={t.nav.mapsitesMenu.submit}
         inputId="claim-fast-code"
       />
+      <div className="mt-4 flex items-center gap-3" data-testid="claim-or-divider">
+        <span className="h-px flex-1 bg-neutral-200" aria-hidden />
+        <p className="m-0 shrink-0 text-center text-[12px] text-neutral-500">{t.homeMarket.orClaimBelow}</p>
+        <span className="h-px flex-1 bg-neutral-200" aria-hidden />
+      </div>
     </div>
   );
 }
 
-/** Address and ZIP / postal code, side by side, above Contact Us. */
+/** One address field. A full address or a ZIP / postal code both geocode from here. */
 function HomeMarketPlaceFields({ onPlace }: { onPlace: (market: HomeMarketPin) => void }) {
   const t = useT().homeMarket;
   const [address, setAddress] = useState("");
-  const [postal, setPostal] = useState("");
   const [notFound, setNotFound] = useState(false);
 
   function place(latitude: number, longitude: number, label: string) {
@@ -129,61 +133,30 @@ function HomeMarketPlaceFields({ onPlace }: { onPlace: (market: HomeMarketPin) =
     void searchQuery(address);
   }
 
-  function onPostalKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key !== "Enter") return;
-    event.preventDefault();
-    void searchQuery(postal);
-  }
-
   return (
-    <div className="mt-6" data-testid="home-market-search">
-      <div className="grid grid-cols-2 gap-3">
-        <GoogleAddressInput
-          id="home-market-address"
-          inputTestId="home-market-address"
-          label={t.addressLabel}
-          value={address}
-          onChange={(value) => {
-            setAddress(value);
-            setNotFound(false);
-          }}
-          onPlaceSelected={(picked) => {
-            setAddress(picked.address);
-            setNotFound(false);
-            place(Number(picked.latitude), Number(picked.longitude), picked.address);
-          }}
-          onKeyDown={onAddressKeyDown}
-          placeholder={t.addressPlaceholder}
-          placeTypes={["geocode"]}
-          countries={["ca", "us"]}
-          autoComplete="off"
-          ignorePasswordManagers
-          fallbackHintText=" "
-        />
-        <div>
-          <label htmlFor="home-market-postal" className="mb-1.5 block text-sm font-medium text-neutral-800">
-            {t.postalLabel}
-          </label>
-          <input
-            id="home-market-postal"
-            data-testid="home-market-postal"
-            value={postal}
-            onChange={(event) => {
-              setPostal(event.target.value);
-              setNotFound(false);
-            }}
-            onKeyDown={onPostalKeyDown}
-            onBlur={() => {
-              if (postal.trim().length >= 3) void searchQuery(postal);
-            }}
-            placeholder={t.postalPlaceholder}
-            autoComplete="postal-code"
-            autoCorrect="off"
-            spellCheck={false}
-            className="h-11 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/20"
-          />
-        </div>
-      </div>
+    <div className="mt-5" data-testid="home-market-search">
+      <GoogleAddressInput
+        id="home-market-address"
+        inputTestId="home-market-address"
+        label={t.addressLabel}
+        value={address}
+        onChange={(value) => {
+          setAddress(value);
+          setNotFound(false);
+        }}
+        onPlaceSelected={(picked) => {
+          setAddress(picked.address);
+          setNotFound(false);
+          place(Number(picked.latitude), Number(picked.longitude), picked.address);
+        }}
+        onKeyDown={onAddressKeyDown}
+        placeholder={t.searchPlaceholder}
+        placeTypes={["geocode"]}
+        countries={["ca", "us"]}
+        autoComplete="off"
+        ignorePasswordManagers
+        fallbackHintText=" "
+      />
       {notFound ? (
         <p role="alert" className="m-0 mt-2 text-[13px] text-red-700">
           {t.searchNotFound}

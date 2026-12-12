@@ -372,7 +372,7 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     }
   });
 
-  it("keeps Address and ZIP together on the left, Contact Us below, and the PIN at the bottom", () => {
+  it("keeps one Address field on the left, Contact Us below, and the PIN at the bottom", () => {
     const page = read("components/talispros/home-market/HomeMarketPage.tsx");
     const searchAt = page.indexOf("<HomeMarketPlaceFields");
     const contactAt = page.indexOf("<ContactColumn");
@@ -381,7 +381,11 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     expect(searchAt).toBeLessThan(contactAt);
     expect(contactAt).toBeLessThan(pinAt);
     expect(page).toContain("addressLabel");
-    expect(page).toContain("postalLabel");
+    expect(page).toContain("lookupHomeMarketQuery");
+    expect(page).not.toContain("home-market-postal");
+    expect(page).not.toContain("postalLabel");
+    expect(page).toContain("orClaimBelow");
+    expect(page).toContain('data-testid="claim-or-divider"');
     expect(page).toContain("haveFastCode");
     expect(page).toContain("TalisprosHomeFastCodeEntry");
     expect(page).not.toContain("generateFastCode");
@@ -391,8 +395,10 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     );
     expect(read("app/register/pin-form-actions.ts")).toContain("fastCodeAvailability");
     expect(en.homeMarket.haveFastCode).toBe("Already have a FAST Code™? Enter it");
+    expect(en.homeMarket.orClaimBelow).toBe("or Claim your Market below");
+    expect(de.homeMarket.orClaimBelow).toBe("oder Ihren Markt unten beanspruchen");
     expect(en.homeMarket.addressLabel).toBe("Address");
-    expect(en.homeMarket.postalLabel).toBe("ZIP / postal code");
+    expect("postalLabel" in en.homeMarket).toBe(false);
     expect(read("components/talispros/home-market/HomeMarketMap.tsx")).toContain('href="/catalogue"');
   });
 
