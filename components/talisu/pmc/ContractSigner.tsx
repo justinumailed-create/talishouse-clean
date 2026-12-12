@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import {
   useCallback,
   useEffect,
@@ -8,6 +9,7 @@ import {
   useTransition,
   type ReactNode,
 } from "react";
+import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import { signPmcContractAction } from "@/app/talisu/contract/actions";
@@ -149,6 +151,7 @@ function TextTag({
   maxLength,
   autoComplete,
   className = "",
+  inputRef,
 }: {
   id: TagId;
   placeholder: string;
@@ -159,6 +162,8 @@ function TextTag({
   maxLength: number;
   autoComplete?: string;
   className?: string;
+  /** Lets the Address field attach Google Places suggestions. */
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   const done = value.trim().length >= 2;
   const cls =
@@ -190,7 +195,38 @@ function TextTag({
       className={cls + " resize-y sm:w-full"}
     />
   ) : (
-    <input {...common} type="text" onChange={(e) => onChange(e.target.value)} />
+    <input
+      {...common}
+      ref={inputRef}
+      type="text"
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
+}
+
+/**
+ * Initials lines as in the source PDF: set at the right margin, with
+ * "Client Initials:" and "Tsplits Inc. Initials:" right-aligned against each
+ * other and both initials lines the same length.
+ */
+function InitialsRow({
+  who,
+  section,
+  children,
+}: {
+  who: "client" | "tsplits";
+  section: number | null;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      data-testid={`pmc-initials-row-${who}-${section}`}
+      className="flex justify-end"
+    >
+      <span className="grid w-full max-w-[26rem] grid-cols-[1fr_7.5rem] items-center gap-x-2">
+        {children}
+      </span>
+    </span>
   );
 }
 
@@ -665,6 +701,10 @@ export function ContractSigner({
     province: "",
     country: "",
   });
+  // The Property identification box follows the Address until the client
+  // edits the property box by hand; after that it keeps the client's text.
+  const propertyEdited = useRef(false);
+  const addressInputRef = useRef<HTMLInputElement>(null);
   const [adopted, setAdopted] = useState<Adopted | null>(null);
   const [placed, setPlaced] = useState<Partial<Record<TagId, boolean>>>({});
   const [modal, setModal] = useState<
@@ -764,6 +804,81 @@ export function ContractSigner({
     setActive(null);
     setVals((p) => ({ ...p, [k]: v }));
   };
+
+  /** Address, typed or picked from Google: copied into Property identification while it mirrors. */
+  const setAddress = (v: string) => {
+    setActive(null);
+    setVals((p) => ({
+      ...p,
+      clientAddress: v,
+      property: propertyEdited.current ? p.property : v,
+    }));
+  };
+  const setProperty = (v: string) => {
+    propertyEdited.current = true;
+    setVal("property")(v);
+  };
+
+  // Google Places address suggestions on the client Address field (same key
+  // and loader as the Mapsite address fields). If Google is unavailable the
+  // field stays a normal text field and keeps whatever the client typed.
+  useEffect(() => {
+    const apiKey =
+      process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim() ||
+      process.env.NEXT_PUBLIC_TALISMAPS_GOOGLE_MAPS_API_KEY?.trim() ||
+      "";
+    const input = addressInputRef.current;
+    if (!apiKey || !input) return;
+    let listener: google.maps.MapsEventListener | null = null;
+    let autocomplete: google.maps.places.Autocomplete | null = null;
+    let cancelled = false;
+    // If Google rejects the page (for example a domain the key does not
+    // allow), it disables the input and swaps in its own error placeholder.
+    // Undo that so the client can still type the address as entered.
+    const keepTypable = () => {
+      const el = addressInputRef.current;
+      if (!el || !el.classList.contains("gm-err-autocomplete")) return;
+      el.classList.remove("gm-err-autocomplete");
+      el.disabled = false;
+      el.placeholder = s.tagAddress;
+      el.style.backgroundImage = "";
+    };
+    const guard = new MutationObserver(keepTypable);
+    guard.observe(input, {
+      attributes: true,
+      attributeFilter: ["disabled", "placeholder", "class", "style"],
+    });
+    (async () => {
+      try {
+        setOptions({ key: apiKey, v: "weekly" });
+        await importLibrary("places");
+        if (cancelled || !addressInputRef.current) return;
+        autocomplete = new google.maps.places.Autocomplete(
+          addressInputRef.current,
+          {
+            fields: ["formatted_address", "name"],
+            types: ["address"],
+          },
+        );
+        listener = autocomplete.addListener("place_changed", () => {
+          const place = autocomplete?.getPlace();
+          const picked =
+            place?.formatted_address?.trim() ||
+            place?.name?.trim() ||
+            addressInputRef.current?.value.trim() ||
+            "";
+          if (picked) setAddress(picked);
+        });
+      } catch {
+        // Lookup unavailable: keep the plain text field.
+      }
+    })();
+    return () => {
+      cancelled = true;
+      listener?.remove();
+      guard.disconnect();
+    };
+  }, [s.tagAddress]);
 
   // Initials are entered once (adopt modal or first initials tag) and then
   // fill every Client Initials spot.
@@ -980,10 +1095,11 @@ export function ContractSigner({
               id="clientAddress"
               placeholder={s.tagAddress}
               value={vals.clientAddress}
-              onChange={setVal("clientAddress")}
+              onChange={setAddress}
               active={active === "clientAddress"}
               maxLength={400}
-              autoComplete="street-address"
+              autoComplete="off"
+              inputRef={addressInputRef}
             />
           </span>
         );
@@ -999,7 +1115,7 @@ export function ContractSigner({
                 id="property"
                 placeholder={s.tagProperty}
                 value={vals.property}
-                onChange={setVal("property")}
+                onChange={setProperty}
                 active={active === "property"}
                 maxLength={1000}
                 multiline
@@ -1032,12 +1148,12 @@ export function ContractSigner({
       text.startsWith("Tsplits Inc. Initials:")
     ) {
       return (
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          Tsplits Inc. Initials:
+        <InitialsRow who="tsplits" section={section.n}>
+          <span className="text-right">Tsplits Inc. Initials:</span>
           <FixedValue id={"tsplits-initials-" + section.n} kind="initials">
             {TSPLITS_INITIALS}
           </FixedValue>
-        </span>
+        </InitialsRow>
       );
     }
     if (
@@ -1048,8 +1164,8 @@ export function ContractSigner({
         section.n === 3 ? "init3" : section.n === 10 ? "init10" : "init11"
       ) as TagId;
       return (
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-          Client Initials:
+        <InitialsRow who="client" section={section.n}>
+          <span className="text-right">Client Initials:</span>
           <StampTag
             id={id}
             kind="initials"
@@ -1060,7 +1176,7 @@ export function ContractSigner({
             active={active === id}
             onClick={() => stamp(id)}
           />
-        </span>
+        </InitialsRow>
       );
     }
     if (
