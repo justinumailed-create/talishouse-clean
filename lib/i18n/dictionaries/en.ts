@@ -907,6 +907,12 @@ export const en = {
         backToAgreement: "Back to the agreement",
         incomplete: "Please complete all highlighted required fields first.",
         signatureOf: "Signature of {name}",
+        tagDay: "Day",
+        tagMonth: "Month",
+        tagYear: "Year",
+        tagSignDate: "Date signed",
+        badEffectiveDate: "Please enter a real effective date: day, month name and two-digit year.",
+        badSignatureDate: "Please enter the signature date as month, day and year, for example December 12, 2026.",
       },
     },
     agentCode: {

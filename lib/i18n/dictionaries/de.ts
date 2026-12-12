@@ -1416,6 +1416,12 @@ export const de: Dictionary = {
         backToAgreement: "Zurück zum Vertrag",
         incomplete: "Bitte füllen Sie zuerst alle markierten Pflichtfelder aus.",
         signatureOf: "Unterschrift von {name}",
+        tagDay: "Tag",
+        tagMonth: "Monat",
+        tagYear: "Jahr",
+        tagSignDate: "Datum der Unterschrift",
+        badEffectiveDate: "Bitte geben Sie ein gültiges Datum ein: Tag, Monatsname und zweistellige Jahreszahl.",
+        badSignatureDate: "Bitte geben Sie das Datum der Unterschrift als Monat, Tag und Jahr an, zum Beispiel December 12, 2026.",
       },
     },
     agentCode: {

@@ -11,7 +11,11 @@ import {
 import { useRouter } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import { signPmcContractAction } from "@/app/talisu/contract/actions";
-import { validateContractSignature } from "@/lib/talispros/mapsite-contract";
+import {
+  normalizeEffectiveDate,
+  normalizeSignatureDate,
+  validateContractSignature,
+} from "@/lib/talispros/mapsite-contract";
 import LegalDocument, {
   type LegalTextRenderer,
 } from "@/components/talisu/pmc/LegalDocument";
@@ -207,17 +211,53 @@ function StampTag({
   );
 }
 
-function DateChip({ value }: { value: string }) {
+/** Editable date part, prefilled with today. Yellow while empty, blue when filled, red when not a real date. */
+function DateField({
+  part,
+  label,
+  value,
+  onChange,
+  valid,
+  widthClass,
+  maxLength,
+}: {
+  part: "day" | "month" | "year" | "signature";
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  valid: boolean;
+  widthClass: string;
+  maxLength: number;
+}) {
+  const empty = !value.trim();
   return (
-    <span
-      data-testid="pmc-date-chip"
+    <input
+      type="text"
+      data-testid={"pmc-date-" + part}
+      data-sign-tag={"date-" + part}
+      data-required="true"
+      data-done={valid && !empty ? "true" : "false"}
+      aria-label={label}
+      aria-invalid={!empty && !valid}
+      placeholder={label}
+      value={value}
+      maxLength={maxLength}
+      autoComplete="off"
+      inputMode={part === "month" || part === "signature" ? "text" : "numeric"}
+      onChange={(e) => onChange(e.target.value)}
       className={
-        "inline-block min-w-[2.5rem] rounded-sm px-2 py-0.5 text-center text-[#06182f] " +
-        (value ? tagFilled : tagEmpty)
+        "inline-block max-w-full rounded-sm px-2 py-0.5 text-center text-[#06182f] outline-none transition placeholder:font-semibold placeholder:text-amber-900/70 " +
+        widthClass +
+        " " +
+        (empty
+          ? tagEmpty
+          : valid
+            ? tagFilled
+            : "border-b-2 border-red-500 bg-red-50") +
+        " " +
+        tagFocus
       }
-    >
-      {value || "\u00a0"}
-    </span>
+    />
   );
 }
 
@@ -544,6 +584,9 @@ export function ContractSigner({
   const s = t.sign;
   const router = useRouter();
   const [today, setToday] = useState<Date | null>(null);
+  // Dates are prefilled with today and can be edited in the agreement.
+  const [eff, setEff] = useState({ day: "", month: "", year: "" });
+  const [sigDate, setSigDate] = useState("");
   const [vals, setVals] = useState({
     clientName: "",
     clientAddress: "",
@@ -569,7 +612,22 @@ export function ContractSigner({
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    const id = setTimeout(() => setToday(new Date()), 0);
+    const id = setTimeout(() => {
+      const now = new Date();
+      setToday(now);
+      setEff({
+        day: String(now.getDate()),
+        month: now.toLocaleDateString("en-US", { month: "long" }),
+        year: String(now.getFullYear()).slice(-2),
+      });
+      setSigDate(
+        now.toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        }),
+      );
+    }, 0);
     return () => clearTimeout(id);
   }, []);
 
@@ -609,20 +667,27 @@ export function ContractSigner({
     init11: !!placed.init11,
   };
   const doneCount = REQUIRED.filter((k) => status[k]).length;
-  const allDone = doneCount === REQUIRED.length && !!today;
+  const effectiveDate = normalizeEffectiveDate(eff.day, eff.month, eff.year);
+  const signatureDate = normalizeSignatureDate(sigDate);
+  const effectiveInvalid =
+    !!today &&
+    !!eff.day.trim() &&
+    !!eff.month.trim() &&
+    !!eff.year.trim() &&
+    !effectiveDate;
+  const datesComplete = !!effectiveDate && !!signatureDate;
+  const totalRequired = REQUIRED.length + 4;
+  const datesDone =
+    (eff.day.trim() && effectiveDate ? 1 : 0) +
+    (eff.month.trim() && effectiveDate ? 1 : 0) +
+    (eff.year.trim() && effectiveDate ? 1 : 0) +
+    (signatureDate ? 1 : 0);
+  const allDone = doneCount === REQUIRED.length && datesComplete;
 
-  const dayOrdinal = today ? String(today.getDate()) : "";
-  const month = today
-    ? today.toLocaleDateString("en-US", { month: "long" })
-    : "";
-  const yy = today ? String(today.getFullYear()).slice(-2) : "";
-  const dateLong = today
-    ? today.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "";
+  const setDatePart = (k: "day" | "month" | "year") => (v: string) => {
+    setActive(null);
+    setEff((p) => ({ ...p, [k]: v }));
+  };
 
   const goNext = useCallback(() => {
     const el = document.querySelector<HTMLElement>(
@@ -673,7 +738,8 @@ export function ContractSigner({
       notABrokerage,
       consent,
       fields: {
-        effectiveDate: dateLong,
+        effectiveDate: effectiveDate ?? "",
+        signatureDate: signatureDate ?? "",
         clientName,
         clientAddress: vals.clientAddress,
         property: vals.property,
@@ -708,9 +774,44 @@ export function ContractSigner({
         return (
           <>
             This Agreement is made effective as of the{" "}
-            <DateChip value={dayOrdinal} /> day of <DateChip value={month} />,
-            20
-            <DateChip value={yy} />.
+            <DateField
+              part="day"
+              label={s.tagDay}
+              value={eff.day}
+              onChange={setDatePart("day")}
+              valid={!!effectiveDate}
+              widthClass="w-[3.5rem]"
+              maxLength={4}
+            />{" "}
+            day of{" "}
+            <DateField
+              part="month"
+              label={s.tagMonth}
+              value={eff.month}
+              onChange={setDatePart("month")}
+              valid={!!effectiveDate}
+              widthClass="w-[8.5rem]"
+              maxLength={12}
+            />
+            , 20
+            <DateField
+              part="year"
+              label={s.tagYear}
+              value={eff.year}
+              onChange={setDatePart("year")}
+              valid={!!effectiveDate}
+              widthClass="w-[3.5rem]"
+              maxLength={2}
+            />
+            .
+            {effectiveInvalid ? (
+              <span
+                className="mt-1 block text-[12px] font-medium text-red-600"
+                data-testid="pmc-date-effective-error"
+              >
+                {s.badEffectiveDate}
+              </span>
+            ) : null}
           </>
         );
       }
@@ -834,7 +935,27 @@ export function ContractSigner({
       if (!afterTsplits && text.startsWith("Date:")) {
         return (
           <span className="flex flex-wrap items-center gap-x-2">
-            Date: <DateChip value={dateLong} />
+            Date:{" "}
+            <DateField
+              part="signature"
+              label={s.tagSignDate}
+              value={sigDate}
+              onChange={(v) => {
+                setActive(null);
+                setSigDate(v);
+              }}
+              valid={!!signatureDate}
+              widthClass="w-[12rem] text-left"
+              maxLength={30}
+            />
+            {sigDate.trim() && !signatureDate ? (
+              <span
+                className="block basis-full text-[12px] font-medium text-red-600"
+                data-testid="pmc-date-signature-error"
+              >
+                {s.badSignatureDate}
+              </span>
+            ) : null}
           </span>
         );
       }
@@ -867,7 +988,10 @@ export function ContractSigner({
                 <div className="h-1.5 w-24 overflow-hidden rounded-full bg-neutral-200">
                   <div
                     className="h-full rounded-full bg-[#0069CF] transition-all"
-                    style={{ width: (doneCount / REQUIRED.length) * 100 + "%" }}
+                    style={{
+                      width:
+                        ((doneCount + datesDone) / totalRequired) * 100 + "%",
+                    }}
                   />
                 </div>
                 <span
@@ -875,8 +999,8 @@ export function ContractSigner({
                   data-testid="pmc-contract-progress"
                 >
                   {s.progress
-                    .replace("{done}", String(doneCount))
-                    .replace("{total}", String(REQUIRED.length))}
+                    .replace("{done}", String(doneCount + datesDone))
+                    .replace("{total}", String(totalRequired))}
                 </span>
               </div>
             </div>
