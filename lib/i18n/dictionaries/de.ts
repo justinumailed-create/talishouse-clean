@@ -1110,6 +1110,10 @@ export const de: Dictionary = {
       close: "Schließen",
       untitled: "PIN {n}",
     },
+    pinShortcuts: {
+      title: "Weitere PINs",
+      untitled: "PIN {n}",
+    },
     pinMove: {
       start: "PINs lösen & verschieben",
       done: "Fertig",
