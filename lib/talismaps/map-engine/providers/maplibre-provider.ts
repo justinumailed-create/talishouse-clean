@@ -358,6 +358,9 @@ export class MapLibreProvider implements MapProvider {
       el.style.width = `${markerHtml.iconSize[0]}px`;
       el.style.height = `${markerHtml.iconSize[1]}px`;
       el.style.cursor = shouldDrag ? "grab" : "pointer";
+      // Same rule as the Google overlay: the wide marker box is not a click
+      // target, only the round PIN body is (see globals.css).
+      el.style.pointerEvents = "none";
       el.innerHTML = markerHtml.html;
 
       const marker = new maplibregl.Marker({

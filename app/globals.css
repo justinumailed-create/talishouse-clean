@@ -1071,6 +1071,14 @@ body.mapsite-gallery-open [data-paypal-button] {
   overflow: visible;
 }
 
+/* The marker box is as wide as the label (200px) and never takes clicks. Only
+   the round PIN body does, so neighbouring PINs cannot swallow each other's
+   clicks (RM22: both PINs opened "Nine Hour Walk"). */
+.talismaps-pin-icon .talismaps-pin-body {
+  pointer-events: auto;
+  border-radius: 9999px;
+}
+
 .talismaps-pin-body {
   position: relative;
   flex-shrink: 0;

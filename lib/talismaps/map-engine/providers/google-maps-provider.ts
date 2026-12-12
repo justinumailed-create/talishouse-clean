@@ -150,7 +150,11 @@ function createHtmlPinOverlayClass() {
       this.container.style.overflow = "visible";
       this.container.style.transform = `translate(${-options.anchorX}px, ${-options.anchorY}px)`;
       this.container.style.cursor = this.dragEnabled ? "grab" : "pointer";
-      this.container.style.pointerEvents = "auto";
+      // The container is as wide as the PIN label (200px), so it must not take
+      // clicks itself: two PINs a few dozen pixels apart would overlap and the
+      // top one would swallow every click. Only the round PIN body is
+      // clickable (globals.css: .talismaps-pin-icon .talismaps-pin-body).
+      this.container.style.pointerEvents = "none";
       // Keep pins above map imagery within Google overlay panes.
       this.container.style.zIndex = "500";
       this.container.innerHTML = options.html;
