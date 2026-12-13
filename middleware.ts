@@ -21,6 +21,11 @@ import {
   isRetiredDemoMapSitePath,
 } from "@/lib/talispros/demo-mapsite-paths";
 import { isShortHomeFastCode } from "@/lib/talispros/fast-code-shape";
+import {
+  parsePublicSiteHost,
+  publicSiteRewritePath,
+  wwwSiteOrigin,
+} from "@/lib/public-site/host";
 
 const PUBLIC_ROUTES = ["/business-office/apply"];
 
@@ -32,6 +37,30 @@ export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   // `?lang=de|en` — crawlable German alternates without a /[locale] segment.
   const locale = localeFromRequestUrl(request.nextUrl);
+
+  // <fast code>.tsplits.com: clean public site for one FAST Code account.
+  // Never matches www or any other host, so those requests behave as before.
+  const publicHost = parsePublicSiteHost(
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+  );
+  if (publicHost) {
+    const protocol = publicHost.baseDomain === "localhost" ? "http" : "https";
+    // Admin stays on the main site.
+    if (isAdminAppPath(path)) {
+      const to = wwwSiteOrigin(publicHost, protocol) + path + request.nextUrl.search;
+      return persistLocaleCookie(NextResponse.redirect(to), locale);
+    }
+    const target = publicSiteRewritePath(path, publicHost.code);
+    if (target) {
+      const url = request.nextUrl.clone();
+      url.pathname = target;
+      const requestHeaders = withLocaleRequestHeader(new Headers(request.headers), locale);
+      return persistLocaleCookie(
+        NextResponse.rewrite(url, { request: { headers: requestHeaders } }),
+        locale,
+      );
+    }
+  }
 
   const shortCode = path.split("/").filter(Boolean);
   if (shortCode.length === 1 && isShortHomeFastCode(shortCode[0])) {
@@ -116,6 +145,12 @@ export const config = {
     "/:fastCode([a-zA-Z]{2,3}[0-9]{2})",
     "/lrg1",
     "/LRG1",
+    // Public FAST Code sites (<code>.<base domain>). The handler re-checks the
+    // host against PUBLIC_SITE_BASE_DOMAINS, so this only has to be a cheap filter.
+    {
+      source: "/((?!_next/static|_next/image|favicon|api/).*)",
+      has: [{ type: "host", value: "(?:[a-zA-Z]{2,3}[0-9]{2}|lrg1)\\..+" }],
+    },
     // Any page URL carrying ?lang= (language alternates / shared German links).
     {
       source: "/((?!api|_next/static|_next/image|favicon).*)",

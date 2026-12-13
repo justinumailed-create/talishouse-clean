@@ -64,6 +64,8 @@ import { readMapZoomExplicit } from "@/lib/talispros/system-mapsite-zoom-server"
 import { hasProspectAccess } from "@/lib/talispros/prospect-gate-server";
 import { loadOwnTebViewerHref } from "@/lib/talisbooks/own-teb-href";
 import { isFastCodeDisqualified } from "@/lib/talispros/market-disqualify-server";
+import { getPublicSiteContext } from "@/lib/public-site/server";
+import { loadPublishedMapSiteView } from "@/components/mapsite/PublishedMapSiteView";
 
 export const dynamic = "force-dynamic";
 
@@ -156,7 +158,15 @@ export default async function ClaimedMapSiteByAccountTypePage({
   if (!fastCode || fastCode.toLowerCase() === "demo") {
     notFound();
   }
-  const accountType = await resolveClaimedMapSiteAccountTypeSegment({ fastCode });
+  const [accountType, publicSite] = await Promise.all([
+    resolveClaimedMapSiteAccountTypeSegment({ fastCode }),
+    getPublicSiteContext(fastCode),
+  ]);
+  // A public site only exists for a real, published FAST Code. (On www an
+  // unknown code falls back to the demonstration listing, as before.)
+  if (publicSite && !(await loadPublishedMapSiteView(fastCode.toLowerCase()))) {
+    notFound();
+  }
 
   const showActivatePayment = isTruthyParam(firstParam(query[ACTIVATE_QUERY]));
   const checkoutStatus = parseCheckoutStatus(firstParam(query[CHECKOUT_QUERY]));
@@ -228,7 +238,8 @@ export default async function ClaimedMapSiteByAccountTypePage({
   const ebookPromise = getMapSiteEbookContext(fastCode, { bookSlug });
   const pinPromise = loadMapSitePinDashboard(mapsite.id);
   const customPromise = loadMapSiteOwnerCustomizations(mapsite.id);
-  const editPromise = fastCode
+  // Public FAST Code site: visitor view only, whatever session cookies exist.
+  const editPromise = fastCode && !publicSite
     ? getMapSiteEditToolbarState(fastCode).catch(() => null)
     : Promise.resolve(null);
   const rootPromise = loadMapSiteRootContext({
@@ -256,7 +267,7 @@ export default async function ClaimedMapSiteByAccountTypePage({
   }
 
   // Real owner/paid browser session.
-  const isOwner = await isOwnMapSite(fastCode);
+  const isOwner = publicSite ? false : await isOwnMapSite(fastCode);
 
   const [
     paymentPlanType,
@@ -338,7 +349,8 @@ export default async function ClaimedMapSiteByAccountTypePage({
   // PIN categories + Partner Mapsites (Root shows its Derivatives' PINs).
   const partnerTargets: MapSitePartnerTarget[] = rootContext.partners.map((partner) => ({
     fastCode: partner.fastCode,
-    href: partner.href,
+    // Public site: partners open on their own public site.
+    href: publicSite ? publicSite.originFor(partner.fastCode) + "/map" : partner.href,
     title: partner.title,
     relation: partner.relation,
   }));
@@ -376,11 +388,16 @@ export default async function ClaimedMapSiteByAccountTypePage({
       initialOwnerCustomizations={ownerCustomizations}
       initialRootContext={rootContext}
       clientCard={clientCard}
-      personalHomeNav={{
-        homeHref: personalHomePath(fastCode),
-        mapsiteHref: `/map/${fastCode.toLowerCase()}`,
-        owner: ownerPill,
-      }}
+      personalHomeNav={
+        publicSite
+          ? null
+          : {
+              homeHref: personalHomePath(fastCode),
+              mapsiteHref: `/map/${fastCode.toLowerCase()}`,
+              owner: ownerPill,
+            }
+      }
+      publicSite={Boolean(publicSite)}
     />
     <MapSitePartnerButtons partners={partnerTargets} />
     </>
