@@ -1399,13 +1399,35 @@ function MapSiteChrome({
     visiblePins,
   ]);
 
-  // A click on the empty map asks for the overview, the same camera as Show All.
+  // A click on the empty map asks for the overview, the same camera as Show All
+  // on a multi-PIN Mapsite. A single-PIN Mapsite has no Show All button, and the
+  // 10 mile Show All box is not its opening view, so it returns to the view it
+  // loaded with (Arun, Dec 13).
+  const returnToOpeningView = useCallback(() => {
+    if (visiblePins.length > 1) {
+      showAllPins();
+      return;
+    }
+    setSelectedPinId(null);
+    userMovedMapRef.current = true;
+    const next = openingViewport();
+    beginFocusGuard();
+    setViewport({ center: next.center, zoom: next.zoom });
+  }, [
+    beginFocusGuard,
+    openingViewport,
+    setSelectedPinId,
+    setViewport,
+    showAllPins,
+    userMovedMapRef,
+    visiblePins.length,
+  ]);
   const handledOverviewRequestRef = useRef(0);
   useEffect(() => {
     if (overviewRequest === handledOverviewRequestRef.current) return;
     handledOverviewRequestRef.current = overviewRequest;
-    showAllPins();
-  }, [overviewRequest, showAllPins]);
+    returnToOpeningView();
+  }, [overviewRequest, returnToOpeningView]);
 
   const bookHref =
     talisBookHref ||
@@ -1738,6 +1760,7 @@ function MapSiteChrome({
               pins={visiblePins}
               selectedPinId={selectedPinId}
               onPick={setSelectedPinId}
+              onShowAll={compact ? showAllPins : undefined}
             />
             <MapSiteStartHereOverlay
               mapsiteId={mapsite.id}
