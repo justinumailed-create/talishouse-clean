@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PUBLIC_GLOBS_SERVED_OVER_HTTP } from "./lib/share/read-public-asset";
 
 const nextConfig: NextConfig = {
   images: {
@@ -6,6 +7,12 @@ const nextConfig: NextConfig = {
   },
   // Replace Image templates are private (registered owners only) — bundle them
   // with the gated download route instead of serving them from public/.
+  // Several routes read dynamic paths under public/, which makes the tracer copy
+  // all of public/ into each server function. Keep the big folders out; they are
+  // served over HTTP and read through lib/share/read-public-asset.ts.
+  outputFileTracingExcludes: {
+    "/**": PUBLIC_GLOBS_SERVED_OVER_HTTP.map((glob) => "./public/" + glob),
+  },
   outputFileTracingIncludes: {
     "/api/templates/**": ["./private/templates/**/*"],
     // Tsplits™ Sales Playbook: served only by the passcode-checked API routes.

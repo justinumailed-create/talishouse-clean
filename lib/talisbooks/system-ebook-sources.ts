@@ -9,6 +9,7 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
+import { readPublicAsset } from "@/lib/share/read-public-asset";
 import {
   isBlockedListingUrl,
   isSameBrokerageHost,
@@ -63,11 +64,7 @@ function svgNeedsDarkPlate(svg: string): boolean {
 async function readLogoBuffer(url: string): Promise<Buffer | null> {
   if (url.startsWith("data:")) return null;
   if (url.startsWith("/")) {
-    try {
-      return readFileSync(join(process.cwd(), "public", url.replace(/^\//, "")));
-    } catch {
-      return null;
-    }
+    return readPublicAsset(url);
   }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 8_000);

@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { readPublicAsset } from "@/lib/share/read-public-asset";
 
 const MAX_BYTES = 12_000_000;
 
@@ -28,11 +27,7 @@ export async function fetchOgImageBuffer(url: string): Promise<Buffer | null> {
   if (trimmed.startsWith("/")) {
     const relative = trimmed.replace(/^\/+/, "");
     if (!relative || relative.includes("..")) return null;
-    try {
-      return await readFile(path.join(process.cwd(), "public", relative));
-    } catch {
-      return null;
-    }
+    return readPublicAsset(trimmed);
   }
 
   let parsed: URL;
