@@ -25,7 +25,7 @@ const LABEL_CLASS = "mb-1 block text-[12px] font-medium text-neutral-600";
 
 /**
  * Small request form used by the homepage Webster "Request a call back"
- * button and the /contact page (also reached from Home Market "Contact Us").
+ * button and the /contact page (and the navbar Contact Us link).
  * Posts to the existing /api/ownership-contact route, which saves the lead
  * (Admin → Contact from leads) and emails the team.
  */

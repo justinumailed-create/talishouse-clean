@@ -20,7 +20,7 @@ import {
 /**
  * The visitor's own Mapsite, built from the Personalize form as they type
  * (client only, nothing is saved). The map is centred on their Home PIN, with
- * the PIN card open (URL 1, URL 2, TEB™, TTV™). It starts faint and becomes
+ * the PIN card open (URL, TEB™, TVA™, TTV™). It starts faint and becomes
  * fully visible once every step is done (Ralf, Nov 22).
  *
  * Photo on the left, brokerage details on the right. With no photo, the

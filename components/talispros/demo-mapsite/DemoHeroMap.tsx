@@ -51,7 +51,7 @@ export type DemoHeroMapPin = {
 };
 
 /**
- * A Mapsite display map with the Home PIN card open (URL 1, URL 2, TEB™, TTV™).
+ * A Mapsite display map with the Home PIN card open (URL, TEB™, TVA™, TTV™).
  * The Mapsites hero uses the sample Bay St. Lawrence PIN; Home Market passes
  * the visitor's own pin and particulars. When Google Maps cannot load, the
  * card and a fallback pin stay on a neutral map background.

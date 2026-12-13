@@ -372,14 +372,14 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     }
   });
 
-  it("keeps one Address field on the left, Contact Us below, and the PIN at the bottom", () => {
+  it("keeps one Address field on the left with the PIN slot right under it and no Contact Us form", () => {
     const page = read("components/talispros/home-market/HomeMarketPage.tsx");
     const searchAt = page.indexOf("<HomeMarketPlaceFields");
-    const contactAt = page.indexOf("<ContactColumn");
     const pinAt = page.indexOf('data-testid="home-market-pin-slot"');
     expect(searchAt).toBeGreaterThan(-1);
-    expect(searchAt).toBeLessThan(contactAt);
-    expect(contactAt).toBeLessThan(pinAt);
+    expect(searchAt).toBeLessThan(pinAt);
+    expect(page).not.toContain("ContactColumn");
+    expect(page).not.toContain("RequestContactForm");
     expect(page).toContain("addressLabel");
     expect(page).toContain("lookupHomeMarketQuery");
     expect(page).not.toContain("home-market-postal");

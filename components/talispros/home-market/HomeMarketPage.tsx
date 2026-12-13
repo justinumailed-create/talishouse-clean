@@ -3,15 +3,15 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
 import GoogleAddressInput from "@/components/build-mapsite/GoogleAddressInput";
 import { useT } from "@/lib/i18n/client";
-import RequestContactForm from "@/components/talispros/RequestContactForm";
 import { placedHomeMarket, isPlacedHomeMarket, type HomeMarketPin } from "@/lib/talisu/north-america-markets";
 import HomeMarketMap, { lookupHomeMarketQuery } from "./HomeMarketMap";
 import HomeMarketPersonalize from "./HomeMarketPersonalize";
 
 /**
  * Public Home Market page (Claim in the nav). Left column, top to bottom:
- * one Address field, Contact Us, then the visitor PIN. The map stays on the
- * right, including the Windswept Talishouse pin.
+ * one Address field, then the visitor PIN card with its Personalize button
+ * right under it (Ralf, Dec 13: no Contact Us here, Personalize at the top).
+ * The map stays on the right, including the Windswept Talishouse pin.
  * `?market=pin-<lat>_<lng>&place=<label>` reopens Personalize.
  */
 export default function HomeMarketPage({ initialMarket = null }: { initialMarket?: HomeMarketPin | null }) {
@@ -45,13 +45,10 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
       className="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-[40%_60%] lg:overflow-hidden"
       data-testid="home-market-page"
     >
-      <aside className="order-2 flex flex-col border-t border-neutral-200 px-5 py-6 sm:px-8 lg:order-1 lg:overflow-y-auto lg:border-r lg:border-t-0 lg:py-8">
+      <aside className="order-1 flex flex-col border-b border-neutral-200 px-5 py-5 sm:px-8 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:py-8">
         <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
           <HomeMarketPlaceFields onPlace={setPlaced} />
-          <div className="mt-8">
-            <ContactColumn />
-          </div>
-          <div ref={setPinHost} className="mt-auto pt-8" data-testid="home-market-pin-slot">
+          <div ref={setPinHost} className="mt-6" data-testid="home-market-pin-slot">
             {placed ? null : (
               <p
                 className="m-0 w-fit rounded-full bg-black/55 px-3 py-1 text-[12px] font-medium text-white"
@@ -63,7 +60,7 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
           </div>
         </div>
       </aside>
-      <section className="order-1 flex min-h-0 flex-col lg:order-2">
+      <section className="order-2 flex min-h-0 flex-col">
         {/* Map only on the right, no write-up text (Ralf, Dec 8). The page title stays for screen readers. */}
         <h1 className="sr-only" data-testid="home-market-title">
           {t.title}
@@ -136,27 +133,6 @@ function HomeMarketPlaceFields({ onPlace }: { onPlace: (market: HomeMarketPin) =
           {t.searchNotFound}
         </p>
       ) : null}
-    </div>
-  );
-}
-
-/** Left column: the same contact form as the Contact Us page (Ralf, Dec 8). */
-function ContactColumn() {
-  const t = useT().contactPage;
-  return (
-    <div className="w-full" data-testid="home-market-contact-column">
-      <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#046BD9]">{t.kicker}</p>
-      <h2 className="m-0 mt-2 text-[28px] font-semibold text-neutral-950">{t.title}</h2>
-      <p className="mt-3 mb-6 text-[15px] leading-relaxed text-neutral-600">{t.intro}</p>
-      <div className="rounded-2xl bg-white p-5 shadow-[0_4px_18px_rgba(0,0,0,0.08)] ring-1 ring-black/5 sm:p-6">
-        <RequestContactForm
-          channel="contact-us"
-          title={t.title}
-          submitLabel={t.submit}
-          messageRequired
-          testId="home-market-contact-form"
-        />
-      </div>
     </div>
   );
 }

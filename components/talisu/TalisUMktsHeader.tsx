@@ -43,6 +43,9 @@ function navLabel(t: Dictionary, label: string): string {
   }
 }
 
+/** Simple public Contact Us page (Ralf, Dec 13). Sits between Register and Do More. */
+const CONTACT_PATH = "/contact";
+
 const MOBILE_LINK_CLASS =
   "flex min-h-11 items-center rounded-md px-3 text-[15px] font-medium text-white transition";
 // Rendered as a div (not <p>) so the global unlayered `p { color }` rule in
@@ -139,6 +142,7 @@ export default function TalisUMktsHeader({
   const promptRef = useRef<HTMLDivElement>(null);
 
   const claimedMapsite = variant === "claimed-mapsite";
+  const contactActive = pathname === CONTACT_PATH || pathname.startsWith(CONTACT_PATH + "/");
   const dashboardHasMenu =
     claimedMapsite &&
     dashboardUnlocked &&
@@ -538,6 +542,14 @@ export default function TalisUMktsHeader({
             </Link>
           )}
 
+          <Link
+            href={CONTACT_PATH}
+            data-testid="nav-contact-link"
+            className={"rounded-md px-3 py-1.5 text-[13px] font-medium transition sm:text-[15px] " + (contactActive ? "bg-white/20 text-white" : "text-white hover:bg-white/15")}
+          >
+            {t.nav.contact}
+          </Link>
+
           <span
             aria-hidden
             data-testid="nav-register-divider"
@@ -702,6 +714,8 @@ export default function TalisUMktsHeader({
                 )
               )}
 
+              {renderMobileLink(CONTACT_PATH, t.nav.contact, contactActive)}
+
               <div
                 role="separator"
                 data-testid="mobile-register-divider"
@@ -755,9 +769,11 @@ export default function TalisUMktsHeader({
                   item.href,
                   item.menuKey === "markets"
                     ? t.nav.marketsMenu.markets
-                    : item.menuKey === "agreement"
-                      ? t.pmc.contract.title
-                      : t.nav.marketsMenu.marketing,
+                    : item.menuKey === "mediaDirectory"
+                      ? t.nav.talisuMenu.mediaDirectory
+                      : item.menuKey === "agreement"
+                        ? t.pmc.contract.title
+                        : t.nav.marketsMenu.marketing,
                   itemActive,
                   true,
                 );

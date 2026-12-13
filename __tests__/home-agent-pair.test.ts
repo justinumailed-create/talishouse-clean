@@ -64,14 +64,16 @@ describe("homepage Aisha and Webster", () => {
 });
 
 describe("Webster call back and Home Market Contact Us (Ralf, launch checklist)", () => {
-  it("keeps the Webster call-back form available elsewhere and the Contact Us form on Home Market", () => {
+  it("keeps the Webster call-back form available elsewhere and the Contact Us form in ContactColumn (not on Claim)", () => {
     // The homepage card no longer opens it (Ralf, Dec 8); RequestContactForm and the webster-callback channel stay in the code.
     expect(en.home.assistants.webster.requestCallback).toBe("Request a call back");
     expect(de.home.assistants.webster.requestCallback).toBeTruthy();
     expect(en.homeMarket.contactUs).toBe("Contact Us");
     const market = read("components/talispros/home-market/HomeMarketPage.tsx");
-    expect(market).toContain('channel="contact-us"');
-    expect(market).toContain("RequestContactForm");
+    expect(market).not.toContain("RequestContactForm");
+    const column = read("components/talispros/ContactColumn.tsx");
+    expect(column).toContain('channel="contact-us"');
+    expect(column).toContain("RequestContactForm");
     const api = read("app/api/ownership-contact/route.ts");
     expect(api).toContain("requestContactChannel");
   });
@@ -87,10 +89,12 @@ describe("Home Market: Build Mapsite (Ralf, Dec 3 and Dec 8)", () => {
     const page = read("components/talispros/home-market/HomeMarketPage.tsx");
     expect(page).not.toContain("t.enterAddress");
     expect(page).not.toContain("t.proposeWithoutRegistering");
-    expect(page).toContain("RequestContactForm");
-    expect(page).toContain('channel="contact-us"');
-    expect(page).toContain("messageRequired");
-    expect(page.indexOf("<ContactColumn />")).toBeLessThan(page.indexOf("<HomeMarketMap"));
+    expect(page).not.toContain("RequestContactForm");
+    expect(page).not.toContain("ContactColumn");
+    const contact = read("components/talispros/ContactColumn.tsx");
+    expect(contact).toContain("RequestContactForm");
+    expect(contact).toContain('channel="contact-us"');
+    expect(contact).toContain("messageRequired");
     expect(read("lib/seo/pages.json")).toContain('"title": "Build Mapsite | Tsplits™"');
   });
 });
@@ -101,14 +105,14 @@ describe("Contact Us page", () => {
     expect(de.contactPage.title).toBe("Kontakt");
     const page = read("app/contact/page.tsx");
     expect(page).toContain('pageMetadata("/contact")');
-    expect(page).toContain('channel="contact-us"');
-    expect(page).toContain("RequestContactForm");
+    expect(page).toContain("ContactColumn");
+    expect(read("components/talispros/ContactColumn.tsx")).toContain('channel="contact-us"');
     expect(read("app/contact-us/page.tsx")).toContain('redirect("/contact")');
   });
 
   it("uses Tsplits chrome only: TalisUChrome, no Talishouse storefront header or footer", () => {
     expect(read("app/contact/layout.tsx")).toContain("TalisUChrome");
-    expect(read("app/contact/page.tsx")).toContain("RequestContactForm");
+    expect(read("components/talispros/ContactColumn.tsx")).toContain("RequestContactForm");
     const shell = read("components/RootShell.tsx");
     expect(shell).toMatch(/isEmbed[\s\S]*pathname === "\/contact"/);
     expect(shell).toMatch(/isEmbed[\s\S]*pathname === "\/contact-us"/);

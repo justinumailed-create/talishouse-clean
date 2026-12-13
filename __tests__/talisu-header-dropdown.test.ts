@@ -65,6 +65,7 @@ describe("TalisU blue header dropdown", () => {
     expect(TALISU_MKTS_HEADER_NAV.some((i) => (i.label as string) === "Markets")).toBe(false);
     expect(TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((i) => [i.label, i.href])).toEqual([
       ["Markets", "/markets"],
+      ["Media Directory", "/talisu/media-directory"],
       ["Service Agreement", "/talisu/contract"],
       ["Marketing", "/mapsites"],
       ["Adminland", "/admin/login"],

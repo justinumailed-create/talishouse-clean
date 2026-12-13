@@ -200,7 +200,9 @@ describe("Register landing (Ralf, Dec 11)", () => {
     for (const entry of [false, true]) {
       env.entry = entry;
       const html = await landingHtml();
-      expect(html).toContain("Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.");
+      // "promote it globally" is a link to the Media Directory (new tab), so compare the text without tags.
+      expect(html.replace(/<[^>]+>/g, "")).toContain("Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.");
+      expect(html).toMatch(/<a href="\/talisu\/media-directory" target="_blank" rel="noopener noreferrer"[^>]*>promote it globally<\/a>/);
       expect(html).toContain("What would you like to register?");
       const order = [...html.matchAll(/data-testid="register-action-(\w+)"/g)].map((m) => m[1]);
       expect(order).toEqual(["pin", "teb", "tva", "ttv"]);

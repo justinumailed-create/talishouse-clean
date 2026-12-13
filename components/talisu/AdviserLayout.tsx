@@ -24,6 +24,7 @@ export default function AdviserLayout({
   kicker,
   kickerClassName,
   title,
+  titleLink,
   titleClassName,
   media,
   mediaFit = "map",
@@ -39,6 +40,11 @@ export default function AdviserLayout({
   /** Replaces the default small-caps kicker so the words keep their written case. */
   kickerClassName?: string;
   title: ReactNode;
+  /**
+   * Turns one phrase of a plain-text title into a link that opens in a new tab
+   * (Register: "promote it globally" opens the Media Directory).
+   */
+  titleLink?: { text: string; href: string };
   /** Extra classes for the page title. An empty title is not rendered. */
   titleClassName?: string;
   /** Replaces the portrait. Used for the personal-home Mapsite. */
@@ -96,7 +102,23 @@ export default function AdviserLayout({
               data-testid={`${testId}-title`}
               style={{ textWrap: "pretty" }}
             >
-              {title}
+              {typeof title === "string" && titleLink && title.includes(titleLink.text) ? (
+                <>
+                  {title.slice(0, title.indexOf(titleLink.text))}
+                  <a
+                    href={titleLink.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid={testId + "-title-link"}
+                    className="text-[#046BD9] underline decoration-[#046BD9]/40 underline-offset-4 hover:decoration-[#046BD9]"
+                  >
+                    {titleLink.text}
+                  </a>
+                  {title.slice(title.indexOf(titleLink.text) + titleLink.text.length)}
+                </>
+              ) : (
+                title
+              )}
             </h1>
           ) : null}
           {children}

@@ -66,6 +66,7 @@ export const en = {
     bookshelf: "Bookshelf",
     catalogue: "Catalogue",
     register: "Register",
+    contact: "Contact Us",
     dashboard: "Dashboard",
     talisu: "TalisU",
     menuBack: "← Menu",

@@ -256,6 +256,8 @@ export const TALISU_REGISTER = {
   adviserKicker: "Registration options",
   adviserTitle:
     "Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.",
+  /** The phrase in adviserTitle that links to the Media Directory (new tab). */
+  adviserTitleLink: "promote it globally",
   leaderLine: "Team Leader: Aisha C., AMBA",
   structuresLabel: "Choose your structure",
   structures: [

@@ -44,6 +44,7 @@ export const de: Dictionary = {
     bookshelf: "Bücherregal",
     catalogue: "Katalog",
     register: "Registrieren",
+    contact: "Kontakt",
     dashboard: "Dashboard",
     talisu: "TalisU",
     menuBack: "← Menü",
@@ -395,6 +396,7 @@ export const de: Dictionary = {
       adviserKicker: "Registrierungsoptionen",
       adviserTitle:
         "Setzen Sie einen PIN. Aisha und ihr Team bewerben ihn weltweit, und mit der Plattform können Sie Ihre Werbung umsatzwirksam machen.",
+      adviserTitleLink: "bewerben ihn weltweit",
       leaderLine: "Teamleiterin: Aisha C., AMBA",
       structuresLabel: "Wählen Sie Ihre Struktur",
       structures: [

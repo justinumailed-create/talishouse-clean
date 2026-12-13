@@ -30,7 +30,7 @@ export const DEMO_DISPLAY_PIN = {
 } as const;
 
 /** Actions a Mapsite PIN card shows. Only TEB™ opens (the PIN's eBook). */
-export const DEMO_PIN_CARD_ACTIONS = ["URL 1", "URL 2", "TEB™", "TTV™"] as const;
+export const DEMO_PIN_CARD_ACTIONS = ["URL", "TEB™", "TVA™", "TTV™"] as const;
 
 /** Selected Mapsite pin body. The marker is anchored at its center. */
 const DEMO_HERO_PIN_RADIUS = 39;
