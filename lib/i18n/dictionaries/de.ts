@@ -1297,8 +1297,8 @@ export const de: Dictionary = {
   },
 
   pmc: {
-    steps: ["Tsplits™", "Mediendirektorium", "Vertrag", "Registrieren"],
-    stepLabel: "Schritt {n} von 4",
+    steps: ["Tsplits™", "Vertrag", "Registrieren"],
+    stepLabel: "Schritt {n} von 3",
     next: "Weiter",
     back: "Zurück",
     nextMedia: "Weiter: Mediendirektorium",

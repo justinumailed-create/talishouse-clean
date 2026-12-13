@@ -786,8 +786,8 @@ export const en = {
   },
 
   pmc: {
-    steps: ["Tsplits™", "Media Directory", "Contract", "Register"],
-    stepLabel: "Step {n} of 4",
+    steps: ["Tsplits™", "Contract", "Register"],
+    stepLabel: "Step {n} of 3",
     next: "Next",
     back: "Back",
     nextMedia: "Next: Media Directory",

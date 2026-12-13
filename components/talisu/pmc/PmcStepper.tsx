@@ -1,21 +1,20 @@
 import Link from "next/link";
 import { PMC_PATHS, pmcHref } from "@/lib/talispros/mapsite-contract";
 
-const STEP_PATHS = [
-  PMC_PATHS.talispros,
-  PMC_PATHS.mediaDirectory,
-  PMC_PATHS.contract,
-  PMC_PATHS.register,
-];
+const STEP_PATHS = [PMC_PATHS.talispros, PMC_PATHS.contract, PMC_PATHS.register];
 
-/** Tsplits™ → Media Directory → Contract → Register progress rail. */
+/**
+ * Tsplits™ → Contract → Register progress rail (Arun, Dec 13: the Media
+ * Directory is a standalone page and no longer a step). Not shown on the
+ * Media Directory page.
+ */
 export default function PmcStepper({
   current,
   labels,
   fastCode,
   tone = "light",
 }: {
-  current: 1 | 2 | 3 | 4;
+  current: 1 | 2 | 3;
   labels: readonly string[];
   fastCode?: string | null;
   tone?: "light" | "dark";

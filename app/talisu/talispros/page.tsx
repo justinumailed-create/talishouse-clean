@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -35,7 +34,8 @@ export default async function TalisprosPitchPage({ searchParams }: Props) {
   const t = getDictionary(await getLocale()).pmc;
   const params = (await searchParams) ?? {};
   const fastCode = normalizeFastCodeParam(await resolveVisitorFastCode(params.fastCode));
-  const nextHref = pmcHref(PMC_PATHS.mediaDirectory, { fastCode, agent: params.agent });
+  // Next step after Tsplits™ is the Contract (Arun, Dec 13: the Media Directory is standalone).
+  const nextHref = pmcHref(PMC_PATHS.contract, { fastCode, agent: params.agent });
   const countries = new Set(PMC_MEDIA_DIRECTORY.map((m) => m.location)).size;
   const flags = Array.from(new Set(PMC_MEDIA_DIRECTORY.map((m) => flagEmoji(m.iso))));
 
@@ -75,12 +75,6 @@ export default async function TalisprosPitchPage({ searchParams }: Props) {
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl">{t.pitch.heroLead}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href={nextHref}
-              className="rounded-full bg-white px-6 py-3 text-sm font-bold text-[#06182f] shadow-xl transition hover:bg-[#e8f3ff]"
-            >
-              {t.pitch.ctaPrimary} →
-            </Link>
             <a
               href="#value"
               className="rounded-full border border-white/35 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10"
@@ -280,12 +274,6 @@ export default async function TalisprosPitchPage({ searchParams }: Props) {
               <span key={f}>{f}</span>
             ))}
           </div>
-          <Link
-            href={nextHref}
-            className="mt-10 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-base font-bold text-[#06182f] shadow-xl hover:bg-[#e8f3ff]"
-          >
-            {t.pitch.mediaCta} →
-          </Link>
         </div>
       </section>
 
@@ -293,7 +281,7 @@ export default async function TalisprosPitchPage({ searchParams }: Props) {
         <PmcFooter
           labels={t}
           fastCode={fastCode}
-          next={{ href: nextHref, label: t.nextMedia }}
+          next={{ href: nextHref, label: t.nextContract }}
         />
       </div>
     </div>

@@ -99,3 +99,32 @@ describe("Ralf Dec 13: flag labels URL, TEB, TVA, TTV in visitor-facing explaine
     expect(read("lib/talispros/talisbot-knowledge.ts")).toContain("URL, TEB™, TVA™ and TTV™");
   });
 });
+
+describe("Arun Dec 13: Media Directory is standalone, outside the step flow", () => {
+  it("the Media Directory page has no step bar, no step label and no Back / Next", () => {
+    const page = read("app/talisu/media-directory/page.tsx");
+    expect(page).not.toContain("PmcStepper");
+    expect(page).not.toContain("PmcFooter");
+    expect(page).not.toContain("t.media.kicker");
+    expect(page).toContain("t.media.title");
+  });
+
+  it("the step flow is Tsplits™, Contract, Register (EN and DE)", async () => {
+    const { en } = await import("@/lib/i18n/dictionaries/en");
+    const { de } = await import("@/lib/i18n/dictionaries/de");
+    expect(en.pmc.steps).toEqual(["Tsplits™", "Contract", "Register"]);
+    expect(de.pmc.steps).toEqual(["Tsplits™", "Vertrag", "Registrieren"]);
+    const stepper = read("components/talisu/pmc/PmcStepper.tsx");
+    expect(stepper).not.toContain("mediaDirectory");
+    expect(read("app/talisu/talispros/page.tsx")).toContain("<PmcStepper");
+  });
+
+  it("the pitch page has no in-page link to the Media Directory, and Next goes to the Contract", () => {
+    const pitch = read("app/talisu/talispros/page.tsx");
+    expect(pitch).not.toContain("mediaDirectory");
+    expect(pitch).not.toContain("ctaPrimary");
+    expect(pitch).not.toContain("mediaCta");
+    expect(pitch).toContain("PMC_PATHS.contract");
+    expect(pitch).toContain("t.nextContract");
+  });
+});
