@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { createSystemEbookPreview, AUTO_TEB_SAMPLE_SLUG } from "@/lib/talisbooks/system-ebook-previews";
-import { LISTINGS_EBOOK_SLUG } from "@/lib/talispros/marketing-ebooks";
+import { LISTINGS_EBOOK_SLUG, isTebSampleBookSlug } from "@/lib/talispros/marketing-ebooks";
+import { readFileSync } from "node:fs";
 
 describe("Auto TEB sample (Ralf, Dec 13)", () => {
   const book = createSystemEbookPreview(AUTO_TEB_SAMPLE_SLUG);
@@ -12,6 +13,15 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     expect(book).not.toBeNull();
     expect(book!.slug).toBe(AUTO_TEB_SAMPLE_SLUG);
     expect(book!.title).toBe("Tidestone Residential");
+  });
+
+  it("hides the floating Claim Your Market button on both TEB sample books only", () => {
+    expect(isTebSampleBookSlug("north-shore-nature-centre")).toBe(true);
+    expect(isTebSampleBookSlug(AUTO_TEB_SAMPLE_SLUG)).toBe(true);
+    expect(isTebSampleBookSlug("dw01-the-right-choice-realty-89dt")).toBe(false);
+    expect(isTebSampleBookSlug("preview-dw01-system-ebook")).toBe(false);
+    const page = readFileSync(resolve("app/talisbooks/viewer/[slug]/page.tsx"), "utf8");
+    expect(page).toContain("hideClaim={isTebSampleBookSlug(book.slug)}");
   });
 
   it("keeps the standard format: 14 pages (8 spreads) with six listing pages", () => {

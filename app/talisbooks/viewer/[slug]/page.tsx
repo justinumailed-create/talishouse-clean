@@ -15,6 +15,7 @@ import {
 import { createMetadata } from "@/lib/seo";
 import { isBookshelfViewerOrigin } from "@/lib/talisbooks/viewer/origin";
 import { canDownloadReplaceImageTemplates } from "@/lib/talispros/replace-image-templates.server";
+import { isTebSampleBookSlug } from "@/lib/talispros/marketing-ebooks";
 
 interface TalisBooksViewerSlugPageProps {
   params: Promise<{ slug: string }>;
@@ -121,6 +122,7 @@ export default async function TalisBooksViewerSlugPage({
     <TalisBooksViewerShell
       book={book}
       fromBookshelf={fromBookshelf}
+      hideClaim={isTebSampleBookSlug(book.slug)}
       singleOnMobile
       initialViewMode={single ? "single" : "spread"}
       initialNavIndex={initialNavIndex}
