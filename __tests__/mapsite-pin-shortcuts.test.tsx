@@ -65,3 +65,46 @@ describe("MapSitePinShortcuts", () => {
     expect(render("a", pins, "de")).toContain("Weitere PINs");
   });
 });
+
+describe("Mobile Show All inside the Other PINs bar (Arun, Dec 13)", () => {
+  const pins = [pin("a", "160 Macs Rd"), pin("b", "Nine Hour Walk")];
+
+  it("offers Show All in the bar when the compact layout passes it", () => {
+    let called = 0;
+    const html = renderToStaticMarkup(
+      <LocaleProvider locale="en">
+        <MapSitePinShortcuts
+          pins={pins}
+          selectedPinId="a"
+          onPick={() => {}}
+          onShowAll={() => {
+            called += 1;
+          }}
+        />
+      </LocaleProvider>,
+    );
+    expect(html).toContain('data-testid="mapsite-pin-shortcuts-show-all"');
+    expect(html).toContain("Show All");
+    expect(html).toContain("Nine Hour Walk");
+    expect(called).toBe(0);
+  });
+
+  it("is translated to German", () => {
+    const html = renderToStaticMarkup(
+      <LocaleProvider locale="de">
+        <MapSitePinShortcuts pins={pins} selectedPinId="a" onPick={() => {}} onShowAll={() => {}} />
+      </LocaleProvider>,
+    );
+    expect(html).toContain("Alle anzeigen");
+  });
+
+  it("leaves the bar unchanged on desktop, where no Show All is passed", () => {
+    const html = render("a", pins);
+    expect(html).not.toContain("mapsite-pin-shortcuts-show-all");
+  });
+
+  it("passes Show All to the bar only in the compact layout, using the shared Show All camera", () => {
+    const app = read("components/talispros/mapsite/MapSiteApplication.tsx");
+    expect(app).toContain("onShowAll={compact ? showAllPins : undefined}");
+  });
+});

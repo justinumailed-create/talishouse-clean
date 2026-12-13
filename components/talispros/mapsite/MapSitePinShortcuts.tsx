@@ -14,12 +14,19 @@ export default function MapSitePinShortcuts({
   pins,
   selectedPinId,
   onPick,
+  onShowAll,
 }: {
   pins: ReadonlyArray<MapEnginePin>;
   selectedPinId: string | null;
   onPick: (pinId: string) => void;
+  /**
+   * Compact (mobile) layout only: on phones the open PIN card covers the
+   * left card's Show All button, so the bar offers Show All too (Arun, Dec 13).
+   */
+  onShowAll?: () => void;
 }) {
-  const copy = useT().mapsite.pinShortcuts;
+  const t = useT().mapsite;
+  const copy = t.pinShortcuts;
   const others = pins.filter(
     (pin) => pin.id !== selectedPinId && !(pin.metadata as { partner?: boolean } | undefined)?.partner,
   );
@@ -33,6 +40,17 @@ export default function MapSitePinShortcuts({
       <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-neutral-600">
         {copy.title}
       </span>
+      {onShowAll ? (
+        <button
+          type="button"
+          onClick={onShowAll}
+          aria-label={t.leftCard.showAllAria}
+          data-testid="mapsite-pin-shortcuts-show-all"
+          className="shrink-0 rounded-full bg-[#035bb8] px-3 py-1.5 text-[13px] font-semibold text-white ring-1 ring-[#035bb8] transition hover:bg-[#024a94]"
+        >
+          {t.leftCard.showAll}
+        </button>
+      ) : null}
       <ul className="m-0 flex min-w-0 list-none items-center gap-1.5 overflow-x-auto p-0">
         {others.map((pin, index) => (
           <li key={pin.id} className="shrink-0">
