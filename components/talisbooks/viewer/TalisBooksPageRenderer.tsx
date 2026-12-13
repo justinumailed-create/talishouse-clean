@@ -856,12 +856,125 @@ function ContactPageView({ page }: { page: TalisBooksViewerPage }) {
   );
 }
 
+function ListingTileFooter({ page }: { page: TalisBooksViewerPage }) {
+  return (
+    <footer className="talisbooks-viewer-page__tiles-footer">
+      <span>{page.brokerageName}</span>
+      <span className="talisbooks-viewer-page__listing-number">{page.pageNumber}</span>
+    </footer>
+  );
+}
+
+function ListingHeading({ page }: { page: TalisBooksViewerPage }) {
+  return (
+    <header className="talisbooks-viewer-page__tiles-head">
+      {page.subtitle?.trim() ? (
+        <p className="talisbooks-viewer-page__listing-kicker">{page.subtitle}</p>
+      ) : null}
+      <h2 className="talisbooks-viewer-page__tiles-title">{page.title}</h2>
+    </header>
+  );
+}
+
+/** Quarter Page: up to four listings on one page. */
+function QuarterListingsPageView({ page }: { page: TalisBooksViewerPage }) {
+  const tiles = (page.tiles ?? []).slice(0, 4);
+  return (
+    <div className="talisbooks-viewer-page talisbooks-viewer-page--quarter">
+      <ListingHeading page={page} />
+      <div className="talisbooks-viewer-page__quarter-grid">
+        {tiles.map((tile) => (
+          <article key={tile.title + tile.place} className="talisbooks-viewer-page__quarter-card">
+            <div className="talisbooks-viewer-page__quarter-photo">
+              {tile.photoUrl ? <img src={tile.photoUrl} alt={tile.title} draggable={false} /> : null}
+            </div>
+            <p className="talisbooks-viewer-page__listing-kicker">{tile.place}</p>
+            <h3 className="talisbooks-viewer-page__quarter-name">{tile.title}</h3>
+            {tile.price ? <p className="talisbooks-viewer-page__quarter-price">{tile.price}</p> : null}
+            {tile.facts ? <p className="talisbooks-viewer-page__quarter-facts">{tile.facts}</p> : null}
+            {tile.line ? <p className="talisbooks-viewer-page__quarter-line">{tile.line}</p> : null}
+          </article>
+        ))}
+      </div>
+      <ListingTileFooter page={page} />
+    </div>
+  );
+}
+
+/** Classifieds: a page of small listings, two columns once there are more than eight. */
+function ClassifiedsPageView({ page }: { page: TalisBooksViewerPage }) {
+  const tiles = (page.tiles ?? []).slice(0, 12);
+  const columns = tiles.length > 8 ? 2 : 1;
+  const rows = Math.max(1, Math.ceil(tiles.length / columns));
+  return (
+    <div className="talisbooks-viewer-page talisbooks-viewer-page--classifieds">
+      <ListingHeading page={page} />
+      <ul
+        className="talisbooks-viewer-page__classifieds-list"
+        style={{
+          gridTemplateColumns: "repeat(" + columns + ", minmax(0, 1fr))",
+          gridTemplateRows: "repeat(" + rows + ", minmax(0, 1fr))",
+        }}
+      >
+        {tiles.map((tile) => (
+          <li key={tile.title + tile.place} className="talisbooks-viewer-page__classifieds-item">
+            <div className="talisbooks-viewer-page__classifieds-thumb">
+              {tile.photoUrl ? <img src={tile.photoUrl} alt={tile.title} draggable={false} /> : null}
+            </div>
+            <div className="talisbooks-viewer-page__classifieds-text">
+              <p className="talisbooks-viewer-page__listing-kicker">
+                {[tile.place, tile.facts, tile.pageRef ? "Page " + tile.pageRef : ""]
+                  .filter(Boolean)
+                  .join("  ·  ")}
+              </p>
+              {tile.price ? <p className="talisbooks-viewer-page__classifieds-price">{tile.price}</p> : null}
+              {tile.line ? <p className="talisbooks-viewer-page__classifieds-line">{tile.line}</p> : null}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <ListingTileFooter page={page} />
+    </div>
+  );
+}
+
+/** More photos of one listing, three or four to a page. */
+function PhotoGalleryPageView({ page }: { page: TalisBooksViewerPage }) {
+  const images = (page.galleryImages ?? []).slice(0, 4);
+  return (
+    <div className="talisbooks-viewer-page talisbooks-viewer-page--gallery">
+      <ListingHeading page={page} />
+      <div
+        className={
+          "talisbooks-viewer-page__gallery-grid talisbooks-viewer-page__gallery-grid--" + images.length
+        }
+      >
+        {images.map((url, index) => (
+          <div key={url} className={"talisbooks-viewer-page__gallery-cell talisbooks-viewer-page__gallery-cell--" + (index + 1)}>
+            <img src={url} alt={page.title} draggable={false} />
+          </div>
+        ))}
+      </div>
+      <ListingTileFooter page={page} />
+    </div>
+  );
+}
+
 export default function TalisBooksPageRenderer({ page }: TalisBooksPageRendererProps) {
   if (page.layout === "listing") {
     return <ListingPageView page={page} />;
   }
   if (page.layout === "essay") {
     return <EssayPageView page={page} />;
+  }
+  if (page.layout === "listing_quarter") {
+    return <QuarterListingsPageView page={page} />;
+  }
+  if (page.layout === "listing_classifieds") {
+    return <ClassifiedsPageView page={page} />;
+  }
+  if (page.layout === "photo_gallery") {
+    return <PhotoGalleryPageView page={page} />;
   }
   if (page.layout === "contact") {
     return <ContactPageView page={page} />;
