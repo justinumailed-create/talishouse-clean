@@ -219,12 +219,13 @@ describe("Marketing page: two halves (Ralf Dec 11, Arun Dec 13)", () => {
     expect(mapsites).toContain('data-testid="marketing-weekly-note"');
   });
 
-  it("opens the existing North Shore viewer and the published dw01 listings eBook", () => {
+  it("opens the existing North Shore viewer and the Auto TEB sample book", () => {
     const lib = read("lib/talispros/marketing-ebooks.ts");
     expect(lib).toContain("NSNC_BOOK_HREF");
-    expect(lib).toContain('"dw01-the-right-choice-realty-89dt"');
+    expect(lib).toContain('"auto-teb-tidestone-residential"');
+    expect(lib).not.toContain('"dw01-the-right-choice-realty-89dt"');
     expect(lib).not.toContain('"preview-dw01-system-ebook"');
-    expect(existsSync(resolve("public/system-ebook-preview/dw01/fredericton.jpg"))).toBe(true);
+    expect(existsSync(resolve("public/system-ebook-preview/auto-teb/market.png"))).toBe(true);
     expect(existsSync(resolve("public/talisbooks/marketing/north-shore-cover.webp"))).toBe(true);
     expect(existsSync(resolve("public/talisbooks/marketing/listings-cover.webp"))).toBe(true);
   });
@@ -241,6 +242,14 @@ describe("Marketing page: two halves (Ralf Dec 11, Arun Dec 13)", () => {
     expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD/);
     expect(copy).not.toMatch(/scrap|gesammelt|Sammel/i);
     expect(en.demo.marketing.listingsTitle).toBe("Listings eBook");
+    expect(en.demo.marketing.northShoreLabel).toBe("Custom TEB");
+    expect(en.demo.marketing.listingsLabel).toBe("Auto TEB");
+    expect(de.demo.marketing.northShoreLabel).toBe("Custom TEB");
+    expect(de.demo.marketing.listingsLabel).toBe("Auto TEB");
+    expect(en.demo.marketing.listingsBody).toBe("Auckland, New Zealand");
+    expect(de.demo.marketing.listingsBody).toBe("Auckland, Neuseeland");
+    expect(mapsites).toContain("label={m.northShoreLabel}");
+    expect(mapsites).toContain("label={m.listingsLabel}");
     expect(de.demo.marketing.listingsTitle).toBe("Inserate-eBook");
     expect(mapsites).not.toMatch(/scrap/i);
   });

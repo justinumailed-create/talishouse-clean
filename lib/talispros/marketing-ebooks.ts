@@ -1,9 +1,9 @@
 /**
  * Marketing page (/mapsites): two sample eBooks side by side, shown as covers.
  * Left: the North Shore Nature Centre TEB™ (Bay St. Lawrence, Nova Scotia).
- * Right: the listings eBook the system built for The Right Choice Realty
- * (Fredericton, New Brunswick) from the brokerage's own listings, with the
- * listing photos that carry no board watermark.
+ * Right: the Auto TEB™ sample, a listings eBook in the standard system format
+ * built from six upscale Auckland (New Zealand) house listings, outside the
+ * Tsplits markets. It names no agency, agent, phone, or street address.
  * Each cover opens its eBook in the existing Talisbooks™ viewer.
  * The cover images are captures of each book's front cover as the viewer shows it.
  */
@@ -12,12 +12,10 @@ import { NSNC_BOOK_HREF, NSNC_TITLE } from "@/lib/talispros/nsnc-book";
 export const MARKETING_COVER_ROOT = "/talisbooks/marketing";
 
 /**
- * The published dw01 system eBook for The Right Choice Realty (Fredericton).
- * It holds the six listing pages with the brokerage's listing photos. The
- * preview-dw01-system-ebook slug is the earlier approved review with map
- * stills and no listing pages.
+ * The Auto TEB™ sample book (lib/talisbooks/system-ebook-previews.ts). It is a
+ * code book, so the viewer opens it without a database row.
  */
-export const LISTINGS_EBOOK_SLUG = "dw01-the-right-choice-realty-89dt";
+export const LISTINGS_EBOOK_SLUG = "auto-teb-tidestone-residential";
 export const LISTINGS_EBOOK_HREF = `/talisbooks/viewer/${LISTINGS_EBOOK_SLUG}`;
 
 export const MARKETING_NORTH_SHORE = {

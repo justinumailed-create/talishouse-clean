@@ -11,13 +11,17 @@ function EbookCover({
   href,
   cover,
   title,
+  label,
   place,
   openLabel,
   testId,
 }: {
   href: string;
   cover: string;
+  /** Book title, used as the cover's alt text. */
   title: string;
+  /** Short label under the cover: Custom TEB or Auto TEB. */
+  label: string;
   place: string;
   openLabel: string;
   testId: string;
@@ -41,8 +45,11 @@ function EbookCover({
         />
       </Link>
       <figcaption className="mt-4 text-center">
-        <p className="m-0 text-[18px] font-semibold leading-tight tracking-tight text-neutral-950 sm:text-[20px]">
-          {title}
+        <p
+          className="m-0 text-[18px] font-semibold leading-tight tracking-tight text-neutral-950 sm:text-[20px]"
+          data-testid={`${testId}-label`}
+        >
+          {label}
         </p>
         <p className="m-0 mt-1 text-[13px] leading-snug text-neutral-600 sm:text-[14px]">{place}</p>
       </figcaption>
@@ -78,6 +85,7 @@ export default function DemoMapsitesPanel() {
                 href={MARKETING_NORTH_SHORE.href}
                 cover={MARKETING_NORTH_SHORE.cover}
                 title={MARKETING_NORTH_SHORE.title}
+                label={m.northShoreLabel}
                 place={m.northShoreBody}
                 openLabel={m.northShoreOpen}
               />
@@ -90,6 +98,7 @@ export default function DemoMapsitesPanel() {
                 href={MARKETING_LISTINGS.href}
                 cover={MARKETING_LISTINGS.cover}
                 title={m.listingsTitle}
+                label={m.listingsLabel}
                 place={m.listingsBody}
                 openLabel={m.listingsOpen}
               />

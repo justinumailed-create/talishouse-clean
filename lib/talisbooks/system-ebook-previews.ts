@@ -1,6 +1,7 @@
 /**
  * Local previews of the standard system Talisbook™.
  * These slugs are not published rows. They do not replace dw01 or km01.
+ * The Auto TEB™ sample (Auckland) is also a code book, shown on the marketing page.
  *
  * Listing visuals are Talismaps™ stills (office pin, listing pin, 80 km market).
  * The brokerage listing photos on these two sites carry a board watermark.
@@ -141,6 +142,118 @@ const KM01: SystemEbookProfile = {
   ],
 };
 
+/**
+ * Auto TEB™ sample for the marketing page. The listings come from an
+ * upscale office outside the Tsplits markets (Auckland, New Zealand) and the
+ * book names no agency, agent, phone, website, or street address: places stay
+ * at suburb level and the brand is a neutral book title. Listing copy is our own.
+ * Photos are stored in public/system-ebook-preview/auto-teb/ without
+ * EXIF data; none carries a watermark.
+ */
+const AUTO_TEB_SAMPLE: SystemEbookProfile = {
+  fastCode: "auto-teb",
+  brokerageName: "Tidestone Residential",
+  brokerName: "",
+  contactName: "Residential Sales",
+  contactTitle: "Auckland, New Zealand",
+  officeAddress: "",
+  town: "Auckland",
+  province: "New Zealand",
+  website: "",
+  phone: null,
+  logoUrl: "/system-ebook-preview/auto-teb/logo-mark.svg",
+  logoPlate: "light",
+  areas: ["Remuera", "Orakei", "St Heliers", "Devonport", "Ellerslie"],
+  areaPhotoUrl: "/system-ebook-preview/auto-teb/auckland-area.jpg",
+  areaPhotoFit: "cover",
+  marketMapUrl: "/system-ebook-preview/auto-teb/market.png",
+  latitude: -36.875,
+  longitude: 174.8,
+  listings: [
+    {
+      street: "Parkside Family Home",
+      town: "Remuera",
+      priceCad: null,
+      priceText: "NZD 5,400,000",
+      facts: ["4 bedrooms", "3 bathrooms", "859 sq m land"],
+      story:
+        "Set back from the road on a private drive, this Remuera home looks straight onto a leafy reserve. Four bedrooms and three bathrooms spread over three levels, with a study, a top-floor lounge, and both formal and casual living rooms. A covered loggia with a gas fire opens to the pool and a north-west garden.",
+      photoUrl: "/system-ebook-preview/auto-teb/listing-remuera-reserve.jpg",
+      photoHost: "own-site",
+      latitude: -36.88,
+      longitude: 174.8,
+    },
+    {
+      street: "Harbour Outlook Residence",
+      town: "Orakei",
+      priceCad: null,
+      priceText: "NZD 4,800,000",
+      facts: ["4 bedrooms", "4 bathrooms", "492 sq m land"],
+      story:
+        "A 1950s brick home in Orakei, renovated top to bottom on an elevated, private site. The covered balcony looks across the harbour to the city skyline and catches the evening sun. A new kitchen, renewed bathrooms, and polished timber floors fill the main level, and wide folding doors open it to the outdoors.",
+      photoUrl: "/system-ebook-preview/auto-teb/listing-orakei-ridge.jpg",
+      photoHost: "own-site",
+      latitude: -36.861,
+      longitude: 174.811,
+    },
+    {
+      street: "Sunlit Garden Retreat",
+      town: "St Heliers",
+      priceCad: null,
+      priceText: "NZD 3,750,000",
+      facts: ["4 bedrooms", "3 bathrooms", "1,420 sq m land"],
+      story:
+        "A few minutes from St Heliers Village, this 304 sq m weatherboard home sits well off the road in 1,420 sq m of tropical garden. Open-plan living flows out to a north-facing patio and a fenced pool. A lower level with its own entrance suits teenagers or extended family.",
+      photoUrl: "/system-ebook-preview/auto-teb/listing-st-heliers-garden.jpg",
+      photoHost: "own-site",
+      latitude: -36.857,
+      longitude: 174.861,
+    },
+    {
+      street: "Classic Gabled Villa",
+      town: "Remuera",
+      priceCad: null,
+      priceText: "NZD 2,499,000",
+      facts: ["4 bedrooms", "2 bathrooms", "632 sq m land"],
+      story:
+        "White gables, bay windows, and leadlight glass give this Remuera villa its character, with French oak floors and decorative ceilings inside. A deck under louvres steps down to a new lawn. Remuera Village and well-regarded school zones are within walking distance.",
+      photoUrl: "/system-ebook-preview/auto-teb/listing-remuera-villa.jpg",
+      photoHost: "own-site",
+      latitude: -36.884,
+      longitude: 174.797,
+    },
+    {
+      street: "Coastal Home and Studio",
+      town: "Devonport",
+      priceCad: null,
+      priceText: "NZD 1,960,000",
+      facts: ["3 bedrooms", "2 bathrooms", "556 sq m land"],
+      story:
+        "A renovated single-level home in a quiet Devonport cul-de-sac, close to the seaside village. Three bedrooms, two bathrooms, and an open fireplace sit between decks at the front and back. A separate garden studio works as an office or a guest retreat.",
+      photoUrl: "/system-ebook-preview/auto-teb/listing-devonport-coastal.jpg",
+      photoHost: "own-site",
+      latitude: -36.83,
+      longitude: 174.796,
+    },
+    {
+      street: "Gated Garden Estate",
+      town: "Ellerslie",
+      priceCad: null,
+      priceText: "Price by negotiation",
+      facts: ["5 bedrooms", "4 bathrooms", "2,393 sq m land"],
+      story:
+        "Behind hedges and gates, this five-bedroom residence sits on more than half an acre of mature grounds with a swimming pool. From its ridgeline setting the views reach across the racecourse towards Remuera and the city's volcanic cones, about 20 minutes from the city centre.",
+      photoUrl: "/system-ebook-preview/auto-teb/listing-ellerslie-estate.jpg",
+      photoHost: "own-site",
+      latitude: -36.898,
+      longitude: 174.808,
+    },
+  ],
+};
+
+/** Slug of the Auto TEB™ sample on the marketing page. A code book, not a published row. */
+export const AUTO_TEB_SAMPLE_SLUG = "auto-teb-tidestone-residential";
+
 const BOOKS: Record<string, TalisBooksViewerBook> = {
   "preview-dw01-system-ebook": {
     ...buildSystemEbook(DW01).book,
@@ -149,6 +262,11 @@ const BOOKS: Record<string, TalisBooksViewerBook> = {
   "preview-km01-system-ebook": {
     ...buildSystemEbook(KM01).book,
     slug: "preview-km01-system-ebook",
+  },
+  [AUTO_TEB_SAMPLE_SLUG]: {
+    ...buildSystemEbook(AUTO_TEB_SAMPLE).book,
+    id: "sample-auto-teb",
+    slug: AUTO_TEB_SAMPLE_SLUG,
   },
 };
 
