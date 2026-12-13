@@ -6370,3 +6370,30 @@ p.guide-user {
     width: min(100%, calc((100dvh - 19rem) * 990 / 1112));
   }
 }
+
+/* Auto TEB sample only: the area photo and the listing photos share one height
+   (half the leaf), so facing pages line up, and listing copy keeps a clear gap
+   above the footer. Other books keep the shared layout. */
+.talisbooks-viewer--auto-teb .talisbooks-viewer-page--property > .talisbooks-viewer-page__hero {
+  flex: 0 0 50%;
+}
+
+.talisbooks-viewer--auto-teb .talisbooks-viewer-page--property > .talisbooks-viewer-page__caption {
+  flex: 1 1 50%;
+}
+
+.talisbooks-viewer--auto-teb .talisbooks-viewer-page__listing-visual {
+  flex: 0 0 50%;
+  max-height: 50%;
+}
+
+@container (max-height: 560px) {
+  .talisbooks-viewer--auto-teb .talisbooks-viewer-page__listing-body {
+    font-size: 2.2cqh;
+    line-height: 1.26;
+  }
+}
+
+.talisbooks-viewer--auto-teb .talisbooks-viewer-page__listing-footer {
+  padding-top: 0.5em;
+}

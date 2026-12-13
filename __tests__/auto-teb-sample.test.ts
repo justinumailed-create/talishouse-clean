@@ -24,8 +24,23 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     expect(page).toContain("hideClaim={isTebSampleBookSlug(book.slug)}");
   });
 
-  it("keeps the standard format: 14 pages (8 spreads) with six listing pages", () => {
-    expect(book!.pages.length).toBe(14);
+  it("drops the two repeated opening map leaves: 12 pages, map and about after the cover (Arun, Dec 13)", () => {
+    expect(book!.pages.length).toBe(12);
+    expect(book!.pages.map((page) => page.pageNumber)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(book!.pages.some((page) => page.id === "system-market-left" || page.id === "system-market-right")).toBe(false);
+    expect(book!.pages[0]!.pageRole).toBe("cover");
+    expect(book!.pages[1]!.id).toBe("system-market");
+    expect(book!.pages[2]!.id).toBe("system-about");
+    // No blank leaves, and an even count so the spreads pair up without an orphan.
+    expect(book!.pages.length % 2).toBe(0);
+    for (const page of book!.pages) expect((page.title || page.heroImageUrl || "").trim()).not.toBe("");
+  });
+
+  it("leaves the standard generator unchanged for the other books", () => {
+    expect(createSystemEbookPreview("preview-dw01-system-ebook")!.pages.some((page) => page.id === "system-market-left")).toBe(true);
+  });
+
+  it("keeps the standard format with six listing pages", () => {
     const listings = book!.pages.filter((page) => page.layout === "listing");
     expect(listings.length).toBe(6);
     for (const page of listings) {

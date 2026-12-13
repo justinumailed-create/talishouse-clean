@@ -177,7 +177,7 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
       priceText: "NZD 5,400,000",
       facts: ["4 bedrooms", "3 bathrooms", "859 sq m land"],
       story:
-        "Set back from the road on a private drive, this Remuera home looks straight onto a leafy reserve. Four bedrooms and three bathrooms spread over three levels, with a study, a top-floor lounge, and both formal and casual living rooms. A covered loggia with a gas fire opens to the pool and a north-west garden.",
+        "Set back on a private drive, this Remuera home looks onto a leafy reserve, with a study, a top-floor lounge, and a covered loggia opening to the pool and garden.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-remuera-reserve.jpg",
       photoHost: "own-site",
       latitude: -36.88,
@@ -190,7 +190,7 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
       priceText: "NZD 4,800,000",
       facts: ["4 bedrooms", "4 bathrooms", "492 sq m land"],
       story:
-        "A 1950s brick home in Orakei, renovated top to bottom on an elevated, private site. The covered balcony looks across the harbour to the city skyline and catches the evening sun. A new kitchen, renewed bathrooms, and polished timber floors fill the main level, and wide folding doors open it to the outdoors.",
+        "A fully renovated 1950s brick home in Orakei on an elevated, private site, with a covered balcony looking across the harbour to the city skyline.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-orakei-ridge.jpg",
       photoHost: "own-site",
       latitude: -36.861,
@@ -203,7 +203,7 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
       priceText: "NZD 3,750,000",
       facts: ["4 bedrooms", "3 bathrooms", "1,420 sq m land"],
       story:
-        "A few minutes from St Heliers Village, this 304 sq m weatherboard home sits well off the road in 1,420 sq m of tropical garden. Open-plan living flows out to a north-facing patio and a fenced pool. A lower level with its own entrance suits teenagers or extended family.",
+        "Near St Heliers Village, this weatherboard home sits in a tropical garden, with open-plan living opening to a north-facing patio and a fenced pool.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-st-heliers-garden.jpg",
       photoHost: "own-site",
       latitude: -36.857,
@@ -216,7 +216,7 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
       priceText: "NZD 2,499,000",
       facts: ["4 bedrooms", "2 bathrooms", "632 sq m land"],
       story:
-        "White gables, bay windows, and leadlight glass give this Remuera villa its character, with French oak floors and decorative ceilings inside. A deck under louvres steps down to a new lawn. Remuera Village and well-regarded school zones are within walking distance.",
+        "White gables, bay windows, and leadlight glass give this Remuera villa its character, with a louvred deck stepping down to the lawn.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-remuera-villa.jpg",
       photoHost: "own-site",
       latitude: -36.884,
@@ -229,7 +229,7 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
       priceText: "NZD 1,960,000",
       facts: ["3 bedrooms", "2 bathrooms", "556 sq m land"],
       story:
-        "A renovated single-level home in a quiet Devonport cul-de-sac, close to the seaside village. Three bedrooms, two bathrooms, and an open fireplace sit between decks at the front and back. A separate garden studio works as an office or a guest retreat.",
+        "A renovated single-level home in a quiet Devonport cul-de-sac, with an open fireplace, decks front and back, and a garden studio.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-devonport-coastal.jpg",
       photoHost: "own-site",
       latitude: -36.83,
@@ -242,7 +242,7 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
       priceText: "Price by negotiation",
       facts: ["5 bedrooms", "4 bathrooms", "2,393 sq m land"],
       story:
-        "Behind hedges and gates, this five-bedroom residence sits on more than half an acre of mature grounds with a swimming pool. From its ridgeline setting the views reach across the racecourse towards Remuera and the city's volcanic cones, about 20 minutes from the city centre.",
+        "Behind hedges and gates, this five-bedroom residence sits on more than half an acre with a swimming pool and ridgeline views towards Remuera.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-ellerslie-estate.jpg",
       photoHost: "own-site",
       latitude: -36.898,
@@ -250,6 +250,21 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
     },
   ],
 };
+
+/**
+ * The Auto TEB sample drops the two opening map leaves (market-left and
+ * market-right) that the standard format puts after the cover, because they
+ * repeat the 80 km map of the next spread (Arun, Dec 13). The cover is then
+ * followed by the market map and the about page. Only this book changes; the
+ * shared generator is untouched. Pages are renumbered from 1.
+ */
+function autoTebSampleBook(): TalisBooksViewerBook {
+  const base = buildSystemEbook(AUTO_TEB_SAMPLE).book;
+  const pages = base.pages
+    .filter((page) => page.id !== "system-market-left" && page.id !== "system-market-right")
+    .map((page, index) => ({ ...page, pageNumber: index + 1 }));
+  return { ...base, pages, id: "sample-auto-teb", slug: AUTO_TEB_SAMPLE_SLUG };
+}
 
 /** Slug of the Auto TEB™ sample on the marketing page. A code book, not a published row. */
 export const AUTO_TEB_SAMPLE_SLUG = "auto-teb-tidestone-residential";
@@ -263,11 +278,7 @@ const BOOKS: Record<string, TalisBooksViewerBook> = {
     ...buildSystemEbook(KM01).book,
     slug: "preview-km01-system-ebook",
   },
-  [AUTO_TEB_SAMPLE_SLUG]: {
-    ...buildSystemEbook(AUTO_TEB_SAMPLE).book,
-    id: "sample-auto-teb",
-    slug: AUTO_TEB_SAMPLE_SLUG,
-  },
+  [AUTO_TEB_SAMPLE_SLUG]: autoTebSampleBook(),
 };
 
 export function createSystemEbookPreview(slug: string): TalisBooksViewerBook | null {
