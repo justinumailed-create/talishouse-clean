@@ -923,7 +923,9 @@ function ClassifiedsPageView({ page }: { page: TalisBooksViewerPage }) {
             </div>
             <div className="talisbooks-viewer-page__classifieds-text">
               <p className="talisbooks-viewer-page__listing-kicker">
-                {tile.pageRef ? tile.place + "  ·  Page " + tile.pageRef : tile.place}
+                {[tile.place, tile.facts, tile.pageRef ? "Page " + tile.pageRef : ""]
+                  .filter(Boolean)
+                  .join("  ·  ")}
               </p>
               {tile.price ? <p className="talisbooks-viewer-page__classifieds-price">{tile.price}</p> : null}
               {tile.line ? <p className="talisbooks-viewer-page__classifieds-line">{tile.line}</p> : null}

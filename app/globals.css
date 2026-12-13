@@ -6537,32 +6537,80 @@ p.guide-user {
 .talisbooks-viewer-page__classifieds-text {
   flex: 1 1 auto;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.1em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: 0.6em;
+  row-gap: 0.1em;
+}
+
+.talisbooks-viewer-page__classifieds-text .talisbooks-viewer-page__listing-kicker {
+  grid-column: 1 / -1;
+  letter-spacing: 0.05em;
+  font-size: clamp(0.4rem, 1.35cqh, 0.75rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .talisbooks-viewer-page__classifieds-price {
+  grid-column: 1 / -1;
   margin: 0;
-  font-size: clamp(0.51rem, 2.6cqh, 1.5rem);
+  font-size: clamp(0.5rem, 1.95cqh, 1.1rem);
   font-weight: 700;
   color: #1e3a5f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .talisbooks-viewer-page__classifieds-line {
+  grid-column: 1 / -1;
   margin: 0;
-  font-size: clamp(0.40rem, 1.8cqh, 1rem);
-  line-height: 1.25;
+  font-size: clamp(0.45rem, 1.55cqh, 0.9rem);
+  line-height: 1.22;
   color: #292524;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
-.talisbooks-viewer-page__classifieds-ref {
-  margin: 0;
-  font-size: clamp(0.35rem, 1.4cqh, 0.8rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #78716c;
+/* A narrow leaf (phone): one column of twelve rows, price beside the suburb. */
+@container (max-width: 520px) {
+  .talisbooks-viewer-page__classifieds-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: repeat(12, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+  }
+
+  .talisbooks-viewer-page__classifieds-item {
+    padding: 0.35cqh 0;
+    gap: 1.6cqh;
+  }
+
+  .talisbooks-viewer-page__classifieds-thumb {
+    aspect-ratio: 1 / 1;
+  }
+
+  .talisbooks-viewer-page__classifieds-text .talisbooks-viewer-page__listing-kicker {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 1.15cqh;
+  }
+
+  .talisbooks-viewer-page__classifieds-price {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 1.5cqh;
+  }
+
+  .talisbooks-viewer-page__classifieds-line {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 1.3cqh;
+    -webkit-line-clamp: 1;
+  }
 }
 
 .talisbooks-viewer-page__gallery-grid {
