@@ -35,6 +35,7 @@ import {
 import DemoClaimMarketButton from "@/components/talispros/mapsite/DemoClaimMarketButton";
 import EbookPlatformLinks from "@/components/talisbooks/viewer/EbookPlatformLinks";
 import { CATALOGUE_BOOKSHELF_PATH } from "@/lib/talisbooks/viewer/origin";
+import { AUTO_TEB_SAMPLE_SLUG } from "@/lib/talisbooks/system-ebook-previews";
 
 function TalisBooksViewerClaimCta({ mapsiteId }: { mapsiteId: string }) {
   return (
@@ -384,6 +385,7 @@ export default function TalisBooksViewerShell({
       className={[
         "talisbooks-viewer",
         isMagazine ? "talisbooks-viewer--magazine" : "talisbooks-viewer--hardcover",
+        book.slug === AUTO_TEB_SAMPLE_SLUG ? "talisbooks-viewer--auto-teb" : "",
         stageLandscape ? "talisbooks-viewer--stage-landscape" : "",
       ]
         .filter(Boolean)
