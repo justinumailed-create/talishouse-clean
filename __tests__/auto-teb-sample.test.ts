@@ -24,15 +24,18 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     expect(page).toContain("hideClaim={isTebSampleBookSlug(book.slug)}");
   });
 
-  it("drops the two repeated opening map leaves: 12 pages, map and about after the cover (Arun, Dec 13)", () => {
-    expect(book!.pages.length).toBe(12);
-    expect(book!.pages.map((page) => page.pageNumber)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  it("is 22 pages: 20 inner pages plus the two covers, 12 spreads, with the map and about spread after the cover (Ralf, Dec 13)", () => {
+    expect(book!.pages.length).toBe(22);
+    expect(book!.pages.map((page) => page.pageNumber)).toEqual(Array.from({ length: 22 }, (_, index) => index + 1));
     expect(book!.pages.some((page) => page.id === "system-market-left" || page.id === "system-market-right")).toBe(false);
     expect(book!.pages[0]!.pageRole).toBe("cover");
     expect(book!.pages[1]!.id).toBe("system-market");
     expect(book!.pages[2]!.id).toBe("system-about");
-    // No blank leaves, and an even count so the spreads pair up without an orphan.
-    expect(book!.pages.length % 2).toBe(0);
+    expect(book!.pages[21]!.pageRole).toBe("cover");
+    // Front cover alone, ten inner spreads, back cover alone.
+    const inner = book!.pages.slice(1, -1);
+    expect(inner.length).toBe(20);
+    expect(1 + inner.length / 2 + 1).toBe(12);
     for (const page of book!.pages) expect((page.title || page.heroImageUrl || "").trim()).not.toBe("");
   });
 
@@ -40,14 +43,51 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     expect(createSystemEbookPreview("preview-dw01-system-ebook")!.pages.some((page) => page.id === "system-market-left")).toBe(true);
   });
 
-  it("keeps the standard format with six listing pages", () => {
-    const listings = book!.pages.filter((page) => page.layout === "listing");
-    expect(listings.length).toBe(6);
-    for (const page of listings) {
+  it("has Full Page, Quarter Page, and Classifieds layouts without repeating a home across classes", () => {
+    const full = book!.pages.filter((page) => page.layout === "listing");
+    expect(full.length).toBe(2);
+    for (const page of full) {
       expect(page.pricingLine).toMatch(/^(NZD [\d,]+|Price by negotiation)$/);
       expect(page.signoff).toMatch(/bedrooms.*bathrooms.*sq m land/);
       expect(page.signoff!.match(/sq m land/g)?.length).toBe(1);
       expect(existsSync(resolve("public" + page.heroImageUrl))).toBe(true);
+    }
+    const quarter = book!.pages.filter((page) => page.layout === "listing_quarter");
+    expect(quarter.length).toBe(1);
+    expect(quarter[0]!.tiles!.length).toBe(4);
+    const classifieds = book!.pages.filter((page) => page.layout === "listing_classifieds");
+    expect(classifieds.length).toBe(1);
+    expect(classifieds[0]!.tiles!.length).toBeLessThanOrEqual(12);
+    // Six real homes in all: two Full Pages and four on the Quarter Page.
+    const titles = [...full.map((page) => page.title), ...quarter[0]!.tiles!.map((tile) => tile.title)];
+    expect(new Set(titles).size).toBe(6);
+    expect(classifieds[0]!.tiles!.map((tile) => tile.title).sort()).toEqual([...titles].sort());
+    for (const tile of [...quarter[0]!.tiles!, ...classifieds[0]!.tiles!]) {
+      expect(tile.price).toBeTruthy();
+      expect(tile.place).toBeTruthy();
+      expect(tile.line).toBeTruthy();
+      expect(existsSync(resolve("public" + tile.photoUrl))).toBe(true);
+    }
+    for (const tile of classifieds[0]!.tiles!) {
+      const target = book!.pages.find((page) => page.pageNumber === tile.pageRef)!;
+      expect(target).toBeTruthy();
+      const onPage = target.layout === "listing" ? [target.title] : (target.tiles ?? []).map((item) => item.title);
+      expect(onPage).toContain(tile.title);
+    }
+  });
+
+  it("adds photo pages of three or four photos, all of them files that exist", () => {
+    const galleries = book!.pages.filter((page) => page.layout === "photo_gallery");
+    expect(galleries.length).toBe(12);
+    const seen = new Set<string>();
+    for (const page of galleries) {
+      expect(page.galleryImages!.length).toBeGreaterThanOrEqual(3);
+      expect(page.galleryImages!.length).toBeLessThanOrEqual(4);
+      for (const url of page.galleryImages!) {
+        expect(existsSync(resolve("public" + url))).toBe(true);
+        expect(seen.has(url)).toBe(false);
+        seen.add(url);
+      }
     }
   });
 

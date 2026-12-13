@@ -10,7 +10,11 @@ import {
   buildSystemEbook,
   type SystemEbookProfile,
 } from "@/lib/talisbooks/system-ebook-format";
-import type { TalisBooksViewerBook } from "@/lib/talisbooks/viewer/types";
+import type {
+  TalisBooksViewerBook,
+  TalisBooksViewerListingTile,
+  TalisBooksViewerPage,
+} from "@/lib/talisbooks/viewer/types";
 
 const DW01: SystemEbookProfile = {
   fastCode: "dw01",
@@ -257,7 +261,45 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
  * repeat the 80 km map of the next spread (Arun, Dec 13). The cover is then
  * followed by the market map and the about page. Only this book changes; the
  * shared generator is untouched. Pages are renumbered from 1.
+ *
+ * Ralf, Dec 13: a longer book (20 inner pages, 12 spreads with the covers) and
+ * three property classifications. Full Page is the existing listing layout, one
+ * home per page. Quarter Page shows four homes on one page. Classifieds is a
+ * page of small listings. A home that has a page of its own also gets photo
+ * pages, built only from that home's own photos. The sample has six real
+ * homes, so the Classifieds page lists those six; it holds up to twelve when
+ * more homes are added to the data below.
  */
+type AutoTebExtra = {
+  /** Short line for Quarter Page and Classifieds tiles, in our own words. */
+  line: string;
+  /** Photo-page images, in order. Files sit next to the listing photos. */
+  gallery: number;
+  /** Small card photo for Quarter Page and Classifieds tiles. */
+  card: string;
+};
+
+const AUTO_TEB_EXTRAS: Record<string, AutoTebExtra> = {
+  "listing-01": { line: "Private drive, reserve outlook, pool", gallery: 7, card: "remuera-reserve" },
+  "listing-02": { line: "Renovated brick home, harbour views", gallery: 7, card: "orakei-ridge" },
+  "listing-03": { line: "Tropical garden and a fenced pool", gallery: 7, card: "st-heliers-garden" },
+  "listing-04": { line: "Gabled villa with leadlight glass", gallery: 7, card: "remuera-villa" },
+  "listing-05": { line: "Quiet cul-de-sac, garden studio", gallery: 7, card: "devonport-coastal" },
+  "listing-06": { line: "Gated five-bedroom estate with a pool", gallery: 6, card: "ellerslie-estate" },
+};
+
+/** Which homes get a Full Page, and which share the Quarter Page. */
+const AUTO_TEB_FULL_PAGE = ["listing-01", "listing-02"];
+const AUTO_TEB_QUARTER_PAGE = ["listing-06", "listing-03", "listing-04", "listing-05"];
+const AUTO_TEB_ASSET_DIR = "/system-ebook-preview/auto-teb/";
+
+function splitGallery(count: number): number[] {
+  // Seven photos become 4 + 3, six become 3 + 3. Never a page with fewer than three.
+  if (count >= 7) return [4, count - 4];
+  if (count === 6) return [3, 3];
+  return [count];
+}
+
 function autoTebSampleBook(): TalisBooksViewerBook {
   const base = buildSystemEbook(AUTO_TEB_SAMPLE).book;
   // Tidestone Residential is an anonymous sample with no address, so the
@@ -270,12 +312,100 @@ function autoTebSampleBook(): TalisBooksViewerBook {
   };
   const pages = base.pages
     .filter((page) => page.id !== "system-market-left" && page.id !== "system-market-right")
-    .map((page, index) => ({
-      ...page,
-      body: copyById[page.id] ?? page.body,
-      pageNumber: index + 1,
-    }));
-  return { ...base, pages, id: "sample-auto-teb", slug: AUTO_TEB_SAMPLE_SLUG };
+    .map((page) => ({ ...page, body: copyById[page.id] ?? page.body }));
+  const byId = (id: string) => {
+    const page = pages.find((item) => item.id === id);
+    if (!page) throw new Error("Auto TEB page missing: " + id);
+    return page;
+  };
+  const listing = (key: string) => byId("system-" + key);
+  const brokerageName = base.pages[0]!.brokerageName;
+
+  const galleryPages = (key: string): TalisBooksViewerPage[] => {
+    const home = listing(key);
+    const extra = AUTO_TEB_EXTRAS[key]!;
+    const cardKey = extra.card;
+    const images = Array.from({ length: extra.gallery }, (_, index) =>
+      AUTO_TEB_ASSET_DIR + "gallery-" + cardKey + "-" + (index + 1) + ".jpg",
+    );
+    let cursor = 0;
+    return splitGallery(images.length).map((size, index) => {
+      const slice = images.slice(cursor, cursor + size);
+      cursor += size;
+      return {
+        id: "system-gallery-" + key.replace("listing-", "") + "-" + (index + 1),
+        pageNumber: 0,
+        pageRole: "property_content" as const,
+        layout: "photo_gallery" as const,
+        title: home.title,
+        subtitle: home.subtitle,
+        galleryImages: slice,
+        brokerageName,
+        clientEditable: false,
+      };
+    });
+  };
+
+  const tileFor = (key: string, withFacts: boolean): TalisBooksViewerListingTile => {
+    const home = listing(key);
+    const extra = AUTO_TEB_EXTRAS[key]!;
+    const facts = (home.signoff || "").split("·").map((part) => part.trim()).filter(Boolean);
+    return {
+      title: home.title,
+      place: home.subtitle || "",
+      price: home.pricingLine,
+      facts: withFacts ? facts.slice(0, 2).join("  ·  ") : undefined,
+      line: extra.line,
+      photoUrl: AUTO_TEB_ASSET_DIR + "card-" + extra.card + ".jpg",
+    };
+  };
+
+  const quarter: TalisBooksViewerPage = {
+    id: "system-quarter-homes",
+    pageNumber: 0,
+    pageRole: "property_content",
+    layout: "listing_quarter",
+    title: "More homes in the market",
+    subtitle: "Four more homes",
+    tiles: AUTO_TEB_QUARTER_PAGE.map((key) => tileFor(key, true)),
+    brokerageName,
+    clientEditable: false,
+  };
+  const allHomes = [...AUTO_TEB_FULL_PAGE, ...AUTO_TEB_QUARTER_PAGE];
+  const classifieds: TalisBooksViewerPage = {
+    id: "system-classifieds",
+    pageNumber: 0,
+    pageRole: "property_content",
+    layout: "listing_classifieds",
+    title: "Classifieds",
+    subtitle: "Every home in this book",
+    tiles: allHomes.map((key) => tileFor(key, false)),
+    brokerageName,
+    clientEditable: false,
+  };
+
+  const ordered: TalisBooksViewerPage[] = [
+    byId("system-front-cover"),
+    byId("system-market"),
+    byId("system-about"),
+    byId("system-area"),
+    ...AUTO_TEB_FULL_PAGE.flatMap((key) => [listing(key), ...galleryPages(key)]),
+    quarter,
+    ...AUTO_TEB_QUARTER_PAGE.flatMap((key) => galleryPages(key)),
+    classifieds,
+    byId("system-contact"),
+    byId("system-back-cover"),
+  ].map((page, index) => ({ ...page, pageNumber: index + 1 }));
+
+  // Classifieds point at the page that carries each home's write-up.
+  const pageOf = (id: string) => ordered.find((page) => page.id === id)!.pageNumber;
+  const classifiedsPage = ordered.find((page) => page.id === "system-classifieds")!;
+  classifiedsPage.tiles = classifiedsPage.tiles!.map((tile, index) => {
+    const key = allHomes[index]!;
+    const target = AUTO_TEB_FULL_PAGE.includes(key) ? "system-" + key : "system-quarter-homes";
+    return { ...tile, pageRef: pageOf(target) };
+  });
+  return { ...base, pages: ordered, id: "sample-auto-teb", slug: AUTO_TEB_SAMPLE_SLUG };
 }
 
 /** Slug of the Auto TEB™ sample on the marketing page. A code book, not a published row. */
