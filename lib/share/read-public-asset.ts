@@ -14,12 +14,8 @@ export const PUBLIC_GLOBS_SERVED_OVER_HTTP = [
   "talisbooks/**",
   "videos/**",
   "og/**",
-  "talisu/**",
-  "talispros/**",
-  "system-ebook-preview/**",
   "hidden-bookshelf/**",
   "product-flipbook/**",
-  "assets/**",
 ] as const;
 
 function candidateOrigins(): string[] {
@@ -51,6 +47,8 @@ export async function readPublicAsset(publicUrlPath: string): Promise<Buffer | n
         signal: AbortSignal.timeout(8000),
       });
       if (!response.ok) continue;
+      // A protected preview answers with an HTML sign-in page; never treat that as an image.
+      if ((response.headers.get("content-type") || "").startsWith("text/html")) continue;
       const buffer = Buffer.from(await response.arrayBuffer());
       if (buffer.length > 0 && buffer.length <= MAX_BYTES) return buffer;
     } catch {
@@ -58,4 +56,11 @@ export async function readPublicAsset(publicUrlPath: string): Promise<Buffer | n
     }
   }
   return null;
+}
+
+/** Like readPublicAsset(), but throws when the file cannot be found. */
+export async function requirePublicAsset(publicUrlPath: string): Promise<Buffer> {
+  const buffer = await readPublicAsset(publicUrlPath);
+  if (!buffer) throw new Error("Public asset not found: " + publicUrlPath);
+  return buffer;
 }

@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { requirePublicAsset } from "@/lib/share/read-public-asset";
 import sharp, { type OverlayOptions } from "sharp";
 import { renderAllPinsOgCard } from "@/lib/share/render-allpins-og";
 import {
@@ -13,16 +12,12 @@ import {
   talisprosOgPartnerPlacement,
 } from "@/lib/share/talispros-og-card";
 
-function publicPath(assetPath: string): string {
-  return path.join(process.cwd(), "public", assetPath.replace(/^\//, ""));
-}
-
 export async function readTalisprosOgLogo(): Promise<Buffer> {
-  return readFile(publicPath(TALISPROS_OG_LOGO_PATH));
+  return requirePublicAsset(TALISPROS_OG_LOGO_PATH);
 }
 
 export async function readTalisprosOgPartner(): Promise<Buffer> {
-  return readFile(publicPath(TALISPROS_OG_PARTNER_PATH));
+  return requirePublicAsset(TALISPROS_OG_PARTNER_PATH);
 }
 
 /**

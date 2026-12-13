@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { requirePublicAsset } from "@/lib/share/read-public-asset";
 import sharp, { type OverlayOptions } from "sharp";
 import {
   BOOKSHELF_OG_HEIGHT,
@@ -10,9 +9,7 @@ import {
 } from "@/lib/share/bookshelf-og-card";
 
 export async function readBookshelfOgLogo(): Promise<Buffer> {
-  return readFile(
-    path.join(process.cwd(), "public", BOOKSHELF_OG_LOGO_PATH.replace(/^\//, "")),
-  );
+  return requirePublicAsset(BOOKSHELF_OG_LOGO_PATH);
 }
 
 /**

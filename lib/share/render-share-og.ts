@@ -1,5 +1,4 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { requirePublicAsset } from "@/lib/share/read-public-asset";
 import sharp, { type OverlayOptions } from "sharp";
 import {
   SHARE_OG_HEIGHT,
@@ -15,7 +14,7 @@ import {
 const FALLBACK_BG = "#1a3348";
 
 export async function readShareOgLogo(logoPath = SHARE_OG_LOGO_PATH): Promise<Buffer> {
-  return readFile(path.join(process.cwd(), "public", logoPath.replace(/^\//, "")));
+  return requirePublicAsset(logoPath);
 }
 
 async function pinPng(color: string, scale = 1): Promise<Buffer> {
