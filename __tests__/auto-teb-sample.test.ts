@@ -51,6 +51,18 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     }
   });
 
+  it("does not refer to an office, since the sample agency has no address (Arun, Dec 13)", () => {
+    const text = book!.pages.map((page) => page.body || "").join(" ");
+    expect(text).not.toMatch(/office/i);
+    expect(book!.pages.find((page) => page.id === "system-about")!.body).toBe(
+      "Tidestone Residential is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, St Heliers, and Devonport.",
+    );
+    expect(book!.pages.find((page) => page.id === "system-area")!.body).toBe(
+      "Auckland is home ground for Tidestone Residential. Remuera, Orakei, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
+    );
+    expect(text).not.toMatch(/—|PLACEHOLDER|TODO|TBD|scrap/i);
+  });
+
   it("names no agency, agent, phone, website, or street address", () => {
     const text = JSON.stringify(book!.pages);
     expect(text).not.toMatch(/ray white|rwremuera|dynamics\.net|\bwww\.|https?:|@/i);

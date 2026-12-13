@@ -260,9 +260,21 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
  */
 function autoTebSampleBook(): TalisBooksViewerBook {
   const base = buildSystemEbook(AUTO_TEB_SAMPLE).book;
+  // Tidestone Residential is an anonymous sample with no address, so the
+  // shared generator's "office" sentences are replaced for this book only.
+  const copyById: Record<string, string> = {
+    "system-about":
+      "Tidestone Residential is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, St Heliers, and Devonport.",
+    "system-area":
+      "Auckland is home ground for Tidestone Residential. Remuera, Orakei, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
+  };
   const pages = base.pages
     .filter((page) => page.id !== "system-market-left" && page.id !== "system-market-right")
-    .map((page, index) => ({ ...page, pageNumber: index + 1 }));
+    .map((page, index) => ({
+      ...page,
+      body: copyById[page.id] ?? page.body,
+      pageNumber: index + 1,
+    }));
   return { ...base, pages, id: "sample-auto-teb", slug: AUTO_TEB_SAMPLE_SLUG };
 }
 
