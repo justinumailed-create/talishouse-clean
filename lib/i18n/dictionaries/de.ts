@@ -58,7 +58,7 @@ export const de: Dictionary = {
       markets: "Märkte",
       usa: "USA-PINs",
       canada: "Kanada-PINs",
-      marketing: "Marketing",
+      marketing: "TEB-Muster",
       built: "Adminland",
     },
     talisuMenu: {

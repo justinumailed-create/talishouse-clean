@@ -80,7 +80,7 @@ export const en = {
       markets: "Markets",
       usa: "USA Pins",
       canada: "Canada Pins",
-      marketing: "Marketing",
+      marketing: "TEB Samples",
       built: "Adminland",
     },
     talisuMenu: {
