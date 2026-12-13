@@ -10,12 +10,7 @@ import {
   buildSystemEbook,
   type SystemEbookProfile,
 } from "@/lib/talisbooks/system-ebook-format";
-import { AUTO_TEB_HOMES, type AutoTebHome } from "@/lib/talisbooks/auto-teb-homes";
-import type {
-  TalisBooksViewerBook,
-  TalisBooksViewerListingTile,
-  TalisBooksViewerPage,
-} from "@/lib/talisbooks/viewer/types";
+import type { TalisBooksViewerBook } from "@/lib/talisbooks/viewer/types";
 
 const DW01: SystemEbookProfile = {
   fastCode: "dw01",
@@ -168,7 +163,7 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
   phone: null,
   logoUrl: "/system-ebook-preview/auto-teb/logo-mark.svg",
   logoPlate: "light",
-  areas: ["Remuera", "Orakei", "Meadowbank", "Mission Bay", "Parnell"],
+  areas: ["Remuera", "Orakei", "St Heliers", "Devonport", "Ellerslie"],
   areaPhotoUrl: "/system-ebook-preview/auto-teb/auckland-area.jpg",
   areaPhotoFit: "cover",
   marketMapUrl: "/system-ebook-preview/auto-teb/market.png",
@@ -262,121 +257,25 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
  * repeat the 80 km map of the next spread (Arun, Dec 13). The cover is then
  * followed by the market map and the about page. Only this book changes; the
  * shared generator is untouched. Pages are renumbered from 1.
- *
- * Ralf, Dec 13: a longer book (20 inner pages, 12 spreads with the covers) and
- * three property classifications. Full Page is the existing listing layout, one
- * home per page (six homes, four of them with a page of photos). Quarter Page
- * shows four homes on one page (four pages, sixteen homes). Classifieds is a
- * page of twelve small listings (two pages, twenty-four homes). The smaller
- * homes live in auto-teb-homes.ts.
  */
-const AUTO_TEB_ASSET_DIR = "/system-ebook-preview/auto-teb/";
-
-/** Full Page homes in book order, with the photo-file slug of each. */
-const AUTO_TEB_FULL_PAGES: { id: string; slug: string; photoPage: boolean }[] = [
-  { id: "listing-01", slug: "remuera-reserve", photoPage: true },
-  { id: "listing-02", slug: "orakei-ridge", photoPage: true },
-  { id: "listing-03", slug: "st-heliers-garden", photoPage: true },
-  { id: "listing-06", slug: "ellerslie-estate", photoPage: true },
-  { id: "listing-04", slug: "remuera-villa", photoPage: false },
-  { id: "listing-05", slug: "devonport-coastal", photoPage: false },
-];
-
-function plural(count: number, noun: string): string {
-  return count + " " + noun + (count === 1 ? "" : "s");
-}
-
-function chunk<T>(items: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let index = 0; index < items.length; index += size) out.push(items.slice(index, index + size));
-  return out;
-}
-
 function autoTebSampleBook(): TalisBooksViewerBook {
   const base = buildSystemEbook(AUTO_TEB_SAMPLE).book;
   // Tidestone Residential is an anonymous sample with no address, so the
   // shared generator's "office" sentences are replaced for this book only.
   const copyById: Record<string, string> = {
     "system-about":
-      "Tidestone Residential is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
+      "Tidestone Residential is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, St Heliers, and Devonport.",
     "system-area":
-      "Auckland is home ground for Tidestone Residential. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
+      "Auckland is home ground for Tidestone Residential. Remuera, Orakei, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
   };
   const pages = base.pages
     .filter((page) => page.id !== "system-market-left" && page.id !== "system-market-right")
-    .map((page) => ({ ...page, body: copyById[page.id] ?? page.body }));
-  const byId = (id: string) => {
-    const page = pages.find((item) => item.id === id);
-    if (!page) throw new Error("Auto TEB page missing: " + id);
-    return page;
-  };
-  const brokerageName = base.pages[0]!.brokerageName;
-
-  const photoPage = (key: string, slug: string): TalisBooksViewerPage => {
-    const home = byId("system-" + key);
-    return {
-      id: "system-photos-" + key.replace("listing-", ""),
-      pageNumber: 0,
-      pageRole: "property_content",
-      layout: "photo_gallery",
-      title: home.title,
-      subtitle: home.subtitle,
-      galleryImages: [1, 2, 3, 4].map((n) => AUTO_TEB_ASSET_DIR + "gallery-" + slug + "-" + n + ".jpg"),
-      brokerageName,
-      clientEditable: false,
-    };
-  };
-
-  const tileFor = (home: AutoTebHome, withFacts: boolean): TalisBooksViewerListingTile => ({
-    title: home.name,
-    place: home.place,
-    price: withFacts ? home.price : home.price.replace("Asking price NZD", "Asking NZD").replace("Enquiries over NZD", "Over NZD"),
-    facts: withFacts ? plural(home.beds, "bedroom") + "  ·  " + plural(home.baths, "bathroom") : home.beds + " bed  ·  " + home.baths + " bath",
-    line: home.line,
-    photoUrl: AUTO_TEB_ASSET_DIR + home.key + ".jpg",
-  });
-
-  const quarterHomes = AUTO_TEB_HOMES.filter((home) => home.tier === "quarter");
-  const classifiedHomes = AUTO_TEB_HOMES.filter((home) => home.tier === "classified");
-  const quarterPages: TalisBooksViewerPage[] = chunk(quarterHomes, 4).map((group, index) => ({
-    id: "system-quarter-" + (index + 1),
-    pageNumber: 0,
-    pageRole: "property_content",
-    layout: "listing_quarter",
-    title: "More homes in the market",
-    subtitle: [...new Set(group.map((home) => home.place))].slice(0, 3).join("  ·  "),
-    tiles: group.map((home) => tileFor(home, true)),
-    brokerageName,
-    clientEditable: false,
-  }));
-  const classifiedPages: TalisBooksViewerPage[] = chunk(classifiedHomes, 12).map((group, index) => ({
-    id: "system-classifieds-" + (index + 1),
-    pageNumber: 0,
-    pageRole: "property_content",
-    layout: "listing_classifieds",
-    title: "Classifieds",
-    subtitle: "Auckland homes at a glance",
-    tiles: group.map((home) => tileFor(home, false)),
-    brokerageName,
-    clientEditable: false,
-  }));
-
-  const ordered: TalisBooksViewerPage[] = [
-    byId("system-front-cover"),
-    byId("system-market"),
-    byId("system-about"),
-    byId("system-area"),
-    ...AUTO_TEB_FULL_PAGES.flatMap((home) => [
-      byId("system-" + home.id),
-      ...(home.photoPage ? [photoPage(home.id, home.slug)] : []),
-    ]),
-    ...quarterPages,
-    ...classifiedPages,
-    byId("system-contact"),
-    byId("system-back-cover"),
-  ].map((page, index) => ({ ...page, pageNumber: index + 1 }));
-
-  return { ...base, pages: ordered, id: "sample-auto-teb", slug: AUTO_TEB_SAMPLE_SLUG };
+    .map((page, index) => ({
+      ...page,
+      body: copyById[page.id] ?? page.body,
+      pageNumber: index + 1,
+    }));
+  return { ...base, pages, id: "sample-auto-teb", slug: AUTO_TEB_SAMPLE_SLUG };
 }
 
 /** Slug of the Auto TEB™ sample on the marketing page. A code book, not a published row. */

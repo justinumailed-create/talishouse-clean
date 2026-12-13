@@ -30,28 +30,7 @@ export type TalisBooksViewerPageLayout =
   /** System Talisbook about page: heading, body, and a facts panel. */
   | "essay"
   /** System Talisbook contact page: logo or monogram, no portrait placeholder. */
-  | "contact"
-  /** Quarter Page: four listings on one page, each with a photo, price, facts, and a short line. */
-  | "listing_quarter"
-  /** Classifieds: a page of small listings, each with a thumbnail, price, suburb, and a short line. */
-  | "listing_classifieds"
-  /** More photos of one listing, three or four to a page. */
-  | "photo_gallery";
-
-/** One small listing on a Quarter Page or a Classifieds page. */
-export interface TalisBooksViewerListingTile {
-  title: string;
-  /** Suburb or town. */
-  place: string;
-  price?: string;
-  /** "4 bedrooms · 3 bathrooms" style line. Quarter Pages only. */
-  facts?: string;
-  /** One short line of our own words. */
-  line?: string;
-  photoUrl?: string;
-  /** Page the full write-up is on, when the book has one. */
-  pageRef?: number;
-}
+  | "contact";
 
 export interface TalisBooksViewerPage {
   id: string;
@@ -135,10 +114,6 @@ export interface TalisBooksViewerPage {
   imageFit?: "cover" | "contain";
   /** Cover logo plate. Dark keeps a white or transparent logo readable. */
   logoPlate?: "light" | "dark" | "none";
-  /** Quarter Page and Classifieds layouts: the listings shown on this page. */
-  tiles?: TalisBooksViewerListingTile[];
-  /** Photo gallery layout: three or four photos of one listing. */
-  galleryImages?: string[];
 }
 
 export interface TalisBooksViewerBook {
