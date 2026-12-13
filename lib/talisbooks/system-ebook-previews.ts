@@ -251,6 +251,21 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
   ],
 };
 
+/**
+ * The Auto TEB sample drops the two opening map leaves (market-left and
+ * market-right) that the standard format puts after the cover, because they
+ * repeat the 80 km map of the next spread (Arun, Dec 13). The cover is then
+ * followed by the market map and the about page. Only this book changes; the
+ * shared generator is untouched. Pages are renumbered from 1.
+ */
+function autoTebSampleBook(): TalisBooksViewerBook {
+  const base = buildSystemEbook(AUTO_TEB_SAMPLE).book;
+  const pages = base.pages
+    .filter((page) => page.id !== "system-market-left" && page.id !== "system-market-right")
+    .map((page, index) => ({ ...page, pageNumber: index + 1 }));
+  return { ...base, pages, id: "sample-auto-teb", slug: AUTO_TEB_SAMPLE_SLUG };
+}
+
 /** Slug of the Auto TEB™ sample on the marketing page. A code book, not a published row. */
 export const AUTO_TEB_SAMPLE_SLUG = "auto-teb-tidestone-residential";
 
@@ -263,11 +278,7 @@ const BOOKS: Record<string, TalisBooksViewerBook> = {
     ...buildSystemEbook(KM01).book,
     slug: "preview-km01-system-ebook",
   },
-  [AUTO_TEB_SAMPLE_SLUG]: {
-    ...buildSystemEbook(AUTO_TEB_SAMPLE).book,
-    id: "sample-auto-teb",
-    slug: AUTO_TEB_SAMPLE_SLUG,
-  },
+  [AUTO_TEB_SAMPLE_SLUG]: autoTebSampleBook(),
 };
 
 export function createSystemEbookPreview(slug: string): TalisBooksViewerBook | null {
