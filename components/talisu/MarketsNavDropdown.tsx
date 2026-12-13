@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment } from "react";
-import { ShieldCheck } from "lucide-react";
+import { Lock, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { TALISU_MKTS_HEADER_MARKETS_DROPDOWN } from "@/lib/talisu/markets-pins";
@@ -14,6 +14,106 @@ function itemActive(href: string, pathname: string): boolean {
   if (path === "/markets") return pathname === "/markets" || pathname === "/markets/usa";
   if (path === "/talisu/mkts") return pathname === "/talisu/mkts";
   return pathname === path || pathname.startsWith(`${path}/`);
+}
+
+const MARKETS_SUBMENU = [
+  { href: "/markets/usa", key: "usa" },
+  { href: "/markets", key: "canada" },
+] as const;
+
+function marketsSubActive(href: string, pathname: string): boolean {
+  return pathname === href;
+}
+
+/**
+ * Markets item (Ralf, Dec 13): hover (or click/tap) opens USA and Canada, each
+ * opening its own market map. On wide screens the choices fly out to the left;
+ * on phones they open right under Markets.
+ */
+function MarketsSubmenu({ onNavigate, mobile = false }: { onNavigate: () => void; mobile?: boolean }) {
+  const pathname = usePathname() || "";
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const subId = useId();
+  const onMarkets = pathname === "/markets" || pathname === "/markets/usa";
+  const rowClass = mobile
+    ? "flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 text-left text-[15px] font-medium text-white transition"
+    : "flex w-full items-center justify-between gap-3 whitespace-nowrap px-3.5 py-2 text-left text-[13px] font-medium transition sm:text-[14px]";
+  return (
+    <div
+      className="relative"
+      data-testid={mobile ? "mobile-markets-submenu" : "nav-markets-submenu"}
+      onMouseEnter={mobile ? undefined : () => setOpen(true)}
+      onMouseLeave={mobile ? undefined : () => setOpen(false)}
+    >
+      <button
+        type="button"
+        role={mobile ? undefined : "menuitem"}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={subId}
+        data-testid={mobile ? "mobile-markets-toggle" : "nav-markets-map"}
+        onClick={() => setOpen((value) => !value)}
+        className={`${rowClass} ${onMarkets || open ? "bg-white/20 text-white" : mobile ? "hover:bg-white/15" : "text-white/95 hover:bg-white/15"}`}
+      >
+        <span>{t.nav.marketsMenu.markets}</span>
+        <svg aria-hidden viewBox="0 0 8 12" className={`h-2.5 w-2 shrink-0 transition ${mobile && open ? "rotate-90" : ""}`} fill="none">
+          <path d="M1.5 1 6.5 6 1.5 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open ? (
+        <div
+          id={subId}
+          role="menu"
+          className={
+            mobile
+              ? "mt-0.5"
+              : "absolute right-full top-0 z-50 min-w-[9.5rem] overflow-hidden rounded-lg border border-white/20 bg-[#035bb8] py-1 shadow-lg"
+          }
+        >
+          {MARKETS_SUBMENU.map((entry) => (
+            <Link
+              key={entry.key}
+              href={entry.href}
+              role="menuitem"
+              data-testid={`nav-markets-${entry.key}`}
+              onClick={() => {
+                setOpen(false);
+                onNavigate();
+              }}
+              className={`block whitespace-nowrap ${mobile ? "flex min-h-11 items-center rounded-md pl-6 pr-3 text-[15px]" : "px-3.5 py-2 text-[13px] sm:text-[14px]"} font-medium transition ${
+                marketsSubActive(entry.href, pathname) ? "bg-white/20 text-white" : "text-white/95 hover:bg-white/15"
+              }`}
+            >
+              {t.nav.marketsMenu[entry.key === "usa" ? "usa" : "canada"]}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Space Capsules is locked for now (Ralf, Dec 13): greyed, with a lock, no link and no page. */
+export function LockedMenuItem({ label, mobile = false }: { label: string; mobile?: boolean }) {
+  return (
+    <div
+      role="menuitem"
+      aria-disabled="true"
+      data-testid={mobile ? "mobile-markets-capsules-locked" : "nav-markets-capsules-locked"}
+      className={`flex cursor-not-allowed select-none items-center justify-between gap-3 whitespace-nowrap font-medium text-white/50 ${
+        mobile ? "min-h-11 rounded-md pl-6 pr-3 text-[15px]" : "px-3.5 py-2 text-[13px] sm:text-[14px]"
+      }`}
+    >
+      <span>{label}</span>
+      <Lock aria-hidden className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+    </div>
+  );
+}
+
+/** Phone menu (hamburger panel): Markets row that opens USA and Canada. */
+export function MobileMarketsSubmenu({ onNavigate }: { onNavigate: () => void }) {
+  return <MarketsSubmenu mobile onNavigate={onNavigate} />;
 }
 
 function menuLabel(menuKey: string, t: ReturnType<typeof useT>): string {
@@ -72,11 +172,33 @@ export default function MarketsNavDropdown() {
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 z-50 mt-1.5 min-w-[13rem] overflow-hidden rounded-lg border border-white/20 bg-[#035bb8] py-1 shadow-lg"
+          className="absolute right-0 z-50 mt-1.5 min-w-[13rem] rounded-lg border border-white/20 bg-[#035bb8] py-1 shadow-lg"
         >
           {TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((item) => {
             const label = menuLabel(item.menuKey, t);
             const admin = item.menuKey === "built";
+            if (item.menuKey === "markets") {
+              return <MarketsSubmenu key="markets" onNavigate={() => setOpen(false)} />;
+            }
+            // Space Capsules sits between TEB Samples and Service Agreement, locked.
+            if (item.menuKey === "agreement") {
+              return (
+                <Fragment key="capsules-agreement">
+                  <LockedMenuItem label={t.nav.marketsMenu.capsules} />
+                  <Link
+                    href={item.href}
+                    role="menuitem"
+                    data-testid="nav-markets-agreement"
+                    onClick={() => setOpen(false)}
+                    className={`block whitespace-nowrap px-3.5 py-2 text-[13px] font-medium transition sm:text-[14px] ${
+                      itemActive(item.href, pathname) ? "bg-white/20 text-white" : "text-white/95 hover:bg-white/15"
+                    }`}
+                  >
+                    {label}
+                  </Link>
+                </Fragment>
+              );
+            }
             return (
               <Fragment key={item.menuKey}>
               {/* Adminland sits apart as its own admin section. */}
@@ -90,15 +212,7 @@ export default function MarketsNavDropdown() {
               <Link
                 href={item.href}
                 role="menuitem"
-                data-testid={
-                  item.menuKey === "markets"
-                    ? "nav-markets-map"
-                    : item.menuKey === "agreement"
-                      ? "nav-markets-agreement"
-                      : item.menuKey === "built"
-                        ? "nav-markets-built"
-                        : "nav-markets-marketing"
-                }
+                data-testid={item.menuKey === "built" ? "nav-markets-built" : "nav-markets-marketing"}
                 onClick={() => setOpen(false)}
                 className={`block whitespace-nowrap px-3.5 py-2 text-[13px] font-medium transition sm:text-[14px] ${
                   itemActive(item.href, pathname) ? "bg-white/20 text-white" : "text-white/95 hover:bg-white/15"

@@ -84,8 +84,8 @@ describe("Ralf follow-ups — blue navbar Register + Webster CAD", () => {
     expect(register?.href).toBe("/register");
     expect(pins.TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((i) => i.label)).toEqual([
       "Markets",
-      "Service Agreement",
       "Marketing",
+      "Service Agreement",
       "Adminland",
     ]);
     for (const item of [...pins.TALISU_MKTS_HEADER_NAV, ...pins.TALISU_MKTS_HEADER_MARKETS_DROPDOWN]) {

@@ -3,9 +3,9 @@
 import type { ReactElement } from "react";
 import Link from "next/link";
 import type { TalisUMktsPin } from "@/lib/talisu/markets-pins";
-import { TALISU_MKTS_HEADER_MARKETS_DROPDOWN } from "@/lib/talisu/markets-pins";
 import { ROUTES } from "@/lib/routes";
 import { useT } from "@/lib/i18n/client";
+import { fmt } from "@/lib/i18n/format";
 import { ADVISER_METAL_BG } from "@/components/talisu/AdviserLayout";
 import {
   METAL_TAB,
@@ -17,12 +17,9 @@ import {
 /** Country buttons use the metal tabs from Aisha's structure picker (/talisu/reg). */
 const MARKET_BUTTON = `${METAL_TAB} ${METAL_TAB_UNSELECTED}`;
 
-function menuHref(menuKey: "usa" | "canada" | "agreement"): string {
+function menuHref(menuKey: "usa" | "canada"): string {
   // USA and Canada open that country's own pins map, not Claim.
-  if (menuKey === "usa") return ROUTES.TALISU_US_MARKETS;
-  if (menuKey === "canada") return ROUTES.TALISU_MARKETS;
-  const item = TALISU_MKTS_HEADER_MARKETS_DROPDOWN.find((entry) => entry.menuKey === menuKey);
-  return item?.href ?? "/talisu/contract";
+  return menuKey === "usa" ? ROUTES.TALISU_US_MARKETS : ROUTES.TALISU_MARKETS;
 }
 
 type Props = {
@@ -36,8 +33,8 @@ type Props = {
 
 /**
  * Do More left panel: USA Pins and Canada Pins (each opens that country's
- * pins map), then the
- * Service Agreement, then the PMC bullets.
+ * pins map), small Terms of Service and Privacy Policy links, then how a market
+ * is defined by location and size (Ralf, Dec 13).
  */
 const TalisUMarketsSidebar: (props: Props) => ReactElement = ({ region = "ca" }) => {
   const t = useT();
@@ -72,21 +69,30 @@ const TalisUMarketsSidebar: (props: Props) => ReactElement = ({ region = "ca" })
               <span className={METAL_TAB_LABEL}>{t.nav.marketsMenu.canada}</span>
             </a>
           </nav>
-          <Link
-            href={menuHref("agreement")}
-            data-testid="mkts-link-service-agreement"
-            className="mt-2.5 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#046BD9] px-4 text-center text-[15px] font-semibold text-[#046BD9]"
-          >
-            {t.pmc.contract.title}
-          </Link>
-          <ul className="mt-3.5 space-y-1.5">
-            {m.pmcBullets.map((bullet) => (
+          <div className="mt-3 flex items-center justify-center gap-4 text-[12.5px]" data-testid="mkts-legal-links">
+            <Link
+              href={ROUTES.TERMS}
+              data-testid="mkts-link-terms"
+              className="font-semibold text-[#046BD9] underline-offset-2 hover:underline"
+            >
+              {m.termsLink}
+            </Link>
+            <Link
+              href={ROUTES.PRIVACY}
+              data-testid="mkts-link-privacy"
+              className="font-semibold text-[#046BD9] underline-offset-2 hover:underline"
+            >
+              {m.privacyLink}
+            </Link>
+          </div>
+          <ul className="mt-3.5 space-y-1.5" data-testid="mkts-market-definition">
+            {m.marketBullets.map((bullet) => (
               <li
                 key={bullet}
                 className="flex gap-2 text-[11.5px] leading-[1.3] text-neutral-800"
               >
                 <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-neutral-800" />
-                <span>{bullet}</span>
+                <span>{fmt(bullet, { radius: m.marketRadius[region] })}</span>
               </li>
             ))}
           </ul>

@@ -22,7 +22,7 @@ import { TALISU_KB_PATH } from "@/lib/talisu/kb-content";
 import TalisBrandMark from "@/components/talisu/TalisBrandMark";
 import TalisUKbUnlockForm from "@/components/talisu/TalisUKbUnlockForm";
 import { HOME_MARKET_PATH } from "@/lib/talisu/home-market-path";
-import MarketsNavDropdown from "@/components/talisu/MarketsNavDropdown";
+import MarketsNavDropdown, { LockedMenuItem, MobileMarketsSubmenu } from "@/components/talisu/MarketsNavDropdown";
 import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 import { useT } from "@/lib/i18n/client";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -760,20 +760,25 @@ export default function TalisUMktsHeader({
                     </Fragment>
                   );
                 }
+                if (item.menuKey === "markets") {
+                  return <MobileMarketsSubmenu key="m-markets" onNavigate={() => setMobileOpen(false)} />;
+                }
                 const path = item.href.split("?")[0] || item.href;
-                const itemActive =
-                  path === "/markets"
-                    ? pathname === "/markets" || pathname === "/markets/usa"
-                    : pathname === path || pathname.startsWith(`${path}/`);
-                return renderMobileLink(
+                const itemActive = pathname === path || pathname.startsWith(`${path}/`);
+                const link = renderMobileLink(
                   item.href,
-                  item.menuKey === "markets"
-                    ? t.nav.marketsMenu.markets
-                    : item.menuKey === "agreement"
-                      ? t.pmc.contract.title
-                      : t.nav.marketsMenu.marketing,
+                  item.menuKey === "agreement" ? t.pmc.contract.title : t.nav.marketsMenu.marketing,
                   itemActive,
                   true,
+                );
+                // Space Capsules sits between TEB Samples and Service Agreement, locked.
+                return item.menuKey === "agreement" ? (
+                  <Fragment key="m-capsules-agreement">
+                    <LockedMenuItem mobile label={t.nav.marketsMenu.capsules} />
+                    {link}
+                  </Fragment>
+                ) : (
+                  link
                 );
               })}
 

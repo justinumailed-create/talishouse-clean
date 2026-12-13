@@ -435,8 +435,8 @@ export const TALISU_REGISTER = {
   /** Register PIN form (Ralf, Dec 8, approved 6:01 PM). */
   pinForm: {
     modalTitle: "Register your PIN",
-    pathLabel: "Do you have a FAST Code?",
-    haveCode: "I already have a FAST Code",
+    pathLabel: "Do you already have a FAST Code?",
+    haveCode: "I have a FAST Code",
     isNew: "I\u2019m new",
     existingLabel: "Your FAST Code",
     existingNote: "Your PIN goes onto your existing account. No new FAST Code is created.",
@@ -444,7 +444,7 @@ export const TALISU_REGISTER = {
     rootLabel: "Assign to which account",
     rootBlankHint: "Leave blank to register your own account.",
     rootDerivativeHint: "You register as a Derivative under this account. Your PINs appear on its Mapsite.",
-    levelLabel: "Account level",
+    levelLabel: "What best describes you?",
     levelsAbout: "About these account levels",
     levelHint: "Choose Root, FSBO or Adpro.",
     onePinNote: "This registration covers one PIN.",

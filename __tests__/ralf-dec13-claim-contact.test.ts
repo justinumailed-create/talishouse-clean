@@ -40,8 +40,8 @@ describe("Ralf Dec 13: Claim, Personalize, Register link, Contact Us", () => {
     expect(TALISU_MKTS_HEADER_MARKETS_DROPDOWN.some((entry) => entry.href.includes("media-directory"))).toBe(false);
     expect(TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((entry) => entry.label)).toEqual([
       "Markets",
-      "Service Agreement",
       "Marketing",
+      "Service Agreement",
       "Adminland",
     ]);
     for (const file of [

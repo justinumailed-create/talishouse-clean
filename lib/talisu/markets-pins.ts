@@ -92,10 +92,11 @@ export const TALISU_MKTS_FOOTER =
 
 export const TALISU_MKTS_PMC_TITLE = "Tsplits™ PMC";
 
-export const TALISU_MKTS_PMC_BULLETS = [
-  "Root Accounts can register unlimited Derivative Accounts.",
-  "Derivative Accounts publish to Root Mapsites to promote up to 100 PINs each.",
-  "FSBO and Adpro Accounts promote single PIN Mapsites.",
+/** Markets are defined by location and size (Ralf, Dec 13). {radius} is 80 km (Canada) or 50 miles (USA). */
+export const TALISU_MKTS_MARKET_BULLETS = [
+  "Pick the PIN closest to you and enter an address Google recognizes. It becomes your Home PIN.",
+  "Your semi-exclusive market covers about {radius} around your Home PIN.",
+  "Semi-exclusive means no other market is granted in that area. Neighbouring markets may still place PINs for listings they legally hold under contract as real estate professionals.",
 ] as const;
 
 export const TALISU_MKTS_HEADER_TAGLINE =
@@ -112,7 +113,7 @@ export const TALISU_MKTS_HEADER_LOGO_HREF = "/";
  * header dropdown (not here) rendered right AFTER Register:
  * Home, Claim, Register, | Do More. TalisU is not in the navbar.
  * Do More is a navbar dropdown. The map is open to everyone.
- * The menu item Markets opens this map. Service Agreement opens the existing contract page.
+ * The menu item Markets opens USA or Canada (hover submenu).
  */
 export const TALISU_MKTS_HEADER_NAV = [
   /** Plain Home link (client request) — first item, even though the logo also links home. */
@@ -122,13 +123,14 @@ export const TALISU_MKTS_HEADER_NAV = [
 
 /**
  * Do More navbar menu.
- * Markets opens this map (/markets). Service Agreement keeps the contract gate.
+ * Markets opens USA or Canada (hover submenu). Order per Ralf, Dec 13: Markets, TEB Samples
+ * (Space Capsules later), Service Agreement, then Adminland.
  * No Media Directory here (Arun, Dec 13): it opens only from the Register page link.
  */
 export const TALISU_MKTS_HEADER_MARKETS_DROPDOWN = [
   { href: "/markets", label: "Markets", menuKey: "markets" },
-  { href: PMC_PATHS.contract, label: "Service Agreement", menuKey: "agreement" },
   { href: "/mapsites", label: "Marketing", menuKey: "marketing" },
+  { href: PMC_PATHS.contract, label: "Service Agreement", menuKey: "agreement" },
   { href: ROUTES.ADMIN_LOGIN, label: "Adminland", menuKey: "built" },
 ] as const;
 

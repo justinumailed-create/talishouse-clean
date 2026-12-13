@@ -249,23 +249,22 @@ describe("Register landing (Ralf, Dec 11)", () => {
     expect(ui).toContain('setModal("pin")');
   });
 
-  it("no account-level choice: the level follows 'Assign to which account' (Arun, Dec 12)", () => {
+  it("I'm new: 'What best describes you?' level choices come first; only a Derivative names a Root Account (Ralf, Dec 13)", () => {
     const ui = readFileSync(resolve("components/talisu/RegisterActions.tsx"), "utf8");
-    for (const gone of [
-      'data-testid="register-level-',
-      'data-testid="register-pin-level"',
-      'data-testid="register-levels-open"',
-      'data-testid="register-levels-drawer"',
-      "form.levelLabel",
-      "form.levelsAbout",
-      "form.levelHint",
-      "RegisterAccountLevelsDrawer",
-      "ownLevel",
-    ]) {
+    expect(ui).toContain('data-testid={`register-level-${id}`}');
+    expect(ui).toContain('data-testid="register-pin-level"');
+    expect(ui).toContain("form.levelLabel");
+    expect(ui).toContain("REGISTER_ACCOUNT_LEVELS.map");
+    expect(ui.indexOf('data-testid="register-pin-level"')).toBeGreaterThan(ui.indexOf('path === "new"'));
+    expect(ui.indexOf('data-testid="register-pin-level"')).toBeLessThan(ui.indexOf('data-testid="register-pin-root-field"'));
+    expect(ui).toContain("{isDerivative ? (");
+    // The slide-out panel stays out of the pop-up.
+    for (const gone of ['data-testid="register-levels-open"', "form.levelsAbout", "RegisterAccountLevelsDrawer"]) {
       expect(ui).not.toContain(gone);
     }
-    // Blank: own Root account. Entered: Derivative under that account.
-    expect(ui).toContain('registerLevelFor(rootValue, "broker")');
+    expect(en.talisu.register.pinForm.levelLabel).toBe("What best describes you?");
+    expect(de.talisu.register.pinForm.levelLabel).toBe("Was beschreibt Sie am besten?");
+    expect(en.talisu.register.pinForm.pathLabel).toBe("Do you already have a FAST Code?");
     expect(registerLevelFor("", "broker")).toBe("broker");
     expect(registerLevelFor("ns01", "broker")).toBe("agent");
     // The panel component itself is kept in the code.
@@ -277,7 +276,7 @@ describe("Register landing (Ralf, Dec 11)", () => {
   it("English and German copy for the pop-up", async () => {
     expect(en.talisu.register.pinForm.rootLabel).toBe("Assign to which account");
     expect(de.talisu.register.pinForm.rootLabel).toBe("Welchem Konto zuordnen");
-    expect(en.talisu.register.pinForm.haveCode).toBe("I already have a FAST Code");
+    expect(en.talisu.register.pinForm.haveCode).toBe("I have a FAST Code");
     expect(de.talisu.register.pinForm.haveCode).not.toBe(en.talisu.register.pinForm.haveCode);
     env.locale = "de";
     const html = await landingHtml();

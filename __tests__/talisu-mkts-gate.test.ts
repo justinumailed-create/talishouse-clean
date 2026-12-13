@@ -15,9 +15,10 @@ describe("Do More page is open; the Service Agreement keeps its own gate", () =>
     expect(gate).not.toContain("<MarketsAdminGate");
     expect(page).not.toContain("index: false");
     expect(page).toContain('pageMetadata("/markets")');
-    expect(sidebar).toContain('data-testid="mkts-link-service-agreement"');
-    expect(sidebar).toContain('menuHref("agreement")');
-    expect(read("lib/talisu/markets-pins.ts")).toContain('href: PMC_PATHS.contract');
+    // Service Agreement is out of the general flow (Ralf, Dec 13): Terms and Privacy instead.
+    expect(sidebar).not.toContain("mkts-link-service-agreement");
+    expect(sidebar).toContain('data-testid="mkts-link-terms"');
+    expect(sidebar).toContain('data-testid="mkts-link-privacy"');
     expect(read("app/talisu/contract/page.tsx")).toContain("ContractSession");
   });
 

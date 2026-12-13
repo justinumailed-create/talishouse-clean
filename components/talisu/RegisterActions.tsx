@@ -7,6 +7,7 @@ import { ADVISER_METAL_BG } from "@/components/talisu/AdviserLayout";
 import {
   METAL_TAB,
   METAL_TAB_LABEL,
+  METAL_TAB_SELECTED,
   METAL_TAB_SHEEN,
   METAL_TAB_UNSELECTED,
 } from "@/components/talisu/metal-tab";
@@ -27,7 +28,8 @@ import {
   displayRegisterCode,
   normalizeRootAccountInput,
   registerAccountCheckoutPath,
-  registerLevelFor,
+  REGISTER_ACCOUNT_LEVELS,
+  REGISTER_DERIVATIVE_LEVEL,
   REGISTER_EXISTING_LEVEL,
   writeRegisterPlanCookie,
   type RegisterAccountLevel,
@@ -72,6 +74,7 @@ export type RegisterActionHrefs = {
   register: string;
 };
 
+const LEVEL_GRID = "grid grid-cols-2 gap-2.5 @min-[28rem]:grid-cols-4";
 const CHOICE_GRID = "grid grid-cols-2 gap-x-2.5 gap-y-3 sm:grid-cols-4";
 const FIELD =
   "mt-1.5 block w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-[16px] text-neutral-950 outline-none focus:border-[#046BD9] focus:ring-2 focus:ring-[#046BD9]/20";
@@ -102,8 +105,8 @@ type PathChoice = "existing" | "new";
  * PIN pop-up:
  * 1. "I already have a FAST Code": the code is looked up (read-only), nothing
  *    is generated, and the visitor goes on to PIN registration.
- * 2. "I'm new": "Assign to which account" (blank: own Root account, one PIN;
- *    entered: Derivative under that Root Account), the
+ * 2. "I'm new": "What best describes you?" (Root, Derivative, FSBO, Adpro;
+ *    a Derivative also enters its Root Account), the
  *    initials check for the next free FAST Code (read-only), then
  *    "Register the Account", which opens that level's checkout (after the
  *    agent code), and the checkout leads on to the PIN registration.
@@ -143,6 +146,7 @@ export default function RegisterActions({
   const [path, setPath] = useState<PathChoice | null>(null);
   const [existingCode, setExistingCode] = useState("");
   const [rootAccount, setRootAccount] = useState("");
+  const [ownLevel, setOwnLevel] = useState<RegisterAccountLevel | null>(null);
   const [firstName, setFirstName] = useState("");
   const [middleName, setMiddleName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -150,11 +154,15 @@ export default function RegisterActions({
   const [formError, setFormError] = useState<string | null>(null);
   const [checking, startCheck] = useTransition();
 
-  const rootValue = normalizeRootAccountInput(rootAccount);
-  // No account-level choice any more (Arun, Dec 12): blank "Assign to which
-  // account" is the visitor's own Root account, an entered account makes a
-  // Derivative under it.
-  const level: RegisterAccountLevel = registerLevelFor(rootValue, "broker") ?? "broker";
+  // "I'm new" (Ralf, Dec 13): "What best describes you?" comes first (Root,
+  // Derivative, FSBO or Adpro). Only a Derivative names a Root Account.
+  const level = ownLevel;
+  const isDerivative = level === REGISTER_DERIVATIVE_LEVEL;
+  const rootValue = isDerivative ? normalizeRootAccountInput(rootAccount) : "";
+  const levelLabel = (id: string) => {
+    const item = labels.checkouts.find((c) => c.id === id);
+    return item?.listLabel ?? item?.label ?? id;
+  };
 
   const closeModal = useCallback(() => {
     setModal(null);
@@ -238,7 +246,7 @@ export default function RegisterActions({
   function runCheck() {
     setFormError(null);
     startCheck(async () => {
-      const res = await checkRegisterPinAction({ firstName, middleName, lastName, rootAccount });
+      const res = await checkRegisterPinAction({ firstName, middleName, lastName, rootAccount: rootValue });
       if (res.ok) {
         setCheck({
           requested: res.requested,
@@ -254,6 +262,14 @@ export default function RegisterActions({
   }
 
   function registerAccount() {
+    if (!level) {
+      setFormError(form.needLevel);
+      return;
+    }
+    if (isDerivative && !rootValue) {
+      setFormError(form.errors.rootAccount);
+      return;
+    }
     if (!check) {
       setFormError(form.needCheck);
       return;
@@ -416,27 +432,60 @@ export default function RegisterActions({
 
       {path === "new" ? (
         <div className="mt-5" data-testid="register-pin-new">
-          <label className={LABEL} htmlFor={`${baseId}-root`}>
-            {form.rootLabel}
-          </label>
-          <input
-            id={`${baseId}-root`}
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={60}
-            data-testid="register-pin-root"
-            value={rootAccount}
-            onChange={(e) => {
-              setRootAccount(e.target.value);
-              setCheck(null);
-              setFormError(null);
-            }}
-            className={`${FIELD} uppercase`}
-          />
-          <p className="mt-1.5 text-[13px] leading-snug text-neutral-600" data-testid="register-pin-root-hint">
-            {rootValue ? form.rootDerivativeHint : form.rootBlankHint}
-          </p>
+          <fieldset data-testid="register-pin-level" data-level={level ?? ""}>
+            <legend className={LABEL}>{form.levelLabel}</legend>
+            <div className={`mt-2 ${LEVEL_GRID}`}>
+              {REGISTER_ACCOUNT_LEVELS.map((id) => {
+                const on = level === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={on}
+                    data-testid={`register-level-${id}`}
+                    onClick={() => {
+                      setOwnLevel(id);
+                      setCheck(null);
+                      setFormError(null);
+                    }}
+                    className={`${METAL_TAB} ${on ? METAL_TAB_SELECTED : METAL_TAB_UNSELECTED} cursor-pointer`}
+                    style={{ backgroundImage: ADVISER_METAL_BG }}
+                  >
+                    <span className={METAL_TAB_SHEEN} aria-hidden />
+                    <span className={`${METAL_TAB_LABEL} text-balance leading-tight`}>{levelLabel(id)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {level ? (
+              <p className="mt-2 text-[13px] leading-snug text-neutral-700" data-testid="register-pin-level-note">
+                {isDerivative ? form.rootDerivativeHint : form.onePinNote}
+              </p>
+            ) : null}
+          </fieldset>
+
+          {isDerivative ? (
+            <div className="mt-5" data-testid="register-pin-root-field">
+              <label className={LABEL} htmlFor={`${baseId}-root`}>
+                {form.rootLabel}
+              </label>
+              <input
+                id={`${baseId}-root`}
+                autoCapitalize="characters"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={60}
+                data-testid="register-pin-root"
+                value={rootAccount}
+                onChange={(e) => {
+                  setRootAccount(e.target.value);
+                  setCheck(null);
+                  setFormError(null);
+                }}
+                className={`${FIELD} uppercase`}
+              />
+            </div>
+          ) : null}
 
 
           <div className="mt-5 grid grid-cols-1 gap-3 @min-[28rem]:grid-cols-3">

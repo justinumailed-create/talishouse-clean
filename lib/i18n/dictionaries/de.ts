@@ -60,6 +60,7 @@ export const de: Dictionary = {
       usa: "USA-PINs",
       canada: "Kanada-PINs",
       marketing: "TEB-Muster",
+      capsules: "Space Capsules",
       built: "Adminland",
     },
     talisuMenu: {
@@ -568,8 +569,8 @@ export const de: Dictionary = {
       },
       pinForm: {
         modalTitle: "PIN registrieren",
-        pathLabel: "FAST Code vorhanden?",
-        haveCode: "Ich habe schon einen FAST Code",
+        pathLabel: "Haben Sie schon einen FAST Code?",
+        haveCode: "Ich habe einen FAST Code",
         isNew: "Ich bin neu",
         existingLabel: "Ihr FAST Code",
         existingNote: "Ihr PIN kommt auf Ihr bestehendes Konto: Es wird kein neuer FAST Code erstellt.",
@@ -577,7 +578,7 @@ export const de: Dictionary = {
         rootLabel: "Welchem Konto zuordnen",
         rootBlankHint: "Leer lassen: Ihr eigenes Konto.",
         rootDerivativeHint: "Sie registrieren sich als Derivative unter diesem Konto: Ihre PINs erscheinen auf dessen Mapsite.",
-        levelLabel: "Kontoart",
+        levelLabel: "Was beschreibt Sie am besten?",
         levelsAbout: "Zu diesen Kontoarten",
         levelHint: "W\u00e4hlen Sie Root, FSBO oder Adpro.",
         onePinNote: "Diese Registrierung umfasst einen PIN.",
@@ -920,11 +921,14 @@ export const de: Dictionary = {
       mapLabel: "Karte der erstellten Mapsites",
     },
     pmcTitle: "Tsplits™ PMC",
-    pmcBullets: [
-      "Root-Konten können unbegrenzt viele Derivative-Konten registrieren.",
-      "Derivative-Konten veröffentlichen auf Root-Mapsites und bewerben dort jeweils bis zu 100 PINs.",
-      "FSBO- und Adpro-Konten bewerben Mapsites mit einem einzelnen PIN.",
+    marketBullets: [
+      "PIN in Ihrer Nähe wählen, von Google erkannte Adresse eingeben: Sie wird Ihr Home PIN.",
+      "Ihr semi-exklusiver Markt: etwa {radius} rund um Ihren Home PIN.",
+      "Semi-exklusiv heißt: In diesem Gebiet wird kein weiterer Markt vergeben. Benachbarte Märkte dürfen trotzdem PINs für Objekte setzen, die sie als Immobilienprofis vertraglich halten.",
     ],
+    marketRadius: { ca: "80 km", us: "50 Meilen" },
+    termsLink: "Nutzungsbedingungen",
+    privacyLink: "Datenschutz",
     pmcTagline: "Bewerben - Verwalten - Kooperieren",
     footer:
       "Sichern Sie Ihren Heimatmarkt, indem Sie Ihren eigenen PIN auf der Mapsites-Karte setzen.",

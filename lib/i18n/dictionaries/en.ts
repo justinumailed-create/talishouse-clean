@@ -28,7 +28,7 @@ import {
 import {
   TALISU_MKTS_FOOTER,
   TALISU_MKTS_HEADER_TAGLINE,
-  TALISU_MKTS_PMC_BULLETS,
+  TALISU_MKTS_MARKET_BULLETS,
   TALISU_MKTS_PMC_TITLE,
 } from "@/lib/talisu/markets-pins";
 import { SERVICE_AGREEMENT_NOT_A_BROKERAGE } from "@/lib/talisu/pmc-legal";
@@ -82,6 +82,7 @@ export const en = {
       usa: "USA Pins",
       canada: "Canada Pins",
       marketing: "TEB Samples",
+      capsules: "Space Capsules",
       built: "Adminland",
     },
     talisuMenu: {
@@ -399,7 +400,10 @@ export const en = {
       mapLabel: "Map of built Mapsites",
     },
     pmcTitle: TALISU_MKTS_PMC_TITLE,
-    pmcBullets: TALISU_MKTS_PMC_BULLETS,
+    marketBullets: TALISU_MKTS_MARKET_BULLETS,
+    marketRadius: { ca: "80 km", us: "50 miles" },
+    termsLink: "Terms of Service",
+    privacyLink: "Privacy Policy",
     pmcTagline: "Promote - Manage - Cooperate",
     footer: TALISU_MKTS_FOOTER,
     canada: "Canada",
