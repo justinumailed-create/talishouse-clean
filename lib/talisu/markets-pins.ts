@@ -122,12 +122,11 @@ export const TALISU_MKTS_HEADER_NAV = [
 
 /**
  * Do More navbar menu.
- * Markets opens this map (/markets). Media Directory opens in the same window
- * (the Register page links to it in a new tab). Service Agreement keeps the contract gate.
+ * Markets opens this map (/markets). Service Agreement keeps the contract gate.
+ * No Media Directory here (Arun, Dec 13): it opens only from the Register page link.
  */
 export const TALISU_MKTS_HEADER_MARKETS_DROPDOWN = [
   { href: "/markets", label: "Markets", menuKey: "markets" },
-  { href: PMC_PATHS.mediaDirectory, label: "Media Directory", menuKey: "mediaDirectory" },
   { href: PMC_PATHS.contract, label: "Service Agreement", menuKey: "agreement" },
   { href: "/mapsites", label: "Marketing", menuKey: "marketing" },
   { href: ROUTES.ADMIN_LOGIN, label: "Adminland", menuKey: "built" },

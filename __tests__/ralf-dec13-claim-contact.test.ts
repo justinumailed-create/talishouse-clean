@@ -36,10 +36,24 @@ describe("Ralf Dec 13: Claim, Personalize, Register link, Contact Us", () => {
     expect(page.match(/titleLink=\{\{ text: TALISU_REGISTER\.adviserTitleLink, href: PMC_PATHS\.mediaDirectory \}\}/g)).toHaveLength(2);
   });
 
-  it("Do More lists the Media Directory (same tab, no target)", () => {
-    const item = TALISU_MKTS_HEADER_MARKETS_DROPDOWN.find((entry) => entry.menuKey === "mediaDirectory");
-    expect(item?.href).toBe("/talisu/media-directory");
-    expect(read("components/talisu/MarketsNavDropdown.tsx")).not.toMatch(/target="_blank"/);
+  it("Media Directory is not in any navigation: Do More, mobile menu, header or footers (Arun, Dec 13)", () => {
+    expect(TALISU_MKTS_HEADER_MARKETS_DROPDOWN.some((entry) => entry.href.includes("media-directory"))).toBe(false);
+    expect(TALISU_MKTS_HEADER_MARKETS_DROPDOWN.map((entry) => entry.label)).toEqual([
+      "Markets",
+      "Service Agreement",
+      "Marketing",
+      "Adminland",
+    ]);
+    for (const file of [
+      "components/talisu/MarketsNavDropdown.tsx",
+      "components/talisu/TalisUMktsHeader.tsx",
+      "components/Footer.tsx",
+      "components/mapsite/MapSiteFooter.tsx",
+      "components/talispros/TalisprosFooter.tsx",
+      "components/talisu/pmc/PmcFooter.tsx",
+    ]) {
+      expect(read(file), file).not.toMatch(/media-directory|mediaDirectory/);
+    }
   });
 
   it("Navbar has Contact Us / Kontakt between Register and Do More, desktop and mobile", () => {

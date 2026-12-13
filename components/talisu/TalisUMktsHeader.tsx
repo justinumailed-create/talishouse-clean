@@ -769,11 +769,9 @@ export default function TalisUMktsHeader({
                   item.href,
                   item.menuKey === "markets"
                     ? t.nav.marketsMenu.markets
-                    : item.menuKey === "mediaDirectory"
-                      ? t.nav.talisuMenu.mediaDirectory
-                      : item.menuKey === "agreement"
-                        ? t.pmc.contract.title
-                        : t.nav.marketsMenu.marketing,
+                    : item.menuKey === "agreement"
+                      ? t.pmc.contract.title
+                      : t.nav.marketsMenu.marketing,
                   itemActive,
                   true,
                 );

@@ -18,7 +18,6 @@ function itemActive(href: string, pathname: string): boolean {
 
 function menuLabel(menuKey: string, t: ReturnType<typeof useT>): string {
   if (menuKey === "markets") return t.nav.marketsMenu.markets;
-  if (menuKey === "mediaDirectory") return t.nav.talisuMenu.mediaDirectory;
   if (menuKey === "agreement") return t.pmc.contract.title;
   if (menuKey === "built") return t.nav.marketsMenu.built;
   return t.nav.marketsMenu.marketing;
@@ -94,8 +93,6 @@ export default function MarketsNavDropdown() {
                 data-testid={
                   item.menuKey === "markets"
                     ? "nav-markets-map"
-                    : item.menuKey === "mediaDirectory"
-                      ? "nav-markets-media-directory"
                     : item.menuKey === "agreement"
                       ? "nav-markets-agreement"
                       : item.menuKey === "built"
