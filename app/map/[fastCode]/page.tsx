@@ -397,11 +397,7 @@ export default async function ClaimedMapSiteByAccountTypePage({
               owner: ownerPill,
             }
       }
-      publicSite={
-        publicSite
-          ? { homeHref: "/", name: clientCard?.name || ownerPill?.name || fastCode.toUpperCase() }
-          : null
-      }
+      publicSite={Boolean(publicSite)}
     />
     <MapSitePartnerButtons partners={partnerTargets} />
     </>
