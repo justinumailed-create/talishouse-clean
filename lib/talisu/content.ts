@@ -81,7 +81,7 @@ export const TALISU_FAQ: {
     {
       question: "What is the meaning of PMC?",
       answer:
-        "Promote - Manage - Cooperate. Mapsites contain pins whose flags reveal URL 1, URL 2, TEB and TTV links for every pin:",
+        "Promote - Manage - Cooperate. Mapsites contain pins whose flags reveal URL, TEB™, TVA™ and TTV™ links for every pin:",
       bullets: [
         "URL: a means to advance narratives and shape external communication.",
         "MLS®: a link specifically for real estate professionals to bypass distractions en route to specific listings.",

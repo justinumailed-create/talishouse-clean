@@ -275,7 +275,7 @@ export const de: Dictionary = {
         {
           question: "Wofür steht PMC?",
           answer:
-            "Promote – Manage – Cooperate (Bewerben – Verwalten – Kooperieren). Mapsites enthalten PINs, deren Fähnchen für jeden PIN Links zu URL 1, URL 2, TEB und TTV anzeigen:",
+            "Promote – Manage – Cooperate (Bewerben – Verwalten – Kooperieren). Mapsites enthalten PINs, deren Fähnchen für jeden PIN Links zu URL, TEB™, TVA™ und TTV™ anzeigen:",
           bullets: [
             "URL: ein Mittel, um Ihre Botschaften voranzubringen und die externe Kommunikation zu gestalten.",
             "MLS®: ein Link speziell für Immobilienprofis, der ohne Ablenkungen direkt zu bestimmten Angeboten führt.",

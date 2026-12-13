@@ -138,7 +138,7 @@ export const TALISPROS_HOME_DEMO_FLOW: readonly TalisprosHomeDemoStep[] = [
     step: 3,
     eyebrow: "Mapsites",
     title: "Claimed Mapsite",
-    body: "Pin dashboard with URL 1, URL 2, TEB™, and TTV™ — identity details hidden in demo.",
+    body: "Pin dashboard with URL, TEB™, TVA™, and TTV™: identity details hidden in demo.",
     href: "/markets",
     hrefLabel: "Build Demo",
     imageSrc: "/assets/home-demo/03-claimed-mapsite-rm22.jpg",

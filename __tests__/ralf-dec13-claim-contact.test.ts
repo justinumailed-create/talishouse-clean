@@ -65,3 +65,23 @@ describe("Ralf Dec 13: Claim, Personalize, Register link, Contact Us", () => {
     expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD|scraped/i);
   });
 });
+
+describe("Ralf Dec 13: flag labels URL, TEB, TVA, TTV in visitor-facing explainer copy", () => {
+  const files = [
+    "lib/talisu/content.ts",
+    "lib/i18n/dictionaries/de.ts",
+    "lib/talispros/market-pages.ts",
+    "lib/talispros/start-content.ts",
+    "lib/talispros/talisbot-knowledge.ts",
+  ];
+  it("no longer says URL 1 or URL 2 outside admin editors", () => {
+    for (const file of files) expect(read(file), file).not.toMatch(/URL ?[12]/);
+  });
+  it("names URL, TEB™, TVA™ and TTV™", () => {
+    expect(read("lib/talisu/content.ts")).toContain("URL, TEB™, TVA™ and TTV™ links");
+    expect(read("lib/i18n/dictionaries/de.ts")).toContain("URL, TEB™, TVA™ und TTV™");
+    expect(read("lib/talispros/market-pages.ts")).toContain("URL, TEB™, TVA™, and TTV™");
+    expect(read("lib/talispros/start-content.ts")).toContain("URL, TEB™, TVA™, and TTV™");
+    expect(read("lib/talispros/talisbot-knowledge.ts")).toContain("URL, TEB™, TVA™ and TTV™");
+  });
+});
