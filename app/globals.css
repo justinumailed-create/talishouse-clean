@@ -6397,3 +6397,244 @@ p.guide-user {
 .talisbooks-viewer--auto-teb .talisbooks-viewer-page__listing-footer {
   padding-top: 0.5em;
 }
+
+/* Quarter Page, Classifieds, and photo gallery layouts (Auto TEB, Dec 13 2026).
+   They share the listing page palette and footer, and size their type from
+   the leaf height like the Full Page listing layout does. */
+.talisbooks-viewer-page--quarter,
+.talisbooks-viewer-page--classifieds,
+.talisbooks-viewer-page--gallery {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 4.2cqh 5cqh 2.4cqh;
+  gap: 1.6cqh;
+  background: #fafaf9;
+  color: #1c1917;
+  container-type: size;
+  box-sizing: border-box;
+}
+
+.talisbooks-viewer-page__tiles-head {
+  flex: 0 0 auto;
+}
+
+.talisbooks-viewer-page__tiles-title {
+  margin: 0.2em 0 0;
+  font-size: clamp(0.66rem, 3.9cqh, 2.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.talisbooks-viewer-page__tiles-footer {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.7rem;
+  align-items: baseline;
+  padding-top: 0.5em;
+  border-top: 1px solid #e7e5e4;
+  font-size: clamp(0.37rem, 1.45cqh, 0.9rem);
+  color: #57534e;
+}
+
+.talisbooks-viewer-page__quarter-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 2cqh 2.6cqh;
+}
+
+.talisbooks-viewer-page__quarter-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  overflow: hidden;
+}
+
+.talisbooks-viewer-page__quarter-photo {
+  flex: 1 1 0;
+  min-height: 28%;
+  background: #e7e5e4;
+  overflow: hidden;
+}
+
+.talisbooks-viewer-page__quarter-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.talisbooks-viewer-page__quarter-card .talisbooks-viewer-page__listing-kicker {
+  margin-top: 0.5em;
+}
+
+.talisbooks-viewer-page__quarter-name {
+  margin: 0;
+  font-size: clamp(0.48rem, 2.5cqh, 1.45rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.talisbooks-viewer-page__quarter-price {
+  margin: 0;
+  font-size: clamp(0.51rem, 2.6cqh, 1.5rem);
+  font-weight: 700;
+  color: #1e3a5f;
+}
+
+.talisbooks-viewer-page__quarter-facts {
+  margin: 0;
+  font-size: clamp(0.37rem, 1.65cqh, 0.95rem);
+  font-weight: 600;
+  color: #44403c;
+}
+
+.talisbooks-viewer-page__quarter-line {
+  margin: 0;
+  font-size: clamp(0.40rem, 1.8cqh, 1rem);
+  line-height: 1.25;
+  color: #292524;
+}
+
+.talisbooks-viewer-page__classifieds-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1.2cqh 2.6cqh;
+}
+
+.talisbooks-viewer-page__classifieds-item {
+  min-height: 0;
+  display: flex;
+  gap: 2.2cqh;
+  padding: 0.9cqh 0;
+  border-bottom: 1px solid #e7e5e4;
+  overflow: hidden;
+}
+
+.talisbooks-viewer-page__classifieds-thumb {
+  flex: 0 0 auto;
+  height: 100%;
+  aspect-ratio: 4 / 3;
+  background: #e7e5e4;
+  overflow: hidden;
+}
+
+.talisbooks-viewer-page__classifieds-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.talisbooks-viewer-page__classifieds-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: 0.6em;
+  row-gap: 0.1em;
+}
+
+.talisbooks-viewer-page__classifieds-text .talisbooks-viewer-page__listing-kicker {
+  grid-column: 1 / -1;
+  letter-spacing: 0.05em;
+  font-size: clamp(0.4rem, 1.35cqh, 0.75rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.talisbooks-viewer-page__classifieds-price {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: clamp(0.5rem, 1.95cqh, 1.1rem);
+  font-weight: 700;
+  color: #1e3a5f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.talisbooks-viewer-page__classifieds-line {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: clamp(0.45rem, 1.55cqh, 0.9rem);
+  line-height: 1.22;
+  color: #292524;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* A narrow leaf (phone): one column of twelve rows, price beside the suburb. */
+@container (max-width: 520px) {
+  .talisbooks-viewer-page__classifieds-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: repeat(12, minmax(0, 1fr)) !important;
+    gap: 0 !important;
+  }
+
+  .talisbooks-viewer-page__classifieds-item {
+    padding: 0.35cqh 0;
+    gap: 1.6cqh;
+  }
+
+  .talisbooks-viewer-page__classifieds-thumb {
+    aspect-ratio: 1 / 1;
+  }
+
+  .talisbooks-viewer-page__classifieds-text .talisbooks-viewer-page__listing-kicker {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: 1.15cqh;
+  }
+
+  .talisbooks-viewer-page__classifieds-price {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 1.5cqh;
+  }
+
+  .talisbooks-viewer-page__classifieds-line {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 1.3cqh;
+    -webkit-line-clamp: 1;
+  }
+}
+
+.talisbooks-viewer-page__gallery-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  gap: 1.4cqh;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.talisbooks-viewer-page__gallery-grid--3 .talisbooks-viewer-page__gallery-cell--1 {
+  grid-column: 1 / -1;
+}
+
+.talisbooks-viewer-page__gallery-cell {
+  min-height: 0;
+  background: #e7e5e4;
+  overflow: hidden;
+}
+
+.talisbooks-viewer-page__gallery-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
