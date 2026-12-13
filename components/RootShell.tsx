@@ -74,12 +74,58 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
   // Homepage stays embed (no Talishouse navbar/cart). Aisha's widget, mounted
   // by the gate page, replaces the floating TalisBOT launcher there.
 
+  // Existing TalisBOT, bottom left, on the Tsplits™ public pages (Ralf, Dec 13).
+  // The existing hide rules stay. It is also left off pages where it would sit
+  // on other controls or does not belong: the homepage and /start (Aisha is in
+  // the TalisBOT corner), Mapsites and maps (/markets, /map, /home/<code>,
+  // short FAST Code links, and so the <code>.tsplits.com sites), the Claim page
+  // (/home-market, its floating Claim button is bottom left), eBook viewers and
+  // bookshelves (/talisbooks, the hidden bookshelf), Webster's Income Units book,
+  // the Service Agreement and sign page (/talisu/contract), the voice agent
+  // pages (Aisha, Webster, Thorsten) and Contact Us.
+  const hideTsplitsTalisBot =
+    pathname === "/" ||
+    pathname === "/start" ||
+    pathname === "/home-market" ||
+    pathname.startsWith("/home-market/") ||
+    pathname === "/markets" ||
+    pathname.startsWith("/markets/") ||
+    pathname === "/map" ||
+    pathname.startsWith("/map/") ||
+    pathname.startsWith("/home/") ||
+    (pathSegments.length === 1 && isShortHomeFastCode(pathSegments[0])) ||
+    pathname.startsWith("/talisbooks") ||
+    isHiddenBookshelfPath(pathname) ||
+    pathname === "/income-units" ||
+    pathname.startsWith("/income-units/") ||
+    pathname === "/talisu/contract" ||
+    pathname.startsWith("/talisu/contract/") ||
+    ["/aisha", "/webster", "/thorsten"].some(
+      (agent) => pathname === agent || pathname.startsWith(agent + "/"),
+    ) ||
+    pathname === "/contact" ||
+    pathname === "/contact-us" ||
+    pathname.startsWith("/contact/");
+  const showTsplitsTalisBot =
+    (tsplitsPublicChrome || isEmbed) && !hideTalisBot && !hideTsplitsTalisBot;
+  const tsplitsTalisBot = showTsplitsTalisBot ? <TalisBotChat position={"left"} /> : null;
+
   if (tsplitsPublicChrome) {
-    return <TalisUChrome>{children}</TalisUChrome>;
+    return (
+      <>
+        <TalisUChrome>{children}</TalisUChrome>
+        {tsplitsTalisBot}
+      </>
+    );
   }
 
   if (isEmbed) {
-    return <>{children}</>;
+    return (
+      <>
+        {children}
+        {tsplitsTalisBot}
+      </>
+    );
   }
 
   return (
