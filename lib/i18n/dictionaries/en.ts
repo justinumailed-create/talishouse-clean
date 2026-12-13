@@ -1158,10 +1158,12 @@ export const en = {
     },
     /** Marketing page (Ralf, Dec 11; Arun, Dec 13): two sample eBooks side by side. */
     marketing: {
+      northShoreLabel: "Custom TEB",
       northShoreBody: "Bay St. Lawrence, Nova Scotia",
       northShoreOpen: "Open the North Shore Nature Centre TEB™",
       listingsTitle: "Listings eBook",
-      listingsBody: "Fredericton, New Brunswick",
+      listingsLabel: "Auto TEB",
+      listingsBody: "Auckland, New Zealand",
       listingsOpen: "Open the listings TEB™",
       weeklyNote: "Brokers: a sample with your own listings, like a weekly circular.",
     },

@@ -48,6 +48,8 @@ export type SystemEbookListing = {
   street: string;
   town: string;
   priceCad: number | null;
+  /** Price line in the listing's own market wording ("NZD 5,400,000", "Price by negotiation"). Used instead of the CAD line. */
+  priceText?: string | null;
   /** Short facts already in our words: "6 bedrooms", "2 bathrooms", "2,559 sq ft". */
   facts: string[];
   /** A photo of this listing. Own-site files are preferred. An MLS CDN file is kept only when the image has no visible board mark. */
@@ -78,6 +80,10 @@ export type SystemEbookProfile = {
   /** Null when the site has no header logo, og:image, or favicon. */
   logoUrl?: string | null;
   foundedYear?: number | null;
+  /** Contact leaf name when the book should not name a person. Defaults to the broker, then the brokerage. */
+  contactName?: string | null;
+  /** Contact leaf role line. Defaults to "Broker". */
+  contactTitle?: string | null;
   /** Other towns the office actually works in. */
   areas?: string[];
   listings?: SystemEbookListing[];
@@ -403,6 +409,11 @@ export function writeAreaCopy(profile: SystemEbookProfile): string {
 }
 
 export function writeMarketCopy(profile: SystemEbookProfile): string {
+  if (!profile.officeAddress.trim()) {
+    return polishSystemCopy(
+      `${profile.town} is the home market for ${profile.brokerageName}. The map takes in about 80 km around ${profile.town}.`,
+    );
+  }
   return polishSystemCopy(
     `${profile.town} is the home market for ${profile.brokerageName}. The office is at ${profile.officeAddress}. The map takes in about 80 km around that office.`,
   );
@@ -439,7 +450,8 @@ export function listingFactsLine(facts: string[]): string {
   const baths = factMatch(facts, /bath/i);
   const area = factMatch(facts, /sq/i);
   const kind = factMatch(facts, /residential|land|condo|townhouse|commercial|house|single/i);
-  return [beds, baths, area, kind].filter(Boolean).join("  ·  ");
+  // A fact like "859 sq m land" can match both the area and the kind pattern; show it once.
+  return [...new Set([beds, baths, area, kind].filter(Boolean))].join("  ·  ");
 }
 
 export function chooseListingVisual(input: {
@@ -742,7 +754,9 @@ export function buildSystemEbook(profile: SystemEbookProfile): SystemEbookDocume
       heroImageUrl: visual.url || undefined,
       imageFit: "cover",
       address,
-      pricingLine: listing.priceCad != null && listing.priceCad > 0 ? formatCad(listing.priceCad) : undefined,
+      pricingLine:
+        listing.priceText?.trim() ||
+        (listing.priceCad != null && listing.priceCad > 0 ? formatCad(listing.priceCad) : undefined),
       signoff: listingFactsLine(listing.facts),
       brokerageName: profile.brokerageName,
       agentPhone: phone || undefined,
@@ -757,9 +771,9 @@ export function buildSystemEbook(profile: SystemEbookProfile): SystemEbookDocume
     slug: "contact",
     pageRole: "agent_brokerage",
     layout: "contact",
-    title: profile.brokerName || profile.brokerageName,
-    agentName: profile.brokerName || profile.brokerageName,
-    agentTitle: "Broker",
+    title: profile.contactName?.trim() || profile.brokerName || profile.brokerageName,
+    agentName: profile.contactName?.trim() || profile.brokerName || profile.brokerageName,
+    agentTitle: profile.contactTitle?.trim() || "Broker",
     agentPhone: phone || undefined,
     brokerageName: profile.brokerageName,
     brokerageLogoUrl: logo.url,
