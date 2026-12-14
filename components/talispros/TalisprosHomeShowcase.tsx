@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/format";
 import HomeMountainMotion from "@/components/talispros/HomeMountainMotion";
+import { HOME_TALISBOT_TOP_RIGHT_SLOT_ID } from "@/components/talispros/TalisprosHomeCornerLinks";
 import { talisuHref } from "@/lib/talisu/talisu-links";
 
 /**
@@ -100,6 +101,12 @@ export default function TalisprosHomeShowcase() {
         role={openId ? "presentation" : undefined}
       >
         <HomeMountainMotion />
+        {/* Top right of the mountain hero: TalisBOT launcher (homepage only). */}
+        <div
+          id={HOME_TALISBOT_TOP_RIGHT_SLOT_ID}
+          data-testid="home-talisbot-top-right-slot"
+          className="absolute right-4 top-4 z-30 sm:right-6 sm:top-5"
+        />
       </div>
 
       {/* Lower: metallic square buttons + popover */}

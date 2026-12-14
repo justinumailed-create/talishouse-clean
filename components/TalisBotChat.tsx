@@ -12,7 +12,10 @@ import {
 import { ROUTES } from "@/lib/routes";
 import { shouldHidePublicStorefrontChrome } from "@/lib/admin-paths";
 import { STOREFRONT_CHROME_CLASS } from "@/lib/storefront-chrome";
-import { HOME_TALISBOT_SLOT_ID } from "@/components/talispros/TalisprosHomeCornerLinks";
+import {
+  HOME_TALISBOT_SLOT_ID,
+  HOME_TALISBOT_TOP_RIGHT_SLOT_ID,
+} from "@/components/talispros/TalisprosHomeCornerLinks";
 import OwnershipLearnMoreForm from "@/components/talispros/OwnershipLearnMoreForm";
 import { getTalisBotSystemRole } from "@/lib/talispros/talisbot-knowledge";
 import { useLocale, useT } from "@/lib/i18n/client";
@@ -26,7 +29,7 @@ import {
 const OPTION_CLASS =
   "w-full text-left px-4 py-3 rounded-xl border border-gray-100 bg-gray-50 text-sm hover:border-black hover:bg-black hover:text-white transition-all duration-200 font-medium";
 
-type TalisBotPosition = "left" | "right";
+type TalisBotPosition = "left" | "right" | "top-right";
 type BotStep = "greeting" | "knowledge" | "contact";
 
 const DEFAULT_CONTACT_TOPIC = OWNERSHIP_CONTACT_TOPICS[0];
@@ -68,6 +71,8 @@ export default function TalisBotChat({
   const contentRef = useRef<HTMLDivElement>(null);
   const [homeSlot, setHomeSlot] = useState<HTMLElement | null>(null);
   const [homeSlotReady, setHomeSlotReady] = useState(false);
+  const [topRightSlot, setTopRightSlot] = useState<HTMLElement | null>(null);
+  const [topRightSlotReady, setTopRightSlotReady] = useState(false);
   const [homePanelBox, setHomePanelBox] = useState<HomePanelBox>({
     left: 24,
     bottom: 24,
@@ -123,6 +128,23 @@ export default function TalisBotChat({
       document.removeEventListener("scroll", apply, true);
     };
   }, [position, open, pathname]);
+
+  // Homepage top right: the launcher sits in the slot at the top right of the
+  // mountain hero, so it stays on the photo on phones (where the hero is below
+  // the fold) instead of covering the header area. The open panel is fixed.
+  useLayoutEffect(() => {
+    if (position !== "top-right") return;
+    const find = () => {
+      const el = document.getElementById(HOME_TALISBOT_TOP_RIGHT_SLOT_ID);
+      setTopRightSlot(el);
+      setTopRightSlotReady(true);
+    };
+    find();
+    // The hero can mount after this shell (Suspense); keep watching for it.
+    const observer = new MutationObserver(find);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [position, pathname]);
 
   const reset = () => {
     setStep("greeting");
@@ -220,9 +242,21 @@ export default function TalisBotChat({
     return null;
   }
 
-  const cornerClass = position === "left" ? "bottom-6 left-6" : "bottom-6 right-6";
+  // Homepage only: top right. The open panel is fixed just below the blue
+  // Tsplits™ header, under the header and its menus.
+  const cornerClass =
+    position === "left"
+      ? "bottom-6 left-6"
+      : position === "top-right"
+        ? "top-[4.75rem] right-4 sm:right-6 lg:top-[5.5rem]"
+        : "bottom-6 right-6";
+  const cornerZClass = position === "top-right" ? "z-30" : "z-[1000]";
   const panelOriginClass =
-    position === "left" ? "origin-bottom-left" : "origin-bottom-right";
+    position === "left"
+      ? "origin-bottom-left"
+      : position === "top-right"
+        ? "origin-top-right"
+        : "origin-bottom-right";
 
   const launcher = (
     <div className={`bg-white/80 backdrop-blur-md p-1.5 rounded-[22px] shadow-2xl border border-white/50 font-sans ${STOREFRONT_CHROME_CLASS}`}>
@@ -246,7 +280,11 @@ export default function TalisBotChat({
   const panel = (
     <div
       className={`bg-white rounded-[32px] shadow-[0_24px_60px_rgba(0,0,0,0.15)] flex flex-col overflow-hidden border border-gray-100 animate-in fade-in zoom-in duration-300 font-sans ${panelOriginClass} ${
-        position === "left" ? "" : "w-[340px] max-w-[calc(100vw-3rem)] max-h-[min(580px,calc(100dvh-3rem))]"
+        position === "left"
+          ? ""
+          : position === "top-right"
+            ? "w-[340px] max-w-[calc(100vw-2rem)] max-h-[min(580px,calc(100dvh-6.5rem))]"
+            : "w-[340px] max-w-[calc(100vw-3rem)] max-h-[min(580px,calc(100dvh-3rem))]"
       }`}
       style={
         position === "left"
@@ -332,8 +370,28 @@ export default function TalisBotChat({
     );
   }
 
+  if (position === "top-right" && topRightSlotReady && topRightSlot) {
+    return (
+      <>
+        <span className="sr-only">{getTalisBotSystemRole(locale)}</span>
+        {!open ? createPortal(launcher, topRightSlot) : null}
+        {open ? (
+          <div
+            className={`fixed ${cornerClass} ${cornerZClass} font-sans ${STOREFRONT_CHROME_CLASS}`}
+            data-talisbot-position={position}
+          >
+            {panel}
+          </div>
+        ) : null}
+      </>
+    );
+  }
+
   return (
-    <div className={`fixed ${cornerClass} z-[1000] font-sans ${STOREFRONT_CHROME_CLASS}`}>
+    <div
+      className={`fixed ${cornerClass} ${cornerZClass} font-sans ${STOREFRONT_CHROME_CLASS}`}
+      data-talisbot-position={position}
+    >
       <span className="sr-only">{getTalisBotSystemRole(locale)}</span>
       {!open ? launcher : panel}
     </div>

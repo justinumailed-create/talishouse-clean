@@ -1,5 +1,7 @@
 /** Homepage left column mounts the TalisBOT launcher into this slot. */
 export const HOME_TALISBOT_SLOT_ID = "home-talisbot-slot";
+/** Homepage mountain hero, top right: the TalisBOT launcher slot (Arun, Dec 14). */
+export const HOME_TALISBOT_TOP_RIGHT_SLOT_ID = "home-talisbot-top-right-slot";
 
 /**
  * Homepage left column: TalisBOT launcher slot only. Markets live in the

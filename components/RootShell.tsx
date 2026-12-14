@@ -74,11 +74,12 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/talistv") ||
     /\/mapsite\/[^/]+\/map\/?$/.test(pathname);
   // Homepage stays embed (no Talishouse navbar/cart). Aisha's widget, mounted
-  // by the gate page, replaces the floating TalisBOT launcher there.
+  // by the gate page, stays bottom left there; the existing TalisBOT launcher
+  // shows on the homepage too, top right below the header (Arun, Dec 14).
 
   // Existing TalisBOT, bottom left, on the Tsplits™ public pages (Ralf, Dec 13).
   // The existing hide rules stay. It is also left off pages where it would sit
-  // on other controls or does not belong: the homepage and /start (Aisha is in
+  // on other controls or does not belong: /start (Aisha is in
   // the TalisBOT corner), Mapsites and maps (/markets, /map, /home/<code>,
   // short FAST Code links, and so the <code>.tsplits.com sites), the Claim page
   // (/home-market, its floating Claim button is bottom left), eBook viewers and
@@ -86,7 +87,6 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
   // the Service Agreement and sign page (/talisu/contract), the voice agent
   // pages (Aisha, Webster, Thorsten) and Contact Us.
   const hideTsplitsTalisBot =
-    pathname === "/" ||
     pathname === "/start" ||
     pathname === "/home-market" ||
     pathname.startsWith("/home-market/") ||
@@ -112,7 +112,9 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/contact/");
   const showTsplitsTalisBot =
     (tsplitsPublicChrome || isEmbed) && !hideTalisBot && !hideTsplitsTalisBot;
-  const tsplitsTalisBot = showTsplitsTalisBot ? <TalisBotChat position={"left"} /> : null;
+  const tsplitsTalisBot = showTsplitsTalisBot ? (
+    <TalisBotChat position={pathname === "/" ? "top-right" : "left"} />
+  ) : null;
 
   if (tsplitsPublicChrome) {
     return (

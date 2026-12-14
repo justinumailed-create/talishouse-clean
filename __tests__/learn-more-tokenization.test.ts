@@ -130,7 +130,9 @@ describe("Tokenization Learn More", () => {
     expect(shell).not.toMatch(/showHomeTalisBot = pathname === "\/learn-more"/);
 
     const bot = readFileSync(join(root, "components/TalisBotChat.tsx"), "utf8");
-    expect(bot).toContain('position === "left" ? "bottom-6 left-6"');
+    // Left keeps the bottom-left corner (the ternary now also has the homepage top-right case).
+    expect(bot).toMatch(/position === "left"\s*\? "bottom-6 left-6"/);
+    expect(bot).toContain('"top-right"');
     expect(bot).toContain('position = "right"');
     // Homepage launcher sits in the left-column slot; the open panel stays fixed above it.
     expect(bot).toContain("HOME_TALISBOT_SLOT_ID");
