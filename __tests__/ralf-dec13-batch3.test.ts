@@ -12,11 +12,11 @@ describe("Ralf Dec 13 batch 3: Service Agreement, Markets copy and Markets menu"
     expect(pins.indexOf('label: "Marketing"')).toBeLessThan(pins.indexOf('label: "Service Agreement"'));
     expect(pins.indexOf('label: "Service Agreement"')).toBeLessThan(pins.indexOf('label: "Adminland"'));
     expect(read("components/talisu/TalisUMarketsSidebar.tsx")).not.toContain("mkts-link-service-agreement");
-    // Space Capsules: locked, no link, between TEB Samples and Service Agreement (EN and DE).
+    // Space Capsules: unlocked, links to its page, between TEB Samples and Service Agreement (EN and DE).
     const nav = read("components/talisu/MarketsNavDropdown.tsx");
-    expect(nav).toContain('aria-disabled="true"');
-    expect(nav.indexOf("<LockedMenuItem")).toBeLessThan(nav.indexOf('data-testid="nav-markets-agreement"'));
-    expect(read("components/talisu/TalisUMktsHeader.tsx")).toContain("<LockedMenuItem mobile");
+    expect(nav).not.toContain('aria-disabled="true"');
+    expect(nav.indexOf('data-testid="nav-markets-capsules"')).toBeLessThan(nav.indexOf('data-testid="nav-markets-agreement"'));
+    expect(read("components/talisu/TalisUMktsHeader.tsx")).toContain("SPACE_CAPSULES_PATH");
     expect(en.nav.marketsMenu.capsules).toBe("Space Capsules");
     expect(de.nav.marketsMenu.capsules).toBe("Space Capsules");
     expect(read("app/talisu/contract/page.tsx")).toContain("ContractSession");

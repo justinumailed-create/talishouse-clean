@@ -413,6 +413,21 @@
     "alt": "Tsplits™ Baumlogo: Income Units ein Angebot von Webster"
    }
   },
+  "/space-capsules": {
+   "kind": "public",
+   "noindex": false,
+   "image": "/og/pages/income-units",
+   "en": {
+    "title": "Space Capsules | Tsplits™",
+    "description": "Income Units, Proposal by Webster: every registered market includes supply side access to a broad array of structures for DIY construction.",
+    "alt": "Tsplits™ tree logo: Space Capsules"
+   },
+   "de": {
+    "title": "Space Capsules | Tsplits™",
+    "description": "Income Units, ein Angebot von Webster: Jeder registrierte Markt bietet Zugang zu einer breiten Auswahl an Bauten für den Selbstbau.",
+    "alt": "Tsplits™ Baumlogo: Space Capsules"
+   }
+  },
   "/mapsites": {
    "kind": "public",
    "noindex": false,

@@ -22,7 +22,8 @@ import { TALISU_KB_PATH } from "@/lib/talisu/kb-content";
 import TalisBrandMark from "@/components/talisu/TalisBrandMark";
 import TalisUKbUnlockForm from "@/components/talisu/TalisUKbUnlockForm";
 import { HOME_MARKET_PATH } from "@/lib/talisu/home-market-path";
-import MarketsNavDropdown, { LockedMenuItem, MobileMarketsSubmenu } from "@/components/talisu/MarketsNavDropdown";
+import MarketsNavDropdown, { MobileMarketsSubmenu } from "@/components/talisu/MarketsNavDropdown";
+import { SPACE_CAPSULES_PATH } from "@/lib/talisu/space-capsules-path";
 import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 import { useT } from "@/lib/i18n/client";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -771,10 +772,15 @@ export default function TalisUMktsHeader({
                   itemActive,
                   true,
                 );
-                // Space Capsules sits between TEB Samples and Service Agreement, locked.
+                // Space Capsules sits between TEB Samples and Service Agreement (unlocked, Arun Dec 14).
                 return item.menuKey === "agreement" ? (
                   <Fragment key="m-capsules-agreement">
-                    <LockedMenuItem mobile label={t.nav.marketsMenu.capsules} />
+                    {renderMobileLink(
+                      SPACE_CAPSULES_PATH,
+                      t.nav.marketsMenu.capsules,
+                      pathname === SPACE_CAPSULES_PATH,
+                      true,
+                    )}
                     {link}
                   </Fragment>
                 ) : (

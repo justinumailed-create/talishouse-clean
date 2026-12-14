@@ -2,13 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import MapEngineFitBounds from "@/components/talismaps/map-engine/MapEngineFitBounds";
 import { MapEngineProvider, useMapEngine } from "@/components/talismaps/map-engine/MapEngineProvider";
 import { useT } from "@/lib/i18n/client";
-import { WEBSTER_BOOK_COVER, WEBSTER_BOOK_HREF } from "@/lib/talispros/webster-book";
 import {
   HOME_MARKET_NORTH_AMERICA_FIT,
   HOME_MARKET_PLACED_ZOOM,
@@ -118,7 +116,6 @@ export default function HomeMarketMap({
     [onPlace],
   );
 
-  const selectedTalishouse = selectedId !== null && selectedId === HOME_MARKET_TALISHOUSE_PIN?.id;
   const selectedPlaced = placed && selectedId === placed.id ? placed : null;
 
   return (
@@ -142,9 +139,6 @@ export default function HomeMarketMap({
         <HomeMarketZoomControls />
       </MapEngineProvider>
 
-      {selectedTalishouse && HOME_MARKET_TALISHOUSE_PIN ? (
-        <TalishouseCard onClose={() => setSelectedId(null)} />
-      ) : null}
       {selectedPlaced
         ? pinHost
           ? createPortal(
@@ -339,47 +333,3 @@ function PlacedCard({
   );
 }
 
-/** Talishouse™ (Windswept) PIN: Webster's book first, the Catalogue next (Ralf, Nov 23). */
-function TalishouseCard({ onClose }: { onClose: () => void }) {
-  const t = useT().homeMarket;
-  return (
-    <article
-      className={CARD_CLASS}
-      style={{ zIndex: 31 }}
-      data-testid="home-market-talishouse-card"
-      data-market-id={HOME_MARKET_TALISHOUSE_PIN?.id}
-    >
-      <div className="flex items-start gap-3 px-4 pb-2 pt-4">
-        <div className="min-w-0 flex-1">
-          <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">{t.websterKicker}</p>
-          <h3 className="m-0 mt-0.5 text-[16px] font-semibold leading-snug text-neutral-950">{t.websterTitle}</h3>
-          <p className="m-0 mt-1 text-[13px] leading-snug text-neutral-700">{t.talishouseBody}</p>
-        </div>
-        <CloseButton onClose={onClose} />
-      </div>
-      <Link
-        href={WEBSTER_BOOK_HREF}
-        className="relative mx-4 block aspect-[792/612] overflow-hidden rounded-xl ring-1 ring-black/10"
-        aria-label={t.websterOpen}
-      >
-        <Image src={WEBSTER_BOOK_COVER} alt={t.websterTitle} fill sizes="320px" className="object-cover" />
-      </Link>
-      <div className="grid gap-2 px-4 pb-4 pt-3">
-        <Link
-          href={WEBSTER_BOOK_HREF}
-          data-testid="home-market-webster-book"
-          className="flex h-11 w-full items-center justify-center rounded-full bg-neutral-950 text-[15px] font-semibold text-white transition hover:bg-neutral-800"
-        >
-          {t.websterOpen}
-        </Link>
-        <Link
-          href="/catalogue"
-          data-testid="home-market-catalogue"
-          className="flex h-10 w-full items-center justify-center rounded-full border border-neutral-300 bg-white text-[14px] font-semibold text-neutral-900 transition hover:bg-neutral-50"
-        >
-          {t.seeCatalogue}
-        </Link>
-      </div>
-    </article>
-  );
-}
