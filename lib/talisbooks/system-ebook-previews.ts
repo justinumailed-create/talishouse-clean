@@ -155,13 +155,16 @@ const KM01: SystemEbookProfile = {
  * Photos are stored in public/system-ebook-preview/auto-teb/ without
  * EXIF data; none carries a watermark.
  */
+/** Placeholder agency address for the anonymous sample (Arun, Dec 14). */
+const AUTO_TEB_SAMPLE_ADDRESS = "555 Anystreet, Anytown, Anywhere, H0H 0H0";
+
 const AUTO_TEB_SAMPLE: SystemEbookProfile = {
   fastCode: "auto-teb",
-  brokerageName: "Tidestone Residential",
+  brokerageName: "Sample Brokerage",
   brokerName: "",
   contactName: "Residential Sales",
   contactTitle: "Auckland, New Zealand",
-  officeAddress: "",
+  officeAddress: AUTO_TEB_SAMPLE_ADDRESS,
   town: "Auckland",
   province: "New Zealand",
   website: "",
@@ -294,13 +297,15 @@ function chunk<T>(items: T[], size: number): T[][] {
 
 function autoTebSampleBook(): TalisBooksViewerBook {
   const base = buildSystemEbook(AUTO_TEB_SAMPLE).book;
-  // Tidestone Residential is an anonymous sample with no address, so the
-  // shared generator's "office" sentences are replaced for this book only.
+  // Sample Brokerage is an anonymous sample, so the shared generator's
+  // "office" sentences are replaced for this book only.
   const copyById: Record<string, string> = {
+    "system-market":
+      "Auckland is the home market for Sample Brokerage. The map takes in about 80 km around Auckland.",
     "system-about":
-      "Tidestone Residential is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
+      "Sample Brokerage is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
     "system-area":
-      "Auckland is home ground for Tidestone Residential. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
+      "Auckland is home ground for Sample Brokerage. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
   };
   const pages = base.pages
     .filter((page) => page.id !== "system-market-left" && page.id !== "system-market-right")
@@ -376,7 +381,19 @@ function autoTebSampleBook(): TalisBooksViewerBook {
     byId("system-back-cover"),
   ].map((page, index) => ({ ...page, pageNumber: index + 1 }));
 
-  return { ...base, pages: ordered, id: "sample-auto-teb", slug: AUTO_TEB_SAMPLE_SLUG };
+  // The agency location line next to Sample Brokerage uses the placeholder
+  // address (Arun, Dec 14). Listing suburbs and the market stay as they are.
+  const placed = ordered.map((page) => {
+    if (page.id === "system-front-cover" || page.id === "system-back-cover") {
+      return { ...page, subtitle: AUTO_TEB_SAMPLE_ADDRESS };
+    }
+    if (page.id === "system-contact") {
+      return { ...page, agentTitle: AUTO_TEB_SAMPLE_ADDRESS, address: undefined };
+    }
+    return page;
+  });
+
+  return { ...base, pages: placed, id: "sample-auto-teb", slug: AUTO_TEB_SAMPLE_SLUG };
 }
 
 /** Slug of the Auto TEB™ sample on the marketing page. A code book, not a published row. */

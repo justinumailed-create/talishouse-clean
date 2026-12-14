@@ -1,5 +1,5 @@
 /**
- * Auto TEB sample (Tidestone Residential, Auckland): the smaller listings that
+ * Auto TEB sample (Sample Brokerage, Auckland): the smaller listings that
  * fill the Quarter Page and Classifieds layouts. Every home is real, and every
  * word below is our own: no agency, agent, phone, website, or street address.
  * Prices are as published. Each home has one photo in

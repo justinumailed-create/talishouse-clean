@@ -12,7 +12,7 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     expect(LISTINGS_EBOOK_SLUG).toBe(AUTO_TEB_SAMPLE_SLUG);
     expect(book).not.toBeNull();
     expect(book!.slug).toBe(AUTO_TEB_SAMPLE_SLUG);
-    expect(book!.title).toBe("Tidestone Residential");
+    expect(book!.title).toBe("Sample Brokerage");
   });
 
   it("hides the floating Claim Your Market button on both TEB sample books only", () => {
@@ -100,10 +100,10 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     const text = book!.pages.map((page) => page.body || "").join(" ");
     expect(text).not.toMatch(/office/i);
     expect(book!.pages.find((page) => page.id === "system-about")!.body).toBe(
-      "Tidestone Residential is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
+      "Sample Brokerage is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
     );
     expect(book!.pages.find((page) => page.id === "system-area")!.body).toBe(
-      "Auckland is home ground for Tidestone Residential. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
+      "Auckland is home ground for Sample Brokerage. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
     );
     expect(text).not.toMatch(/—|PLACEHOLDER|TODO|TBD|scrap/i);
   });

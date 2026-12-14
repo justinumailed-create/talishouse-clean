@@ -214,9 +214,18 @@ function BookPageFace({
     page.layout === "cover" ||
     page.layout === "maps";
 
+  // Listing layouts print their own page number in the page footer, so the
+  // stage folio would show the number twice (Arun, Dec 14).
+  const printsOwnNumber =
+    page.layout === "listing" ||
+    page.layout === "photo_gallery" ||
+    page.layout === "listing_quarter" ||
+    page.layout === "listing_classifieds";
+
   return (
     <div className={`talisbooks-viewer-book__face talisbooks-viewer-book__face--${side}`}>
       <TalisBooksPageRenderer page={page} />
+      {printsOwnNumber ? null : (
       <span
         className={[
           "talisbooks-viewer-stage__folio",
@@ -228,6 +237,7 @@ function BookPageFace({
       >
         {page.pageNumber}
       </span>
+      )}
     </div>
   );
 }
