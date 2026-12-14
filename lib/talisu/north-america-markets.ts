@@ -347,8 +347,10 @@ export function homeMarketPlacedEnginePin(pin: HomeMarketPin): MapEnginePin {
   } satisfies MapEnginePin;
 }
 
-/** Talishouse™ PIN plus, once placed, the visitor's own Home PIN. */
+/**
+ * The public Build Mapsite map: no default logo marker, only the visitor's
+ * own Home PIN once it is placed by search or a tap on the map (Arun, Dec 14).
+ */
 export function homeMarketPublicEnginePins(placed: HomeMarketPin | null): MapEnginePin[] {
-  const base = homeMarketEnginePins().filter((pin) => pin.id === HOME_MARKET_TALISHOUSE_PIN?.id);
-  return placed ? [...base, homeMarketPlacedEnginePin(placed)] : base;
+  return placed ? [homeMarketPlacedEnginePin(placed)] : [];
 }
