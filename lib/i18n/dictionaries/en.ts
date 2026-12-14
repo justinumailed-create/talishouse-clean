@@ -1548,6 +1548,7 @@ export const en = {
     zoomOut: "Zoom out",
     zoomReset: "Show all of North America",
     yourHomeMarket: "Your Home Market",
+    cardEmptyTitle: "Enter an address",
     placedBody: "Your PIN is the centre of your Home Market.",
     movePinHint: "Drag the PIN or tap the map to move it.",
     websterKicker: "Talishouse™ Modular Spaces",

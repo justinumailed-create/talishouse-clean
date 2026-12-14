@@ -286,48 +286,58 @@ function CloseButton({ onClose }: { onClose: () => void }) {
 }
 
 /** The visitor's own PIN: their Home Market, then Personalize. */
-function PlacedCard({
+export function PlacedCard({
   pin,
   onClose,
   onPersonalize,
   docked = false,
+  inactive = false,
 }: {
-  pin: HomeMarketPin;
+  /** Null only for the greyed empty-state card, before an address or PIN. */
+  pin: HomeMarketPin | null;
   onClose: () => void;
   onPersonalize: () => void;
   docked?: boolean;
+  /** Empty state (Arun, Dec 14): same card, greyed out, Personalize disabled, no close X. */
+  inactive?: boolean;
 }) {
   const t = useT().homeMarket;
   return (
     <article
       className={docked ? DOCKED_CARD_CLASS : CARD_CLASS}
       style={docked ? undefined : { zIndex: 31 }}
-      data-testid="home-market-card"
-      data-market-id={pin.id}
+      data-testid={inactive ? "home-market-card-inactive" : "home-market-card"}
+      data-market-id={pin?.id}
     >
       <div className="flex items-start gap-3 px-4 pb-3 pt-4">
-        <span className="relative mt-0.5 h-9 w-9 shrink-0 overflow-hidden rounded-full bg-white ring-2 ring-[#046BD9]">
-          <Image src={pin.flagUrl} alt="" fill sizes="36px" className="object-contain p-1" />
+        <span
+          className={inactive ? "relative mt-0.5 h-9 w-9 shrink-0 overflow-hidden rounded-full bg-neutral-100 ring-2 ring-neutral-300" : "relative mt-0.5 h-9 w-9 shrink-0 overflow-hidden rounded-full bg-white ring-2 ring-[#046BD9]"}
+        >
+          {pin ? <Image src={pin.flagUrl} alt="" fill sizes="36px" className="object-contain p-1" /> : null}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#046BD9]">{t.yourHomeMarket}</p>
-          <h3 className="m-0 mt-0.5 text-[16px] font-semibold leading-snug text-neutral-950" data-testid="home-market-card-place">
-            {pin.name}
+          <p className={inactive ? "m-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400" : "m-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#046BD9]"}>{t.yourHomeMarket}</p>
+          <h3
+            className={inactive ? "m-0 mt-0.5 text-[16px] font-semibold leading-snug text-neutral-400" : "m-0 mt-0.5 text-[16px] font-semibold leading-snug text-neutral-950"}
+            data-testid="home-market-card-place"
+          >
+            {inactive || !pin ? t.cardEmptyTitle : pin.name}
           </h3>
-          <p className="m-0 mt-1 text-[13px] leading-snug text-neutral-600">{t.placedBody}</p>
+          <p className={inactive ? "m-0 mt-1 text-[13px] leading-snug text-neutral-400" : "m-0 mt-1 text-[13px] leading-snug text-neutral-600"}>{t.placedBody}</p>
         </div>
-        <CloseButton onClose={onClose} />
+        {inactive ? null : <CloseButton onClose={onClose} />}
       </div>
       <div className="px-4 pb-4">
         <button
           type="button"
-          onClick={onPersonalize}
+          onClick={inactive ? undefined : onPersonalize}
+          disabled={inactive}
           data-testid="home-market-personalize"
-          className="flex h-11 w-full items-center justify-center rounded-full bg-[#046BD9] text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3]"
+          className="flex h-11 w-full items-center justify-center rounded-full bg-[#046BD9] text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500 disabled:shadow-none disabled:hover:bg-neutral-300"
         >
           {t.personalize}
         </button>
-        <p className="m-0 mt-2 text-center text-[12px] text-neutral-500">{t.movePinHint}</p>
+        <p className={inactive ? "m-0 mt-2 text-center text-[12px] text-neutral-400" : "m-0 mt-2 text-center text-[12px] text-neutral-500"}>{t.movePinHint}</p>
       </div>
     </article>
   );

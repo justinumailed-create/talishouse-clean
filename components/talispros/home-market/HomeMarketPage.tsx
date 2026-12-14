@@ -4,7 +4,7 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import GoogleAddressInput from "@/components/build-mapsite/GoogleAddressInput";
 import { useT } from "@/lib/i18n/client";
 import { placedHomeMarket, isPlacedHomeMarket, type HomeMarketPin } from "@/lib/talisu/north-america-markets";
-import HomeMarketMap, { lookupHomeMarketQuery } from "./HomeMarketMap";
+import HomeMarketMap, { PlacedCard, lookupHomeMarketQuery } from "./HomeMarketMap";
 import HomeMarketPersonalize from "./HomeMarketPersonalize";
 
 /**
@@ -50,7 +50,6 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
           <HomeMarketPlaceFields
             placed={placed}
             onPlace={setPlaced}
-            onPersonalize={setMarket}
             pinHost={pinHost}
             pinSlotRef={setPinHost}
           />
@@ -73,23 +72,17 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
 function HomeMarketPlaceFields({
   placed,
   onPlace,
-  onPersonalize,
   pinHost,
   pinSlotRef,
 }: {
   placed: HomeMarketPin | null;
   onPlace: (market: HomeMarketPin) => void;
-  onPersonalize: (market: HomeMarketPin) => void;
   pinHost: HTMLDivElement | null;
   pinSlotRef: (node: HTMLDivElement | null) => void;
 }) {
   const t = useT().homeMarket;
   const [address, setAddress] = useState("");
   const [notFound, setNotFound] = useState(false);
-  const [busy, setBusy] = useState(false);
-  /** Greyed out until an address is entered (or a PIN is placed on the map). */
-  const canPersonalize = address.trim().length > 0 || placed !== null;
-
   function place(latitude: number, longitude: number, label: string): HomeMarketPin | null {
     const market = placedHomeMarket({ latitude, longitude, address: label });
     if (!market) {
@@ -114,23 +107,6 @@ function HomeMarketPlaceFields({
     if (event.key !== "Enter") return;
     event.preventDefault();
     void searchQuery(address);
-  }
-
-  /** Personalize from the slot: the placed PIN, or the typed address looked up first. */
-  async function personalizeFromSlot() {
-    if (!canPersonalize || busy) return;
-    const typed = address.trim();
-    if (placed && (!typed || typed === placed.address)) {
-      onPersonalize(placed);
-      return;
-    }
-    setBusy(true);
-    try {
-      const market = typed ? await searchQuery(typed) : placed;
-      if (market) onPersonalize(market);
-    } finally {
-      setBusy(false);
-    }
   }
 
   return (
@@ -166,16 +142,7 @@ function HomeMarketPlaceFields({
       </div>
       <div ref={pinSlotRef} className="mt-6" data-testid="home-market-pin-slot">
         {placed && pinHost ? null : (
-          <button
-            type="button"
-            onClick={() => void personalizeFromSlot()}
-            disabled={!canPersonalize || busy}
-            aria-disabled={!canPersonalize || busy}
-            data-testid="home-market-personalize-slot"
-            className="flex h-11 w-full items-center justify-center rounded-full bg-[#046BD9] text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500 disabled:shadow-none disabled:hover:bg-neutral-300"
-          >
-            {t.personalize}
-          </button>
+          <PlacedCard docked inactive pin={null} onClose={() => undefined} onPersonalize={() => undefined} />
         )}
       </div>
     </>

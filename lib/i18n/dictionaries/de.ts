@@ -2054,6 +2054,7 @@ export const de: Dictionary = {
     zoomOut: "Verkleinern",
     zoomReset: "Ganz Nordamerika zeigen",
     yourHomeMarket: "Ihr Heimatmarkt",
+    cardEmptyTitle: "Adresse eingeben",
     placedBody: "Ihr PIN ist die Mitte Ihres Heimatmarkts.",
     movePinHint: "Ziehen Sie den PIN oder tippen Sie auf die Karte, um ihn zu versetzen.",
     websterKicker: "Talishouse™ Modular Spaces",
