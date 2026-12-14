@@ -22,7 +22,7 @@ import { TALISU_KB_PATH } from "@/lib/talisu/kb-content";
 import TalisBrandMark from "@/components/talisu/TalisBrandMark";
 import TalisUKbUnlockForm from "@/components/talisu/TalisUKbUnlockForm";
 import { HOME_MARKET_PATH } from "@/lib/talisu/home-market-path";
-import MarketsNavDropdown, { MobileMarketsSubmenu } from "@/components/talisu/MarketsNavDropdown";
+import MarketsNavDropdown, { LockedMenuItem, MobileMarketsSubmenu } from "@/components/talisu/MarketsNavDropdown";
 import { SPACE_CAPSULES_PATH } from "@/lib/talisu/space-capsules-path";
 import LanguageSwitch from "@/components/i18n/LanguageSwitch";
 import { useT } from "@/lib/i18n/client";
@@ -781,7 +781,8 @@ export default function TalisUMktsHeader({
                       pathname === SPACE_CAPSULES_PATH,
                       true,
                     )}
-                    {link}
+                    {/* Service Agreement is locked for now (Arun, Dec 14). */}
+                    <LockedMenuItem mobile label={t.pmc.contract.title} testId="mobile-markets-agreement-locked" />
                   </Fragment>
                 ) : (
                   link

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment } from "react";
-import { ShieldCheck } from "lucide-react";
+import { Lock, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { TALISU_MKTS_HEADER_MARKETS_DROPDOWN } from "@/lib/talisu/markets-pins";
@@ -95,6 +95,31 @@ function MarketsSubmenu({ onNavigate, mobile = false }: { onNavigate: () => void
   );
 }
 
+/** Locked Do More item: greyed, with a lock, no link (Space Capsules before Dec 14; Service Agreement, Arun Dec 14). */
+export function LockedMenuItem({
+  label,
+  mobile = false,
+  testId,
+}: {
+  label: string;
+  mobile?: boolean;
+  testId: string;
+}) {
+  return (
+    <div
+      role="menuitem"
+      aria-disabled="true"
+      data-testid={testId}
+      className={`flex cursor-not-allowed select-none items-center justify-between gap-3 whitespace-nowrap font-medium text-white/50 ${
+        mobile ? "min-h-11 rounded-md pl-6 pr-3 text-[15px]" : "px-3.5 py-2 text-[13px] sm:text-[14px]"
+      }`}
+    >
+      <span>{label}</span>
+      <Lock aria-hidden className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+    </div>
+  );
+}
+
 /** Phone menu (hamburger panel): Markets row that opens USA and Canada. */
 export function MobileMarketsSubmenu({ onNavigate }: { onNavigate: () => void }) {
   return <MarketsSubmenu mobile onNavigate={onNavigate} />;
@@ -180,17 +205,8 @@ export default function MarketsNavDropdown() {
                   >
                     {t.nav.marketsMenu.capsules}
                   </Link>
-                  <Link
-                    href={item.href}
-                    role="menuitem"
-                    data-testid="nav-markets-agreement"
-                    onClick={() => setOpen(false)}
-                    className={`block whitespace-nowrap px-3.5 py-2 text-[13px] font-medium transition sm:text-[14px] ${
-                      itemActive(item.href, pathname) ? "bg-white/20 text-white" : "text-white/95 hover:bg-white/15"
-                    }`}
-                  >
-                    {label}
-                  </Link>
+                  {/* Service Agreement is locked for now (Arun, Dec 14): greyed, with a lock, not clickable. */}
+                  <LockedMenuItem label={label} testId="nav-markets-agreement-locked" />
                 </Fragment>
               );
             }

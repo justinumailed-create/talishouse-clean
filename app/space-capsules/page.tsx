@@ -16,7 +16,7 @@ export default function SpaceCapsulesPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-neutral-100">
       <TalisUMktsHeader />
-      <main className="flex flex-1 items-start justify-center px-4 py-8 sm:py-12">
+      <main className="flex flex-1 items-center justify-center px-4 py-8 sm:py-12">
         <IncomeUnitsCard />
       </main>
     </div>

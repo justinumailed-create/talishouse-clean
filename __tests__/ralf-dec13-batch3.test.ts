@@ -14,8 +14,11 @@ describe("Ralf Dec 13 batch 3: Service Agreement, Markets copy and Markets menu"
     expect(read("components/talisu/TalisUMarketsSidebar.tsx")).not.toContain("mkts-link-service-agreement");
     // Space Capsules: unlocked, links to its page, between TEB Samples and Service Agreement (EN and DE).
     const nav = read("components/talisu/MarketsNavDropdown.tsx");
-    expect(nav).not.toContain('aria-disabled="true"');
-    expect(nav.indexOf('data-testid="nav-markets-capsules"')).toBeLessThan(nav.indexOf('data-testid="nav-markets-agreement"'));
+    // Service Agreement: locked in Do More, not clickable; the page itself stays (Arun, Dec 14).
+    expect(nav).toContain('testId="nav-markets-agreement-locked"');
+    expect(nav).not.toContain('data-testid="nav-markets-agreement"');
+    expect(read("components/talisu/TalisUMktsHeader.tsx")).toContain("mobile-markets-agreement-locked");
+    expect(nav.indexOf('data-testid="nav-markets-capsules"')).toBeLessThan(nav.indexOf('testId="nav-markets-agreement-locked"'));
     expect(read("components/talisu/TalisUMktsHeader.tsx")).toContain("SPACE_CAPSULES_PATH");
     expect(en.nav.marketsMenu.capsules).toBe("Space Capsules");
     expect(de.nav.marketsMenu.capsules).toBe("Space Capsules");
