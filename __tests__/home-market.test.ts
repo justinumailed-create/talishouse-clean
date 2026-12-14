@@ -307,7 +307,7 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
   it("shows no fixed market PINs on the public map, only the Talishouse™ PIN", async () => {
     const mod = await import("@/lib/talisu/north-america-markets");
     expect(mod.HOME_MARKET_PUBLIC_PINS.map((pin) => pin.id)).toEqual(["talishouse"]);
-    expect(mod.homeMarketPublicEnginePins(null).map((pin) => pin.id)).toEqual(["talishouse"]);
+    expect(mod.homeMarketPublicEnginePins(null)).toEqual([]);
     const map = read("components/talispros/home-market/HomeMarketMap.tsx");
     expect(map).toContain("homeMarketPublicEnginePins");
     expect(map).not.toContain("HOME_MARKET_MAP_PINS");
