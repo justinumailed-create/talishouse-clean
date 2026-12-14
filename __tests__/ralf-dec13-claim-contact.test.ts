@@ -57,7 +57,7 @@ describe("Ralf Dec 13: Claim, Personalize, Register link, Contact Us", () => {
   });
 
   it("Navbar has Contact Us / Kontakt between Register and Do More, desktop and mobile", () => {
-    expect(en.nav.contact).toBe("Contact Us");
+    expect(en.nav.contact).toBe("Contact");
     expect(de.nav.contact).toBe("Kontakt");
     const header = read("components/talisu/TalisUMktsHeader.tsx");
     const desktop = header.slice(header.indexOf("<nav className=\"hidden"));
