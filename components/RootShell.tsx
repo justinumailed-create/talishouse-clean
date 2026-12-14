@@ -33,6 +33,8 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     pathname === "/demo" ||
     pathname === "/home-market" ||
     pathname === "/income-units" ||
+    pathname === "/space-capsules" ||
+    pathname.startsWith("/space-capsules/") ||
     pathname.startsWith("/demo/") ||
     pathname === "/mapsites" ||
     pathname.startsWith("/mapsites/") ||
@@ -98,6 +100,8 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     isHiddenBookshelfPath(pathname) ||
     pathname === "/income-units" ||
     pathname.startsWith("/income-units/") ||
+    pathname === "/space-capsules" ||
+    pathname.startsWith("/space-capsules/") ||
     pathname === "/talisu/contract" ||
     pathname.startsWith("/talisu/contract/") ||
     ["/aisha", "/webster", "/thorsten"].some(

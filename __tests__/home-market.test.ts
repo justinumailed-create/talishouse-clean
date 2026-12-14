@@ -395,7 +395,8 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     expect("orClaimBelow" in de.homeMarket).toBe(false);
     expect(en.homeMarket.addressLabel).toBe("Address");
     expect("postalLabel" in en.homeMarket).toBe(false);
-    expect(read("components/talispros/home-market/HomeMarketMap.tsx")).toContain('href="/catalogue"');
+    // The Catalogue link moved with the Income Units card to Space Capsules (Arun, Dec 14).
+    expect(read("components/talispros/space-capsules/IncomeUnitsCard.tsx")).toContain('href="/catalogue"');
   });
 
   it("uses Zip / Postal Code wording on the Home Market search (Ralf, Nov 23)", () => {
@@ -433,9 +434,12 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     for (const page of book.websterBookPages()) {
       expect(existsSync(resolve("public", page.src.slice(1)))).toBe(true);
     }
+    // The Income Units card moved from the Build Mapsite map to Space Capsules (Arun, Dec 14).
     const map = read("components/talispros/home-market/HomeMarketMap.tsx");
-    expect(map).toContain("WEBSTER_BOOK_HREF");
-    expect(map).toContain('href="/catalogue"');
+    expect(map).not.toContain("TalishouseCard");
+    const card = read("components/talispros/space-capsules/IncomeUnitsCard.tsx");
+    expect(card).toContain("WEBSTER_BOOK_HREF");
+    expect(card).toContain('href="/catalogue"');
     const viewer = read("components/talispros/webster-book/WebsterBook.tsx");
     expect(viewer).toContain("CATALOGUE_HREF");
     expect(viewer).toContain("WEBSTER_CALL_HREF");
