@@ -13,7 +13,6 @@ import {
   WEBSTER_CALL_HREF,
   websterBookPages,
 } from "@/lib/talispros/webster-book";
-import { HOME_MARKET_PATH } from "@/lib/talisu/home-market-path";
 
 const PAGES = websterBookPages();
 const CATALOGUE_HREF = "/catalogue";
@@ -45,11 +44,9 @@ export default function WebsterBook() {
 
   return (
     <main className="flex min-h-0 flex-1 flex-col" data-testid="webster-book" data-page={page.page}>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link href={HOME_MARKET_PATH} className="text-[13px] font-semibold text-white/80 underline-offset-2 hover:text-white hover:underline">
-          ← {t.bookBack}
-        </Link>
-        <h1 className="m-0 order-last w-full text-center text-[15px] font-semibold tracking-wide text-white/90 sm:order-none sm:w-auto sm:text-[17px]" style={{ color: "rgba(255,255,255,0.92)" }}>
+      {/* "Back to the map" removed (Arun, Dec 14). The title stays centred on desktop. */}
+      <div className="relative flex flex-wrap items-center justify-end gap-3 px-4 py-3 sm:px-6">
+        <h1 className="m-0 order-last w-full text-center text-[15px] font-semibold tracking-wide text-white/90 sm:order-none sm:absolute sm:left-1/2 sm:w-auto sm:-translate-x-1/2 sm:text-[17px]" style={{ color: "rgba(255,255,255,0.92)" }}>
           {t.websterTitle}
         </h1>
         <Link
