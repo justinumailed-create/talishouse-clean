@@ -274,8 +274,8 @@ describe("Register landing (Ralf, Dec 11)", () => {
   });
 
   it("English and German copy for the pop-up", async () => {
-    expect(en.talisu.register.pinForm.rootLabel).toBe("Assign to which account");
-    expect(de.talisu.register.pinForm.rootLabel).toBe("Welchem Konto zuordnen");
+    expect(en.talisu.register.pinForm.rootLabel).toBe("Assign to a Root account");
+    expect(de.talisu.register.pinForm.rootLabel).toBe("Einem Root-Konto zuordnen");
     expect(en.talisu.register.pinForm.haveCode).toBe("I have a FAST Code");
     expect(de.talisu.register.pinForm.haveCode).not.toBe(en.talisu.register.pinForm.haveCode);
     env.locale = "de";

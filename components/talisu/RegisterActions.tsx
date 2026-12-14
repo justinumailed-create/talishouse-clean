@@ -35,6 +35,9 @@ import {
   type RegisterAccountLevel,
 } from "@/lib/talisu/register-plan";
 
+/** Level buttons with a mouseover label: Root (Broker) and Derivative (Agent). */
+const LEVEL_HOVER_IDS: readonly string[] = ["broker", REGISTER_DERIVATIVE_LEVEL];
+
 export type RegisterActionLabels = {
   label: string;
   propose: string;
@@ -434,15 +437,21 @@ export default function RegisterActions({
         <div className="mt-5" data-testid="register-pin-new">
           <fieldset data-testid="register-pin-level" data-level={level ?? ""}>
             <legend className={LABEL}>{form.levelLabel}</legend>
-            <div className={`mt-2 ${LEVEL_GRID}`}>
+            {/* Extra top gap leaves room for the Root and Derivative hover labels. */}
+            <div className={`mt-7 ${LEVEL_GRID}`}>
               {REGISTER_ACCOUNT_LEVELS.map((id) => {
                 const on = level === id;
+                // Mouseover on Root and Derivative: Broker and Agent (Arun, Dec 14).
+                const hover = LEVEL_HOVER_IDS.includes(id)
+                  ? (form.levelHover as Record<string, string | undefined>)[id]
+                  : undefined;
                 return (
+                  <span key={id} className="group/level relative block">
                   <button
-                    key={id}
                     type="button"
                     aria-pressed={on}
                     data-testid={`register-level-${id}`}
+                    aria-describedby={hover ? `${baseId}-level-${id}-tip` : undefined}
                     onClick={() => {
                       setOwnLevel(id);
                       setCheck(null);
@@ -454,6 +463,17 @@ export default function RegisterActions({
                     <span className={METAL_TAB_SHEEN} aria-hidden />
                     <span className={`${METAL_TAB_LABEL} text-balance leading-tight`}>{levelLabel(id)}</span>
                   </button>
+                  {hover ? (
+                    <span
+                      role="tooltip"
+                      id={`${baseId}-level-${id}-tip`}
+                      data-testid={`register-level-${id}-tip`}
+                      className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-950 px-2 py-1 text-[11px] font-semibold tracking-wide text-white shadow-lg group-hover/level:block"
+                    >
+                      {hover}
+                    </span>
+                  ) : null}
+                  </span>
                 );
               })}
             </div>
