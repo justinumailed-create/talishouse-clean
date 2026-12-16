@@ -8,9 +8,9 @@ describe("Admin never shows Kyptronix (Arun, Dec 17 2026)", () => {
   });
 
   it("hides Kyptronix emails in any case and on any Kyptronix domain", () => {
-    expect(maskKyptronixForAdmin("arun@kyptronix.com")).toBe("—");
-    expect(maskKyptronixForAdmin("kyptronix@gmail.com")).toBe("—");
-    expect(maskKyptronixForAdmin("info@kyptronix.us")).toBe("—");
+    expect(maskKyptronixForAdmin("arun@kyptronix.com")).toBe("");
+    expect(maskKyptronixForAdmin("kyptronix@gmail.com")).toBe("");
+    expect(maskKyptronixForAdmin("info@kyptronix.us")).toBe("");
     expect(maskKyptronixForAdmin("Ralf <remecom@mac.com>")).toBe("Ralf <remecom@mac.com>");
   });
 

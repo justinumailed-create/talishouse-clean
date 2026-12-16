@@ -21,7 +21,7 @@ function dropKyptronix(re: RegExp, text: string, replacement: string): string {
  * Masks Kyptronix names and addresses in admin display text.
  * - The Global Admin actor label "Arun (ARUN) <…kyptronix…>" becomes "Arun Rachuri (ARUN)".
  * - "<…kyptronix…>" after another name is dropped.
- * - A bare Kyptronix email becomes "—".
+ * - A bare Kyptronix email becomes an empty string.
  * - Any other Kyptronix address or word (for example a URL) is removed.
  */
 export function maskKyptronixForAdmin<T extends string | null | undefined>(value: T): T {
@@ -30,8 +30,8 @@ export function maskKyptronixForAdmin<T extends string | null | undefined>(value
   text = text.replace(/\bArun\s*\(ARUN\)\s*<\s*[^<>]*kyptronix[^<>]*\s*>/gi, "Arun Rachuri (ARUN)");
   text = text.replace(/\s*<\s*[^<>]*kyptronix[^<>]*\s*>/gi, "");
   const bare = text.trim();
-  if (/^[^\s@]+@[^\s@]+$/.test(bare) && KYPTRONIX.test(bare)) return "—" as T;
-  text = dropKyptronix(EMAIL_RE, text, "—");
+  if (/^[^\s@]+@[^\s@]+$/.test(bare) && KYPTRONIX.test(bare)) return "" as T;
+  text = dropKyptronix(EMAIL_RE, text, "");
   text = dropKyptronix(URL_RE, text, "");
   text = text.replace(/kyptronix[A-Za-z0-9._%+'-]*/gi, "");
   return text as T;
