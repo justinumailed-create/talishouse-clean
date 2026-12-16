@@ -6,6 +6,7 @@ import {
   displayStoredStructureLabel,
   OWNERSHIP_CONTACT_SOURCE,
 } from "@/lib/talispros/ownership-contact";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 type ContactLead = Lead & {
   notes?: string | null;
@@ -119,7 +120,7 @@ export default function ContactFromLeadsPage() {
                     {lead.name}
                   </td>
                   <td className="px-4 py-3 text-neutral-700">
-                    <div>{lead.email || "—"}</div>
+                    <div>{maskKyptronixForAdmin(lead.email) || "—"}</div>
                     <div className="text-neutral-500">{lead.phone || ""}</div>
                   </td>
                   <td className="px-4 py-3 text-neutral-700">

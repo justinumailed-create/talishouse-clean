@@ -4,6 +4,7 @@ import { CHECKPOINT_LABEL, stepLabel, type FlowLocale, type FlowUi } from "@/lib
 import type { BoardCard, LeaderRow } from "@/lib/talispros/call-flow-server";
 import type { BadgeKey } from "@/lib/talispros/call-flow";
 import { FAST_CODE_STAGE_LABELS } from "@/lib/talispros/fast-code-tracker";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 const card = "rounded-2xl border border-neutral-200 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]";
 
@@ -92,7 +93,7 @@ export function AssignedMapsites({
                 ) : null}
                 {item.email ? (
                   <Link href={hrefFor(item.fastCode)} className="block truncate text-[13px] text-neutral-700 hover:text-[#1E4ED8]">
-                    {item.email}
+                    {maskKyptronixForAdmin(item.email)}
                   </Link>
                 ) : null}
               </div>

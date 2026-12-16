@@ -8,6 +8,7 @@ import {
   updateBuildRequestAssets,
   updateBuildRequestDetails,
 } from "../actions";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 type BuildRequest = {
   id: string;
@@ -148,7 +149,7 @@ export default function MarketingBuildRequestDetailsPage() {
           <input className="mt-1 w-full border rounded px-3 py-2" value={`${request.first_name} ${request.last_name}`} readOnly />
         </label>
         <label className="text-sm">Email
-          <input className="mt-1 w-full border rounded px-3 py-2" value={request.email} readOnly />
+          <input className="mt-1 w-full border rounded px-3 py-2" value={maskKyptronixForAdmin(request.email) || ""} readOnly />
         </label>
         <label className="text-sm">Phone
           <input className="mt-1 w-full border rounded px-3 py-2" value={request.phone || ""} onChange={(e) => setRequest({ ...request, phone: e.target.value })} />
@@ -192,7 +193,7 @@ export default function MarketingBuildRequestDetailsPage() {
         <textarea className="mt-1 w-full border rounded px-3 py-2 min-h-24" value={request.pin_writeup || ""} onChange={(e) => setRequest({ ...request, pin_writeup: e.target.value })} />
       </label>
       <label className="block text-sm">Notes
-        <textarea className="mt-1 w-full border rounded px-3 py-2 min-h-24" value={request.notes || ""} onChange={(e) => setRequest({ ...request, notes: e.target.value })} />
+        <textarea className="mt-1 w-full border rounded px-3 py-2 min-h-24" value={maskKyptronixForAdmin(request.notes) || ""} onChange={(e) => setRequest({ ...request, notes: e.target.value })} />
       </label>
 
       <div className="rounded-xl border border-neutral-200 p-4 space-y-3">

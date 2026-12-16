@@ -17,6 +17,7 @@ import { cardClass } from "@/components/admin/ui";
 import InlineLeadReview from "@/components/admin/InlineLeadReview";
 import { istDay } from "@/lib/talispros/fast-code-tracker";
 import type { ApprovalLead } from "@/lib/talispros/prospect-approval";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 const COPY = {
   en: {
@@ -270,7 +271,7 @@ export default function TalisbotMessagesPanel({
                             {fmt(m.createdAt, locale)} · {t.from}{" "}
                             {m.createdBy === "talisbot" || m.createdBy === "tsplits-sourcing"
                               ? "TalisBOT™"
-                              : m.createdBy}
+                              : maskKyptronixForAdmin(m.createdBy)}
                             {link ? (
                               <>
                                 {" · "}
@@ -336,7 +337,7 @@ export default function TalisbotMessagesPanel({
                           {thread.map((c) => (
                             <div key={c.id} className="rounded-lg bg-white/80 px-3 py-2 text-sm">
                               <p className="m-0 text-xs text-neutral-500">
-                                {c.author} · {fmt(c.createdAt, locale)} ·{" "}
+                                {maskKyptronixForAdmin(c.author)} · {fmt(c.createdAt, locale)} ·{" "}
                                 <span className="font-semibold">{statusLabel(c.status)}</span>
                               </p>
                               <p className="m-0 whitespace-pre-wrap text-neutral-800">{c.body}</p>
@@ -415,7 +416,7 @@ export default function TalisbotMessagesPanel({
             {commentsByMessage.generalList.map((c) => (
               <li key={c.id} className="rounded-lg bg-neutral-50 px-3 py-2 text-sm">
                 <p className="m-0 text-xs text-neutral-500">
-                  {c.author} · {fmt(c.createdAt, locale)} · <span className="font-semibold">{statusLabel(c.status)}</span>
+                  {maskKyptronixForAdmin(c.author)} · {fmt(c.createdAt, locale)} · <span className="font-semibold">{statusLabel(c.status)}</span>
                 </p>
                 <p className="m-0 whitespace-pre-wrap text-neutral-800">{c.body}</p>
               </li>

@@ -1,6 +1,7 @@
 import DisqualifyBrokerageControl from "@/components/admin/agents/DisqualifyBrokerageControl";
 import { listActiveDisqualifications, listMarketSourceGaps } from "@/lib/talispros/market-disqualify-server";
 import { BROKERAGES_PER_MARKET_TARGET } from "@/lib/talispros/market-disqualify";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 const COPY = {
   en: {
@@ -85,7 +86,7 @@ export default async function MarketSourcePanel({
               {copy.reason}: {row.reason}
             </p>
             <p className="text-neutral-500">
-              {copy.by} {row.actorName}
+              {copy.by} {maskKyptronixForAdmin(row.actorName)}
             </p>
             {canReverse ? (
               <DisqualifyBrokerageControl

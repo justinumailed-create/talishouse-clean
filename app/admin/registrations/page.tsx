@@ -7,6 +7,7 @@ import {
   markAllAdminRegistrationsCompleted,
 } from "@/lib/admin-registrations-actions";
 import type { AdminRegistrationRow } from "@/lib/admin-registrations";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 function toErrorLogObject(err: unknown): Record<string, unknown> {
   if (err instanceof Error) {
@@ -211,7 +212,7 @@ export default function RegistrationsPage() {
                 {filteredRows.map((row) => (
                   <tr key={row.id} className="border-b border-gray-50 hover:bg-gray-50">
                     <td className="py-3 px-4 text-sm text-gray-700">{row.registration_number}</td>
-                    <td className="py-3 px-4 text-sm text-gray-700">{row.email}</td>
+                    <td className="py-3 px-4 text-sm text-gray-700">{maskKyptronixForAdmin(row.email)}</td>
                     <td className="py-3 px-4 text-sm font-mono text-blue-600">
                       {row.fast_code || "—"}
                     </td>

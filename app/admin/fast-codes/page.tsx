@@ -8,6 +8,7 @@ import {
   listBuildSystemFastCodes,
   updateAdminFastCode,
 } from "@/lib/fast-code-admin-actions";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 function displayFastCode(code: string | null | undefined): string {
   return (code ?? "").trim().toUpperCase();
@@ -492,7 +493,7 @@ export default function FastCodesPage() {
                         {description || "—"}
                       </td>
                       <td className="px-4 py-3 align-top">
-                        <p className="text-slate-700">{fc.email || fc.name || "—"}</p>
+                        <p className="text-slate-700">{maskKyptronixForAdmin(fc.email) || fc.name || "—"}</p>
                         {fc.request_id ? (
                           <p className="mt-0.5 max-w-[12rem] truncate font-mono text-[11px] text-slate-400" title={fc.request_id}>
                             {fc.request_id}

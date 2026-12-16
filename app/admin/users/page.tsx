@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 interface FastCodeUser {
   id: string;
@@ -156,7 +157,7 @@ export default function UsersPage() {
                     <td className="py-3 px-4">
                       <span className="font-mono bg-gray-100 px-2 py-1 rounded text-sm">{user.code}</span>
                     </td>
-                    <td className="py-3 px-4 text-gray-600">{user.email || "-"}</td>
+                    <td className="py-3 px-4 text-gray-600">{maskKyptronixForAdmin(user.email) || "-"}</td>
                     <td className="py-3 px-4 text-gray-600">{user.phone || "-"}</td>
                     <td className="py-3 px-4">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${

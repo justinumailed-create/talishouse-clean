@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase, Lead } from "@/lib/supabase";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 interface FastCodeUser {
   id: string;
@@ -125,7 +126,7 @@ export default function UserProfilePage() {
           </div>
           <div>
             <p className="text-sm text-gray-500">Email</p>
-            <p className="font-medium">{user.email || "Not provided"}</p>
+            <p className="font-medium">{maskKyptronixForAdmin(user.email) || "Not provided"}</p>
           </div>
           <div>
             <p className="text-sm text-gray-500">Member Since</p>
