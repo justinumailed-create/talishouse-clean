@@ -1939,7 +1939,8 @@ export const de: Dictionary = {
       addButton: "Schaltfläche hinzufügen",
       removeButton: "Entfernen",
       buttonsHint:
-        "Mapsite öffnen und Holen Sie sich Ihre eigene Mapsite werden immer auf Ihrer Startseite angezeigt. Zusätzlich können Sie bis zu 3 PIN-Verknüpfungen hinzufügen. Jede Verknüpfung trägt den PIN-Namen und öffnet diesen PIN auf Ihrer Mapsite.",
+        "Mapsite öffnen und Holen Sie sich Ihre eigene Mapsite werden immer auf Ihrer Startseite angezeigt. Zusätzlich können Sie bis zu 3 Verknüpfungen zu weiteren PINs hinzufügen. Jede Verknüpfung trägt den PIN-Namen und öffnet diesen PIN auf Ihrer Mapsite.",
+      noAdditionalPins: "Diese Mapsite hat noch keine weiteren PINs.",
       defaultButton: "Immer sichtbar",
       pinShortcuts: "PIN-Verknüpfungen",
       addPinShortcut: "PIN-Verknüpfung hinzufügen",

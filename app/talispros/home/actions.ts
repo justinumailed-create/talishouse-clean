@@ -36,20 +36,18 @@ export type PersonalHomeActionResult =
   | { ok: true; content: PersonalHomeContent | null }
   | { ok: false; error: PersonalHomeActionError; invalidButtons?: number[] };
 
-/** The Mapsite's PINs with the same names the editor's PIN picker shows. */
+/** The Mapsite's additional PINs, with the same names the editor's PIN picker shows. */
 async function buttonContext(
   mapsiteId: string,
   fastCode: string,
 ): Promise<{ context: PersonalHomeButtonContext; pins: PersonalHomePinOption[] }> {
   const view = await getMapSiteByFastCode(fastCode).catch(() => null);
   const extra = await listMapSiteAdditionalPins(mapsiteId).catch(() => []);
-  const pins: PersonalHomePinOption[] = [
-    {
-      id: mapsiteId,
-      label: view?.propertyTitle?.trim() || view?.propertyAddress?.trim() || "Home PIN",
-    },
-    ...extra.map((pin) => ({ id: pin.id, label: pin.label.trim() || "PIN" })),
-  ];
+  // Only additional PINs can be shortcuts; the main PIN is never one.
+  const pins: PersonalHomePinOption[] = extra.map((pin) => ({
+    id: pin.id,
+    label: pin.label.trim() || "PIN",
+  }));
   return {
     pins,
     context: {
@@ -101,7 +99,10 @@ export async function savePersonalHomeAction(input: {
     return { ok: false, error: "buttons", invalidButtons };
   }
   const previous = await loadPersonalHomeContent(identity.fastCode);
-  const kept = keptPersonalHomeButtons(normalizePersonalHomeButtons(previous.buttons));
+  const kept = keptPersonalHomeButtons(
+    normalizePersonalHomeButtons(previous.buttons),
+    pins.map((pin) => pin.id),
+  );
   const shortcuts = normalizePersonalHomePinShortcuts(rawButtons, pins, context);
 
   const sideMedia = normalizePersonalHomeSideMedia(input.sideMedia);

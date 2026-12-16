@@ -1431,7 +1431,8 @@ export const en = {
       addButton: "Add button",
       removeButton: "Remove",
       buttonsHint:
-        "Open Mapsite and Register a 2nd Mapsite always show on your home page. You can also add up to 3 PIN shortcuts. Each shortcut uses the PIN name and opens that PIN on your Mapsite.",
+        "Open Mapsite and Register a 2nd Mapsite always show on your home page. You can also add up to 3 shortcuts to additional PINs. Each shortcut uses the PIN name and opens that PIN on your Mapsite.",
+      noAdditionalPins: "This Mapsite has no additional PINs yet.",
       defaultButton: "Always shown",
       pinShortcuts: "PIN shortcuts",
       addPinShortcut: "Add PIN shortcut",

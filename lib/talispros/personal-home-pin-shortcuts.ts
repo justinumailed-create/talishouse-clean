@@ -10,7 +10,8 @@
  * Saved single-PIN buttons become PIN shortcuts, labelled from their PIN, even
  * when the owner had labelled one "Open Mapsite". Other saved custom buttons
  * (TEB, Ebook Editor, web links and so on) are kept in storage but no longer
- * shown.
+ * shown. Only additional PINs can be shortcuts: a saved button that points at
+ * the main PIN is covered by the default Open Mapsite button.
  */
 import {
   PERSONAL_HOME_LIMITS,
@@ -59,8 +60,14 @@ export function savedPersonalHomePinShortcuts(
  */
 export function keptPersonalHomeButtons(
   saved: readonly PersonalHomeButton[],
+  additionalPinIds: readonly string[],
 ): PersonalHomeButton[] {
-  const shortcuts = new Set(savedPersonalHomePinShortcuts(saved));
+  // Saved buttons that point at the main PIN are not shortcuts, so they stay stored.
+  const shortcuts = new Set(
+    savedPersonalHomePinShortcuts(saved).filter((button) =>
+      additionalPinIds.includes(button.pinId?.trim() || ""),
+    ),
+  );
   return saved.filter((button) => !shortcuts.has(button));
 }
 

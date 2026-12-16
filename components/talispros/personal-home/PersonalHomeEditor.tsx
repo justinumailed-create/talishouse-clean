@@ -70,8 +70,15 @@ const INPUT =
   "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-[15px] text-neutral-900 outline-none focus:border-[#046BD9] focus:ring-2 focus:ring-[#046BD9]/20 disabled:opacity-60";
 const LABEL = "block text-[13px] font-semibold text-neutral-700";
 
-function toShortcuts(buttons: PersonalHomeButton[]): ShortcutDraft[] {
-  return savedPersonalHomePinShortcuts(buttons).map((button) => ({ pinId: button.pinId || "" }));
+function toShortcuts(
+  buttons: PersonalHomeButton[],
+  pins: readonly { id: string }[],
+): ShortcutDraft[] {
+  // Only additional PINs (the pins passed in) can be shortcuts.
+  const ids = new Set(pins.map((pin) => pin.id));
+  return savedPersonalHomePinShortcuts(buttons)
+    .filter((button) => ids.has(button.pinId || ""))
+    .map((button) => ({ pinId: button.pinId || "" }));
 }
 
 /**
@@ -128,7 +135,7 @@ export default function PersonalHomeEditor({
   const [contactPhone, setContactPhone] = useState(initialContact.contactPhone ?? "");
   const [contactEmail, setContactEmail] = useState(initialContact.contactEmail ?? "");
   const [writeUp, setWriteUp] = useState(saved.writeUp ?? "");
-  const [shortcuts, setShortcuts] = useState<ShortcutDraft[]>(toShortcuts(saved.buttons));
+  const [shortcuts, setShortcuts] = useState<ShortcutDraft[]>(toShortcuts(saved.buttons, homeOpens?.pins ?? []));
   const [openMenu, setOpenMenu] = useState<number | null>(null);
   const [invalid, setInvalid] = useState<number[]>([]);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(
@@ -776,6 +783,14 @@ export default function PersonalHomeEditor({
               ))}
             </ul>
             <div className="text-[13px] font-semibold text-neutral-700">{t.pinShortcuts}</div>
+            {!homeOpens?.pins.length ? (
+              <p
+                className="text-[12px] leading-snug text-neutral-500"
+                data-testid="personal-home-no-additional-pins"
+              >
+                {t.noAdditionalPins}
+              </p>
+            ) : null}
             {shortcuts.map((shortcut, index) => (
               <div
                 key={index}

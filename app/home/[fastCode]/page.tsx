@@ -195,6 +195,9 @@ export default async function PersonalHomePage({
     },
     ...extraPins.map((pin) => ({ id: pin.id, label: pin.label.trim() || "PIN" })),
   ];
+  // Only additional PINs can be home page shortcuts. The main PIN (the home
+  // PIN) is covered by the default Open Mapsite button (Arun, Dec 16).
+  const shortcutPins = extraPins.map((pin) => ({ id: pin.id, label: pin.label.trim() || "PIN" }));
   // Every home page shows the two default buttons, Open Mapsite and
   // Register a 2nd Mapsite, plus the owner's pre-labelled PIN shortcuts.
   const buttonContext = {
@@ -210,7 +213,7 @@ export default async function PersonalHomePage({
       href: data.mapsiteHref,
       kind: "link",
     },
-    pins: homePins,
+    pins: shortcutPins,
     context: buttonContext,
     mapsiteHref: data.mapsiteHref,
     getOwn: {
@@ -353,7 +356,7 @@ export default async function PersonalHomePage({
           initialOpen={query.edit === "1"}
           homeOpens={{
             tebHref: data.view.tebUrl?.trim() || null,
-            pins: homePins,
+            pins: shortcutPins,
           }}
         />
       ) : null}
