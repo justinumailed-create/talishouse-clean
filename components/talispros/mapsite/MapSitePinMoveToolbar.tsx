@@ -30,6 +30,7 @@ export default function MapSitePinMoveToolbar({
   return (
     <div
       className="pointer-events-none fixed bottom-4 left-1/2 z-40 flex w-[min(94vw,34rem)] -translate-x-1/2 flex-col items-center gap-2"
+      data-style="other-pins-chip"
       data-testid="mapsite-pin-move"
     >
       {active ? (
@@ -54,7 +55,8 @@ export default function MapSitePinMoveToolbar({
         onClick={onToggle}
         aria-pressed={active}
         data-testid="mapsite-pin-move-toggle"
-        className={`pointer-events-auto inline-flex min-h-10 items-center justify-center rounded-full px-5 text-[14px] font-semibold shadow-[0_6px_14px_rgba(0,0,0,0.25)] transition ${active ? "bg-[#046BD9] text-white hover:bg-[#0558b3]" : "bg-white text-neutral-900 ring-1 ring-black/15 hover:bg-neutral-50"}`}
+        // Same white card look as the Other PINs chip (Arun, Dec 16).
+        className={`pointer-events-auto inline-flex min-h-[2.625rem] items-center justify-center rounded-2xl bg-white/95 px-4 py-2 text-[13px] font-semibold shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition hover:bg-white ${active ? "text-[#035bb8] ring-2 ring-[#046BD9]" : "text-neutral-900 ring-1 ring-black/10"}`}
       >
         {active ? copy.done : copy.start}
       </button>

@@ -30,6 +30,12 @@ export type MapSiteAdditionalPin = {
   category?: string | null;
   /** Assign to Mapsite: Broker FAST Code this PIN also shows on; null = own Mapsite only. */
   assignedFastCode?: string | null;
+  /**
+   * This PIN's own TEB™ (viewer link of the eBook linked to it through
+   * metadata.pinId). Null = no eBook yet, so its TEB button stays grey and
+   * never falls back to the main PIN's eBook (Arun, Dec 16).
+   */
+  tebHref?: string | null;
 };
 
 export type MapSitePinCapacity = {

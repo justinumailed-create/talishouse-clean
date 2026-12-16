@@ -12,6 +12,7 @@ import { hasCompletedMapSiteActivationPayment } from "@/lib/talispros/mapsite-pa
 import { toPlatformStatus } from "@/lib/talispros/mapsite-state";
 import { getT } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n/format";
+import { readMapSitePinLabel } from "@/lib/talispros/mapsite-pin-ebooks-service";
 
 export async function generateMetadata() {
   return adminMetadata("Create eBook");
@@ -22,6 +23,7 @@ export const dynamic = "force-dynamic";
 /** Ebook Editor → Create new: the same Build Talisbook™ / upload builder. */
 export default async function OwnerEbookCreatePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ fastCode: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -47,6 +49,12 @@ export default async function OwnerEbookCreatePage({
     defaultLogoUrl: mapsite.logoUrl,
   });
   const copy = (await getT()).ebookUpload;
+  // ?pin=<id>: the new eBook becomes that extra PIN's own TEB™ (Arun, Dec 16).
+  const rawPin = (await searchParams).pin;
+  const pin = await readMapSitePinLabel({
+    mapsiteId: mapsite.id,
+    pinId: typeof rawPin === "string" ? rawPin : null,
+  });
 
   return (
     <div className="min-h-dvh bg-[#f5f5f7]">
@@ -61,9 +69,18 @@ export default async function OwnerEbookCreatePage({
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-500">
             {copy.intro}
           </p>
+          {pin ? (
+            <p
+              className="mt-3 inline-flex rounded-full bg-[#046BD9]/10 px-3 py-1 text-[13px] font-semibold text-[#035bb8]"
+              data-testid="ebook-create-for-pin"
+            >
+              {fmt(copy.forPin, { pin: pin.label || copy.forPinUntitled })}
+            </p>
+          ) : null}
         </header>
         <MapSiteAdminEbookPanel
           showIntro={false}
+          pinId={pin?.id ?? null}
           fastCode={mapsite.fastCode}
           mapsiteId={mapsite.id}
           requestId={mapsite.requestId}

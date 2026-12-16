@@ -27,7 +27,11 @@ import {
 import { DEMO_MAPSITE_ID } from "@/lib/talispros/mapsite-state";
 import { getMapSiteByFastCode } from "@/lib/mapsite-service";
 import { isMissingAssignmentColumn } from "@/lib/talispros/mapsite-pin-assignment";
-import { deleteEbooksLinkedToPin } from "@/lib/talispros/mapsite-pin-ebooks-service";
+import {
+  deleteEbooksLinkedToPin,
+  loadMapSiteBooks,
+} from "@/lib/talispros/mapsite-pin-ebooks-service";
+import { pinTebHrefsFromBooks } from "@/lib/talispros/mapsite-pin-teb";
 
 const PIN_COLUMNS = "id, latitude, longitude, label, sort_order, created_by_kind, category";
 const ASSIGNMENT_NOT_READY =
@@ -87,6 +91,27 @@ function readGrantPayload(data: unknown): GrantPayload | null {
   return row;
 }
 
+/**
+ * Each extra PIN's own TEB™: the eBook linked to it (metadata.pinId).
+ * Books are read with the admin client, like the PIN Dashboard eBook list.
+ * Any failure leaves the TEB grey instead of reusing the main PIN's eBook.
+ */
+async function attachPinTebHrefs(
+  pins: MapSiteAdditionalPin[],
+  mapsiteId: string,
+  fastCode: string | null | undefined,
+): Promise<void> {
+  if (pins.length === 0 || !isSupabaseAdminConfigured()) return;
+  try {
+    const loaded = await loadMapSiteBooks(getSupabaseAdmin(), { mapsiteId, fastCode });
+    if (loaded.error) return;
+    const hrefs = pinTebHrefsFromBooks(loaded.books);
+    for (const pin of pins) pin.tebHref = hrefs.get(pin.id) ?? null;
+  } catch (error) {
+    console.warn("[mapsite-pins] PIN eBooks load failed:", error);
+  }
+}
+
 export async function loadMapSitePinDashboard(
   mapsiteId: string,
 ): Promise<MapSitePinDashboardState> {
@@ -105,7 +130,7 @@ export async function loadMapSitePinDashboard(
     const [{ data: row, error: rowError }, firstPins] = await Promise.all([
       supabase
         .from("mapsites")
-        .select("pin_quota, purchased_pins, free_pin_credits")
+        .select("pin_quota, purchased_pins, free_pin_credits, fast_code")
         .eq("id", id)
         .maybeSingle(),
       readPins(`${PIN_COLUMNS}, assigned_fast_code`),
@@ -143,7 +168,9 @@ export async function loadMapSitePinDashboard(
       createdByKind: (pin.created_by_kind as MapSiteAdditionalPin["createdByKind"]) ?? null,
       category: pin.category ?? null,
       assignedFastCode: pin.assigned_fast_code ?? null,
+      tebHref: null,
     }));
+    await attachPinTebHrefs(pins, id, (row as { fast_code?: string | null } | null)?.fast_code);
 
     return capacityFromCounts({
       pinQuota: row?.pin_quota,

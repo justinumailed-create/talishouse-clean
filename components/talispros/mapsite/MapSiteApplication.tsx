@@ -121,6 +121,11 @@ import type { PersonalHomeOwnerPill } from "@/lib/talispros/personal-home";
 import type { PersonalHomePublicCard } from "@/lib/talispros/personal-home-page";
 import { MapSiteCategoryEditor, MapSitePartnerPanel } from "./MapSiteRootPanels";
 import { systemMapsiteOpeningZoom } from "@/lib/talispros/system-mapsite-zoom";
+import { fmt } from "@/lib/i18n/format";
+import {
+  ownerEbookCreatePath,
+  ownerPinEbookCreatePath,
+} from "@/lib/talispros/owner-ebook-routes";
 import {
   MAPSITE_PIN_BUFFER_KM,
   bufferedPinBounds,
@@ -290,6 +295,8 @@ export default function MapSiteApplication({
   /** Owner "Unlink & Move PINs" mode (Ralf, Nov 27 item #7). */
   const [pinMoveMode, setPinMoveMode] = useState(false);
   const [pinMoveStatus, setPinMoveStatus] = useState<PinMoveStatus>(null);
+  /** Owner Dashboard (Add PIN and the other tools) is open: hides Unlink & Move PINs. */
+  const [ownerDashboardOpen, setOwnerDashboardOpen] = useState(false);
   /** Stacked duplicate PINs picked from the map (item #6). */
   const [openStack, setOpenStack] = useState<PinStack | null>(null);
   const canMovePins = Boolean(canManageDashboard ?? isOwner) && !isClaimable(initialMapSite.status);
@@ -684,6 +691,7 @@ export default function MapSiteApplication({
         pinCheckoutStatus={pinCheckoutStatus}
         onPinDashboardChange={setPinDashboard}
         onPinEditorChange={setPinEditor}
+        onDashboardOpenChange={setOwnerDashboardOpen}
         onEditHomePin={
           canMovePins
             ? () => {
@@ -720,7 +728,7 @@ export default function MapSiteApplication({
           onClose={() => setOpenStack(null)}
         />
       ) : null}
-      {canMovePins && pinEditor.kind === "idle" ? (
+      {canMovePins && pinEditor.kind === "idle" && !ownerDashboardOpen ? (
         <MapSitePinMoveToolbar
           active={pinMoveMode}
           status={pinMoveStatus}
@@ -768,6 +776,7 @@ function MapSiteChrome({
   pinCheckoutStatus,
   onPinDashboardChange,
   onPinEditorChange,
+  onDashboardOpenChange,
   onEditHomePin,
   canManageDashboard,
   initialOwnerCustomizations,
@@ -816,6 +825,8 @@ function MapSiteChrome({
   /** Opens Unlink & Move PINs for the Home PIN; undefined when the viewer cannot move PINs. */
   onEditHomePin?: () => void;
   onPinEditorChange: (editor: PinEditorState) => void;
+  /** Tells the map whether the owner Dashboard is open (hides Unlink & Move PINs). */
+  onDashboardOpenChange?: (open: boolean) => void;
   canManageDashboard: boolean;
   initialOwnerCustomizations: MapSiteOwnerCustomizations | null;
   rootContext: MapSiteRootContext;
@@ -867,6 +878,12 @@ function MapSiteChrome({
     () => resolvePinListingUrl(mapsite.mls_url, mapsite.broker_url) ?? "",
   );
   const dashboardOpen = dashboardPanel !== null;
+  useEffect(() => {
+    onDashboardOpenChange?.(dashboardOpen);
+  }, [dashboardOpen, onDashboardOpenChange]);
+  /** Success note after a PIN is saved, then the map fits every PIN (Arun, Dec 16). */
+  const [pinSavedNote, setPinSavedNote] = useState<{ label: string } | null>(null);
+  const [fitAllRequest, setFitAllRequest] = useState(0);
   const [ownerCustomizations, setOwnerCustomizations] =
     useState<MapSiteOwnerCustomizations>(
       () => initialOwnerCustomizations ?? emptyMapSiteOwnerCustomizations(),
@@ -1437,6 +1454,20 @@ function MapSiteChrome({
     userMovedMapRef,
     visiblePins.length,
   ]);
+  // After a PIN is saved: close the Dashboard, show the success note, then
+  // fit the whole map so every PIN shows (not only the Other PINs chip).
+  const showAllPinsRef = useRef(showAllPins);
+  showAllPinsRef.current = showAllPins;
+  useEffect(() => {
+    if (fitAllRequest === 0) return;
+    const timer = window.setTimeout(() => showAllPinsRef.current(), 450);
+    return () => window.clearTimeout(timer);
+  }, [fitAllRequest]);
+  useEffect(() => {
+    if (!pinSavedNote) return;
+    const timer = window.setTimeout(() => setPinSavedNote(null), 7000);
+    return () => window.clearTimeout(timer);
+  }, [pinSavedNote]);
   const handledOverviewRequestRef = useRef(0);
   useEffect(() => {
     if (overviewRequest === handledOverviewRequestRef.current) return;
@@ -1609,6 +1640,40 @@ function MapSiteChrome({
           />
         </div>
 
+        {pinSavedNote && !dashboardOpen ? (
+          <div
+            role="status"
+            data-testid="mapsite-pin-saved"
+            className="pointer-events-auto absolute left-1/2 top-3 z-40 flex w-[min(92vw,26rem)] -translate-x-1/2 items-start gap-2.5 rounded-2xl bg-white/95 px-4 py-3 text-neutral-900 shadow-[0_8px_24px_rgba(0,0,0,0.28)] ring-1 ring-black/10"
+          >
+            <span
+              aria-hidden
+              className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[13px] font-bold text-white"
+            >
+              ✓
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-semibold">
+                {t.mapsite.pinDashboard.savedTitle}
+              </span>
+              <span className="block text-[13px] leading-snug text-neutral-700">
+                {fmt(t.mapsite.pinDashboard.savedBody, {
+                  label: pinSavedNote.label || t.mapsite.popup.pinnedLocation,
+                  count: visiblePins.length,
+                })}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setPinSavedNote(null)}
+              aria-label={t.mapsite.close}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-[15px] leading-none text-neutral-700 hover:bg-neutral-200"
+            >
+              ×
+            </button>
+          </div>
+        ) : null}
+
         {isDemoListing ? (
           <div className="pointer-events-none absolute bottom-3 right-3 z-30 flex flex-col items-end justify-end sm:bottom-4 sm:right-4">
             <div className="pointer-events-auto max-h-[min(70vh,36rem)] overflow-y-auto">
@@ -1664,6 +1729,11 @@ function MapSiteChrome({
                 onClose={closeDashboardPanel}
                 onDashboardChange={onPinDashboardChange}
                 onEditorChange={onPinEditorChange}
+                onPinSaved={(label) => {
+                  closeDashboardPanel();
+                  setPinSavedNote({ label });
+                  setFitAllRequest((n) => n + 1);
+                }}
                 onEditHomePin={
                   onEditHomePin
                     ? () => {
@@ -1766,6 +1836,21 @@ function MapSiteChrome({
               centerX={popupCenterX}
               cardHeight={expandedCardHeight}
               compact={compact}
+              extraPinTeb={(() => {
+                const extra = pinDashboard.pins.find((pin) => pin.id === selectedPinId);
+                return extra ? { tebHref: extra.tebHref ?? null } : null;
+              })()}
+              newEbookHref={
+                dashboardManageable && mapsite.fast_code && selectedPinId
+                  ? (() => {
+                      const code = mapsite.fast_code.trim().toLowerCase();
+                      const back = `/map/${encodeURIComponent(code)}?pin=${encodeURIComponent(selectedPinId)}`;
+                      return pinDashboard.pins.some((pin) => pin.id === selectedPinId)
+                        ? ownerPinEbookCreatePath(code, selectedPinId, back)
+                        : ownerEbookCreatePath(code, back);
+                    })()
+                  : null
+              }
               canManageFlags={dashboardManageable}
               listingUrl={listingUrl || null}
               onListingUrlSaved={(url) => setListingUrl(url ?? "")}

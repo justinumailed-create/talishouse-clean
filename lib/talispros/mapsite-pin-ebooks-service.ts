@@ -172,6 +172,41 @@ export async function listMapSitePinEbookOptions(input: {
  * Attach one eBook to an extra PIN (or detach with bookId null). A PIN keeps
  * at most one eBook here; the previous one is detached, not deleted.
  */
+/** Label of an extra PIN on this Mapsite; null when the PIN is not on it. */
+export async function readMapSitePinLabel(input: {
+  mapsiteId: string | null | undefined;
+  pinId: string | null | undefined;
+}): Promise<{ id: string; label: string } | null> {
+  const mapsiteId = input.mapsiteId?.trim();
+  const pinId = input.pinId?.trim();
+  if (!mapsiteId || !pinId || !isSupabaseAdminConfigured()) return null;
+  const { data } = await getSupabaseAdmin()
+    .from("mapsite_additional_pins")
+    .select("id, label")
+    .eq("id", pinId)
+    .eq("mapsite_id", mapsiteId)
+    .maybeSingle();
+  if (!data) return null;
+  return { id: data.id as string, label: String(data.label ?? "").trim() };
+}
+
+/** True when the extra PIN belongs to this Mapsite. */
+export async function mapsitePinExists(input: {
+  mapsiteId: string | null | undefined;
+  pinId: string;
+}): Promise<boolean> {
+  const mapsiteId = input.mapsiteId?.trim();
+  const pinId = input.pinId.trim();
+  if (!mapsiteId || !pinId || !isSupabaseAdminConfigured()) return false;
+  const { data } = await getSupabaseAdmin()
+    .from("mapsite_additional_pins")
+    .select("id")
+    .eq("id", pinId)
+    .eq("mapsite_id", mapsiteId)
+    .maybeSingle();
+  return Boolean(data);
+}
+
 export async function setMapSitePinEbookLink(input: {
   mapsiteId: string;
   fastCode: string;

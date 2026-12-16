@@ -194,6 +194,7 @@ export async function POST(request: Request) {
             })(),
           ),
           replaceBookId: String(formData.get("replaceBookId") || "").trim() || null,
+          pinId: String(formData.get("pinId") || "").trim() || null,
           isolatedBookshelf,
           brokerageSitePhotos,
           onProgress: async (event) => {
