@@ -76,7 +76,13 @@ export function isGetOwnMapsiteButton(
  */
 export function applyGetOwnMapsiteButton(
   buttons: readonly PersonalHomeButton[],
-  options: { enabled: boolean; label: string; href?: string },
+  options: {
+    enabled: boolean;
+    label: string;
+    href?: string;
+    /** Replace the label of an owner-saved copy with `label` (English only). */
+    relabelExisting?: boolean;
+  },
 ): PersonalHomeButton[] {
   const labels = [options.label];
   const href = options.href?.trim() || GET_OWN_MAPSITE_HREF;
@@ -84,7 +90,14 @@ export function applyGetOwnMapsiteButton(
     return buttons.filter((button) => !isGetOwnMapsiteButton(button, labels));
   }
   if (buttons.some((button) => isGetOwnMapsiteButton(button, labels))) {
-    return [...buttons];
+    // An owner-saved copy keeps its destination, but in English it shows the
+    // platform label. German keeps the saved label as it is.
+    const relabel = options.relabelExisting === true;
+    return buttons.map((button) =>
+      relabel && isGetOwnMapsiteButton(button, labels) && button.label !== options.label.trim()
+        ? { ...button, label: options.label.trim() }
+        : button,
+    );
   }
   return [...buttons, { label: options.label.trim(), href, kind: "link" }];
 }

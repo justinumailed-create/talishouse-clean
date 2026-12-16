@@ -114,8 +114,29 @@ describe("RM22 deduplication", () => {
     });
     expect(merged).toEqual([
       openMapsite,
-      { label: "Get your own Mapsite", href: "/home-market", kind: "link" },
+      { label: "Register a 2nd Mapsite", href: "/home-market", kind: "link" },
     ]);
+  });
+
+  it("shows the English platform label on the RM22 saved copy and keeps its link", () => {
+    const merged = applyGetOwnMapsiteButton([openMapsite, rm22Manual], {
+      enabled: true,
+      label: en.personalHome.getOwnMapsite,
+      relabelExisting: true,
+    });
+    expect(merged).toEqual([
+      openMapsite,
+      { label: "Register a 2nd Mapsite", href: "/home-market", kind: "link" },
+    ]);
+  });
+
+  it("keeps the RM22 saved copy label in German", () => {
+    const merged = applyGetOwnMapsiteButton([openMapsite, rm22Manual], {
+      enabled: true,
+      label: de.personalHome.getOwnMapsite,
+      relabelExisting: false,
+    });
+    expect(merged).toEqual([openMapsite, rm22Manual]);
   });
 
   it("hides the RM22 custom button when the Admin flag is off", () => {

@@ -188,6 +188,7 @@ export default async function PersonalHomePage({
       enabled: showGetOwnMapsite,
       label: homeCopy.getOwnMapsite,
       href: HOME_MARKET_PATH,
+      relabelExisting: locale === "en",
     },
   );
   const offerProject = !data.isDemo && (canEdit || facts.registeredOrClaimed);

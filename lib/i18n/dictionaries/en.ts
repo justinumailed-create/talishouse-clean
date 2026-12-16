@@ -1366,7 +1366,7 @@ export const en = {
     defaultWriteUpWithAddress:
       "Welcome to my personal home page. Open my Mapsite to explore my listings around {address}, read my Talisbooks™ and get to know the market I serve.",
     openMapsite: "Open Mapsite",
-    getOwnMapsite: "Get your own Mapsite",
+    getOwnMapsite: "Register a 2nd Mapsite",
     claimMarket: "Claim Your Market™",
     contactHeading: "Contact",
     showPhone: "Show phone",
