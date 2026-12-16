@@ -24,6 +24,8 @@ import {
   type WriteUpMark,
 } from "@/lib/talispros/write-up-format";
 import { fmt } from "@/lib/i18n/format";
+import { postEbookGenerateOptimizedImage } from "@/lib/media/client-upload-ebook-image";
+import { saveMapSiteBrandingAction } from "@/app/talispros/mapsite/dashboard-actions";
 import {
   resetPersonalHomeAction,
   savePersonalHomeAction,
@@ -40,6 +42,19 @@ type PersonalHomeEditorProps = {
   homeOpens?: {
     tebHref: string | null;
     pins: { id: string; label: string }[];
+  } | null;
+  /**
+   * Mapsite logo (Logo & Card Editor override, stored in
+   * mapsite_owner_customizations.logo_url). Saved with the same action.
+   */
+  logo?: {
+    mapsiteId: string;
+    /** Logo shown on the Mapsite now. */
+    currentUrl: string;
+    /** Logo restored by Use default logo. */
+    defaultUrl: string;
+    /** True when the owner has saved a custom logo. */
+    custom: boolean;
   } | null;
 };
 
@@ -110,6 +125,7 @@ export default function PersonalHomeEditor({
   defaults,
   initialOpen = false,
   homeOpens = null,
+  logo = null,
 }: PersonalHomeEditorProps) {
   const { personalHome } = useT();
   const t = personalHome.edit;
@@ -117,6 +133,7 @@ export default function PersonalHomeEditor({
   const fileRef = useRef<HTMLInputElement>(null);
   const sideImageRef = useRef<HTMLInputElement>(null);
   const sideVideoRef = useRef<HTMLInputElement>(null);
+  const logoRef = useRef<HTMLInputElement>(null);
   const writeUpRef = useRef<HTMLTextAreaElement>(null);
   const [open, setOpen] = useState(initialOpen);
 
@@ -128,6 +145,11 @@ export default function PersonalHomeEditor({
   const [saving, setSaving] = useState(false);
   const [reloadOnClose, setReloadOnClose] = useState(false);
   const [uploading, setUploading] = useState(false);
+  // undefined = unchanged, string = new upload, null = back to the default logo.
+  const [logoDraft, setLogoDraft] = useState<string | null | undefined>(undefined);
+  const [logoCurrent, setLogoCurrent] = useState(logo?.currentUrl ?? "");
+  const [logoCustom, setLogoCustom] = useState(Boolean(logo?.custom));
+  const [logoUploading, setLogoUploading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(saved.imageUrl);
   const [sideKind, setSideKind] = useState<"" | PersonalHomeSideMedia["kind"]>(
     saved.sideMedia?.kind ?? "",
@@ -194,6 +216,26 @@ export default function PersonalHomeEditor({
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  async function handleLogoFile(file: File | undefined) {
+    if (!file || !logo) return;
+    setMessage(null);
+    setLogoUploading(true);
+    try {
+      const uploaded = await postEbookGenerateOptimizedImage({
+        mapsiteId: logo.mapsiteId,
+        kind: "logo",
+        file,
+        label: file.name || t.logo,
+      });
+      setLogoDraft(uploaded.url);
+    } catch {
+      setMessage({ tone: "error", text: t.errLogo });
+    } finally {
+      setLogoUploading(false);
+      if (logoRef.current) logoRef.current.value = "";
     }
   }
 
@@ -321,6 +363,23 @@ export default function PersonalHomeEditor({
         setMessage({ tone: "error", text: errorText(result.error) });
         return;
       }
+      if (logo && logoDraft !== undefined) {
+        const logoResult = await saveMapSiteBrandingAction({
+          mapsiteId: logo.mapsiteId,
+          fastCode,
+          field: "logo",
+          url: logoDraft,
+        });
+        if ("error" in logoResult) {
+          setReloadOnClose(true);
+          setMessage({ tone: "error", text: logoResult.error });
+          return;
+        }
+        const nextLogo = logoResult.customizations.logoUrl?.trim() || null;
+        setLogoCustom(Boolean(nextLogo));
+        setLogoCurrent(nextLogo || logo.defaultUrl);
+        setLogoDraft(undefined);
+      }
       setMessage({ tone: "ok", text: t.saved });
       setReloadOnClose(true);
     } catch {
@@ -392,7 +451,15 @@ export default function PersonalHomeEditor({
     saved.contactEmail,
   ]);
 
-  const busy = saving || uploading;
+  const busy = saving || uploading || logoUploading;
+  const logoPreview =
+    logoDraft === undefined
+      ? logoCurrent
+      : logoDraft === null
+        ? (logo?.defaultUrl ?? logoCurrent)
+        : logoDraft;
+  const logoCanReset =
+    logoDraft === undefined ? logoCustom : logoDraft !== null;
   const previewSrc = imageUrl || defaults.imageUrl;
 
   if (!open) {
@@ -473,6 +540,51 @@ export default function PersonalHomeEditor({
               </div>
             </div>
           </div>
+
+          {logo ? (
+            <div data-testid="personal-home-logo-fields">
+              <div className={LABEL}>{t.logo}</div>
+              <div className="mt-1 text-[12px] text-neutral-500">{t.logoHint}</div>
+              <div className="mt-2 flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={logoPreview}
+                  alt=""
+                  data-testid="personal-home-logo-preview"
+                  className="h-20 w-20 shrink-0 rounded-xl border border-neutral-200 bg-[#f2f2f0] object-contain p-1.5"
+                />
+                <div className="flex flex-col items-start gap-1.5">
+                  <input
+                    ref={logoRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="sr-only"
+                    data-testid="personal-home-logo-input"
+                    onChange={(event) => handleLogoFile(event.target.files?.[0])}
+                  />
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => logoRef.current?.click()}
+                    className="inline-flex min-h-9 items-center rounded-full bg-[#046BD9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60"
+                  >
+                    {logoUploading ? t.uploading : t.replaceLogo}
+                  </button>
+                  {logoCanReset ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setLogoDraft(null)}
+                      data-testid="personal-home-logo-default"
+                      className="text-[13px] font-medium text-neutral-600 underline-offset-2 hover:underline disabled:opacity-60"
+                    >
+                      {t.defaultLogo}
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          ) : null}
 
           <div data-testid="personal-home-side-fields">
             <div className={LABEL}>{t.sideMedia}</div>

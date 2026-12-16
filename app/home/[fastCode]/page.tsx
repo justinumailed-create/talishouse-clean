@@ -42,6 +42,9 @@ import {
 } from "@/lib/talispros/get-own-mapsite";
 import { getGetOwnMapsiteButtonEnabled } from "@/lib/talispros/get-own-mapsite-settings";
 import { getPublicSiteContext, type PublicSiteContext } from "@/lib/public-site/server";
+import { loadMapSiteBrandingOverrides } from "@/lib/talispros/mapsite-branding-service";
+import { resolveMapSiteLogoUrl } from "@/lib/talispros/mapsite-branding";
+import { mapsiteCardLogoUrl } from "@/lib/talispros/mapsite-listing-media";
 import {
   DEFAULT_PUBLIC_SITE_BASE_DOMAINS_PRODUCTION,
   publicSitePathFor,
@@ -136,6 +139,23 @@ function publicSiteHref(href: string, code: string, site: PublicSiteContext): st
  * /talisu/engage) with the owner's photo, write-up and buttons; content falls
  * back to the Mapsite record until the owner customises it.
  */
+/**
+ * Logo for the editor's Logo option: the same Mapsite logo the Logo & Card
+ * Editor shows (owner override, else the Mapsite default / tree mark).
+ */
+async function loadEditorLogo(mapsiteId: string, code: string, defaultLogoUrl: string | null) {
+  const overrides = await loadMapSiteBrandingOverrides({ mapsiteId, fastCode: code }).catch(
+    () => null,
+  );
+  const custom = Boolean(overrides?.logoUrl?.trim());
+  return {
+    mapsiteId,
+    currentUrl: mapsiteCardLogoUrl(resolveMapSiteLogoUrl(defaultLogoUrl, overrides), custom),
+    defaultUrl: mapsiteCardLogoUrl(defaultLogoUrl, false),
+    custom,
+  };
+}
+
 export default async function PersonalHomePage({
   params,
   searchParams,
@@ -318,6 +338,7 @@ export default async function PersonalHomePage({
       </footer>
       {canEdit ? (
         <PersonalHomeEditor
+          logo={await loadEditorLogo(data.view.id, data.code, data.view.logoUrl)}
           fastCode={data.code}
           saved={data.saved}
           defaults={data.defaults}

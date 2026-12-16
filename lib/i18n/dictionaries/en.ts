@@ -1397,6 +1397,10 @@ export const en = {
       uploadPhoto: "Upload photo",
       replacePhoto: "Replace photo",
       removePhoto: "Use default photo",
+      logo: "Logo",
+      logoHint: "Shown on your Mapsite. PNG with a transparent background works best.",
+      replaceLogo: "Replace logo",
+      defaultLogo: "Use default logo",
       uploading: "Uploading…",
       kicker: "Small line above the heading",
       kickerHint: "Up to 120 characters. Longer lines wrap at 70 characters.",
@@ -1449,6 +1453,7 @@ export const en = {
       errButtons:
         "Check the highlighted buttons. Each one needs a label. A web link needs a valid address, and a PIN button needs a PIN.",
       errPhoto: "That photo could not be uploaded. Please use a JPG, PNG or WebP image.",
+      errLogo: "That logo could not be uploaded. Please use a JPG, PNG or WebP image.",
       errVideo: "That MP4 is larger than 4 MB.",
       errMedia: "That left-side file or address could not be saved.",
       errAuth: "Open your Mapsite with your FAST Code™ to edit this page.",

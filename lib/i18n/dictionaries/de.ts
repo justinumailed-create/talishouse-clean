@@ -1905,6 +1905,10 @@ export const de: Dictionary = {
       uploadPhoto: "Foto hochladen",
       replacePhoto: "Foto ersetzen",
       removePhoto: "Standardfoto verwenden",
+      logo: "Logo",
+      logoHint: "Wird auf Ihrer Mapsite angezeigt. PNG mit transparentem Hintergrund eignet sich am besten.",
+      replaceLogo: "Logo ersetzen",
+      defaultLogo: "Standardlogo verwenden",
       uploading: "Wird hochgeladen…",
       kicker: "Kurze Zeile über der Überschrift",
       kickerHint: "Bis zu 120 Zeichen. Längere Zeilen umbrechen nach 70 Zeichen.",
@@ -1957,6 +1961,7 @@ export const de: Dictionary = {
       errButtons:
         "Bitte prüfen Sie die markierten Schaltflächen. Jede braucht eine Beschriftung. Ein Weblink braucht eine gültige Adresse, und eine PIN-Schaltfläche braucht einen PIN.",
       errPhoto: "Dieses Foto konnte nicht hochgeladen werden. Bitte verwenden Sie ein JPG-, PNG- oder WebP-Bild.",
+      errLogo: "Dieses Logo konnte nicht hochgeladen werden. Bitte verwenden Sie ein JPG-, PNG- oder WebP-Bild.",
       errVideo: "Dieses MP4 ist größer als 4 MB.",
       errMedia: "Diese Datei oder Adresse für die linke Seite konnte nicht gespeichert werden.",
       errAuth: "Öffnen Sie Ihre Mapsite mit Ihrem FAST Code™, um diese Seite zu bearbeiten.",
