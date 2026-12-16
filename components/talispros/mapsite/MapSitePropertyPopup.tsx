@@ -68,17 +68,14 @@ const RESOURCES: {
     label: "TEB™",
     resolveHref: (site) => {
       const custom = site.teb_url?.trim() || "";
-      const code = site.fast_code?.trim();
-      // Prefer FAST-code shelf unless admin set a fully custom absolute TEB URL.
+      // A fully custom absolute TEB URL set by admin opens as is.
       if (custom && /^https?:\/\//i.test(custom)) return custom;
-      // FAST Code with exactly one own eBook: open it directly in the viewer.
+      // Main PIN eBook connected to this PIN opens directly in the viewer (Arun, Dec 17).
       const ownBook = site.teb_own_book_href?.trim() || "";
       if (ownBook.startsWith(`${ROUTES.TALISBOOKS_VIEWER}/`)) return ownBook;
-      if (code) {
-        return `${ROUTES.TALISBOOKS}/fast/${encodeURIComponent(code.toLowerCase())}`;
-      }
-      if (custom.startsWith("/")) return custom;
-      return ROUTES.TALISBOOKS;
+      if (custom.includes("/talisbooks/viewer/")) return custom;
+      // No eBook connected: TEB stays empty (owner gets Upload a new eBook).
+      return null;
     },
   },
   {
@@ -96,33 +93,56 @@ const RESOURCES: {
 ];
 
 /**
- * PIN card button: a display label only (Arun, Dec 17). It never navigates or
- * opens an action; the hover write-up carries the open links and owner actions.
+ * PIN card button (Arun, Dec 17). Filled (has a link or eBook): clickable and
+ * opens it directly, with no hover write-up. Empty: a non-clickable label whose
+ * hover write-up carries the owner action.
  */
 function ResourceButton({ href, label }: { href: string | null; label: string }) {
   const t = useT();
-  const disabled = !href;
-  const className = [
-    "inline-flex min-h-9 w-full cursor-default select-none items-center justify-center whitespace-nowrap rounded-full px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:px-2 sm:text-[13px]",
-    disabled
-      ? "bg-neutral-300 text-neutral-500 shadow-none"
-      : "bg-[#046BD9] text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)]",
-  ].join(" ");
+  const base =
+    "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-full px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:px-2 sm:text-[13px]";
+  if (!href) {
+    return (
+      <span
+        className={`${base} cursor-default select-none bg-neutral-300 text-neutral-500 shadow-none`}
+        aria-label={fmt(t.mapsite.popup.resourceUnavailable, { label })}
+        aria-disabled="true"
+        data-pin-button-display="true"
+        tabIndex={0}
+      >
+        {label}
+      </span>
+    );
+  }
+  const live = `${base} bg-[#046BD9] text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3]`;
+  if (href === MAPSITE_URL_ADDITIONAL_PINS_SENTINEL) {
+    return (
+      <span className={live} aria-label={label} data-pin-button-display="true">
+        {label}
+      </span>
+    );
+  }
+  if (href.startsWith("/")) {
+    return (
+      <Link href={href} className={live} aria-label={label} data-pin-button-link="true">
+        {label}
+      </Link>
+    );
+  }
   return (
-    <span
-      className={className}
-      aria-label={disabled ? fmt(t.mapsite.popup.resourceUnavailable, { label }) : label}
-      aria-disabled={disabled ? "true" : undefined}
-      data-pin-button-display="true"
-      tabIndex={0}
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={live}
+      aria-label={label}
+      data-pin-button-link="true"
     >
       {label}
-    </span>
+    </a>
   );
 }
 
-const PIN_WRITEUP_LINK_CLASS =
-  "inline-flex min-h-8 items-center justify-center rounded-full bg-[#046BD9] px-3 text-[13px] font-semibold text-white no-underline hover:bg-[#0558b3]";
 const PIN_WRITEUP_ACTION_CLASS =
   "inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3 text-[13px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 hover:bg-sky-50";
 
@@ -389,73 +409,53 @@ export default function MapSitePropertyPopup({
                     });
                     const openHref =
                       href && href !== MAPSITE_URL_ADDITIONAL_PINS_SENTINEL ? href : null;
+                    // Filled: the button opens it directly and there is no hover write-up
+                    // (Arun, Dec 17: "The hover text should be removed once the link is filled in or the ebook is updated").
+                    if (openHref) {
+                      return <ResourceButton key={resource.key} href={openHref} label={resource.label} />;
+                    }
                     const links =
                       resource.key === "teb"
-                        ? openHref
+                        ? canUploadEbook && newEbookHref
                           ? (
-                              // PIN already has an eBook: open link only, no upload / replace / add.
-                              <a
-                                href={openHref}
-                                target={openHref.startsWith("/") ? undefined : "_blank"}
-                                rel="noreferrer"
-                                data-testid="pin-teb-open"
-                                className={PIN_WRITEUP_LINK_CLASS}
+                              <Link
+                                href={newEbookHref}
+                                data-testid="pin-teb-upload-ebook"
+                                className={PIN_WRITEUP_ACTION_CLASS}
                               >
-                                {p.openEbook}
-                              </a>
+                                {p.uploadNewEbook}
+                              </Link>
                             )
-                          : canUploadEbook && newEbookHref
-                            ? (
-                                <Link
-                                  href={newEbookHref}
-                                  data-testid="pin-teb-upload-ebook"
-                                  className={PIN_WRITEUP_LINK_CLASS}
-                                >
-                                  {p.uploadNewEbook}
-                                </Link>
-                              )
-                            : null
-                        : openHref
+                          : null
+                        : href === MAPSITE_URL_ADDITIONAL_PINS_SENTINEL && onOpenAdditionalPins
                           ? (
-                              <a
-                                href={openHref}
-                                target={openHref.startsWith("/") ? undefined : "_blank"}
-                                rel="noreferrer"
-                                data-testid={`pin-${PIN_EXPLAINER[resource.key]}-open`}
-                                className={PIN_WRITEUP_LINK_CLASS}
+                              <button
+                                type="button"
+                                onClick={onOpenAdditionalPins}
+                                className={PIN_WRITEUP_ACTION_CLASS}
                               >
                                 {p.openLink}
-                              </a>
+                              </button>
                             )
-                          : href === MAPSITE_URL_ADDITIONAL_PINS_SENTINEL && onOpenAdditionalPins
+                          : action
                             ? (
                                 <button
                                   type="button"
-                                  onClick={onOpenAdditionalPins}
+                                  onClick={() => setGreyAction(action)}
+                                  data-testid={`pin-${PIN_EXPLAINER[resource.key]}-add`}
                                   className={PIN_WRITEUP_ACTION_CLASS}
                                 >
-                                  {p.openLink}
+                                  {p.addToPin}
                                 </button>
                               )
-                            : action
-                              ? (
-                                  <button
-                                    type="button"
-                                    onClick={() => setGreyAction(action)}
-                                    data-testid={`pin-${PIN_EXPLAINER[resource.key]}-add`}
-                                    className={PIN_WRITEUP_ACTION_CLASS}
-                                  >
-                                    {p.addToPin}
-                                  </button>
-                                )
-                              : null;
+                            : null;
                     return (
                       <PinActionExplainer
                         key={resource.key}
                         action={PIN_EXPLAINER[resource.key]}
                         links={links}
                       >
-                        <ResourceButton href={href} label={resource.label} />
+                        <ResourceButton href={null} label={resource.label} />
                       </PinActionExplainer>
                     );
                   })}

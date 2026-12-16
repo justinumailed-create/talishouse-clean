@@ -193,6 +193,11 @@ export function allpinsSeoCopy(): { title: string; description: string } {
 }
 
 /** Talisbooks™ viewer title / description from real book fields. */
+/** Stored text that is only a Draft placeholder, such as "Draft Talisbook™ for FAST Code RM22." */
+export function isDraftWording(value: string | null | undefined): boolean {
+  return /^draft\b/i.test((value || "").trim());
+}
+
 export function viewerRealtimeSeoCopy(input: {
   title: string;
   subtitle?: string | null;
@@ -200,13 +205,22 @@ export function viewerRealtimeSeoCopy(input: {
   address?: string | null;
   fastCode?: string | null;
 }): { title: string; description: string } {
-  const title = input.title.trim() || "Talisbooks™";
   const subtitle = input.subtitle?.trim() || "";
   const description = input.description?.trim() || "";
   const address = input.address?.trim() || "";
   const code = input.fastCode?.trim().toUpperCase() || "";
+  // The eBook's own stored title; a fallback only when there is none (or it is a Draft placeholder).
+  const rawTitle = input.title.trim();
+  const title =
+    rawTitle && !isDraftWording(rawTitle)
+      ? rawTitle
+      : [subtitle, address].map((v) => v?.trim() || "").find((v) => v && !isDraftWording(v)) ||
+        (code ? `Talisbook™ ${code}` : "Talisbooks™");
 
-  let desc = description || subtitle;
+  // Public link previews never carry "Draft" wording (Arun, Dec 17).
+  const cleanDescription = isDraftWording(description) ? "" : description;
+  const cleanSubtitle = isDraftWording(subtitle) ? "" : subtitle;
+  let desc = cleanDescription || cleanSubtitle;
   if (!desc && address && code) {
     desc = `${address} · Talisbook™ for FAST Code ${code}`;
   } else if (!desc && address) {

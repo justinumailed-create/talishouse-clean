@@ -16,19 +16,22 @@ describe("PIN card buttons are display only, write-ups carry the actions (Arun, 
     expect(popup).not.toContain("{p.uploadEbookPdf}");
   });
 
-  it("renders the four buttons as non-clickable labels", () => {
+  it("makes filled buttons clickable links and keeps empty buttons non-clickable labels", () => {
     const start = popup.indexOf("function ResourceButton(");
     const body = popup.slice(start, popup.indexOf("interface MapSitePropertyPopupProps"));
     expect(body).toContain('data-pin-button-display="true"');
-    expect(body).not.toContain("<Link");
-    expect(body).not.toContain("<a");
+    expect(body).toContain('data-pin-button-link="true"');
+    expect(body).toContain("<Link href={href}");
     expect(body).not.toContain("onClick");
+    // Filled buttons render without the hover write-up.
+    expect(popup).toContain("if (openHref) {");
+    expect(popup).toContain("<ResourceButton key={resource.key} href={openHref} label={resource.label} />");
   });
 
-  it("offers Upload a new eBook only while the PIN has no eBook, and Open eBook once it has one", () => {
-    expect(popup).toContain("? openHref\n                          ? (");
-    expect(popup).toContain('data-testid="pin-teb-open"');
-    expect(popup).toContain(": canUploadEbook && newEbookHref");
+  it("offers Upload a new eBook only while the PIN has no eBook; a filled TEB opens directly", () => {
+    expect(popup).not.toContain('data-testid="pin-teb-open"');
+    expect(popup).not.toContain('data-testid="pin-url-open"');
+    expect(popup).toContain("? canUploadEbook && newEbookHref");
     expect(popup).toContain('data-testid="pin-teb-upload-ebook"');
     expect(popup).not.toContain("replaceThisEbook");
     expect(popup).not.toContain("addNewEbook");
@@ -57,7 +60,7 @@ describe("PIN card buttons are display only, write-ups carry the actions (Arun, 
       { slug: "current", metadata: { pinId: "p1" } },
     ]);
     expect(hrefs.get("p1")).toBe("/talisbooks/viewer/current");
-    expect(read("lib/talisbooks/own-teb-href.ts")).toContain("!bookIsShelfOnly(book.metadata)");
+    expect(read("lib/talispros/main-pin-teb.ts")).toContain("!bookIsShelfOnly(book.metadata)");
     const pipeline = read("lib/talispros/ebook-generation-pipeline.ts");
     expect(pipeline).toContain('tebIntent === "add"');
     expect(pipeline).toContain('tebIntent === "replace"');

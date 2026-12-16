@@ -87,7 +87,7 @@ export async function generateMetadata({
 
   return createMetadata({
       locale: await getLocale(),
-    title: book.title || copy.title,
+    title: copy.title,
     description: copy.description,
     path: `${TALISBOOKS_ROUTES.VIEWER}/${book.slug}`,
     image,
