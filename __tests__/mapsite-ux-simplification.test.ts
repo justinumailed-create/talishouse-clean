@@ -38,10 +38,10 @@ function memoryStorage(): FormDraftStorage & { data: Map<string, string> } {
 }
 
 describe("Mapsite Dashboard tabs (Ralf, Nov 26)", () => {
-  it("shows only PIN Dashboard, Listing links and Logo & Card Editor until the first 20 subscribers", () => {
+  it("shows only PIN Dashboard and Listing links until the first 20 subscribers", () => {
     expect(SHOW_ADVANCED_MAPSITE_TABS).toBe(false);
-    expect(visibleMapSiteDashboardSections()).toEqual(["pins", "links", "branding"]);
-    expect([...MAPSITE_CORE_DASHBOARD_SECTIONS]).toEqual(["pins", "links", "branding"]);
+    expect(visibleMapSiteDashboardSections()).toEqual(["pins", "links"]);
+    expect([...MAPSITE_CORE_DASHBOARD_SECTIONS]).toEqual(["pins", "links"]);
     for (const hidden of ["ebooks", "bookshelf", "categories", "partners"] as const) {
       expect(isMapSiteDashboardSectionVisible(hidden)).toBe(false);
       expect(MAPSITE_ADVANCED_DASHBOARD_SECTIONS).toContain(hidden);
@@ -52,7 +52,6 @@ describe("Mapsite Dashboard tabs (Ralf, Nov 26)", () => {
     expect(visibleMapSiteDashboardSections(true)).toEqual([
       "pins",
       "links",
-      "branding",
       "ebooks",
       "bookshelf",
       "categories",
@@ -69,7 +68,10 @@ describe("Mapsite Dashboard tabs (Ralf, Nov 26)", () => {
     expect(resolveMapSiteDashboardSection(null)).toBe("pins");
     expect(resolveMapSiteDashboardSection("1")).toBe("pins");
     expect(resolveMapSiteDashboardSection("links")).toBe("links");
-    expect(resolveMapSiteDashboardSection("branding")).toBe("branding");
+    // Logo & Card Editor removed on every Mapsite (Arun, Dec 16).
+    expect(resolveMapSiteDashboardSection("branding")).toBe("pins");
+    expect(resolveMapSiteDashboardSection("branding", true)).toBe("pins");
+    expect(isMapSiteDashboardSectionVisible("branding", true)).toBe(false);
     expect(resolveMapSiteDashboardSection("categories", true)).toBe("categories");
   });
 

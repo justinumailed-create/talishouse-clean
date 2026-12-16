@@ -4,7 +4,7 @@ import type { MapSiteDashboardPanelId } from "@/lib/talispros/mapsite-owner-cust
  * Mapsite Dashboard tabs (Ralf, Nov 26 walkthrough).
  *
  * Until the first 20 subscribers are live, owners only see the core tools:
- * PIN Dashboard, Listing links and Logo & Card Editor. The advanced tools
+ * PIN Dashboard and Listing links. The advanced tools
  * (Ebook Editor, Bookshelf Editor, PIN Categories, Partner Mapsites) keep all
  * of their code, routes and server actions; they are only hidden from the tab
  * bar. Flip SHOW_ADVANCED_MAPSITE_TABS to true to bring them back.
@@ -20,7 +20,15 @@ export type MapSiteDashboardSectionId = MapSiteDashboardPanelId | "links" | "upg
 export const MAPSITE_UPGRADE_DASHBOARD_SECTION = "upgrade" as const;
 
 /** Always visible, in tab order. */
-export const MAPSITE_CORE_DASHBOARD_SECTIONS = ["pins", "links", "branding"] as const;
+export const MAPSITE_CORE_DASHBOARD_SECTIONS = ["pins", "links"] as const;
+
+/**
+ * Removed from the dashboard on every Mapsite (Arun, Dec 16: Logo & Card
+ * Editor is not required). The editor component, its server actions and all
+ * saved logo / card data stay in place; only the tab and ?dashboard=branding
+ * are blocked. Not brought back by SHOW_ADVANCED_MAPSITE_TABS.
+ */
+export const MAPSITE_REMOVED_DASHBOARD_SECTIONS = ["branding"] as const;
 
 /** Hidden while SHOW_ADVANCED_MAPSITE_TABS is false. */
 export const MAPSITE_ADVANCED_DASHBOARD_SECTIONS = [
@@ -34,6 +42,7 @@ export const MAPSITE_DEFAULT_DASHBOARD_SECTION: MapSiteDashboardSectionId = "pin
 
 const ALL_SECTIONS: ReadonlyArray<MapSiteDashboardSectionId> = [
   ...MAPSITE_CORE_DASHBOARD_SECTIONS,
+  "branding",
   ...MAPSITE_ADVANCED_DASHBOARD_SECTIONS,
 ];
 
@@ -47,6 +56,7 @@ export function isMapSiteDashboardSectionVisible(
   id: MapSiteDashboardSectionId,
   showAdvanced: boolean = SHOW_ADVANCED_MAPSITE_TABS,
 ): boolean {
+  if ((MAPSITE_REMOVED_DASHBOARD_SECTIONS as ReadonlyArray<string>).includes(id)) return false;
   if ((MAPSITE_CORE_DASHBOARD_SECTIONS as ReadonlyArray<string>).includes(id)) return true;
   return showAdvanced;
 }

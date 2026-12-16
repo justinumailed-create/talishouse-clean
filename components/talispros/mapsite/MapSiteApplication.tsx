@@ -1269,10 +1269,13 @@ function MapSiteChrome({
     const requested = new URLSearchParams(window.location.search).get("dashboard");
     if (!requested) return;
     // Resume the section this tab was on; hidden or unknown sections open the PIN Dashboard.
-    setDashboardPanel(
-      resolveMapSiteDashboardSection(requested, undefined, { allowUpgrade: canUpgradeToRoot }),
-    );
-  }, [dashboardManageable, canUpgradeToRoot]);
+    const section = resolveMapSiteDashboardSection(requested, undefined, {
+      allowUpgrade: canUpgradeToRoot,
+    });
+    setDashboardPanel(section);
+    // Removed tools (Logo & Card Editor) also drop out of the address bar.
+    if (requested === "branding" && section !== "branding") syncDashboardQuery(section);
+  }, [dashboardManageable, canUpgradeToRoot, syncDashboardQuery]);
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("pin");
