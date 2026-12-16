@@ -424,14 +424,13 @@ export default function MapSiteMarketPartnerCard({
             </p>
           )}
 
-          <div className="mapsite-manager-photo-frame relative mx-auto mt-4 max-w-[150px] overflow-hidden rounded-xl bg-[#2a2a2a]">
+          <div className="mapsite-manager-photo-frame relative mx-auto mt-4 aspect-[3/2] w-full max-w-[600px] overflow-hidden rounded-xl bg-[#2a2a2a]">
             <Image
               src={partnerImage}
               alt={partnerName}
-              width={896}
-              height={1200}
-              className="mx-auto h-auto w-full"
-              sizes="150px"
+              fill
+              className="object-contain object-top"
+              sizes="(max-width: 640px) 92vw, 310px"
             />
           </div>
 
