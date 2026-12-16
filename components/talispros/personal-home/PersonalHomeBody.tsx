@@ -73,7 +73,7 @@ export default function PersonalHomeBody({
       testId="personal-home"
       imageSrc={imageSrc}
       imageAlt={imageAlt}
-      imagePosition="center 22%"
+      imagePosition="center top"
       kicker={shownKicker}
       title={shownHeadline}
       titleClassName={TITLE}

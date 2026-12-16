@@ -508,7 +508,7 @@ export default function PersonalHomeEditor({
               <img
                 src={previewSrc}
                 alt=""
-                className="h-20 w-20 shrink-0 rounded-xl border border-neutral-200 object-cover"
+                className="h-20 w-20 shrink-0 rounded-xl border border-neutral-200 object-cover object-top"
               />
               <div className="flex flex-col items-start gap-1.5">
                 <input

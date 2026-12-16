@@ -485,7 +485,7 @@ describe("personal home v2: entry points, account pill, logo", () => {
     expect(nav).toContain('data-testid="personal-home-nav-owner"');
     expect(nav.indexOf("{ownerPill}")).toBeLessThan(nav.indexOf('key: "home"'));
     expect(nav).toContain("rounded-xl bg-white/20");
-    expect(nav).toContain("h-7 w-7 shrink-0 rounded-full bg-white object-cover ring-1 ring-white/40");
+    expect(nav).toContain("h-7 w-7 shrink-0 rounded-full bg-white object-cover object-top ring-1 ring-white/40");
     expect(nav).not.toContain("owner.editHref");
     expect(nav).not.toContain("PERSONAL_HOME_OPEN_EDITOR_EVENT");
     expect(read("components/talisu/AdviserLayout.tsx")).toContain('bg-[#2a2a2a]');

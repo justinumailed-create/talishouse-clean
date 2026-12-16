@@ -5,7 +5,7 @@ export default function PersonalHomeSide({ media }: { media: PersonalHomeSideMed
   if (media.kind === "video") {
     return (
       <video
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-cover object-top"
         src={media.url}
         muted
         autoPlay
