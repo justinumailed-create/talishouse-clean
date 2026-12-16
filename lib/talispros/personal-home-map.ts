@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { tryGetSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { supabase } from "@/lib/supabaseClient";
 import { ROUTES } from "@/lib/routes";
+import { mainPinTebViewerHref } from "@/lib/talispros/main-pin-teb";
 import { withEbookListingMedia } from "@/lib/talispros/mapsite-listing-media";
 import {
   DEMO_MAPSITE_COORDINATES,
@@ -110,21 +111,27 @@ export async function loadPersonalHomeMap(
       .maybeSingle(),
     db
       .from("talisbooks_books")
-      .select("slug, metadata")
+      .select("slug, metadata, publish_status, created_at")
       .ilike("fast_code", code)
-      .eq("publish_status", "published")
-      .limit(2),
+      .limit(200),
   ]);
   if (error || !row) return null;
   const mapsite = recordFromRow(row as MapSiteRow);
   if (!mapsite) return null;
 
-  const published = (books ?? []) as { slug?: string | null; metadata?: Record<string, unknown> | null }[];
-  const only = published.length === 1 ? published[0] : null;
-  const slug = only?.slug?.trim() || "";
-  const tebOwnBookHref = slug
-    ? `${ROUTES.TALISBOOKS_VIEWER}/${encodeURIComponent(slug)}`
-    : null;
+  const allBooks = (books ?? []) as {
+    slug?: string | null;
+    metadata?: Record<string, unknown> | null;
+    publish_status?: string | null;
+    created_at?: string | null;
+  }[];
+  const published = allBooks.filter((book) => book.publish_status === "published");
+  // Main PIN TEB: the eBook connected to the main PIN (shared rule, Arun Dec 17).
+  const tebOwnBookHref = mainPinTebViewerHref(allBooks, mapsite.teb_url);
+  const connectedSlug = tebOwnBookHref?.split("/").pop() || "";
+  const only =
+    allBooks.find((book) => book.slug?.trim() === decodeURIComponent(connectedSlug)) ??
+    (published.length === 1 ? published[0] : null);
   const metadata = only?.metadata ?? {};
   const galleryUrls = Array.isArray(metadata.galleryImageUrls)
     ? metadata.galleryImageUrls.filter((value): value is string => typeof value === "string")

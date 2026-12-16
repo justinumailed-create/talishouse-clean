@@ -24,10 +24,11 @@ describe("Prepared prospect Mapsite buttons (Nov 4)", () => {
     ).toBe(MAPSITE_DEFAULT_REGISTER_URL);
   });
 
-  it("TEB opens a FAST Code's only eBook in the viewer, else the shelf", () => {
+  it("TEB opens the main PIN's connected eBook in the viewer, never the shelf", () => {
     const popup = read("components/talispros/mapsite/MapSitePropertyPopup.tsx");
     expect(popup).toContain("teb_own_book_href");
+    expect(popup).not.toContain("${ROUTES.TALISBOOKS}/fast/");
     const own = read("lib/talisbooks/own-teb-href.ts");
-    expect(own).toMatch(/length !== 1|length === 1/);
+    expect(own).toContain("mainPinTebViewerHref");
   });
 });

@@ -34,7 +34,7 @@ describe("Each PIN has its own TEB (Arun, Dec 16)", () => {
   });
 
   it("main PIN TEB ignores eBooks that belong to an extra PIN", () => {
-    const own = read("lib/talisbooks/own-teb-href.ts");
+    const own = read("lib/talispros/main-pin-teb.ts");
     expect(own).toContain("!bookLinkedPinId(book.metadata)");
     const draft = read("lib/talisbooks/auto-draft-ebook.ts");
     expect(draft).toContain("if (input.forPin || !input.mapsiteId");
