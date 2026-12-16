@@ -226,7 +226,7 @@ export default async function FastCodesTracker({
         : t.sourcingDone((sourcing.markets ?? []).map((m) => m.market).join("; "), sourcing.added ?? 0, sourcing.duplicates ?? 0);
   const href = (extra: Record<string, string | null>) => {
     const q = new URLSearchParams();
-    const merged = { day, agent: params.agent ?? null, stage: params.stage ?? null, code: params.code ?? null, ...extra };
+    const merged = { ...preserve, day, agent: params.agent ?? null, stage: params.stage ?? null, code: params.code ?? null, ...extra };
     for (const [k, v] of Object.entries(merged)) if (v && !(k === "day" && v === today)) q.set(k, v);
     const s = q.toString();
     return `/admin/dashboard${s ? `?${s}` : ""}#fast-codes-tracker`;

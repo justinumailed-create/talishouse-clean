@@ -135,7 +135,7 @@ export default async function TalisbotMessagesSection({
   query?: Record<string, string | string[] | undefined>;
 }) {
   const preserve: Record<string, string> = {};
-  for (const key of ["day", "agent", "stage", "code", "leadCountry", "leadStatus", "leadFrom", "leadTo", "leadComplete", "leadPage", "leadRun", "leadAdded"] as const) {
+  for (const key of ["day", "agent", "stage", "code", "leadCountry", "leadStatus", "leadFrom", "leadTo", "leadComplete", "leadPage", "leadRun", "leadAdded", "section"] as const) {
     const value = one(query?.[key]);
     if (value) preserve[key] = value;
   }
