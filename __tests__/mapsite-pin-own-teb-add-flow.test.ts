@@ -42,7 +42,7 @@ describe("Each PIN has its own TEB (Arun, Dec 16)", () => {
 
   it("uploads a new eBook as PDF through the existing Create eBook builder, linked to the PIN", () => {
     expect(ownerPinEbookCreatePath("DC06", "abc", "/map/dc06")).toBe(
-      "/talispros/mapsites/dc06/ebooks/new?back=%2Fmap%2Fdc06&pin=abc",
+      "/talispros/mapsites/dc06/ebooks/new?back=%2Fmap%2Fdc06&pin=abc&mode=upload",
     );
     const page = read("app/talispros/mapsites/[fastCode]/ebooks/new/page.tsx");
     expect(page).toContain("readMapSitePinLabel");
@@ -53,7 +53,9 @@ describe("Each PIN has its own TEB (Arun, Dec 16)", () => {
     expect(pipeline).toContain("mapsitePinExists({ mapsiteId: ctx.mapsiteId, pinId })");
     expect(pipeline).toContain("setMapSitePinEbookLink({");
     const popup = read("components/talispros/mapsite/MapSitePropertyPopup.tsx");
-    expect(popup).toContain('data-testid="mapsite-pin-upload-ebook"');
+    // Dec 17: the upload option moved into the TEB hover write-up.
+    expect(popup).not.toContain('data-testid="mapsite-pin-upload-ebook"');
+    expect(popup).toContain('data-testid="pin-teb-upload-ebook"');
     const dash = read("components/talispros/mapsite/MapSitePinDashboard.tsx");
     expect(dash).toContain('data-testid="pin-edit-upload-ebook"');
     expect(en.mapsite.popup.uploadEbookPdf).toBe("Upload a new eBook as PDF");
@@ -68,7 +70,9 @@ describe("PIN button explainers only while the button is empty", () => {
     expect(showsPinActionExplainer("  ")).toBe(true);
     expect(showsPinActionExplainer("/talisbooks/viewer/x")).toBe(false);
     const popup = read("components/talispros/mapsite/MapSitePropertyPopup.tsx");
-    expect(popup).toContain("showsPinActionExplainer(href) ? (");
+    // Dec 17: every PIN button has its hover write-up, filled or empty.
+    expect(popup).not.toContain("showsPinActionExplainer(href) ? (");
+    expect(popup).toContain("<PinActionExplainer");
   });
 });
 

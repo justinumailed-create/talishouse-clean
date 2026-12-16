@@ -586,6 +586,10 @@ export const en = {
       fastCodeLabel: "FAST Code: {code}",
       pinnedLocation: "Pinned location",
       uploadEbookPdf: "Upload a new eBook as PDF",
+      uploadNewEbook: "Upload a new eBook",
+      openEbook: "Open eBook",
+      openLink: "Open",
+      addToPin: "Add",
     },
     /** Hover / focus / tap explainers on PIN card actions (URL, TEB™, TVA™, TTV™). */
     pinActions: {
@@ -1084,6 +1088,15 @@ export const en = {
     title: "Create eBook",
     forPin: "This eBook is for the PIN {pin}. Its TEB™ button opens it.",
     forPinUntitled: "you selected",
+    uploadModeIntro:
+      "Download a Replace Image template, fill it in, export it as PDF and upload the PDF here. Page 1 is the wrap cover: the left half becomes the back cover and the right half the front cover.",
+    uploadModeChoosePdf: "Upload PDF",
+    uploadModeHint: "PDF, up to {mb} MB.",
+    uploadModePdfOnly: "Please choose one PDF file.",
+    uploadModeCreating: "Creating your eBook from the PDF…",
+    uploadModeRetry: "Try again",
+    replaceThisEbook: "Replace this eBook",
+    addNewEbook: "Add a new eBook",
     intro:
       "Upload one PDF or a set of images. Page 1 is the wrap cover: the left half becomes the back cover and the right half the front cover. All other pages become the book.",
     hint: "PDF, JPG, JPEG or PNG. PDFs up to {mb} MB, up to {pages} inside pages.",

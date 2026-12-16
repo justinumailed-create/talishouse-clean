@@ -3,7 +3,11 @@ import { resolvePersistedBookTitle } from "@/lib/talisbooks/book-title";
 import { generateSelfServiceEbook } from "@/lib/talisbooks/self-service-ebook";
 import { canManageMapSiteEbooks } from "@/lib/mapsite-edit-auth";
 import {
+  makeMainPinTeb,
+  pinLinkedBookIds,
+  retirePreviousPinTebs,
   mapsitePinExists,
+  markMapSiteBookShelfOnly,
   setMapSitePinEbookLink,
 } from "@/lib/talispros/mapsite-pin-ebooks-service";
 import { buildMapSiteAfterBookHref } from "@/lib/talispros/ebook-choice";
@@ -77,6 +81,12 @@ export type RunEbookGenerationInput = {
    * own TEB™ and never the main PIN's.
    */
   pinId?: string | null;
+  /**
+   * Viewer "Replace this eBook" / "Add a new eBook" (Arun, Dec 17).
+   * replace: the new eBook becomes this PIN's TEB; the old eBook is kept.
+   * add: the new eBook is added to the shelf and no PIN's TEB changes.
+   */
+  tebIntent?: "replace" | "add" | null;
   flagIdentity?: MapsiteFlagIdentity;
   /** Catalogue isolated bookshelf — admin self-serve destination. */
   isolatedBookshelf?: boolean;
@@ -215,6 +225,10 @@ export async function runEbookGenerationPipeline(
         });
 
         const pinId = input.pinId?.trim() || null;
+        const previousPinBookIds =
+          pinId && ctx.mapsiteId && input.tebIntent === "replace"
+            ? await pinLinkedBookIds({ mapsiteId: ctx.mapsiteId, fastCode: ctx.fastCode, pinId })
+            : [];
         if (pinId && !(await mapsitePinExists({ mapsiteId: ctx.mapsiteId, pinId }))) {
           return fail("generating_pages", "That PIN was not found on this Mapsite.");
         }
@@ -265,8 +279,14 @@ export async function runEbookGenerationPipeline(
           return fail("generating_pages", result.error);
         }
 
-        if (pinId && ctx.mapsiteId) {
+        const tebIntent = input.tebIntent ?? null;
+        if (ctx.mapsiteId && tebIntent === "add") {
+          // Added eBook: shelf only, every PIN keeps its current TEB.
+          const marked = await markMapSiteBookShelfOnly({ bookId: result.bookId });
+          if (marked.error) return fail("publishing", marked.error);
+        } else if (pinId && ctx.mapsiteId) {
           // Link the new eBook to its PIN (talisbooks_books.metadata.pinId).
+          // Replace on an extra PIN moves the link to the new eBook; the old one stays.
           const linked = await setMapSitePinEbookLink({
             mapsiteId: ctx.mapsiteId,
             fastCode: ctx.fastCode,
@@ -274,6 +294,21 @@ export async function runEbookGenerationPipeline(
             bookId: result.bookId,
           });
           if (linked.error) return fail("publishing", linked.error);
+          if (previousPinBookIds.length > 0) {
+            await retirePreviousPinTebs({
+              mapsiteId: ctx.mapsiteId,
+              fastCode: ctx.fastCode,
+              previousBookIds: previousPinBookIds.filter((id) => id !== result.bookId),
+            });
+          }
+        } else if (!pinId && ctx.mapsiteId && tebIntent === "replace") {
+          // Replace on the main PIN: the new eBook becomes the main PIN's TEB.
+          const replaced = await makeMainPinTeb({
+            mapsiteId: ctx.mapsiteId,
+            fastCode: ctx.fastCode,
+            bookId: result.bookId,
+          });
+          if (replaced.error) return fail("publishing", replaced.error);
         }
 
         currentStage = "publishing";

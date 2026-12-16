@@ -1103,6 +1103,10 @@ export const de: Dictionary = {
       fastCodeLabel: "FAST Code: {code}",
       pinnedLocation: "Markierter Ort",
       uploadEbookPdf: "Neues eBook als PDF hochladen",
+      uploadNewEbook: "Neues eBook hochladen",
+      openEbook: "eBook öffnen",
+      openLink: "Öffnen",
+      addToPin: "Hinzufügen",
     },
     pinActions: {
       url: "Ein Link zu einer externen Quelle für diesen PIN, etwa eine Website oder Angebotsseite.",
@@ -1601,6 +1605,15 @@ export const de: Dictionary = {
     title: "eBook erstellen",
     forPin: "Dieses eBook gehört zum PIN {pin}. Sein TEB™-Button öffnet es.",
     forPinUntitled: "Ihrer Wahl",
+    uploadModeIntro:
+      "Laden Sie eine Vorlage zum Bilderaustausch herunter, füllen Sie sie aus, exportieren Sie sie als PDF und laden Sie das PDF hier hoch. Seite 1 ist der Umschlag: Die linke Hälfte wird zur Rückseite, die rechte Hälfte zur Vorderseite.",
+    uploadModeChoosePdf: "PDF hochladen",
+    uploadModeHint: "PDF, bis zu {mb} MB.",
+    uploadModePdfOnly: "Bitte wählen Sie eine PDF-Datei.",
+    uploadModeCreating: "Ihr eBook wird aus dem PDF erstellt…",
+    uploadModeRetry: "Erneut versuchen",
+    replaceThisEbook: "Dieses eBook ersetzen",
+    addNewEbook: "Neues eBook hinzufügen",
     intro:
       "Laden Sie ein PDF oder mehrere Bilder hoch. Seite 1 ist der Umschlag: Die linke Hälfte wird zur Rückseite, die rechte Hälfte zur Vorderseite. Alle weiteren Seiten bilden das Buch.",
     hint: "PDF, JPG, JPEG oder PNG. PDFs bis {mb} MB, bis zu {pages} Innenseiten.",

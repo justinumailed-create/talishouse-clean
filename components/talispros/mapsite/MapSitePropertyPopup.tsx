@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { showsPinActionExplainer } from "@/lib/talispros/mapsite-pin-teb";
 import type { MapSitePlatformRecord } from "@/lib/talispros/mapsite-platform";
 import {
   MAPSITE_LISTING_CARD_WIDTH_CLASS,
@@ -97,87 +95,36 @@ const RESOURCES: {
   },
 ];
 
-function ResourceButton({
-  href,
-  label,
-  onActionClick,
-  onGreyClick,
-}: {
-  href: string | null;
-  label: string;
-  onActionClick?: () => void;
-  /** Owner / editor: a grey link opens its one-click action instead. */
-  onGreyClick?: () => void;
-}) {
+/**
+ * PIN card button: a display label only (Arun, Dec 17). It never navigates or
+ * opens an action; the hover write-up carries the open links and owner actions.
+ */
+function ResourceButton({ href, label }: { href: string | null; label: string }) {
   const t = useT();
   const disabled = !href;
   const className = [
-    "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-full px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:px-2 sm:text-[13px]",
+    "inline-flex min-h-9 w-full cursor-default select-none items-center justify-center whitespace-nowrap rounded-full px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:px-2 sm:text-[13px]",
     disabled
-      ? "cursor-not-allowed bg-neutral-300 text-neutral-500 shadow-none"
-      : "bg-[#046BD9] text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3]",
+      ? "bg-neutral-300 text-neutral-500 shadow-none"
+      : "bg-[#046BD9] text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)]",
   ].join(" ");
-
-  if (disabled && onGreyClick) {
-    return (
-      <button
-        type="button"
-        className={className.replace("cursor-not-allowed", "cursor-pointer hover:bg-neutral-400")}
-        aria-label={label}
-        data-grey-flag-action="true"
-        onClick={onGreyClick}
-      >
-        {label}
-      </button>
-    );
-  }
-
-  if (disabled) {
-    return (
-      <span
-        className={className}
-        aria-label={fmt(t.mapsite.popup.resourceUnavailable, { label })}
-        aria-disabled="true"
-        tabIndex={0}
-      >
-        {label}
-      </span>
-    );
-  }
-
-  if (href === MAPSITE_URL_ADDITIONAL_PINS_SENTINEL && onActionClick) {
-    return (
-      <button
-        type="button"
-        className={className}
-        aria-label={label}
-        onClick={onActionClick}
-      >
-        {label}
-      </button>
-    );
-  }
-
-  if (href.startsWith("/")) {
-    return (
-      <Link href={href} className={className} aria-label={label}>
-        {label}
-      </Link>
-    );
-  }
-
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
+    <span
       className={className}
-      aria-label={label}
+      aria-label={disabled ? fmt(t.mapsite.popup.resourceUnavailable, { label }) : label}
+      aria-disabled={disabled ? "true" : undefined}
+      data-pin-button-display="true"
+      tabIndex={0}
     >
       {label}
-    </a>
+    </span>
   );
 }
+
+const PIN_WRITEUP_LINK_CLASS =
+  "inline-flex min-h-8 items-center justify-center rounded-full bg-[#046BD9] px-3 text-[13px] font-semibold text-white no-underline hover:bg-[#0558b3]";
+const PIN_WRITEUP_ACTION_CLASS =
+  "inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3 text-[13px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 hover:bg-sky-50";
 
 interface MapSitePropertyPopupProps {
   mapsite: MapSitePlatformRecord;
@@ -219,8 +166,8 @@ interface MapSitePropertyPopupProps {
    */
   extraPinTeb?: { tebHref: string | null } | null;
   /**
-   * Owner / editor: "Upload a new eBook as PDF" opens the Create eBook page
-   * (PDF upload) for this PIN. Null hides it.
+   * Owner / editor: upload-mode Create eBook page (PDF upload) for this PIN,
+   * offered in the TEB write-up while the PIN has no eBook. Null hides it.
    */
   newEbookHref?: string | null;
   /**
@@ -245,6 +192,7 @@ export default function MapSitePropertyPopup({
   claimLabel = "Build My Mapsite",
   genericOnboardingCard = false,
   onboardingPhase,
+  onOpenAdditionalPins,
   talisBookHref = null,
   alignTop = MAPSITE_LISTING_TILE_TOP_FALLBACK_PX,
   centerX = null,
@@ -261,7 +209,6 @@ export default function MapSitePropertyPopup({
 }: MapSitePropertyPopupProps) {
   const t = useT();
   const p = t.mapsite.popup;
-  const router = useRouter();
   const [greyAction, setGreyAction] = useState<GreyFlagAction | null>(null);
   const [attachments, setAttachments] = useState<{ teb: string | null; tva: string | null }>({
     teb: null,
@@ -440,40 +387,79 @@ export default function MapSitePropertyPopup({
                       live: Boolean(href),
                       canManage: canManageFlags && Boolean(fastCode),
                     });
-                    // A grey TEB on an extra PIN opens Create eBook for that PIN.
-                    const onGreyClick =
-                      action === "teb" && extraPinTeb && canUploadEbook && newEbookHref
-                        ? () => router.push(newEbookHref)
-                        : action
-                          ? () => setGreyAction(action)
-                          : undefined;
-                    const button = (
-                      <ResourceButton
+                    const openHref =
+                      href && href !== MAPSITE_URL_ADDITIONAL_PINS_SENTINEL ? href : null;
+                    const links =
+                      resource.key === "teb"
+                        ? openHref
+                          ? (
+                              // PIN already has an eBook: open link only, no upload / replace / add.
+                              <a
+                                href={openHref}
+                                target={openHref.startsWith("/") ? undefined : "_blank"}
+                                rel="noreferrer"
+                                data-testid="pin-teb-open"
+                                className={PIN_WRITEUP_LINK_CLASS}
+                              >
+                                {p.openEbook}
+                              </a>
+                            )
+                          : canUploadEbook && newEbookHref
+                            ? (
+                                <Link
+                                  href={newEbookHref}
+                                  data-testid="pin-teb-upload-ebook"
+                                  className={PIN_WRITEUP_LINK_CLASS}
+                                >
+                                  {p.uploadNewEbook}
+                                </Link>
+                              )
+                            : null
+                        : openHref
+                          ? (
+                              <a
+                                href={openHref}
+                                target={openHref.startsWith("/") ? undefined : "_blank"}
+                                rel="noreferrer"
+                                data-testid={`pin-${PIN_EXPLAINER[resource.key]}-open`}
+                                className={PIN_WRITEUP_LINK_CLASS}
+                              >
+                                {p.openLink}
+                              </a>
+                            )
+                          : href === MAPSITE_URL_ADDITIONAL_PINS_SENTINEL && onOpenAdditionalPins
+                            ? (
+                                <button
+                                  type="button"
+                                  onClick={onOpenAdditionalPins}
+                                  className={PIN_WRITEUP_ACTION_CLASS}
+                                >
+                                  {p.openLink}
+                                </button>
+                              )
+                            : action
+                              ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => setGreyAction(action)}
+                                    data-testid={`pin-${PIN_EXPLAINER[resource.key]}-add`}
+                                    className={PIN_WRITEUP_ACTION_CLASS}
+                                  >
+                                    {p.addToPin}
+                                  </button>
+                                )
+                              : null;
+                    return (
+                      <PinActionExplainer
                         key={resource.key}
-                        href={href}
-                        label={resource.label}
-                        onGreyClick={onGreyClick}
-                      />
-                    );
-                    // Explainers only while a button is still empty (Arun, Dec 16).
-                    return showsPinActionExplainer(href) ? (
-                      <PinActionExplainer key={resource.key} action={PIN_EXPLAINER[resource.key]}>
-                        {button}
+                        action={PIN_EXPLAINER[resource.key]}
+                        links={links}
+                      >
+                        <ResourceButton href={href} label={resource.label} />
                       </PinActionExplainer>
-                    ) : (
-                      button
                     );
                   })}
                 </div>
-                {canUploadEbook && newEbookHref ? (
-                  <Link
-                    href={newEbookHref}
-                    data-testid="mapsite-pin-upload-ebook"
-                    className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full bg-white/90 px-3 text-[12px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 transition hover:bg-white sm:text-[13px]"
-                  >
-                    {p.uploadEbookPdf}
-                  </Link>
-                ) : null}
                 {greyAction && canManageFlags ? (
                   <MapSiteGreyFlagAction
                     key={greyAction}

@@ -160,6 +160,16 @@ interface EbookGenerateClientProps {
   replaceBookId?: string | null;
   /** Extra PIN the new eBook belongs to: it becomes that PIN's own TEB™. */
   pinId?: string | null;
+  /**
+   * Mapsite "Upload a new eBook as PDF" (Arun, Dec 16): PDF upload only.
+   * Hides the Talisbook™ template builder, the Name/Email/Logo/Portrait row and
+   * the Generate Talisbook™ button; the eBook is created as soon as the PDF is read.
+   */
+  uploadOnly?: boolean;
+  /** Upload mode: Mapsite path to open after the eBook is created. */
+  returnHref?: string | null;
+  /** Viewer "Replace this eBook" (replace) or "Add a new eBook" (add). */
+  tebIntent?: "replace" | "add" | null;
   initialRm22Hydration?: Rm22SlotHydration | null;
   existingFrontCoverUrl?: string | null;
   existingBackCoverUrl?: string | null;
@@ -275,6 +285,9 @@ export default function EbookGenerateClient({
   embedded = false,
   replaceBookId = null,
   pinId = null,
+  uploadOnly = false,
+  returnHref = null,
+  tebIntent = null,
   initialRm22Hydration = null,
   existingFrontCoverUrl = null,
   existingBackCoverUrl = null,
@@ -464,8 +477,13 @@ export default function EbookGenerateClient({
     setErrorMeta(null);
     setUploadFailures([]);
     setUploadNotice("");
+    uploadSubmitRef.current = false;
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (files.length === 0) return;
+    if (uploadOnly && (files.length !== 1 || classifyUploadFile(files[0]!) !== "pdf")) {
+      setError(uploadCopy.uploadModePdfOnly);
+      return;
+    }
 
     setBrokeragePhotosOnly(false);
     setConverting(true);
@@ -536,6 +554,17 @@ export default function EbookGenerateClient({
       setConvertProgress("");
     }
   }
+
+  // Upload mode: create the eBook as soon as the PDF pages are ready.
+  const uploadSubmitRef = useRef(false);
+  useEffect(() => {
+    if (!uploadOnly || converting || saving) return;
+    if (uploads.length === 0 || !frontCover || !backCover) return;
+    if (uploadSubmitRef.current) return;
+    uploadSubmitRef.current = true;
+    void handleSubmit({ preventDefault() {} } as FormEvent);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uploadOnly, converting, saving, uploads, frontCover, backCover]);
 
   async function handleReplaceInterior(files: File[]) {
     const id = replaceInteriorIdRef.current;
@@ -655,7 +684,7 @@ export default function EbookGenerateClient({
   }
 
   useEffect(() => {
-    if (!embedded) return;
+    if (!embedded || uploadOnly) return;
     if (replaceBookId) {
       const hydration = rm22HydrationFromExistingMedia({
         frontImageUrl: existingFrontCoverUrl,
@@ -668,7 +697,7 @@ export default function EbookGenerateClient({
     }
     void loadRm22Template();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [embedded, replaceBookId]);
+  }, [embedded, replaceBookId, uploadOnly]);
 
   async function refreshProductPreview(next: Rm22SlotState) {
     const product = rm22ProductById(next.productId);
@@ -1368,6 +1397,7 @@ export default function EbookGenerateClient({
       }
       if (replaceBookId) fd.set("replaceBookId", replaceBookId);
       if (pinId) fd.set("pinId", pinId);
+      if (tebIntent) fd.set("tebIntent", tebIntent);
       fd.set("uploadMode", fromPdf ? "pdf" : "images");
       fd.set("flagIdentity", resolvedFlagIdentity);
       fd.set(
@@ -1469,6 +1499,10 @@ export default function EbookGenerateClient({
           /* ignore */
         }
         if (embedded) {
+          if (uploadOnly && returnHref) {
+            window.location.assign(returnHref);
+            return;
+          }
           onCompleted?.();
           return;
         }
@@ -1539,7 +1573,7 @@ export default function EbookGenerateClient({
       }
     >
       <div className="w-full">
-        {embedded ? (
+        {embedded && uploadOnly ? null : embedded ? (
           <div className="text-center">
             <p className="text-[12px] font-medium tracking-[0.22em] text-neutral-400">
               TALISBOOKS
@@ -1621,7 +1655,7 @@ export default function EbookGenerateClient({
         ) : (
         <form
           onSubmit={handleSubmit}
-          className={embedded ? "mt-12 space-y-5" : "mt-6 space-y-5"}
+          className={embedded && !uploadOnly ? "mt-12 space-y-5" : "mt-6 space-y-5"}
         >
           {!canGenerate ? null : (
             <>
@@ -1638,13 +1672,17 @@ export default function EbookGenerateClient({
                   <span>
                     {!showTemplateUi && frontCover && backCover
                       ? "Replace files"
-                      : "Upload PDF or images"}
+                      : uploadOnly
+                        ? uploadCopy.uploadModeChoosePdf
+                        : "Upload PDF or images"}
                   </span>
                   <span className="mt-2 max-w-[16rem] text-center text-[12px] font-normal leading-relaxed text-neutral-400">
-                    {fmt(uploadCopy.hint, {
-                      mb: EBOOK_UPLOAD_MAX_PDF_MB,
-                      pages: SELF_SERVICE_MAX_UPLOAD_IMAGES,
-                    })}
+                    {uploadOnly
+                      ? fmt(uploadCopy.uploadModeHint, { mb: EBOOK_UPLOAD_MAX_PDF_MB })
+                      : fmt(uploadCopy.hint, {
+                          mb: EBOOK_UPLOAD_MAX_PDF_MB,
+                          pages: SELF_SERVICE_MAX_UPLOAD_IMAGES,
+                        })}
                   </span>
                 </button>
                 {converting ? (
@@ -1664,8 +1702,8 @@ export default function EbookGenerateClient({
                   id={inputId}
                   ref={fileInputRef}
                   type="file"
-                  accept={BOOK_UPLOAD_ACCEPT}
-                  multiple
+                  accept={uploadOnly ? "application/pdf,.pdf" : BOOK_UPLOAD_ACCEPT}
+                  multiple={!uploadOnly}
                   disabled={converting || saving}
                   className="sr-only"
                   onChange={(event) => {
@@ -1745,6 +1783,7 @@ export default function EbookGenerateClient({
                     />
                   </div>
                 ) : null}
+                {uploadOnly ? null : (
                 <div className="mt-6 border-t border-black/[0.06] pt-6">
                   <button
                     type="button"
@@ -1804,8 +1843,10 @@ export default function EbookGenerateClient({
                     </>
                   ) : null}
                 </div>
+                )}
               </div>
 
+              {uploadOnly ? null : (
               <div className="grid grid-cols-4 gap-2">
                 <label className={tileClass}>
                   <IdentityClipart kind="name" />
@@ -1913,8 +1954,9 @@ export default function EbookGenerateClient({
                   />
                 </label>
               </div>
+              )}
 
-              {showFlagIdentityChoice ? (
+              {showFlagIdentityChoice && !uploadOnly ? (
                 <div className={`${cardClass} px-5 py-4`}>
                   <p className="text-[13px] font-medium text-neutral-950">
                     Choose for Flag
@@ -2024,6 +2066,17 @@ export default function EbookGenerateClient({
                 </ol>
               )}
 
+              {uploadOnly && !error && uploadFailures.length === 0 ? (
+                saving ? (
+                  <p
+                    role="status"
+                    data-testid="ebook-upload-mode-progress"
+                    className="px-1 text-center text-[15px] font-medium text-neutral-700"
+                  >
+                    {uploadCopy.uploadModeCreating}
+                  </p>
+                ) : null
+              ) : (
               <button
                 type="submit"
                 disabled={!canGenerate || saving || converting}
@@ -2043,8 +2096,11 @@ export default function EbookGenerateClient({
                       ? "Continue after retries"
                       : replaceBookId
                         ? "Update Talisbook™"
-                        : "Generate Talisbook™"}
+                        : uploadOnly
+                          ? uploadCopy.uploadModeRetry
+                          : "Generate Talisbook™"}
               </button>
+              )}
             </>
           )}
         </form>

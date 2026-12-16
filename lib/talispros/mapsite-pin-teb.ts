@@ -1,5 +1,5 @@
 import { ROUTES } from "@/lib/routes";
-import { bookLinkedPinId } from "@/lib/talispros/mapsite-pin-ebooks";
+import { bookIsShelfOnly, bookLinkedPinId } from "@/lib/talispros/mapsite-pin-ebooks";
 
 /**
  * Every PIN has its own TEB™ (Arun, Dec 16): an extra PIN opens only the
@@ -15,7 +15,7 @@ export function pinTebHrefsFromBooks(
   for (const book of books) {
     const pinId = bookLinkedPinId(book.metadata);
     const slug = book.slug?.trim() || "";
-    if (!pinId || !slug || hrefs.has(pinId)) continue;
+    if (!pinId || !slug || hrefs.has(pinId) || bookIsShelfOnly(book.metadata)) continue;
     hrefs.set(pinId, `${ROUTES.TALISBOOKS_VIEWER}/${encodeURIComponent(slug)}`);
   }
   return hrefs;

@@ -31,6 +31,12 @@ interface MapSiteAdminEbookPanelProps {
   pinId?: string | null;
   /** Owner Create eBook page renders its own page header; hide the admin intro. */
   showIntro?: boolean;
+  /** Mapsite PDF upload entry point: only the PDF upload, no template builder or shelf links. */
+  uploadOnly?: boolean;
+  /** Upload mode: Mapsite path to return to after the eBook is created. */
+  returnHref?: string | null;
+  /** Viewer "Replace this eBook" (replace) or "Add a new eBook" (add). */
+  tebIntent?: "replace" | "add" | null;
 }
 
 export default function MapSiteAdminEbookPanel({
@@ -53,6 +59,9 @@ export default function MapSiteAdminEbookPanel({
   systemListingBuild = false,
   pinId = null,
   showIntro = true,
+  uploadOnly = false,
+  returnHref = null,
+  tebIntent = null,
 }: MapSiteAdminEbookPanelProps) {
   const router = useRouter();
   const [editExisting, setEditExisting] = useState(Boolean(initialEbook));
@@ -65,6 +74,7 @@ export default function MapSiteAdminEbookPanel({
 
   return (
     <section className="rounded-2xl border border-neutral-200 bg-white p-6 space-y-6">
+      {uploadOnly ? null : (
       <div
         className={`flex flex-wrap items-start gap-3 ${
           showIntro ? "justify-between" : "justify-end"
@@ -101,6 +111,8 @@ export default function MapSiteAdminEbookPanel({
           ) : null}
         </div>
       </div>
+
+      )}
 
       {initialEbook ? (
         <div
@@ -149,6 +161,9 @@ export default function MapSiteAdminEbookPanel({
           accountType={accountType}
           replaceBookId={replaceBookId}
           pinId={replaceBookId ? null : pinId}
+          uploadOnly={uploadOnly}
+          returnHref={uploadOnly ? returnHref : null}
+          tebIntent={uploadOnly ? tebIntent : null}
           initialRm22Hydration={
             replaceBookId ? initialEbook?.rm22Hydration ?? null : null
           }

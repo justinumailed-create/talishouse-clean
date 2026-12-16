@@ -2,6 +2,8 @@ import { getLocale } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import TalisBooksViewerShell from "@/components/talisbooks/viewer/TalisBooksViewerShell";
+import EbookOwnerTebActions from "@/components/talisbooks/viewer/EbookOwnerTebActions";
+import { canManageMapSiteEbooks } from "@/lib/mapsite-edit-auth";
 import { resolveViewerBookBySlug } from "@/lib/talisbooks/viewer/load-book";
 import { PINNED_TALISBOOK_SLUG } from "@/lib/talisbooks/library/pinned-catalog";
 import { TALISBOOKS_ROUTES } from "@/lib/talisbooks/routes";
@@ -103,6 +105,11 @@ export default async function TalisBooksViewerSlugPage({
   const platformLinksUnlocked = book
     ? await canDownloadReplaceImageTemplates(book.fastCode).catch(() => false)
     : false;
+  // Owner / editor of this eBook's Mapsite sees Replace this eBook / Add a new eBook.
+  const ownerTebActions =
+    book?.fastCode && book.id && !book.isolatedBookshelf
+      ? await canManageMapSiteEbooks(book.fastCode).catch(() => false)
+      : false;
 
   if (!book) {
     notFound();
@@ -127,6 +134,15 @@ export default async function TalisBooksViewerSlugPage({
       initialViewMode={single ? "single" : "spread"}
       initialNavIndex={initialNavIndex}
       platformLinksUnlocked={platformLinksUnlocked}
+      ownerActions={
+        ownerTebActions && book.fastCode ? (
+          <EbookOwnerTebActions
+            fastCode={book.fastCode}
+            bookId={book.id}
+            viewerPath={`${TALISBOOKS_ROUTES.VIEWER}/${book.slug}`}
+          />
+        ) : null
+      }
     />
   );
 }

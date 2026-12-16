@@ -36,6 +36,20 @@ export function withBookPinLink(metadata: unknown, pinId: string | null): Record
   return next;
 }
 
+/**
+ * "Add a new eBook" from the viewer (Arun, Dec 17): the added eBook stays on the
+ * Mapsite shelf but is never a PIN's TEB, so the PIN keeps its current eBook.
+ */
+export const MAPSITE_SHELF_ONLY_METADATA_KEY = "shelfOnly" as const;
+
+export function bookIsShelfOnly(metadata: unknown): boolean {
+  return asRecord(metadata)?.[MAPSITE_SHELF_ONLY_METADATA_KEY] === true;
+}
+
+export function withBookShelfOnly(metadata: unknown): Record<string, unknown> {
+  return { ...(asRecord(metadata) ?? {}), [MAPSITE_SHELF_ONLY_METADATA_KEY]: true };
+}
+
 /** Books whose metadata links them to `pinId`. */
 export function booksLinkedToPin<T extends { metadata?: unknown }>(books: T[], pinId: string): T[] {
   const id = pinId.trim();

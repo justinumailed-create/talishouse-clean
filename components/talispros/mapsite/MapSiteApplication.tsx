@@ -123,7 +123,7 @@ import { MapSiteCategoryEditor, MapSitePartnerPanel } from "./MapSiteRootPanels"
 import { systemMapsiteOpeningZoom } from "@/lib/talispros/system-mapsite-zoom";
 import { fmt } from "@/lib/i18n/format";
 import {
-  ownerEbookCreatePath,
+  ownerEbookUploadPath,
   ownerPinEbookCreatePath,
 } from "@/lib/talispros/owner-ebook-routes";
 import {
@@ -1847,7 +1847,7 @@ function MapSiteChrome({
                       const back = `/map/${encodeURIComponent(code)}?pin=${encodeURIComponent(selectedPinId)}`;
                       return pinDashboard.pins.some((pin) => pin.id === selectedPinId)
                         ? ownerPinEbookCreatePath(code, selectedPinId, back)
-                        : ownerEbookCreatePath(code, back);
+                        : ownerEbookUploadPath(code, back);
                     })()
                   : null
               }

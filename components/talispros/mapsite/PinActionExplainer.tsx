@@ -8,6 +8,7 @@ import {
   type FocusEvent,
   type MouseEvent,
   type ReactElement,
+  type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n/client";
@@ -34,9 +35,12 @@ function coarsePointer(): boolean {
 export default function PinActionExplainer({
   action,
   children,
+  links = null,
 }: {
   action: PinActionExplainerId;
   children: ReactElement;
+  /** Open links and owner actions shown under the write-up (PIN card buttons are display only). */
+  links?: ReactNode;
 }) {
   const copy = useT().mapsite.pinActions;
   const reactId = useId();
@@ -44,9 +48,12 @@ export default function PinActionExplainer({
   const rootRef = useRef<HTMLSpanElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<number | null>(null);
+  const bridgeRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  /** Invisible strip joining the PIN card and the write-up, so the pointer can cross to its links. */
+  const [bridge, setBridge] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
 
   const text = copy[action];
 
@@ -64,7 +71,7 @@ export default function PinActionExplainer({
 
   function scheduleHide() {
     cancelHide();
-    hideTimer.current = window.setTimeout(() => setOpen(false), 140);
+    hideTimer.current = window.setTimeout(() => setOpen(false), 260);
   }
 
   useEffect(() => {
@@ -90,6 +97,26 @@ export default function PinActionExplainer({
       let left = trigger.left + trigger.width / 2 - width / 2;
       left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
       setPos({ top, left });
+      const flagRect = flag ?? trigger;
+      const popTop = top;
+      const popBottom = top + height;
+      if (popBottom <= flagRect.top + 1) {
+        setBridge({
+          top: popBottom - 2,
+          left: Math.min(flagRect.left, left),
+          width: Math.max(flagRect.right, left + width) - Math.min(flagRect.left, left),
+          height: Math.max(0, flagRect.top - popBottom + 4),
+        });
+      } else if (popTop >= flagRect.bottom - 1) {
+        setBridge({
+          top: flagRect.bottom - 2,
+          left: Math.min(flagRect.left, left),
+          width: Math.max(flagRect.right, left + width) - Math.min(flagRect.left, left),
+          height: Math.max(0, popTop - flagRect.bottom + 4),
+        });
+      } else {
+        setBridge(null);
+      }
     }
     place();
     window.addEventListener("resize", place);
@@ -98,7 +125,7 @@ export default function PinActionExplainer({
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [open, text]);
+  }, [open, text, links]);
 
   useEffect(() => {
     if (!open) return;
@@ -106,6 +133,7 @@ export default function PinActionExplainer({
       const target = event.target as Node | null;
       if (!target) return;
       if (rootRef.current?.contains(target) || popRef.current?.contains(target)) return;
+      if (bridgeRef.current?.contains(target)) return;
       setOpen(false);
     }
     function onKey(event: KeyboardEvent) {
@@ -138,6 +166,7 @@ export default function PinActionExplainer({
   }
 
   const popover = open ? (
+    <>
     <div
       ref={popRef}
       id={popoverId}
@@ -154,7 +183,30 @@ export default function PinActionExplainer({
       onMouseLeave={scheduleHide}
     >
       <p className={FLAG_MESSAGE_TEXT_CLASS}>{text}</p>
+      {links ? (
+        <div className="mt-3 flex flex-wrap gap-2" data-testid={`pin-action-links-${action}`}>
+          {links}
+        </div>
+      ) : null}
     </div>
+    {bridge && bridge.height > 0 ? (
+      <div
+        ref={bridgeRef}
+        aria-hidden
+        data-testid={`pin-action-bridge-${action}`}
+        style={{
+          position: "fixed",
+          top: bridge.top,
+          left: bridge.left,
+          width: bridge.width,
+          height: bridge.height,
+          zIndex: 79,
+        }}
+        onMouseEnter={show}
+        onMouseLeave={scheduleHide}
+      />
+    ) : null}
+    </>
   ) : null;
 
   return (

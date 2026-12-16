@@ -12,7 +12,14 @@ import { hasCompletedMapSiteActivationPayment } from "@/lib/talispros/mapsite-pa
 import { toPlatformStatus } from "@/lib/talispros/mapsite-state";
 import { getT } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n/format";
-import { readMapSitePinLabel } from "@/lib/talispros/mapsite-pin-ebooks-service";
+import {
+  readMapSiteBookPinId,
+  readMapSitePinLabel,
+} from "@/lib/talispros/mapsite-pin-ebooks-service";
+import {
+  isOwnerEbookUploadMode,
+  safeMapSiteBackHref,
+} from "@/lib/talispros/owner-ebook-routes";
 
 export async function generateMetadata() {
   return adminMetadata("Create eBook");
@@ -50,10 +57,31 @@ export default async function OwnerEbookCreatePage({
   });
   const copy = (await getT()).ebookUpload;
   // ?pin=<id>: the new eBook becomes that extra PIN's own TEB™ (Arun, Dec 16).
-  const rawPin = (await searchParams).pin;
+  const query = await searchParams;
+  const rawIntent = typeof query.intent === "string" ? query.intent.trim().toLowerCase() : "";
+  const tebIntent: "replace" | "add" | null =
+    rawIntent === "replace" || rawIntent === "add" ? rawIntent : null;
+  const rawBook = typeof query.book === "string" ? query.book.trim() : "";
+  const rawPin = query.pin;
+  // Mapsite "Upload a new eBook as PDF" / grey TEB on an extra PIN (Arun, Dec 16):
+  // upload mode shows only the Replace Image templates and the PDF upload.
+  const uploadMode = isOwnerEbookUploadMode(query.mode, rawPin) || Boolean(tebIntent);
+  const rawBack = query.back;
+  const returnHref = uploadMode
+    ? safeMapSiteBackHref(typeof rawBack === "string" ? rawBack : null, {
+        fastCode: mapsite.fastCode,
+        accountType: mapsite.accountType,
+      })
+    : null;
+  // Viewer "Replace this eBook" / "Add a new eBook": ?book=<id> names the eBook
+  // being viewed; the new eBook goes to the PIN that eBook belongs to.
+  const bookPinId =
+    !rawPin && rawBook && tebIntent
+      ? await readMapSiteBookPinId({ mapsiteId: mapsite.id, fastCode: mapsite.fastCode, bookId: rawBook })
+      : null;
   const pin = await readMapSitePinLabel({
     mapsiteId: mapsite.id,
-    pinId: typeof rawPin === "string" ? rawPin : null,
+    pinId: typeof rawPin === "string" ? rawPin : bookPinId,
   });
 
   return (
@@ -67,8 +95,21 @@ export default async function OwnerEbookCreatePage({
           </p>
           <h1 className="text-xl font-semibold text-neutral-900">{copy.title}</h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-neutral-500">
-            {copy.intro}
+            {uploadMode ? copy.uploadModeIntro : copy.intro}
           </p>
+          {!pin && tebIntent && rawBook ? (
+            <p
+              className="mt-3 inline-flex rounded-full bg-[#046BD9]/10 px-3 py-1 text-[13px] font-semibold text-[#035bb8]"
+              data-testid="ebook-create-for-pin"
+            >
+              {fmt(copy.forPin, {
+                pin:
+                  mapsite.propertyAddress?.trim() ||
+                  mapsite.propertyTitle?.trim() ||
+                  copy.forPinUntitled,
+              })}
+            </p>
+          ) : null}
           {pin ? (
             <p
               className="mt-3 inline-flex rounded-full bg-[#046BD9]/10 px-3 py-1 text-[13px] font-semibold text-[#035bb8]"
@@ -80,6 +121,9 @@ export default async function OwnerEbookCreatePage({
         </header>
         <MapSiteAdminEbookPanel
           showIntro={false}
+          uploadOnly={uploadMode}
+          returnHref={returnHref}
+          tebIntent={tebIntent}
           pinId={pin?.id ?? null}
           fastCode={mapsite.fastCode}
           mapsiteId={mapsite.id}

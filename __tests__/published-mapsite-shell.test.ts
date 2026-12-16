@@ -107,7 +107,8 @@ describe("published Mapsite shell", () => {
     expect(popup).toContain("-translate-y-full");
     expect(popup).toContain("alignTop + cardHeight + MAPSITE_POPUP_TIP_HEIGHT_PX");
     // Match /mapsites (DemoHeroMap) button hover and inner spacing.
-    expect(popup).toContain("transition hover:bg-[#0558b3]");
+    // Dec 17: PIN buttons are display-only labels with the same blue fill.
+    expect(popup).toContain("bg-[#046BD9] text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)]");
     expect(popup).toContain("px-3.5 pb-3 pt-2");
     expect(popup).toContain("mt-2.5");
   });

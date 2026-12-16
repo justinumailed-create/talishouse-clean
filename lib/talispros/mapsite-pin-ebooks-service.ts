@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
+import { ROUTES } from "@/lib/routes";
 import {
   bookLinkedPinId,
   booksLinkedToPin,
@@ -8,6 +9,8 @@ import {
   storageObjectsToRemove,
   tebUrlPointsAtBook,
   withBookPinLink,
+  withBookShelfOnly,
+  bookIsShelfOnly,
   type MapSitePinEbookOption,
 } from "@/lib/talispros/mapsite-pin-ebooks";
 
@@ -249,4 +252,110 @@ export async function setMapSitePinEbookLink(input: {
     if (error) return { ebooks: [], error: "Could not attach the eBook." };
   }
   return listMapSitePinEbookOptions(input);
+}
+
+/** Marks one eBook as shelf only: it never becomes a PIN's TEB. */
+export async function markMapSiteBookShelfOnly(input: {
+  bookId: string;
+}): Promise<{ error?: string }> {
+  if (!isSupabaseAdminConfigured()) return { error: "Supabase is not configured." };
+  const supabase = getSupabaseAdmin();
+  const { data: book } = await supabase
+    .from("talisbooks_books")
+    .select("id, metadata")
+    .eq("id", input.bookId)
+    .maybeSingle();
+  if (!book) return { error: "The new eBook could not be found." };
+  const { error } = await supabase
+    .from("talisbooks_books")
+    .update({
+      metadata: withBookShelfOnly(book.metadata),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", book.id);
+  return error ? { error: "Could not add the eBook to the shelf." } : {};
+}
+
+/**
+ * "Replace this eBook" on the main PIN (Arun, Dec 17): the new eBook becomes the
+ * main PIN's TEB. Earlier main PIN eBooks stay on the shelf (shelf only), their
+ * data is not deleted. Extra PIN eBooks are untouched.
+ */
+export async function makeMainPinTeb(input: {
+  mapsiteId: string;
+  fastCode: string;
+  bookId: string;
+}): Promise<{ error?: string }> {
+  if (!isSupabaseAdminConfigured()) return { error: "Supabase is not configured." };
+  const supabase = getSupabaseAdmin();
+  const loaded = await loadMapSiteBooks(supabase, input);
+  if (loaded.error) return { error: "Could not load the eBooks for this Mapsite." };
+  const next = loaded.books.find((book) => book.id === input.bookId);
+  if (!next) return { error: "The new eBook could not be found." };
+  const now = new Date().toISOString();
+  for (const book of loaded.books) {
+    if (book.id === next.id || bookLinkedPinId(book.metadata) || bookIsShelfOnly(book.metadata)) continue;
+    await supabase
+      .from("talisbooks_books")
+      .update({ metadata: withBookShelfOnly(book.metadata), updated_at: now })
+      .eq("id", book.id);
+  }
+  const { error } = await supabase
+    .from("mapsites")
+    .update({
+      teb_url: `${ROUTES.TALISBOOKS_VIEWER}/${encodeURIComponent(next.slug)}`,
+      updated_at: now,
+    })
+    .eq("id", input.mapsiteId);
+  return error ? { error: "Could not set the new eBook as the TEB." } : {};
+}
+
+/**
+ * After "Replace this eBook" on an extra PIN: the eBooks that were that PIN's TEB
+ * before are kept on the shelf (shelf only), never deleted and never the main PIN's TEB.
+ */
+export async function retirePreviousPinTebs(input: {
+  mapsiteId: string;
+  fastCode: string;
+  previousBookIds: string[];
+}): Promise<void> {
+  if (!isSupabaseAdminConfigured() || input.previousBookIds.length === 0) return;
+  const supabase = getSupabaseAdmin();
+  const loaded = await loadMapSiteBooks(supabase, input);
+  const now = new Date().toISOString();
+  for (const book of loaded.books) {
+    if (!input.previousBookIds.includes(book.id) || bookLinkedPinId(book.metadata)) continue;
+    await supabase
+      .from("talisbooks_books")
+      .update({ metadata: withBookShelfOnly(book.metadata), updated_at: now })
+      .eq("id", book.id);
+  }
+}
+
+/** Ids of the eBooks currently linked to an extra PIN. */
+export async function pinLinkedBookIds(input: {
+  mapsiteId: string;
+  fastCode: string;
+  pinId: string;
+}): Promise<string[]> {
+  if (!isSupabaseAdminConfigured()) return [];
+  const loaded = await loadMapSiteBooks(getSupabaseAdmin(), input);
+  return booksLinkedToPin(loaded.books, input.pinId).map((book) => book.id);
+}
+
+/**
+ * Extra PIN an eBook on this Mapsite belongs to (metadata.pinId), or null for
+ * the main PIN. Unknown books return null.
+ */
+export async function readMapSiteBookPinId(input: {
+  mapsiteId: string;
+  fastCode?: string | null;
+  bookId: string;
+}): Promise<string | null> {
+  if (!isSupabaseAdminConfigured() || !input.bookId.trim()) return null;
+  const loaded = await loadMapSiteBooks(getSupabaseAdmin(), input);
+  const book = loaded.books.find((row) => row.id === input.bookId.trim());
+  const pinId = book ? bookLinkedPinId(book.metadata) : null;
+  if (!pinId) return null;
+  return (await mapsitePinExists({ mapsiteId: input.mapsiteId, pinId })) ? pinId : null;
 }

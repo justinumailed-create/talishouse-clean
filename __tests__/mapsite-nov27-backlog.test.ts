@@ -202,7 +202,8 @@ describe("Item #8A: grey flag one-click actions", () => {
   it("wires the popup without the eBook editor and keeps hover messages", () => {
     const popup = repo("components/talispros/mapsite/MapSitePropertyPopup.tsx");
     expect(popup).toContain("MapSiteGreyFlagAction");
-    expect(popup).toContain("onGreyClick");
+    // Dec 17: grey flag actions open from the hover write-up, not the button.
+    expect(popup).toContain("setGreyAction(action)");
     expect(popup).toContain("<PinActionExplainer");
     expect(popup).not.toContain("MapSiteEbookEditorPanel");
     const action = repo("components/talispros/mapsite/MapSiteGreyFlagAction.tsx");

@@ -63,6 +63,8 @@ interface TalisBooksViewerShellProps {
   initialNavIndex?: number;
   /** Server-checked registered owner. Platform files stay locked until this is true. */
   platformLinksUnlocked?: boolean;
+  /** Owner-only Replace this eBook / Add a new eBook (server-rendered). */
+  ownerActions?: React.ReactNode;
   /** Custom back link target (e.g. the hidden bookshelf). Shows the back link when set. */
   backHref?: string;
   /** Label for `backHref`. Defaults to "Back to Bookshelf". */
@@ -88,6 +90,7 @@ export default function TalisBooksViewerShell({
   initialViewMode = "spread",
   initialNavIndex = 0,
   platformLinksUnlocked = false,
+  ownerActions = null,
   backHref,
   backLabel,
   hidePlatformLinks = false,
@@ -458,7 +461,10 @@ export default function TalisBooksViewerShell({
             </a>
           ) : null}
           {isPinnedShowcase || hidePlatformLinks ? null : (
-            <EbookPlatformLinks unlocked={platformLinksUnlocked} />
+            <>
+              {ownerActions}
+              <EbookPlatformLinks unlocked={platformLinksUnlocked} />
+            </>
           )}
           {isPinnedShowcase ? (
             <Link href={MAPSITE_APP_PATH} className="talisbooks-viewer__back">

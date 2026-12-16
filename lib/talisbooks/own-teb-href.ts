@@ -2,7 +2,7 @@ import "server-only";
 
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import { ROUTES } from "@/lib/routes";
-import { bookLinkedPinId } from "@/lib/talispros/mapsite-pin-ebooks";
+import { bookIsShelfOnly, bookLinkedPinId } from "@/lib/talispros/mapsite-pin-ebooks";
 
 /**
  * TEB™ on a Mapsite whose FAST Code has exactly one eBook of its own opens
@@ -21,7 +21,9 @@ export async function loadOwnTebViewerHref(
     .ilike("fast_code", code)
     .limit(200);
   if (error || !data) return null;
-  const own = data.filter((book) => !bookLinkedPinId(book.metadata));
+  const own = data.filter(
+    (book) => !bookLinkedPinId(book.metadata) && !bookIsShelfOnly(book.metadata),
+  );
   if (own.length !== 1) return null;
   const slug = own[0]?.slug?.trim();
   return slug ? `${ROUTES.TALISBOOKS_VIEWER}/${encodeURIComponent(slug)}` : null;
