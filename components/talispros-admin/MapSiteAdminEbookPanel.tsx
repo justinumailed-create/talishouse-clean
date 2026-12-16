@@ -27,6 +27,8 @@ interface MapSiteAdminEbookPanelProps {
   initialAgencyLogoUrl?: string | null;
   /** Unclaimed system FAST Code: brokerage-website photos replace blocked PDFs. */
   systemListingBuild?: boolean;
+  /** Extra PIN the new eBook is for (its own TEB™). */
+  pinId?: string | null;
   /** Owner Create eBook page renders its own page header; hide the admin intro. */
   showIntro?: boolean;
 }
@@ -49,6 +51,7 @@ export default function MapSiteAdminEbookPanel({
   initialPriceLine = null,
   initialAgencyLogoUrl = null,
   systemListingBuild = false,
+  pinId = null,
   showIntro = true,
 }: MapSiteAdminEbookPanelProps) {
   const router = useRouter();
@@ -145,6 +148,7 @@ export default function MapSiteAdminEbookPanel({
           mapsiteId={mapsiteId}
           accountType={accountType}
           replaceBookId={replaceBookId}
+          pinId={replaceBookId ? null : pinId}
           initialRm22Hydration={
             replaceBookId ? initialEbook?.rm22Hydration ?? null : null
           }

@@ -17,6 +17,8 @@ import {
   type MapSitePinDashboardState,
 } from "@/lib/talispros/mapsite-additional-pins";
 import { useT } from "@/lib/i18n/client";
+import { ROUTES } from "@/lib/routes";
+import { ownerPinEbookCreatePath } from "@/lib/talispros/owner-ebook-routes";
 import { fmt } from "@/lib/i18n/format";
 import { useMapEngine } from "@/components/talismaps/map-engine/MapEngineProvider";
 import MapSitePlaceSearch, {
@@ -59,6 +61,12 @@ type PinDraft = {
 /** One visible screen in the sequential Add Pin flow. */
 type FlowScreen = 1 | 2 | 3 | 4;
 
+/**
+ * Adding a PIN takes three steps (choose where it shows, place it, name it).
+ * Screen 4, Your PINs, is the list and sits outside the count (Arun, Dec 16).
+ */
+const PIN_FLOW_STEPS = 3;
+
 function initialFlowScreen(draft: PinDraft | null): FlowScreen {
   if (!draft) return 1;
   if (draft.editingId) return 3;
@@ -86,13 +94,13 @@ function PinFlowProgress({
         className="h-1.5 overflow-hidden rounded-full bg-neutral-200"
         role="progressbar"
         aria-valuemin={1}
-        aria-valuemax={4}
-        aria-valuenow={screen}
+        aria-valuemax={PIN_FLOW_STEPS}
+        aria-valuenow={Math.min(screen, PIN_FLOW_STEPS)}
         aria-label={label}
       >
         <div
           className="h-full rounded-full bg-[#046BD9] transition-[width] duration-300 ease-out"
-          style={{ width: `${(screen / 4) * 100}%` }}
+          style={{ width: `${(Math.min(screen, PIN_FLOW_STEPS) / PIN_FLOW_STEPS) * 100}%` }}
         />
       </div>
     </div>
@@ -167,6 +175,11 @@ type MapSitePinDashboardProps = {
    * "Edit Home PIN", which opens the Unlink & Move PINs mode.
    */
   onEditHomePin?: () => void;
+  /**
+   * A PIN was saved from the naming step: the map closes the Dashboard, shows
+   * a success note and fits every PIN (Arun, Dec 16).
+   */
+  onPinSaved?: (label: string) => void;
 };
 
 export default function MapSitePinDashboard({
@@ -183,6 +196,7 @@ export default function MapSitePinDashboard({
   onDashboardChange,
   onEditorChange,
   onEditHomePin,
+  onPinSaved,
 }: MapSitePinDashboardProps) {
   const titleId = useId();
   const t = useT();
@@ -435,6 +449,27 @@ export default function MapSitePinDashboard({
     const pin = dashboard.pins.find((item) => item.id === pinId);
     if (!pin) return;
     setError(null);
+    const savedLabel = editLabel.trim() || pin.label.trim();
+    const finish = () => {
+      setEditingId(null);
+      setEditLabel("");
+      setEditCategory("");
+      setEditAssign("");
+      setDraftRestored(false);
+      clearFormDraft(draftKey);
+      setMessage(d.updated);
+      if (advanceToReview && onPinSaved) onPinSaved(savedLabel);
+      else if (advanceToReview) setFlowScreen(4);
+    };
+    // Nothing changed (e.g. the name the search already gave it): no save needed.
+    const unchanged =
+      editLabel.trim() === pin.label.trim() &&
+      (editCategory || "") === (pin.category || "") &&
+      normalizeAssignedFastCode(editAssign) === normalizeAssignedFastCode(pin.assignedFastCode);
+    if (unchanged) {
+      finish();
+      return;
+    }
     startTransition(async () => {
       const result = await fixMapSiteAdditionalPin({
         mapsiteId,
@@ -447,14 +482,7 @@ export default function MapSitePinDashboard({
         assignedFastCode: editAssign,
       });
       if (!report(result)) return;
-      setEditingId(null);
-      setEditLabel("");
-      setEditCategory("");
-      setEditAssign("");
-      setDraftRestored(false);
-      clearFormDraft(draftKey);
-      setMessage(d.updated);
-      if (advanceToReview) setFlowScreen(4);
+      finish();
     });
   }
 
@@ -492,6 +520,21 @@ export default function MapSitePinDashboard({
         return;
       }
       setPinEbooks(result.ebooks);
+      // Keep this PIN's own TEB button in step with the eBook just linked.
+      const linked = result.ebooks.find((book) => book.pinId === pinId);
+      onDashboardChange({
+        ...dashboard,
+        pins: dashboard.pins.map((pin) =>
+          pin.id === pinId
+            ? {
+                ...pin,
+                tebHref: linked
+                  ? `${ROUTES.TALISBOOKS_VIEWER}/${encodeURIComponent(linked.slug)}`
+                  : null,
+              }
+            : pin,
+        ),
+      });
       setMessage(bookId ? d.pinEbookSaved : d.pinEbookCleared);
     });
   }
@@ -699,7 +742,11 @@ export default function MapSitePinDashboard({
         <PinFlowProgress
           screen={flowScreen}
           label={flowTitle}
-          status={fmt(d.flowOf, { current: flowScreen, total: 4 })}
+          status={
+            flowScreen <= PIN_FLOW_STEPS
+              ? fmt(d.flowOf, { current: flowScreen, total: PIN_FLOW_STEPS })
+              : fmt(d.pinCount, { count: dashboard.pins.length + 1 })
+          }
         />
         {draftRestored ? (
           <div
@@ -736,6 +783,24 @@ export default function MapSitePinDashboard({
         {flowScreen === 1 ? (
         <section data-testid="pin-step-1" className="space-y-3">
           <p className="text-[12px] leading-snug text-neutral-600">{d.step1Body}</p>
+          <ol
+            className="grid list-none gap-1.5 p-0 text-[12px] text-neutral-800"
+            data-testid="pin-how-steps"
+          >
+            {d.howSteps.map((step, index) => (
+              <li key={step} className="flex items-center gap-2">
+                <span
+                  aria-hidden
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                    index === 0 ? "bg-[#046BD9] text-white" : "bg-neutral-200 text-neutral-700"
+                  }`}
+                >
+                  {index + 1}
+                </span>
+                <span className={index === 0 ? "font-semibold" : undefined}>{step}</span>
+              </li>
+            ))}
+          </ol>
           <p
             className={`text-[12px] font-medium ${dashboard.remainingToPlace > 0 ? "text-[#035bb8]" : "text-neutral-600"}`}
             data-testid="pin-step-add-status"
@@ -757,7 +822,18 @@ export default function MapSitePinDashboard({
             </button>
           ) : null}
 
-          <div data-testid="pin-step-2" className="space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+          <details
+            data-testid="pin-step-2"
+            open={assignRule.required || Boolean(assignFastCode) || undefined}
+            className="group space-y-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3"
+          >
+            <summary
+              className="cursor-pointer list-none text-[12px] font-semibold text-neutral-800 group-open:mb-2"
+              data-testid="pin-assign-toggle"
+            >
+              {assignRule.required ? d.step2Title : d.assignToggle}
+              <span className="ml-1 text-neutral-500 group-open:hidden">+</span>
+            </summary>
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h4 className="text-[13px] font-semibold text-neutral-900">{d.step2Title}</h4>
@@ -815,7 +891,7 @@ export default function MapSitePinDashboard({
                 {d.assignUseOwn}
               </button>
             ) : null}
-          </div>
+          </details>
 
           {!placementReady ? (
             <p className="rounded-md bg-teal-50 px-3 py-2 text-[12px] font-medium text-teal-900" data-testid="pin-assign-needed">
@@ -1048,24 +1124,18 @@ export default function MapSitePinDashboard({
                   <span className="mt-1 block text-[11px] text-neutral-500">{d.deleteEbookNote}</span>
                 </label>
               ) : null}
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => saveLabel(editingPin.id)}
-                  data-testid="pin-step-save"
-                  className="rounded-full bg-violet-600 px-4 py-1.5 text-[12px] font-semibold text-white shadow-sm hover:bg-violet-700 disabled:opacity-60"
-                >
-                  {d.save}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditingId(null)}
-                  className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-[12px] font-semibold"
-                >
-                  {d.cancel}
-                </button>
-              </div>
+              <a
+                href={ownerPinEbookCreatePath(
+                  fastCode,
+                  editingPin.id,
+                  `/map/${encodeURIComponent(fastCode.trim().toLowerCase())}?dashboard=pins`,
+                )}
+                data-testid="pin-edit-upload-ebook"
+                className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-white px-3 text-[12px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 hover:bg-sky-50"
+              >
+                {t.mapsite.popup.uploadEbookPdf}
+              </a>
+              <p className="m-0 text-[11px] leading-snug text-neutral-500">{d.pinEbookOwnNote}</p>
             </div>
           ) : null}
           <PinFlowNav

@@ -2,6 +2,10 @@ import { ISOLATED_BOOKSHELF_PATH } from "@/lib/talisbooks/isolated-bookshelf";
 import { resolvePersistedBookTitle } from "@/lib/talisbooks/book-title";
 import { generateSelfServiceEbook } from "@/lib/talisbooks/self-service-ebook";
 import { canManageMapSiteEbooks } from "@/lib/mapsite-edit-auth";
+import {
+  mapsitePinExists,
+  setMapSitePinEbookLink,
+} from "@/lib/talispros/mapsite-pin-ebooks-service";
 import { buildMapSiteAfterBookHref } from "@/lib/talispros/ebook-choice";
 import {
   resolveOnboardingForIsolatedBookshelf,
@@ -68,6 +72,11 @@ export type RunEbookGenerationInput = {
   rm22Template?: Rm22TemplatePayload | null;
   rm22SlotHydration?: import("@/lib/talisbooks/rm22-template").Rm22SlotHydration | null;
   replaceBookId?: string | null;
+  /**
+   * Extra PIN this new eBook belongs to (Arun, Dec 16): it becomes that PIN's
+   * own TEB™ and never the main PIN's.
+   */
+  pinId?: string | null;
   flagIdentity?: MapsiteFlagIdentity;
   /** Catalogue isolated bookshelf — admin self-serve destination. */
   isolatedBookshelf?: boolean;
@@ -205,6 +214,11 @@ export async function runEbookGenerationPipeline(
           mapsiteId,
         });
 
+        const pinId = input.pinId?.trim() || null;
+        if (pinId && !(await mapsitePinExists({ mapsiteId: ctx.mapsiteId, pinId }))) {
+          return fail("generating_pages", "That PIN was not found on this Mapsite.");
+        }
+
         const generateStarted = onboardingNow();
         const result = await generateSelfServiceEbook({
           fastCode: ctx.fastCode,
@@ -235,6 +249,7 @@ export async function runEbookGenerationPipeline(
           rm22Template: input.rm22Template,
           rm22SlotHydration: input.rm22SlotHydration,
           replaceBookId: input.replaceBookId,
+          pinId,
           asAdmin: await canManageMapSiteEbooks(ctx.fastCode),
           isolatedBookshelf: Boolean(input.isolatedBookshelf),
           flagIdentity: input.flagIdentity,
@@ -248,6 +263,17 @@ export async function runEbookGenerationPipeline(
 
         if (!result.success) {
           return fail("generating_pages", result.error);
+        }
+
+        if (pinId && ctx.mapsiteId) {
+          // Link the new eBook to its PIN (talisbooks_books.metadata.pinId).
+          const linked = await setMapSitePinEbookLink({
+            mapsiteId: ctx.mapsiteId,
+            fastCode: ctx.fastCode,
+            pinId,
+            bookId: result.bookId,
+          });
+          if (linked.error) return fail("publishing", linked.error);
         }
 
         currentStage = "publishing";

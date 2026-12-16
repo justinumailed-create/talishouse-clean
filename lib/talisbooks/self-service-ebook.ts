@@ -39,6 +39,8 @@ export type GenerateSelfServiceEbookInput = {
   rm22Template?: Rm22TemplatePayload | null;
   rm22SlotHydration?: import("@/lib/talisbooks/rm22-template").Rm22SlotHydration | null;
   replaceBookId?: string | null;
+  /** Extra PIN this new eBook belongs to (its own TEB™); the main PIN TEB stays as it is. */
+  pinId?: string | null;
   asAdmin?: boolean;
   /** Tag book for catalogue isolated bookshelf (admin-only, not public). */
   isolatedBookshelf?: boolean;
@@ -93,6 +95,7 @@ export async function generateSelfServiceEbook(
       rm22Template: input.rm22Template,
       rm22SlotHydration: input.rm22SlotHydration,
       replaceBookId: input.replaceBookId,
+      pinId: input.pinId,
       asAdmin: input.asAdmin,
       isolatedBookshelf: input.isolatedBookshelf,
       flagIdentity: input.flagIdentity,

@@ -164,7 +164,8 @@ describe("Item #7: owners unlink and drag misplaced PINs", () => {
     expect(app).toContain("const canMovePins = Boolean(canManageDashboard ?? isOwner)");
     expect(app).toContain("if (!code || !pinMoveMode || !canMovePins) return;");
     expect(app).toMatch(/pinMoveMode\s+\? movablePinIds/);
-    expect(app).toContain("{canMovePins && pinEditor.kind === \"idle\" ? (");
+    // Hidden while the owner Dashboard (Add PIN) is open (Arun, Dec 16).
+    expect(app).toContain("{canMovePins && pinEditor.kind === \"idle\" && !ownerDashboardOpen ? (");
     expect(en.mapsite.pinMove.saved).toBe("PIN location saved.");
     expect(de.mapsite.pinMove.start).toBeTruthy();
     noEmDash(en.mapsite.pinMove);

@@ -175,14 +175,15 @@ describe("PIN Dashboard sequential one-screen flow", () => {
     for (const step of [1, 2, 3, 4, 5]) {
       expect(panel).toContain(`data-testid="pin-step-${step}"`);
     }
-    expect(en.mapsite.pinDashboard.step1Title).toBe("Add a pin");
+    // Simpler Add PIN copy (Arun, Dec 16): three named steps, then Your PINs.
+    expect(en.mapsite.pinDashboard.step1Title).toBe("Add a new PIN");
     expect(en.mapsite.pinDashboard.step2Title).toBe("Assign to Mapsite");
-    expect(en.mapsite.pinDashboard.step3Title).toBe("Find a place on the map");
-    expect(en.mapsite.pinDashboard.step4Title).toBe("Name and category");
-    expect(en.mapsite.pinDashboard.step5Title).toBe("Review your pins");
+    expect(en.mapsite.pinDashboard.step3Title).toBe("Place it on the map");
+    expect(en.mapsite.pinDashboard.step4Title).toBe("Name it and save");
+    expect(en.mapsite.pinDashboard.step5Title).toBe("Your PINs");
     expect(en.mapsite.pinDashboard.continue).toBe("Continue");
     expect(en.mapsite.pinDashboard.back).toBe("Back");
-    expect(en.mapsite.pinDashboard.saveAndContinue).toBe("Save & Continue");
+    expect(en.mapsite.pinDashboard.saveAndContinue).toBe("Save and show on map");
     expect(en.mapsite.pinDashboard.addAnotherPin).toBe("Add another pin");
     for (const key of [
       "step1Title",

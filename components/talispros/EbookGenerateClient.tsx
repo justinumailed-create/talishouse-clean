@@ -158,6 +158,8 @@ interface EbookGenerateClientProps {
   embedded?: boolean;
   /** Replace this book in place instead of creating another Talisbook™. */
   replaceBookId?: string | null;
+  /** Extra PIN the new eBook belongs to: it becomes that PIN's own TEB™. */
+  pinId?: string | null;
   initialRm22Hydration?: Rm22SlotHydration | null;
   existingFrontCoverUrl?: string | null;
   existingBackCoverUrl?: string | null;
@@ -272,6 +274,7 @@ export default function EbookGenerateClient({
   bootstrapMeta = null,
   embedded = false,
   replaceBookId = null,
+  pinId = null,
   initialRm22Hydration = null,
   existingFrontCoverUrl = null,
   existingBackCoverUrl = null,
@@ -1364,6 +1367,7 @@ export default function EbookGenerateClient({
         fd.set("rm22SlotHydration", JSON.stringify(uploadedHydration));
       }
       if (replaceBookId) fd.set("replaceBookId", replaceBookId);
+      if (pinId) fd.set("pinId", pinId);
       fd.set("uploadMode", fromPdf ? "pdf" : "images");
       fd.set("flagIdentity", resolvedFlagIdentity);
       fd.set(

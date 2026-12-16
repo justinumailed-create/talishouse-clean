@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { showsPinActionExplainer } from "@/lib/talispros/mapsite-pin-teb";
 import type { MapSitePlatformRecord } from "@/lib/talispros/mapsite-platform";
 import {
   MAPSITE_LISTING_CARD_WIDTH_CLASS,
@@ -212,6 +214,16 @@ interface MapSitePropertyPopupProps {
    */
   pinCard?: { title: string; detail: string } | null;
   /**
+   * Extra PIN (Arun, Dec 16): its own TEB™, never the main PIN's eBook.
+   * tebHref is the eBook linked to this PIN (null keeps TEB grey).
+   */
+  extraPinTeb?: { tebHref: string | null } | null;
+  /**
+   * Owner / editor: "Upload a new eBook as PDF" opens the Create eBook page
+   * (PDF upload) for this PIN. Null hides it.
+   */
+  newEbookHref?: string | null;
+  /**
    * Owner / editor (Ralf, Nov 27 item #8): clicking a grey URL, TEB, TVA or
    * TTV link opens one focused action. Visitors keep the hover message only.
    */
@@ -240,6 +252,8 @@ export default function MapSitePropertyPopup({
   widthPx,
   dense = false,
   pinCard = null,
+  extraPinTeb = null,
+  newEbookHref = null,
   canManageFlags = false,
   listingUrl,
   onListingUrlSaved,
@@ -247,6 +261,7 @@ export default function MapSitePropertyPopup({
 }: MapSitePropertyPopupProps) {
   const t = useT();
   const p = t.mapsite.popup;
+  const router = useRouter();
   const [greyAction, setGreyAction] = useState<GreyFlagAction | null>(null);
   const [attachments, setAttachments] = useState<{ teb: string | null; tva: string | null }>({
     teb: null,
@@ -267,6 +282,8 @@ export default function MapSitePropertyPopup({
   }, [fastCode]);
   const resourceHref = (key: ResourceKey, resolved: string | null): string | null => {
     if (key === "url" && listingUrl !== undefined) return listingUrl?.trim() || resolved;
+    // An extra PIN opens only its own eBook; it never falls back to the main PIN's TEB.
+    if (key === "teb" && extraPinTeb) return extraPinTeb.tebHref?.trim() || null;
     // TVA™ opens the attached TEB summary once the owner has added one.
     if (key === "mls") return attachments.tva || resolved;
     return resolved;
@@ -284,10 +301,11 @@ export default function MapSitePropertyPopup({
   const address = propertyAddress || propertyTitle || null;
   const showPendingActions =
     onboardingPhase === "BUILD_SUBMITTED" || onboardingPhase === "BOOK_READY";
-  const tebHref =
-    RESOURCES.find((resource) => resource.key === "teb")?.resolveHref(
-      mapsite,
-    ) ?? null;
+  const tebHref = resourceHref(
+    "teb",
+    RESOURCES.find((resource) => resource.key === "teb")?.resolveHref(mapsite) ?? null,
+  );
+  const canUploadEbook = canManageFlags && Boolean(fastCode) && Boolean(newEbookHref);
   const popupHeroImage = useGenericCard ? genericHeroImage : null;
   // Claimed / live cards prefer the property address — never stay stuck on a demo title.
   const popupTitle = pinCard
@@ -422,17 +440,40 @@ export default function MapSitePropertyPopup({
                       live: Boolean(href),
                       canManage: canManageFlags && Boolean(fastCode),
                     });
-                    return (
+                    // A grey TEB on an extra PIN opens Create eBook for that PIN.
+                    const onGreyClick =
+                      action === "teb" && extraPinTeb && canUploadEbook && newEbookHref
+                        ? () => router.push(newEbookHref)
+                        : action
+                          ? () => setGreyAction(action)
+                          : undefined;
+                    const button = (
+                      <ResourceButton
+                        key={resource.key}
+                        href={href}
+                        label={resource.label}
+                        onGreyClick={onGreyClick}
+                      />
+                    );
+                    // Explainers only while a button is still empty (Arun, Dec 16).
+                    return showsPinActionExplainer(href) ? (
                       <PinActionExplainer key={resource.key} action={PIN_EXPLAINER[resource.key]}>
-                        <ResourceButton
-                          href={href}
-                          label={resource.label}
-                          onGreyClick={action ? () => setGreyAction(action) : undefined}
-                        />
+                        {button}
                       </PinActionExplainer>
+                    ) : (
+                      button
                     );
                   })}
                 </div>
+                {canUploadEbook && newEbookHref ? (
+                  <Link
+                    href={newEbookHref}
+                    data-testid="mapsite-pin-upload-ebook"
+                    className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full bg-white/90 px-3 text-[12px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 transition hover:bg-white sm:text-[13px]"
+                  >
+                    {p.uploadEbookPdf}
+                  </Link>
+                ) : null}
                 {greyAction && canManageFlags ? (
                   <MapSiteGreyFlagAction
                     key={greyAction}
