@@ -15,8 +15,11 @@ import {
   type PersonalHomeContent,
   type PersonalHomeDefaults,
   type PersonalHomeDraft,
-  type PersonalHomeOpenKind,
 } from "@/lib/talispros/personal-home";
+import {
+  PERSONAL_HOME_PIN_SHORTCUT_LIMIT,
+  savedPersonalHomePinShortcuts,
+} from "@/lib/talispros/personal-home-pin-shortcuts";
 import PersonalHomeWriteUp from "@/components/talispros/personal-home/PersonalHomeWriteUp";
 import {
   WRITE_UP_TOKENS,
@@ -38,7 +41,7 @@ type PersonalHomeEditorProps = {
   defaults: PersonalHomeDefaults;
   /** Open the editor on arrival (navbar account pill from the Mapsite). */
   initialOpen?: boolean;
-  /** Targets the Button opens menu can point at. */
+  /** The Mapsite's PINs, offered as pre-labelled PIN shortcuts. */
   homeOpens?: {
     tebHref: string | null;
     pins: { id: string; label: string }[];
@@ -58,10 +61,8 @@ type PersonalHomeEditorProps = {
   } | null;
 };
 
-type ButtonDraft = {
-  label: string;
-  kind: PersonalHomeOpenKind;
-  href: string;
+/** A PIN shortcut in the editor. Its label always comes from the chosen PIN. */
+type ShortcutDraft = {
   pinId: string;
 };
 
@@ -69,49 +70,8 @@ const INPUT =
   "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-[15px] text-neutral-900 outline-none focus:border-[#046BD9] focus:ring-2 focus:ring-[#046BD9]/20 disabled:opacity-60";
 const LABEL = "block text-[13px] font-semibold text-neutral-700";
 
-function openOptions(
-  t: {
-    openLink: string;
-    openPin: string;
-    panelEbooks: string;
-    panelBookshelf: string;
-    panelPins: string;
-    panelCategories: string;
-    panelBranding: string;
-    panelPartners: string;
-  },
-  teb: boolean,
-) {
-  const options: { id: PersonalHomeOpenKind; label: string }[] = [
-    { id: "link", label: t.openLink },
-    { id: "pin", label: t.openPin },
-    { id: "ebooks", label: t.panelEbooks },
-    { id: "bookshelf", label: t.panelBookshelf },
-  ];
-  if (teb) options.push({ id: "teb", label: "TEB" });
-  options.push(
-    { id: "pins", label: t.panelPins },
-    { id: "categories", label: t.panelCategories },
-    { id: "branding", label: t.panelBranding },
-    { id: "partners", label: t.panelPartners },
-  );
-  return options;
-}
-
-function openLabel(
-  t: Parameters<typeof openOptions>[0],
-  kind: PersonalHomeOpenKind,
-): string {
-  return openOptions(t, true).find((option) => option.id === kind)?.label || t.openLink;
-}
-
-function toDrafts(buttons: PersonalHomeButton[]): ButtonDraft[] {
-  return buttons.map((button) => ({
-    label: button.label,
-    kind: button.kind || "link",
-    href: button.href,
-    pinId: button.pinId || "",
-  }));
+function toShortcuts(buttons: PersonalHomeButton[]): ShortcutDraft[] {
+  return savedPersonalHomePinShortcuts(buttons).map((button) => ({ pinId: button.pinId || "" }));
 }
 
 /**
@@ -168,10 +128,8 @@ export default function PersonalHomeEditor({
   const [contactPhone, setContactPhone] = useState(initialContact.contactPhone ?? "");
   const [contactEmail, setContactEmail] = useState(initialContact.contactEmail ?? "");
   const [writeUp, setWriteUp] = useState(saved.writeUp ?? "");
-  const [buttons, setButtons] = useState<ButtonDraft[]>(
-    toDrafts(saved.buttons.length ? saved.buttons : defaults.buttons),
-  );
-  const [openMenu, setOpenMenu] = useState<{ index: number; which: "opens" | "pin" } | null>(null);
+  const [shortcuts, setShortcuts] = useState<ShortcutDraft[]>(toShortcuts(saved.buttons));
+  const [openMenu, setOpenMenu] = useState<number | null>(null);
   const [invalid, setInvalid] = useState<number[]>([]);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(
     null,
@@ -355,7 +313,12 @@ export default function PersonalHomeEditor({
         contactPhone,
         contactEmail,
         writeUp,
-        buttons,
+        buttons: shortcuts.map((shortcut) => ({
+          kind: "pin",
+          pinId: shortcut.pinId,
+          label: pinLabel(shortcut.pinId),
+          href: "",
+        })),
         sideMedia: sidePayload(),
       });
       if (!result.ok) {
@@ -418,7 +381,7 @@ export default function PersonalHomeEditor({
       setContactPhone("");
       setContactEmail("");
       setWriteUp("");
-      setButtons(toDrafts(defaults.buttons));
+      setShortcuts([]);
       setMessage({ tone: "ok", text: t.saved });
       setReloadOnClose(true);
     } catch {
@@ -452,6 +415,10 @@ export default function PersonalHomeEditor({
   ]);
 
   const busy = saving || uploading || logoUploading;
+
+  function pinLabel(pinId: string): string {
+    return homeOpens?.pins.find((pin) => pin.id === pinId)?.label || "";
+  }
   const logoPreview =
     logoDraft === undefined
       ? logoCurrent
@@ -794,186 +761,110 @@ export default function PersonalHomeEditor({
             ) : null}
           </label>
 
-          <fieldset className="space-y-3">
+          <fieldset className="space-y-3" data-testid="personal-home-buttons-section">
             <legend className={LABEL}>{t.buttons}</legend>
             <div className="text-[12px] leading-snug text-neutral-500">{t.buttonsHint}</div>
-            {buttons.map((button, index) => (
+            <ul className="space-y-2" data-testid="personal-home-default-buttons">
+              {[personalHome.openMapsite, personalHome.getOwnMapsite].map((label) => (
+                <li
+                  key={label}
+                  className="flex items-center justify-between rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-[15px] text-neutral-900"
+                >
+                  <span>{label}</span>
+                  <span className="text-[12px] font-medium text-neutral-500">{t.defaultButton}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="text-[13px] font-semibold text-neutral-700">{t.pinShortcuts}</div>
+            {shortcuts.map((shortcut, index) => (
               <div
                 key={index}
+                data-testid="personal-home-pin-shortcut"
                 className={`space-y-2 rounded-xl border p-3 ${
                   invalid.includes(index) ? "border-red-400 bg-red-50" : "border-neutral-200"
                 }`}
               >
-                <label className="block">
-                  <span className="text-[12px] font-medium text-neutral-600">{t.buttonLabel}</span>
-                  <input
-                    value={button.label}
-                    maxLength={PERSONAL_HOME_LIMITS.buttonLabel}
-                    disabled={busy}
-                    onChange={(event) =>
-                      setButtons((rows) =>
-                        rows.map((row, i) => (i === index ? { ...row, label: event.target.value } : row)),
-                      )
-                    }
-                    className={INPUT}
-                  />
-                </label>
                 <div>
-                  <span className="text-[12px] font-medium text-neutral-600">{t.buttonOpens}</span>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    aria-expanded={openMenu?.index === index && openMenu.which === "opens"}
-                    data-testid={index === 0 ? "personal-home-button-opens" : undefined}
-                    onClick={() =>
-                      setOpenMenu((current) =>
-                        current?.index === index && current.which === "opens"
-                          ? null
-                          : { index, which: "opens" },
-                      )
-                    }
-                    className={`${INPUT} flex items-center justify-between text-left`}
-                  >
-                    <span>{openLabel(t, button.kind)}</span>
-                    <span aria-hidden>▾</span>
-                  </button>
-                  {openMenu?.index === index && openMenu.which === "opens" ? (
-                    <ul
-                      role="listbox"
-                      data-testid="personal-home-button-opens-menu"
-                      className="mt-1 overflow-hidden rounded-lg border border-neutral-200 bg-white"
-                    >
-                      {openOptions(t, Boolean(homeOpens?.tebHref)).map((option) => (
-                        <li key={option.id}>
-                          <button
-                            type="button"
-                            role="option"
-                            aria-selected={button.kind === option.id}
-                            onClick={() => {
-                              setButtons((rows) =>
-                                rows.map((row, i) =>
-                                  i === index
-                                    ? {
-                                        ...row,
-                                        kind: option.id,
-                                        pinId:
-                                          option.id === "pin"
-                                            ? row.pinId || homeOpens?.pins[0]?.id || ""
-                                            : "",
-                                      }
-                                    : row,
-                                ),
-                              );
-                              setOpenMenu(null);
-                            }}
-                            className={`block w-full px-3 py-2 text-left text-[15px] hover:bg-neutral-50 ${
-                              button.kind === option.id ? "bg-[#046BD9]/10 font-medium" : ""
-                            }`}
-                          >
-                            {option.label}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-                {button.kind === "link" ? (
-                  <label className="block">
-                    <span className="text-[12px] font-medium text-neutral-600">{t.buttonLink}</span>
-                    <input
-                      value={button.href}
-                      maxLength={PERSONAL_HOME_LIMITS.buttonHref}
-                      disabled={busy}
-                      inputMode="url"
-                      onChange={(event) =>
-                        setButtons((rows) =>
-                          rows.map((row, i) => (i === index ? { ...row, href: event.target.value } : row)),
-                        )
-                      }
-                      className={INPUT}
-                    />
-                  </label>
-                ) : null}
-                {button.kind === "pin" ? (
-                  <div>
-                    <span className="text-[12px] font-medium text-neutral-600">{t.choosePin}</span>
-                    {homeOpens?.pins.length ? (
-                      <>
-                        <button
-                          type="button"
-                          disabled={busy}
-                          aria-expanded={openMenu?.index === index && openMenu.which === "pin"}
-                          data-testid={index === 0 ? "personal-home-pin-picker" : undefined}
-                          onClick={() =>
-                            setOpenMenu((current) =>
-                              current?.index === index && current.which === "pin"
-                                ? null
-                                : { index, which: "pin" },
-                            )
-                          }
-                          className={`${INPUT} flex items-center justify-between text-left`}
+                  <span className="text-[12px] font-medium text-neutral-600">{t.choosePin}</span>
+                  {homeOpens?.pins.length ? (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        aria-expanded={openMenu === index}
+                        data-testid={index === 0 ? "personal-home-pin-picker" : undefined}
+                        onClick={() => setOpenMenu((current) => (current === index ? null : index))}
+                        className={`${INPUT} flex items-center justify-between text-left`}
+                      >
+                        <span>{pinLabel(shortcut.pinId) || t.choosePin}</span>
+                        <span aria-hidden>▾</span>
+                      </button>
+                      {openMenu === index ? (
+                        <ul
+                          role="listbox"
+                          data-testid="personal-home-pin-menu"
+                          className="mt-1 max-h-48 overflow-auto rounded-lg border border-neutral-200 bg-white"
                         >
-                          <span>
-                            {homeOpens.pins.find((pin) => pin.id === button.pinId)?.label || t.choosePin}
-                          </span>
-                          <span aria-hidden>▾</span>
-                        </button>
-                        {openMenu?.index === index && openMenu.which === "pin" ? (
-                          <ul
-                            role="listbox"
-                            data-testid="personal-home-pin-menu"
-                            className="mt-1 max-h-48 overflow-auto rounded-lg border border-neutral-200 bg-white"
-                          >
-                            {homeOpens.pins.map((pin) => (
-                              <li key={pin.id}>
-                                <button
-                                  type="button"
-                                  role="option"
-                                  aria-selected={button.pinId === pin.id}
-                                  onClick={() => {
-                                    setButtons((rows) =>
-                                      rows.map((row, i) =>
-                                        i === index ? { ...row, pinId: pin.id } : row,
-                                      ),
-                                    );
-                                    setOpenMenu(null);
-                                  }}
-                                  className={`block w-full px-3 py-2 text-left text-[15px] hover:bg-neutral-50 ${
-                                    button.pinId === pin.id ? "bg-[#046BD9]/10 font-medium" : ""
-                                  }`}
-                                >
-                                  {pin.label}
-                                </button>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : null}
-                      </>
-                    ) : (
-                      <p className="mt-1 text-[12px] leading-snug text-neutral-500">{t.noPins}</p>
-                    )}
-                  </div>
-                ) : null}
+                          {homeOpens.pins
+                            .filter(
+                              (pin) =>
+                                pin.id === shortcut.pinId ||
+                                !shortcuts.some((row) => row.pinId === pin.id),
+                            )
+                            .map((pin) => (
+                            <li key={pin.id}>
+                              <button
+                                type="button"
+                                role="option"
+                                aria-selected={shortcut.pinId === pin.id}
+                                onClick={() => {
+                                  setShortcuts((rows) =>
+                                    rows.map((row, i) => (i === index ? { pinId: pin.id } : row)),
+                                  );
+                                  setOpenMenu(null);
+                                }}
+                                className={`block w-full px-3 py-2 text-left text-[15px] hover:bg-neutral-50 ${
+                                  shortcut.pinId === pin.id ? "bg-[#046BD9]/10 font-medium" : ""
+                                }`}
+                              >
+                                {pin.label}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </>
+                  ) : (
+                    <p className="mt-1 text-[12px] leading-snug text-neutral-500">{t.noPins}</p>
+                  )}
+                </div>
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => setButtons((rows) => rows.filter((_, i) => i !== index))}
+                  onClick={() => setShortcuts((rows) => rows.filter((_, i) => i !== index))}
                   className="text-[13px] font-medium text-red-700 hover:underline disabled:opacity-60"
                 >
                   {t.removeButton}
                 </button>
               </div>
             ))}
-            {buttons.length < PERSONAL_HOME_LIMITS.buttons ? (
+            {shortcuts.length < PERSONAL_HOME_PIN_SHORTCUT_LIMIT &&
+            homeOpens?.pins.some((pin) => !shortcuts.some((row) => row.pinId === pin.id)) ? (
               <button
                 type="button"
                 disabled={busy}
+                data-testid="personal-home-add-pin-shortcut"
                 onClick={() =>
-                  setButtons((rows) => [...rows, { label: "", kind: "link", href: "", pinId: "" }])
+                  setShortcuts((rows) => {
+                    const used = new Set(rows.map((row) => row.pinId));
+                    const next =
+                      homeOpens.pins.find((pin) => !used.has(pin.id)) || homeOpens.pins[0];
+                    return [...rows, { pinId: next?.id || "" }];
+                  })
                 }
                 className="inline-flex min-h-9 items-center rounded-full border border-neutral-300 px-4 text-[14px] font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-60"
               >
-                {t.addButton}
+                {t.addPinShortcut}
               </button>
             ) : null}
           </fieldset>

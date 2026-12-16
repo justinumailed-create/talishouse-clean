@@ -164,7 +164,7 @@ describe("wiring", () => {
 
   it("injects the white secondary CTA on personal home pages only", () => {
     const page = read("app/home/[fastCode]/page.tsx");
-    expect(page).toContain("applyGetOwnMapsiteButton");
+    expect(page).toContain("personalHomeDisplayButtons");
     expect(page).toContain("CTA_SECONDARY");
     expect(page).toContain("personal-home-get-own-mapsite");
     expect(page).toContain("getGetOwnMapsiteButtonEnabled");
