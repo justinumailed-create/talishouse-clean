@@ -18,6 +18,10 @@ import { createMetadata } from "@/lib/seo";
 import { isBookshelfViewerOrigin } from "@/lib/talisbooks/viewer/origin";
 import { canDownloadReplaceImageTemplates } from "@/lib/talispros/replace-image-templates.server";
 import { isTebSampleBookSlug } from "@/lib/talispros/marketing-ebooks";
+import {
+  loadViewerOwnerNames,
+  loadViewerPinLabelTitle,
+} from "@/lib/talisbooks/viewer/pin-label-title";
 
 interface TalisBooksViewerSlugPageProps {
   params: Promise<{ slug: string }>;
@@ -69,7 +73,18 @@ export async function generateMetadata({
   });
   const address =
     book.pages.find((page) => page.address?.trim())?.address?.trim() || null;
+  const [pinLabel, ownerNames] = await Promise.all([
+    loadViewerPinLabelTitle({
+      bookId: book.id,
+      slug: book.slug,
+      fastCode: book.fastCode,
+      isolatedBookshelf: book.isolatedBookshelf,
+    }).catch(() => null),
+    loadViewerOwnerNames(book.fastCode).catch(() => [] as string[]),
+  ]);
   const copy = viewerRealtimeSeoCopy({
+    pinLabel,
+    ownerNames,
     title: book.title,
     subtitle: book.subtitle,
     description: book.description,

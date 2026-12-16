@@ -204,6 +204,10 @@ export function viewerRealtimeSeoCopy(input: {
   description?: string | null;
   address?: string | null;
   fastCode?: string | null;
+  /** Label of the PIN this eBook is linked to (Arun, Dec 17: "The pin label"). */
+  pinLabel?: string | null;
+  /** Owner / agent names: a stored title equal to one of them is not used as the title. */
+  ownerNames?: ReadonlyArray<string | null | undefined>;
 }): { title: string; description: string } {
   const subtitle = input.subtitle?.trim() || "";
   const description = input.description?.trim() || "";
@@ -211,8 +215,13 @@ export function viewerRealtimeSeoCopy(input: {
   const code = input.fastCode?.trim().toUpperCase() || "";
   // The eBook's own stored title; a fallback only when there is none (or it is a Draft placeholder).
   const rawTitle = input.title.trim();
-  const title =
-    rawTitle && !isDraftWording(rawTitle)
+  const pinLabel = input.pinLabel?.trim() || "";
+  const norm = (v: string) => v.replace(/\s+/g, " ").trim().toLowerCase();
+  const ownerNames = (input.ownerNames || []).map((v) => norm(v || "")).filter(Boolean);
+  const titleIsOwnerName = ownerNames.includes(norm(rawTitle));
+  const title = pinLabel
+    ? pinLabel
+    : rawTitle && !isDraftWording(rawTitle) && !titleIsOwnerName
       ? rawTitle
       : [subtitle, address].map((v) => v?.trim() || "").find((v) => v && !isDraftWording(v)) ||
         (code ? `Talisbook™ ${code}` : "Talisbooks™");

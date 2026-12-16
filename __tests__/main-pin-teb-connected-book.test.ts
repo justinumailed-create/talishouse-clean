@@ -118,3 +118,53 @@ describe("Talisbooks viewer link preview metadata (Arun, Dec 17)", () => {
     expect(page).not.toContain("title: book.title || copy.title,");
   });
 });
+
+describe("Viewer link preview title is the PIN label (Arun, Dec 17: The pin label)", () => {
+  it("uses the linked extra PIN label", () => {
+    expect(
+      viewerRealtimeSeoCopy({
+        pinLabel: "Nine Hour Walk",
+        title: "Ralf Meyer",
+        subtitle: "160 Macs Rd, Richmond County, NS B0E 3B0, Canada",
+        description: "Draft Talisbook™ for FAST Code RM22.",
+        fastCode: "rm22",
+        ownerNames: ["Ralf Meyer"],
+      }),
+    ).toEqual({ title: "Nine Hour Walk", description: "160 Macs Rd, Richmond County, NS B0E 3B0, Canada" });
+  });
+
+  it("uses the main PIN label", () => {
+    expect(
+      viewerRealtimeSeoCopy({
+        pinLabel: "160 Macs Rd, Richmond County, NS B0E 3B0, Canada",
+        title: "Ralf Meyer",
+        fastCode: "rm22",
+        ownerNames: ["Ralf Meyer"],
+      }).title,
+    ).toBe("160 Macs Rd, Richmond County, NS B0E 3B0, Canada");
+  });
+
+  it("no PIN link: stored title unless Draft or the owner name, then subtitle/address, then Talisbook code", () => {
+    expect(viewerRealtimeSeoCopy({ title: "Harbour View", ownerNames: ["Ralf Meyer"] }).title).toBe("Harbour View");
+    expect(
+      viewerRealtimeSeoCopy({ title: "Ralf Meyer", subtitle: "160 Macs Rd", ownerNames: ["ralf  meyer"] }).title,
+    ).toBe("160 Macs Rd");
+    expect(viewerRealtimeSeoCopy({ title: "Draft", address: "5 King St", fastCode: "ab01" }).title).toBe("5 King St");
+    expect(viewerRealtimeSeoCopy({ title: "", fastCode: "ab01" }).title).toBe("Talisbook™ AB01");
+  });
+
+  it("the viewer metadata loads the PIN label in shared server code", () => {
+    const page = read("app/talisbooks/viewer/[slug]/page.tsx");
+    expect(page).toContain("loadViewerPinLabelTitle");
+    const loader = read("lib/talisbooks/viewer/pin-label-title.ts");
+    expect(loader).toContain("mapsitePublicPinLabel");
+    expect(loader).toContain("additionalPinCardCopy");
+    expect(loader).not.toMatch(/\.(insert|update|upsert|delete)\(/);
+  });
+
+  it("the visible viewer header still shows the stored book title", () => {
+    expect(read("components/talisbooks/viewer/TalisBooksViewerShell.tsx")).toContain(
+      'talisbooks-viewer__title">{book.title}',
+    );
+  });
+});
