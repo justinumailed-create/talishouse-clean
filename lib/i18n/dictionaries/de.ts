@@ -1939,7 +1939,11 @@ export const de: Dictionary = {
       addButton: "Schaltfläche hinzufügen",
       removeButton: "Entfernen",
       buttonsHint:
-        "Bis zu 3 Schaltflächen. Wählen Sie, was jede Schaltfläche öffnet. Ein Weblink kann eine Seite dieser Website (beginnend mit /), eine vollständige Webadresse, mailto: oder tel: sein.",
+        "Mapsite öffnen und Holen Sie sich Ihre eigene Mapsite werden immer auf Ihrer Startseite angezeigt. Zusätzlich können Sie bis zu 3 Verknüpfungen zu weiteren PINs hinzufügen. Jede Verknüpfung trägt den PIN-Namen und öffnet diesen PIN auf Ihrer Mapsite.",
+      noAdditionalPins: "Diese Mapsite hat noch keine weiteren PINs.",
+      defaultButton: "Immer sichtbar",
+      pinShortcuts: "PIN-Verknüpfungen",
+      addPinShortcut: "PIN-Verknüpfung hinzufügen",
       dashboard: "Mapsite-Dashboard",
       dashboardHint: "Öffnet sich auf Ihrer Mapsite in diesem Fenster.",
       panelPins: "PIN-Dashboard",
@@ -1959,7 +1963,7 @@ export const de: Dictionary = {
       close: "Schließen",
       errSave: "Ihre Änderungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
       errButtons:
-        "Bitte prüfen Sie die markierten Schaltflächen. Jede braucht eine Beschriftung. Ein Weblink braucht eine gültige Adresse, und eine PIN-Schaltfläche braucht einen PIN.",
+        "Bitte prüfen Sie die markierten PIN-Verknüpfungen. Jede braucht einen PIN Ihrer Mapsite.",
       errPhoto: "Dieses Foto konnte nicht hochgeladen werden. Bitte verwenden Sie ein JPG-, PNG- oder WebP-Bild.",
       errLogo: "Dieses Logo konnte nicht hochgeladen werden. Bitte verwenden Sie ein JPG-, PNG- oder WebP-Bild.",
       errVideo: "Dieses MP4 ist größer als 4 MB.",

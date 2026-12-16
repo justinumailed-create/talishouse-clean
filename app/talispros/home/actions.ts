@@ -8,7 +8,6 @@ import { personalHomeMapsiteHref } from "@/lib/talispros/personal-home-page";
 import {
   PERSONAL_HOME_LIMITS,
   cleanPersonalHomeText,
-  invalidPersonalHomeButtons,
   normalizePersonalHomeButtons,
   normalizePersonalHomeSideMedia,
   personalHomePath,
@@ -19,10 +18,17 @@ import {
 import { stripWriteUpHtml } from "@/lib/talispros/write-up-format";
 import {
   findMapSiteIdentityByFastCode,
+  loadPersonalHomeContent,
   resetPersonalHomeContent,
   savePersonalHomeContent,
 } from "@/lib/talispros/personal-home-service";
 import { canEditPersonalHome } from "@/lib/talispros/personal-home-page";
+import {
+  invalidPersonalHomePinShortcuts,
+  keptPersonalHomeButtons,
+  normalizePersonalHomePinShortcuts,
+  type PersonalHomePinOption,
+} from "@/lib/talispros/personal-home-pin-shortcuts";
 
 export type PersonalHomeActionError = "auth" | "buttons" | "photo" | "media" | "save";
 
@@ -30,14 +36,26 @@ export type PersonalHomeActionResult =
   | { ok: true; content: PersonalHomeContent | null }
   | { ok: false; error: PersonalHomeActionError; invalidButtons?: number[] };
 
-async function buttonContext(mapsiteId: string, fastCode: string): Promise<PersonalHomeButtonContext> {
+/** The Mapsite's additional PINs, with the same names the editor's PIN picker shows. */
+async function buttonContext(
+  mapsiteId: string,
+  fastCode: string,
+): Promise<{ context: PersonalHomeButtonContext; pins: PersonalHomePinOption[] }> {
   const view = await getMapSiteByFastCode(fastCode).catch(() => null);
   const extra = await listMapSiteAdditionalPins(mapsiteId).catch(() => []);
+  // Only additional PINs can be shortcuts; the main PIN is never one.
+  const pins: PersonalHomePinOption[] = extra.map((pin) => ({
+    id: pin.id,
+    label: pin.label.trim() || "PIN",
+  }));
   return {
+    pins,
+    context: {
     mapsiteHref: view ? await personalHomeMapsiteHref(view) : personalHomePath(fastCode),
     bookshelfHref: `/talisbooks/fast/${encodeURIComponent(fastCode)}`,
     tebHref: view?.tebUrl?.trim() || null,
     pinIds: [mapsiteId, ...extra.map((pin) => pin.id)],
+    },
   };
 }
 
@@ -59,23 +77,33 @@ export async function savePersonalHomeAction(input: {
   contactPhone?: string | null;
   contactEmail?: string | null;
   writeUp?: string | null;
+  /** PIN shortcuts chosen in the editor. */
   buttons?: Array<{ label?: string; href?: string; kind?: string; pinId?: string }> | null;
   sideMedia?: PersonalHomeSideMedia | null;
 }): Promise<PersonalHomeActionResult> {
   const identity = await authorize(input.fastCode);
   if (!identity) return { ok: false, error: "auth" };
-  const context = await buttonContext(identity.id, identity.fastCode);
+  const { context, pins } = await buttonContext(identity.id, identity.fastCode);
 
   const imageUrl = input.imageUrl?.trim() || null;
   if (imageUrl && !isAllowedOwnerImageUrl(imageUrl, process.env.NEXT_PUBLIC_SUPABASE_URL)) {
     return { ok: false, error: "photo" };
   }
 
+  // The editor sends only PIN shortcuts. Older saved buttons that the editor
+  // no longer manages (TEB, web links, saved copies of the defaults) stay
+  // stored as they were.
   const rawButtons = Array.isArray(input.buttons) ? input.buttons : [];
-  const invalidButtons = invalidPersonalHomeButtons(rawButtons, context);
+  const invalidButtons = invalidPersonalHomePinShortcuts(rawButtons, pins, context);
   if (invalidButtons.length) {
     return { ok: false, error: "buttons", invalidButtons };
   }
+  const previous = await loadPersonalHomeContent(identity.fastCode);
+  const kept = keptPersonalHomeButtons(
+    normalizePersonalHomeButtons(previous.buttons),
+    pins.map((pin) => pin.id),
+  );
+  const shortcuts = normalizePersonalHomePinShortcuts(rawButtons, pins, context);
 
   const sideMedia = normalizePersonalHomeSideMedia(input.sideMedia);
   if (input.sideMedia && !sideMedia) return { ok: false, error: "media" };
@@ -101,7 +129,7 @@ export async function savePersonalHomeAction(input: {
       PERSONAL_HOME_LIMITS.writeUp,
       { multiline: true },
     ),
-    buttons: normalizePersonalHomeButtons(rawButtons, context),
+    buttons: [...kept, ...shortcuts],
     sideMedia,
   });
   if (result.error === "media") return { ok: false, error: "media" };

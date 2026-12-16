@@ -36,10 +36,8 @@ import { readSystemFastCodeFacts } from "@/lib/talispros/system-fast-code-access
 import { isFastCodeDisqualified } from "@/lib/talispros/market-disqualify-server";
 import { isRegistrationOfferHref } from "@/lib/talispros/webster-project";
 import { HOME_MARKET_PATH } from "@/lib/talisu/home-market-path";
-import {
-  applyGetOwnMapsiteButton,
-  isGetOwnMapsiteButton,
-} from "@/lib/talispros/get-own-mapsite";
+import { isGetOwnMapsiteButton } from "@/lib/talispros/get-own-mapsite";
+import { personalHomeDisplayButtons } from "@/lib/talispros/personal-home-pin-shortcuts";
 import { getGetOwnMapsiteButtonEnabled } from "@/lib/talispros/get-own-mapsite-settings";
 import { getPublicSiteContext, type PublicSiteContext } from "@/lib/public-site/server";
 import { loadMapSiteBrandingOverrides } from "@/lib/talispros/mapsite-branding-service";
@@ -197,20 +195,33 @@ export default async function PersonalHomePage({
     },
     ...extraPins.map((pin) => ({ id: pin.id, label: pin.label.trim() || "PIN" })),
   ];
-  const buttons = applyGetOwnMapsiteButton(
-    normalizePersonalHomeButtons(resolved.buttons, {
-      mapsiteHref: data.mapsiteHref,
-      bookshelfHref: `/talisbooks/fast/${encodeURIComponent(data.code)}`,
-      tebHref: data.view.tebUrl?.trim() || null,
-      pinIds: homePins.map((pin) => pin.id),
-    }),
-    {
+  // Only additional PINs can be home page shortcuts. The main PIN (the home
+  // PIN) is covered by the default Open Mapsite button (Arun, Dec 16).
+  const shortcutPins = extraPins.map((pin) => ({ id: pin.id, label: pin.label.trim() || "PIN" }));
+  // Every home page shows the two default buttons, Open Mapsite and
+  // Register a 2nd Mapsite, plus the owner's pre-labelled PIN shortcuts.
+  const buttonContext = {
+    mapsiteHref: data.mapsiteHref,
+    bookshelfHref: `/talisbooks/fast/${encodeURIComponent(data.code)}`,
+    tebHref: data.view.tebUrl?.trim() || null,
+    pinIds: homePins.map((pin) => pin.id),
+  };
+  const buttons = personalHomeDisplayButtons({
+    savedButtons: normalizePersonalHomeButtons(data.saved.buttons, buttonContext),
+    openMapsite: {
+      label: homeCopy.openMapsite,
+      href: data.mapsiteHref,
+      kind: "link",
+    },
+    pins: shortcutPins,
+    context: buttonContext,
+    mapsiteHref: data.mapsiteHref,
+    getOwn: {
       enabled: showGetOwnMapsite,
       label: homeCopy.getOwnMapsite,
       href: HOME_MARKET_PATH,
-      relabelExisting: locale === "en",
     },
-  );
+  });
   const offerProject = !data.isDemo && (canEdit || facts.registeredOrClaimed);
   const visibleButtons = buttons
     .filter((button) => {
@@ -345,7 +356,7 @@ export default async function PersonalHomePage({
           initialOpen={query.edit === "1"}
           homeOpens={{
             tebHref: data.view.tebUrl?.trim() || null,
-            pins: homePins,
+            pins: shortcutPins,
           }}
         />
       ) : null}

@@ -1431,7 +1431,11 @@ export const en = {
       addButton: "Add button",
       removeButton: "Remove",
       buttonsHint:
-        "Up to 3 buttons. Choose what each button opens. A web link can be a page on this site (starting with /), a full web address, mailto: or tel:.",
+        "Open Mapsite and Register a 2nd Mapsite always show on your home page. You can also add up to 3 shortcuts to additional PINs. Each shortcut uses the PIN name and opens that PIN on your Mapsite.",
+      noAdditionalPins: "This Mapsite has no additional PINs yet.",
+      defaultButton: "Always shown",
+      pinShortcuts: "PIN shortcuts",
+      addPinShortcut: "Add PIN shortcut",
       dashboard: "Mapsite dashboard",
       dashboardHint: "Opens on your Mapsite in this window.",
       panelPins: "PIN Dashboard",
@@ -1451,7 +1455,7 @@ export const en = {
       close: "Close",
       errSave: "Your changes could not be saved. Please try again.",
       errButtons:
-        "Check the highlighted buttons. Each one needs a label. A web link needs a valid address, and a PIN button needs a PIN.",
+        "Check the highlighted PIN shortcuts. Each one needs a PIN from your Mapsite.",
       errPhoto: "That photo could not be uploaded. Please use a JPG, PNG or WebP image.",
       errLogo: "That logo could not be uploaded. Please use a JPG, PNG or WebP image.",
       errVideo: "That MP4 is larger than 4 MB.",

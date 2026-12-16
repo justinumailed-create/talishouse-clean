@@ -16,6 +16,11 @@ export const PERSONAL_HOME_LIMITS = {
   buttonLabel: 40,
   buttonHref: 500,
   buttons: 3,
+  /**
+   * Stored rows may hold kept older buttons plus up to 3 PIN shortcuts, so
+   * reading and saving keep more rows than the old 3-button limit.
+   */
+  storedButtons: 12,
 } as const;
 
 /** Visual wrap for the public kicker: at most 70 characters per line. */
@@ -528,7 +533,7 @@ export function normalizePersonalHomeButtons(
         : normalizePersonalHomeHref(row.href);
     if (!href) continue;
     out.push(kind === "pin" && pinId ? { label, href, kind, pinId } : { label, href, kind });
-    if (out.length >= PERSONAL_HOME_LIMITS.buttons) break;
+    if (out.length >= PERSONAL_HOME_LIMITS.storedButtons) break;
   }
   return out;
 }
