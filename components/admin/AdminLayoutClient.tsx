@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { logoutAdminAction } from "@/app/admin/actions";
 import { adminAccessLabel, adminHomePath, type AdminAccount } from "@/lib/admin-constants";
@@ -13,6 +13,13 @@ import { AGENT_HEARTBEAT_MS } from "@/lib/agent-collab";
 import { agentLoginPath, isAgentPortalPath } from "@/lib/agent-return-path";
 import { getAdminNavItems, isAdminNavItemActive, type AdminNavItem } from "@/lib/admin-nav";
 import { NAV_ICON, groupAdminNav } from "./admin-nav-groups";
+import {
+  DASHBOARD_SECTION_PARAM,
+  dashboardSectionHref,
+  dashboardSectionsFor,
+  parseDashboardSection,
+} from "@/lib/admin-dashboard-sections";
+import { accountHasAdminScope } from "@/lib/admin-constants";
 import {
   isProtectedAdminPath,
   isPublicAdminPath,
@@ -27,6 +34,7 @@ function AdminSidebar({
   signedInAs,
   serverAccountIsAgent,
   roleLabel,
+  dashboardCanAgents,
   chatUnread = 0,
 }: {
   chatUnread?: number;
@@ -37,10 +45,19 @@ function AdminSidebar({
   signedInAs: string | null;
   serverAccountIsAgent: boolean;
   roleLabel: string;
+  dashboardCanAgents: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
+
+  // Dashboard sections below the Overview, each its own navbar button (Arun, Dec 16 2026).
+  const onDashboard = pathname === "/admin/dashboard";
+  const showDashboardSections = !serverAccountIsAgent && navItems.some((item) => item.href === "/admin/dashboard");
+  const dashboardSections = showDashboardSections ? dashboardSectionsFor(dashboardCanAgents) : [];
+  const requestedSection = onDashboard ? parseDashboardSection(searchParams.get(DASHBOARD_SECTION_PARAM)) : null;
+  const activeSection = dashboardSections.some((sec) => sec.id === requestedSection) ? requestedSection : null;
 
   const handleLogout = () => {
     startTransition(async () => {
@@ -95,7 +112,9 @@ function AdminSidebar({
               <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-neutral-400">{group.title}</p>
               <ul className="space-y-0.5">
                 {group.items.map((item) => {
-                  const active = isAdminNavItemActive(item.href, pathname);
+                  const isDashboard = item.href === "/admin/dashboard";
+                  const active =
+                    isAdminNavItemActive(item.href, pathname) && !(isDashboard && activeSection);
                   return (
                     <li key={item.href}>
                       <Link
@@ -118,6 +137,29 @@ function AdminSidebar({
                           ) : null}
                         </span>
                       </Link>
+                      {isDashboard && dashboardSections.length ? (
+                        <ul className="ml-5 mt-0.5 space-y-0.5 border-l border-neutral-200 pl-2" data-testid="dashboard-section-nav">
+                          {dashboardSections.map((sec) => {
+                            const secActive = activeSection === sec.id;
+                            return (
+                              <li key={sec.id}>
+                                <Link
+                                  href={dashboardSectionHref(sec.id)}
+                                  onClick={onClose}
+                                  aria-current={secActive ? "page" : undefined}
+                                  className={`block rounded-lg px-3 py-1.5 text-[13px] leading-snug transition-colors ${
+                                    secActive
+                                      ? "bg-[#1E4ED8]/10 font-semibold text-[#1E4ED8]"
+                                      : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                                  }`}
+                                >
+                                  {sec.label}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -281,6 +323,7 @@ export default function AdminLayoutClient({
           signedInAs={serverAccount?.name ?? null}
           serverAccountIsAgent={serverAccount?.access === "agent"}
           roleLabel={adminAccessLabel(serverAccount)}
+          dashboardCanAgents={accountHasAdminScope(serverAccount, "agents")}
           chatUnread={chatUnread}
         />
 

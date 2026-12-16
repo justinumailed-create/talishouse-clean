@@ -6,7 +6,7 @@ function one(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v;
 }
 
-const PRESERVE = ["day", "agent", "stage", "code", "talisbotDay", "talisbotPreview"] as const;
+const PRESERVE = ["day", "agent", "stage", "code", "talisbotDay", "talisbotPreview", "section"] as const;
 
 export default async function LeadsToApproveSection({
   locale,

@@ -18,6 +18,8 @@ import { getLocale } from "@/lib/i18n/server";
 import FlowSummary from "@/components/admin/meetings/FlowSummary";
 import GetOwnMapsiteToggle from "@/components/admin/GetOwnMapsiteToggle";
 import { getGetOwnMapsiteButtonEnabled } from "@/lib/talispros/get-own-mapsite-settings";
+import { DASHBOARD_SECTION_PARAM, parseDashboardSection } from "@/lib/admin-dashboard-sections";
+import DashboardHashRedirect from "@/components/admin/DashboardHashRedirect";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -64,6 +66,8 @@ async function agentSummary() {
   }
 }
 
+const DASHBOARD_AGENTS_ONLY = new Set<string>(["leads", "markets", "talisbot", "fast-codes", "agents"]);
+
 function one(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v;
 }
@@ -82,42 +86,60 @@ export default async function AdminDashboardPage({
   const shortcuts = getAdminNavItems(account).filter((i) => i.href !== "/admin/dashboard");
   const showGetOwnMapsite = await getGetOwnMapsiteButtonEnabled();
 
+  const requested = parseDashboardSection(query[DASHBOARD_SECTION_PARAM]);
+  const section =
+    requested && DASHBOARD_AGENTS_ONLY.has(requested) && !canAgents ? null : requested;
+
   return (
     <div className="space-y-10">
-      <PageHeader
-        kicker="Overview"
-        title={account ? `Welcome back, ${account.name.split(" ")[0]}` : "Dashboard"}
-        subtitle="Tsplits™ administration: Mapsites, Talisbooks™, Talismaps™ and agents."
-      />
-
-      <FlowSummary />
-
-      <GetOwnMapsiteToggle initialEnabled={showGetOwnMapsite} />
-
-      {canAgents ? (
+      <DashboardHashRedirect />
+      {section === null ? (
         <>
-          <LeadsToApproveSection locale={locale} query={query} />
-          <MarketSourcePanel locale={locale} canReverse={isGlobalAdmin(account)} />
-          <TalisbotMessagesSection
-            locale={locale}
-            talisbotDay={one(query.talisbotDay)}
-            preview={one(query.talisbotPreview)}
-            query={query}
+          <PageHeader
+            kicker="Overview"
+            title={account ? `Welcome back, ${account.name.split(" ")[0]}` : "Dashboard"}
+            subtitle="Tsplits™ administration: Mapsites, Talisbooks™, Talismaps™ and agents."
           />
-          <FastCodesTracker
-            locale={locale}
-            params={{ day: one(query.day), agent: one(query.agent), stage: one(query.stage), code: one(query.code) }}
-            preserve={Object.fromEntries(
-              ["leadCountry", "leadStatus", "leadFrom", "leadTo", "leadComplete", "leadPage", "leadRun", "leadAdded", "talisbotDay"].flatMap((key) => {
-                const value = one(query[key]);
-                return value ? [[key, value]] : [];
-              }),
-            )}
-          />
+
+          <FlowSummary />
         </>
       ) : null}
 
-      {summary ? (
+      {section === "get-own-mapsite" ? (
+        <GetOwnMapsiteToggle initialEnabled={showGetOwnMapsite} />
+      ) : null}
+
+      {canAgents && section === "leads" ? (
+        <LeadsToApproveSection locale={locale} query={query} />
+      ) : null}
+
+      {canAgents && section === "markets" ? (
+        <MarketSourcePanel locale={locale} canReverse={isGlobalAdmin(account)} />
+      ) : null}
+
+      {canAgents && section === "talisbot" ? (
+        <TalisbotMessagesSection
+          locale={locale}
+          talisbotDay={one(query.talisbotDay)}
+          preview={one(query.talisbotPreview)}
+          query={query}
+        />
+      ) : null}
+
+      {canAgents && section === "fast-codes" ? (
+        <FastCodesTracker
+          locale={locale}
+          params={{ day: one(query.day), agent: one(query.agent), stage: one(query.stage), code: one(query.code) }}
+          preserve={Object.fromEntries(
+            ["leadCountry", "leadStatus", "leadFrom", "leadTo", "leadComplete", "leadPage", "leadRun", "leadAdded", "talisbotDay", "section"].flatMap((key) => {
+              const value = one(query[key]);
+              return value ? [[key, value]] : [];
+            }),
+          )}
+        />
+      ) : null}
+
+      {section === "agents" && summary ? (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Active agents" value={summary.agents} hint={`${summary.online} online now`} />
           <StatCard label="Daily notes today" value={summary.notesToday} hint="Across all agents (IST)" />
@@ -130,7 +152,8 @@ export default async function AdminDashboardPage({
         </section>
       ) : null}
 
-      <section>
+      {section === "shortcuts" ? (
+        <section>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-neutral-500">Shortcuts</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shortcuts.map((item) => (
@@ -147,10 +170,11 @@ export default async function AdminDashboardPage({
             </Link>
           ))}
         </div>
-      </section>
+        </section>
+      ) : null}
 
-      <TalisBooksAdminHome />
-      <TalisMapsAdminHome />
+      {section === "talisbooks" ? <TalisBooksAdminHome /> : null}
+      {section === "talismaps" ? <TalisMapsAdminHome /> : null}
     </div>
   );
 }
