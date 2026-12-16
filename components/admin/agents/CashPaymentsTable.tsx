@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { reverseCashPaymentAction } from "@/app/admin/associates/actions";
 import type { ManualPaymentRecord } from "@/lib/manual-payments";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 export default function CashPaymentsTable({
   payments,
@@ -66,7 +67,7 @@ export default function CashPaymentsTable({
               <td className="px-3 py-2">
                 {payment.status === "reversed" ? (
                   <span className="text-red-600" title={payment.reversalNote || undefined}>
-                    reversed by {payment.reversedBy}
+                    reversed by {maskKyptronixForAdmin(payment.reversedBy)}
                   </span>
                 ) : (
                   <span className="text-green-700">recorded</span>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase, Project, FastCode, Payment } from "@/lib/supabase";
 import Link from "next/link";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 function generateFastCode(name: string): string {
   const initial = name.trim() ? name[0].toUpperCase() : "A";
@@ -322,7 +323,7 @@ export default function AdminDashboard() {
                     <tr key={a.id} className="border-b border-gray-50">
                       <td className="py-2 px-3 font-medium">{a.name}</td>
                       <td className="py-2 px-3 font-mono text-xs">{a.fast_code}</td>
-                      <td className="py-2 px-3 text-gray-600">{a.email || "—"}</td>
+                      <td className="py-2 px-3 text-gray-600">{maskKyptronixForAdmin(a.email) || "—"}</td>
                       <td className="py-2 px-3 text-gray-600">{a.phone || "—"}</td>
                       <td className="py-2 px-3">
                         <div className="flex items-center gap-2">

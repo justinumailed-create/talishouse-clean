@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase, Lead } from "@/lib/supabase";
 import { formatCAD } from "@/utils/currency";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 interface FastCodeInfo {
   id: string;
@@ -421,7 +422,7 @@ export default function LeadsPage() {
                       <td className="py-3 px-4 text-sm text-gray-700 max-w-xs truncate">{msg.message}</td>
                       <td className="py-3 px-4 text-gray-500 hidden md:table-cell">{msg.name}</td>
                       <td className="py-3 px-4 text-gray-500 hidden lg:table-cell">{msg.phone}</td>
-                      <td className="py-3 px-4 text-gray-500 hidden lg:table-cell">{msg.email}</td>
+                      <td className="py-3 px-4 text-gray-500 hidden lg:table-cell">{maskKyptronixForAdmin(msg.email)}</td>
                       <td className="py-3 px-4 text-gray-500 text-sm hidden sm:table-cell">
                         {new Date(msg.created_at).toLocaleDateString("en-US")}
                       </td>

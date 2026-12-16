@@ -10,6 +10,7 @@ import {
   setBuildRequestStatus,
   type BuildRequestListRow,
 } from "./actions";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 type BuildRequestRow = BuildRequestListRow;
 
@@ -104,7 +105,7 @@ export default function AdminMarketingPage() {
               {rows.map((row) => (
                 <tr key={row.id} className="border-b border-neutral-100">
                   <td className="py-3 px-4">{row.first_name} {row.last_name}</td>
-                  <td className="py-3 px-4">{row.email}</td>
+                  <td className="py-3 px-4">{maskKyptronixForAdmin(row.email)}</td>
                   <td className="py-3 px-4">{row.requested_account_type || "—"}</td>
                   <td className="py-3 px-4">
                     {new Date(row.submitted_at || row.created_at || new Date().toISOString()).toLocaleDateString("en-US")}

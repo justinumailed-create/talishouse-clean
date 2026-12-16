@@ -13,6 +13,7 @@ import {
 } from "@/lib/agent-collab";
 import { getAgentPresence, listAgentActivity, sweepExpiredAgentSessions } from "@/lib/agent-collab-server";
 import { listAgents } from "@/lib/agent-admins";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -111,7 +112,7 @@ export default async function AgentActivityPage({
                     <td className="px-4 py-3">
                       {a ? (
                         <Link href={`/admin/associates/${a.id}`} className="font-medium text-neutral-900 hover:underline">{a.name}</Link>
-                      ) : <span className="font-medium text-neutral-900">{e.performedBy || "—"}</span>}
+                      ) : <span className="font-medium text-neutral-900">{maskKyptronixForAdmin(e.performedBy) || "—"}</span>}
                     </td>
                     <td className="px-4 py-3">
                       <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-800">{activityLabel(e.action)}</span>

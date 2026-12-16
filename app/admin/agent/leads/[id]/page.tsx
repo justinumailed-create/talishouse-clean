@@ -9,6 +9,7 @@ import { lockedLeadFormFields, isAishaSourcedLead } from "@/lib/crm-leads/field-
 import { getBrokerageLead, leadFormValues, listLeadEdits, requireCrmActor } from "@/lib/crm-leads/server";
 import { getLocale } from "@/lib/i18n/server";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 export async function generateMetadata() {
   return pageMetadata("/admin/agent/leads/[id]");
@@ -42,7 +43,7 @@ export default async function BrokerageLeadPage({ params }: { params: Promise<{ 
       <PageHeader
         kicker={copy.kicker}
         title={editable ? copy.editTitle : copy.viewTitle}
-        subtitle={editable ? fill(copy.addedBy, { name: lead.createdByName }) : copy.viewSubtitle}
+        subtitle={editable ? fill(copy.addedBy, { name: maskKyptronixForAdmin(lead.createdByName) }) : copy.viewSubtitle}
         actions={
           <>
             <Link href="/admin/agent/leads" className="text-sm font-semibold text-[#1E4ED8]">{copy.back}</Link>
@@ -70,7 +71,7 @@ export default async function BrokerageLeadPage({ params }: { params: Promise<{ 
               {edits.map((edit) => (
                 <li key={edit.id} className="text-sm">
                   <p className="font-medium text-neutral-900">{actionLabel[edit.action]}</p>
-                  <p className="text-neutral-500">{fill(copy.by, { name: edit.actorName })} · {when(edit.createdAt, locale)}</p>
+                  <p className="text-neutral-500">{fill(copy.by, { name: maskKyptronixForAdmin(edit.actorName) })} · {when(edit.createdAt, locale)}</p>
                 </li>
               ))}
             </ol>

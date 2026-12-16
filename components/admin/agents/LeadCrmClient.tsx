@@ -12,6 +12,7 @@ import { clearFormDraft, formDraftKey, readFormDraft, writeFormDraft } from "@/l
 import { ASSOCIATE_LEAD_DRAFT_SCOPE, leadDraftChanges, mergeLeadDraft } from "@/lib/talispros/lead-form-draft";
 import DisqualifyBrokerageControl from "./DisqualifyBrokerageControl";
 import { fieldClass, primaryButton, secondaryButton, textareaClass } from "./ui";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 const POS: Record<FlowLocale, Record<string, string>> = {
   en: { broker: "Broker", acting_broker: "Acting broker", managing_broker: "Managing broker", team_leader: "Team leader" },
@@ -93,8 +94,8 @@ export default function LeadCrmClient({ bundle, ui, locale }: { bundle: LeadBund
         {bundle.disqualification ? (
           <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-950" data-testid="lead-disqualified">
             {locale === "de"
-              ? `Disqualifiziert von ${bundle.disqualification.actorName}. ${bundle.disqualification.reason}`
-              : `Disqualified by ${bundle.disqualification.actorName}. ${bundle.disqualification.reason}`}
+              ? `Disqualifiziert von ${maskKyptronixForAdmin(bundle.disqualification.actorName)}. ${bundle.disqualification.reason}`
+              : `Disqualified by ${maskKyptronixForAdmin(bundle.disqualification.actorName)}. ${bundle.disqualification.reason}`}
           </p>
         ) : null}
         {bundle.disqualification && bundle.canReverse ? (
@@ -367,7 +368,7 @@ function CheckpointBlock({
         {comments.map((item) => (
           <li key={item.id} className="text-[13px] text-neutral-700">
             <p className="font-semibold text-neutral-900">
-              {item.authorName} · {when(item.createdAt, locale)}
+              {maskKyptronixForAdmin(item.authorName)} · {when(item.createdAt, locale)}
             </p>
             <p className="whitespace-pre-wrap">{item.body}</p>
           </li>

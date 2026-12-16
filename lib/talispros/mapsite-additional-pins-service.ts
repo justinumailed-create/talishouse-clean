@@ -1,3 +1,4 @@
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 import type Stripe from "stripe";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import { getSupabaseReadClient } from "@/lib/supabaseClient";
@@ -699,8 +700,8 @@ export async function listFreePinGrants(options: {
     fastCode: row.fast_code,
     delta: row.delta,
     balanceAfter: row.balance_after,
-    grantedBy: row.granted_by,
-    note: row.note,
+    grantedBy: maskKyptronixForAdmin(row.granted_by),
+    note: maskKyptronixForAdmin(row.note),
     createdAt: row.created_at,
   }));
 }

@@ -19,6 +19,7 @@ import {
   ADPRO_CATEGORY_OPTIONS,
   adproCategoryLabel,
 } from "@/lib/talispros/adpro-categories";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 function marketLabel(marketType: string | null): string {
   if (!marketType) return "—";
@@ -144,7 +145,7 @@ export default function MarketingAdminQueue() {
                   <td className="px-4 py-3">
                     {row.first_name} {row.last_name}
                   </td>
-                  <td className="px-4 py-3">{row.email}</td>
+                  <td className="px-4 py-3">{maskKyptronixForAdmin(row.email)}</td>
                   <td className="px-4 py-3">{marketLabel(row.market_type)}</td>
                   <td className="px-4 py-3">{row.requested_account_type || "—"}</td>
                   <td className="px-4 py-3">

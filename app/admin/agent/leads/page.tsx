@@ -7,6 +7,7 @@ import { LEAD_COUNTRIES, LEAD_SORTS, LEAD_STATUSES } from "@/lib/crm-leads/model
 import { PAGE_SIZE, listBrokerageLeads, parseLeadFilters, requireCrmActor, type BrokerageLead } from "@/lib/crm-leads/server";
 import { getLocale } from "@/lib/i18n/server";
 import { pageMetadata } from "@/lib/seo/page-metadata";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 export async function generateMetadata() {
   return pageMetadata("/admin/agent/leads");
@@ -169,7 +170,7 @@ export default async function BrokerageLeadsPage({
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone(lead.status)}`}>{statusLabel(copy, lead.status)}</span>
                 </div>
                 <p className="text-sm text-neutral-600">{countryLabel(copy, lead.country)}{lead.market ? ` · ${lead.market}` : ""}</p>
-                <p className="text-sm text-neutral-700">{lead.cellPhone || lead.email || "—"}</p>
+                <p className="text-sm text-neutral-700">{lead.cellPhone || maskKyptronixForAdmin(lead.email) || "—"}</p>
                 {filters.scope === "all" ? <p className="text-xs text-neutral-500">{lead.createdByName}</p> : null}
                 <Link href={`/admin/agent/leads/${lead.id}`} className="inline-flex text-sm font-semibold text-[#1E4ED8]">
                   {actor.role === "superadmin" || actor.agentId === lead.createdByAgentId ? copy.edit : copy.view}
@@ -202,7 +203,7 @@ export default async function BrokerageLeadsPage({
                       <td className="px-4 py-3 text-neutral-700">{lead.brokerageName}</td>
                       <td className="px-4 py-3 text-neutral-700">
                         <p>{lead.cellPhone || "—"}</p>
-                        <p className="text-xs text-neutral-500">{lead.email}</p>
+                        <p className="text-xs text-neutral-500">{maskKyptronixForAdmin(lead.email)}</p>
                       </td>
                       <td className="px-4 py-3 text-neutral-700">{countryLabel(copy, lead.country)}{lead.market ? ` · ${lead.market}` : ""}</td>
                       <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone(lead.status)}`}>{statusLabel(copy, lead.status)}</span></td>

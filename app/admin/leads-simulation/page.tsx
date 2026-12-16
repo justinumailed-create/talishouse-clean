@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase, safeInsertLead } from "@/lib/supabase";
 import { ToastContainer, useToast } from "@/components/Toast";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 interface Associate {
   id: string;
@@ -357,7 +358,7 @@ Amanda Rodriguez,arodriguez@hotmail.com,514-555-0567,Ottawa ON,First Home,$600k-
                 {importedLeads.map((lead, index) => (
                   <tr key={index} className="hover:bg-gray-50">
                     <td className="font-medium">{lead.name}</td>
-                    <td className="text-gray-600">{lead.email}</td>
+                    <td className="text-gray-600">{maskKyptronixForAdmin(lead.email)}</td>
                     <td className="text-gray-600">{lead.phone}</td>
                     <td className="text-gray-600">{lead.location}</td>
                     <td>

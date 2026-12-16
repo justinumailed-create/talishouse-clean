@@ -5,6 +5,7 @@ import AgentPasswordPanel from "@/components/admin/agents/AgentPasswordPanel";
 import AgentStatusButton from "@/components/admin/agents/AgentStatusButton";
 import { requireAdminScopePage } from "@/lib/admin-auth";
 import { getAgentById, listAgentAudit } from "@/lib/agent-admins";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,7 @@ export default async function AdminAgentEditPage({ params }: { params: Promise<{
             {audit.map((entry) => (
               <li key={entry.id} className="rounded-lg bg-neutral-50 px-3 py-2">
                 <p className="text-neutral-900">
-                  <span className="font-mono text-xs">{entry.action}</span> · {entry.performedBy || "unknown"} ·{" "}
+                  <span className="font-mono text-xs">{entry.action}</span> · {maskKyptronixForAdmin(entry.performedBy) || "unknown"} ·{" "}
                   <span className="text-neutral-500">{new Date(entry.createdAt).toLocaleString("en-US")}</span>
                 </p>
                 {entry.details ? (

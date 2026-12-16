@@ -22,6 +22,7 @@ import {
   ADPRO_CATEGORY_OPTIONS,
   adproCategoryLabel,
 } from "@/lib/talispros/adpro-categories";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 type BuildRequest = {
   id: string;
@@ -297,7 +298,7 @@ export default function MarketingAdminRequestDetail({
             <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-sm">
               <p className="font-medium text-neutral-900">Client access</p>
               <p className="mt-1 text-neutral-600">
-                Email: {request.email}
+                Email: {maskKyptronixForAdmin(request.email)}
                 <br />
                 FAST Code: {fastCode.toUpperCase()}
               </p>
@@ -339,7 +340,7 @@ export default function MarketingAdminRequestDetail({
         </label>
         <label className="text-sm">
           Email
-          <input className="mt-1 w-full rounded border px-3 py-2" value={request.email} readOnly />
+          <input className="mt-1 w-full rounded border px-3 py-2" value={maskKyptronixForAdmin(request.email) || ""} readOnly />
         </label>
         <label className="text-sm">
           Phone
