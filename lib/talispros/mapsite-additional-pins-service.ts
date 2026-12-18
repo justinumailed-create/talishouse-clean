@@ -28,6 +28,7 @@ import {
 import { DEMO_MAPSITE_ID } from "@/lib/talispros/mapsite-state";
 import { getMapSiteByFastCode } from "@/lib/mapsite-service";
 import { isMissingAssignmentColumn } from "@/lib/talispros/mapsite-pin-assignment";
+import { isMissingPinListingUrlColumn } from "@/lib/talispros/mapsite-pin-urls";
 import {
   deleteEbooksLinkedToPin,
   loadMapSiteBooks,
@@ -134,12 +135,16 @@ export async function loadMapSitePinDashboard(
         .select("pin_quota, purchased_pins, free_pin_credits, fast_code")
         .eq("id", id)
         .maybeSingle(),
-      readPins(`${PIN_COLUMNS}, assigned_fast_code`),
+      readPins(`${PIN_COLUMNS}, assigned_fast_code, listing_url`),
     ]);
-    // Before migration 132 the column is missing: fall back to the old columns.
-    const pinResult = isMissingAssignmentColumn(firstPins.error?.message)
-      ? await readPins(PIN_COLUMNS)
-      : firstPins;
+    // Before migration 132 / 134 a column is missing: fall back to fewer columns.
+    let pinResult = firstPins;
+    if (isMissingPinListingUrlColumn(pinResult.error?.message)) {
+      pinResult = await readPins(`${PIN_COLUMNS}, assigned_fast_code`);
+    }
+    if (isMissingAssignmentColumn(pinResult.error?.message)) {
+      pinResult = await readPins(PIN_COLUMNS);
+    }
     const pinRows = pinResult.data as unknown as Array<{
       id: string;
       latitude: number;
@@ -149,6 +154,7 @@ export async function loadMapSitePinDashboard(
       created_by_kind: string | null;
       category: string | null;
       assigned_fast_code?: string | null;
+      listing_url?: string | null;
     }> | null;
     const pinError = pinResult.error;
 
@@ -169,6 +175,7 @@ export async function loadMapSitePinDashboard(
       createdByKind: (pin.created_by_kind as MapSiteAdditionalPin["createdByKind"]) ?? null,
       category: pin.category ?? null,
       assignedFastCode: pin.assigned_fast_code ?? null,
+      listingUrl: pin.listing_url ?? null,
       tebHref: null,
     }));
     await attachPinTebHrefs(pins, id, (row as { fast_code?: string | null } | null)?.fast_code);

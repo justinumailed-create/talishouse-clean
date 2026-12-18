@@ -1853,7 +1853,28 @@ function MapSiteChrome({
               }
               canManageFlags={dashboardManageable}
               listingUrl={listingUrl || null}
-              onListingUrlSaved={(url) => setListingUrl(url ?? "")}
+              extraPinId={(() => {
+                if (!selectedPinId || selectedPinId === mapsite.id) return null;
+                return selectedPinId;
+              })()}
+              extraPinListingUrl={(() => {
+                const extra = pinDashboard.pins.find((pin) => pin.id === selectedPinId);
+                if (extra) return extra.listingUrl ?? null;
+                // A partner PIN from another Mapsite never shows this Mapsite's URL.
+                return selectedPinId && selectedPinId !== mapsite.id ? "" : null;
+              })()}
+              onListingUrlSaved={(url, pinId) => {
+                if (pinId) {
+                  onPinDashboardChange({
+                    ...pinDashboard,
+                    pins: pinDashboard.pins.map((pin) =>
+                      pin.id === pinId ? { ...pin, listingUrl: url ?? null } : pin,
+                    ),
+                  });
+                  return;
+                }
+                setListingUrl(url ?? "");
+              }}
               onClose={() => setSelectedPinId(null)}
             />
             <MapSitePinShortcuts

@@ -197,7 +197,13 @@ interface MapSitePropertyPopupProps {
   canManageFlags?: boolean;
   /** Current listing URL (live after a save from the Dashboard or a grey flag). */
   listingUrl?: string | null;
-  onListingUrlSaved?: (url: string | null) => void;
+  /**
+   * Extra PIN shown in this popup (Ralf, Dec 17): its URL button shows only
+   * extraPinListingUrl and a saved URL is written to this PIN alone.
+   */
+  extraPinId?: string | null;
+  extraPinListingUrl?: string | null;
+  onListingUrlSaved?: (url: string | null, pinId?: string | null) => void;
   onClose: () => void;
 }
 
@@ -224,6 +230,8 @@ export default function MapSitePropertyPopup({
   newEbookHref = null,
   canManageFlags = false,
   listingUrl,
+  extraPinId = null,
+  extraPinListingUrl = null,
   onListingUrlSaved,
   onClose,
 }: MapSitePropertyPopupProps) {
@@ -248,6 +256,8 @@ export default function MapSitePropertyPopup({
     };
   }, [fastCode]);
   const resourceHref = (key: ResourceKey, resolved: string | null): string | null => {
+    // An extra PIN shows only its own URL; it never falls back to the Mapsite URL.
+    if (key === "url" && extraPinId) return extraPinListingUrl?.trim() || null;
     if (key === "url" && listingUrl !== undefined) return listingUrl?.trim() || resolved;
     // An extra PIN opens only its own eBook; it never falls back to the main PIN's TEB.
     if (key === "teb" && extraPinTeb) return extraPinTeb.tebHref?.trim() || null;
@@ -466,8 +476,9 @@ export default function MapSitePropertyPopup({
                     action={greyAction}
                     mapsiteId={mapsite.id}
                     fastCode={fastCode}
+                    pinId={extraPinId}
                     onClose={() => setGreyAction(null)}
-                    onUrlSaved={(url) => onListingUrlSaved?.(url)}
+                    onUrlSaved={(url) => onListingUrlSaved?.(url, extraPinId)}
                     onAttached={(kind, url) =>
                       setAttachments((current) => ({ ...current, [kind]: url }))
                     }

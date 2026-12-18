@@ -31,6 +31,11 @@ export type MapSiteAdditionalPin = {
   /** Assign to Mapsite: Broker FAST Code this PIN also shows on; null = own Mapsite only. */
   assignedFastCode?: string | null;
   /**
+   * This extra PIN's own URL button (mapsite_additional_pins.listing_url).
+   * Null = grey; never falls back to the main PIN's Mapsite URL (Ralf, Dec 17).
+   */
+  listingUrl?: string | null;
+  /**
    * This PIN's own TEB™ (viewer link of the eBook linked to it through
    * metadata.pinId). Null = no eBook yet, so its TEB button stays grey and
    * never falls back to the main PIN's eBook (Arun, Dec 16).

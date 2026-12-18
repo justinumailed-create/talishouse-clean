@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { updateMapSiteResources } from "@/lib/talispros/mapsite-platform";
+import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
+import { isMissingPinListingUrlColumn } from "@/lib/talispros/mapsite-pin-urls";
 import { personalHomePath } from "@/lib/talispros/personal-home";
 import { requireMapSiteEditAccess } from "@/lib/mapsite-edit-auth";
 import { getTalisBooksBookshelf } from "@/lib/talisbooks/library";
@@ -221,11 +223,21 @@ export async function saveMapSiteListingLinksAction(input: {
   mapsiteId: string;
   fastCode: string;
   listingUrl: string;
+  /**
+   * Extra PIN this URL belongs to. Omitted, empty or the Mapsite id = main PIN,
+   * which keeps writing mapsites.mls_url. An extra PIN writes only its own
+   * mapsite_additional_pins.listing_url (Ralf, Dec 17).
+   */
+  pinId?: string | null;
 }): Promise<{ listingUrl: string | null } | ActionError> {
   const auth = await authorizeOwner(input);
   if ("error" in auth) return auth;
   const parsed = normalizeOwnerListingUrl(input.listingUrl);
   if (parsed.invalid) return { error: "Enter a valid https:// web address." };
+  const pinId = input.pinId?.trim() || "";
+  if (pinId && pinId !== auth.mapsiteId) {
+    return saveExtraPinListingUrl(auth.mapsiteId, pinId, parsed.url, auth.fastCode);
+  }
   const result = await updateMapSiteResources(auth.mapsiteId, {
     mls_url: parsed.url,
     ...(parsed.url ? {} : { broker_url: null }),
@@ -233,4 +245,37 @@ export async function saveMapSiteListingLinksAction(input: {
   if (!result.ok) return { error: result.error };
   revalidateOwnerSurfaces(auth.fastCode);
   return { listingUrl: result.mapsite.mls_url || result.mapsite.broker_url };
+}
+
+/** Owner: set or clear (url = null) the URL button of one extra PIN only. */
+async function saveExtraPinListingUrl(
+  mapsiteId: string,
+  pinId: string,
+  url: string | null,
+  fastCode: string,
+): Promise<{ listingUrl: string | null } | ActionError> {
+  if (!isSupabaseAdminConfigured()) return { error: "Saving is not available right now." };
+  const supabase = getSupabaseAdmin();
+  const { data: pin, error: readError } = await supabase
+    .from("mapsite_additional_pins")
+    .select("id")
+    .eq("id", pinId)
+    .eq("mapsite_id", mapsiteId)
+    .maybeSingle();
+  if (readError || !pin) return { error: "This PIN was not found on this Mapsite." };
+  const { data, error } = await supabase
+    .from("mapsite_additional_pins")
+    .update({ listing_url: url, updated_at: new Date().toISOString() })
+    .eq("id", pinId)
+    .eq("mapsite_id", mapsiteId)
+    .select("listing_url")
+    .maybeSingle();
+  if (error || !data) {
+    if (isMissingPinListingUrlColumn(error?.message)) {
+      return { error: "Saving a URL for this PIN is not available yet." };
+    }
+    return { error: "Could not save the URL for this PIN." };
+  }
+  revalidateOwnerSurfaces(fastCode);
+  return { listingUrl: data.listing_url ?? null };
 }

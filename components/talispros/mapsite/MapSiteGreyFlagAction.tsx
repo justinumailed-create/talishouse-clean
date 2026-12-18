@@ -24,6 +24,7 @@ export default function MapSiteGreyFlagAction({
   action,
   mapsiteId,
   fastCode,
+  pinId = null,
   onClose,
   onUrlSaved,
   onAttached,
@@ -31,6 +32,8 @@ export default function MapSiteGreyFlagAction({
   action: GreyFlagAction;
   mapsiteId: string;
   fastCode: string;
+  /** Extra PIN whose URL is saved; null or omitted = main PIN (Mapsite URL). */
+  pinId?: string | null;
   onClose: () => void;
   onUrlSaved: (url: string | null) => void;
   onAttached: (kind: "teb" | "tva", url: string) => void;
@@ -64,7 +67,7 @@ export default function MapSiteGreyFlagAction({
     setError(null);
     setMessage(null);
     startTransition(async () => {
-      const result = await saveMapSiteListingLinksAction({ mapsiteId, fastCode, listingUrl: url });
+      const result = await saveMapSiteListingLinksAction({ mapsiteId, fastCode, listingUrl: url, pinId });
       if ("error" in result) {
         setError(result.error);
         return;
