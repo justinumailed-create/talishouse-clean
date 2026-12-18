@@ -5,6 +5,12 @@ import type { MapSiteSavedPinStyle } from "@/lib/mapsite-pin-style";
 import { getMapSiteTalisMapPinStyle } from "@/lib/talismaps/map-service";
 import { HOME_PIN_DEFAULT_MAP_ZOOM, clampMapZoom } from "@/lib/home-pin-coordinates";
 import {
+  isMissingPinPhotoCaptionColumn,
+  normalizePinAddress,
+  normalizePinCaption,
+  normalizePinPhotoUrl,
+} from "@/lib/talispros/mapsite-pin-details";
+import {
   DEMO_MAPSITE_FAST_CODE,
   DEMO_MAPSITE_ID,
   toDbStatus,
@@ -50,6 +56,10 @@ export type MapSitePlatformRecord = {
   pin_white_center?: boolean;
   pin_animated?: boolean;
   pin_category_badge?: string | null;
+  /** Standalone photo uploaded for the main PIN popup (never pulled from eBooks). */
+  pin_photo_url?: string | null;
+  /** Short caption displayed on the main PIN popup when set. */
+  pin_caption?: string | null;
   /** Server-resolved viewer link when the FAST Code has exactly one own eBook. */
   teb_own_book_href?: string | null;
   /** Prepared prospect Mapsite: URL 1 opens the brokerage website (broker_url). */
@@ -115,6 +125,8 @@ type MapSiteRow = {
   ttv_url?: string | null;
   assigned_marketing_manager?: string | null;
   is_demonstration?: boolean | null;
+  pin_photo_url?: string | null;
+  pin_caption?: string | null;
   created_at: string | null;
   updated_at?: string | null;
 };
@@ -249,6 +261,8 @@ function mapRow(row: MapSiteRow): MapSitePlatformRecord {
     ttv_url: row.ttv_url ?? null,
     assigned_marketing_manager: row.assigned_marketing_manager ?? null,
     is_demonstration: Boolean(row.is_demonstration),
+    pin_photo_url: row.pin_photo_url?.trim() || null,
+    pin_caption: row.pin_caption?.trim() || null,
     created_at: row.created_at,
     updated_at: row.updated_at ?? null,
   };
@@ -549,6 +563,111 @@ export async function moveMapSiteMainPinLocation(input: {
   return { ok: true };
 }
 
+/**
+ * Owner updates the main PIN's full address, standalone photo, and/or short caption.
+ * Updates both mapsites and linked build_requests.address/street_address so
+ * mergeMapSiteWithSubmittedLocation reflects the edited address immediately.
+ */
+export async function updateMapSiteMainPinDetails(input: {
+  mapsiteId: string;
+  fastCode: string;
+  propertyAddress?: string | null;
+  pinPhotoUrl?: string | null;
+  pinCaption?: string | null;
+}): Promise<
+  | {
+      ok: true;
+      propertyAddress?: string | null;
+      pinPhotoUrl?: string | null;
+      pinCaption?: string | null;
+    }
+  | { ok: false; error: string }
+> {
+  if (!isSupabaseAdminConfigured()) {
+    return { ok: false, error: "Supabase is not configured." };
+  }
+  const supabase = getSupabaseAdmin();
+  const patch: Record<string, unknown> = {
+    updated_at: new Date().toISOString(),
+  };
+
+  let nextAddress: string | null | undefined;
+  if (input.propertyAddress !== undefined) {
+    const cleaned = normalizePinAddress(input.propertyAddress);
+    if (!cleaned) {
+      return { ok: false, error: "Enter an address for the main PIN." };
+    }
+    nextAddress = cleaned;
+    patch.property_address = cleaned;
+  }
+
+  let nextPhoto: string | null | undefined;
+  if (input.pinPhotoUrl !== undefined) {
+    nextPhoto = normalizePinPhotoUrl(input.pinPhotoUrl);
+    patch.pin_photo_url = nextPhoto;
+  }
+
+  let nextCaption: string | null | undefined;
+  if (input.pinCaption !== undefined) {
+    nextCaption = normalizePinCaption(input.pinCaption);
+    patch.pin_caption = nextCaption;
+  }
+
+  let { error } = await supabase
+    .from("mapsites")
+    .update(patch)
+    .eq("id", input.mapsiteId);
+
+  if (
+    error &&
+    isMissingPinPhotoCaptionColumn(error.message) &&
+    !nextPhoto &&
+    !nextCaption
+  ) {
+    const rest = { ...patch };
+    delete rest.pin_photo_url;
+    delete rest.pin_caption;
+    ({ error } = await supabase.from("mapsites").update(rest).eq("id", input.mapsiteId));
+  }
+
+  if (error) {
+    if (isMissingPinPhotoCaptionColumn(error.message)) {
+      return {
+        ok: false,
+        error:
+          "PIN photo and caption storage is not ready yet. Apply supabase/migrations/135_mapsite_pin_photo_caption.sql.",
+      };
+    }
+    return { ok: false, error: error.message || "Could not update main PIN details." };
+  }
+
+  if (nextAddress) {
+    const addrPatch = {
+      street_address: nextAddress,
+      address: nextAddress,
+    };
+    const [byMapsite, byCode] = await Promise.all([
+      supabase.from("build_requests").update(addrPatch).eq("linked_mapsite_id", input.mapsiteId),
+      input.fastCode.trim()
+        ? supabase
+            .from("build_requests")
+            .update(addrPatch)
+            .ilike("requested_fast_code", input.fastCode.trim())
+        : Promise.resolve({ error: null }),
+    ]);
+    if (byMapsite.error || byCode.error) {
+      console.warn("[mapsite-platform] build_requests address sync failed:", byMapsite.error || byCode.error);
+    }
+  }
+
+  return {
+    ok: true,
+    propertyAddress: nextAddress,
+    pinPhotoUrl: nextPhoto,
+    pinCaption: nextCaption,
+  };
+}
+
 export async function mergeMapSiteWithSubmittedLocation(
   mapsite: MapSitePlatformRecord,
   options: {
@@ -581,6 +700,7 @@ export async function mergeMapSiteWithSubmittedLocation(
 
 const SELECT_COLUMNS =
   "id, fast_code, status, latitude, longitude, map_zoom, property_title, property_address, property_description, cover_image, header_image_url, logo_url, profile_image_url, agent_name, owner_first_name, owner_last_name, gallery_images, mls_url, broker_url, website, teb_url, ttv_url, assigned_marketing_manager, is_demonstration, created_at, updated_at";
+const SELECT_COLUMNS_WITH_PIN_MEDIA = `${SELECT_COLUMNS}, pin_photo_url, pin_caption`;
 
 export async function getDemonstrationMapSite(): Promise<MapSitePlatformRecord> {
   if (!isSupabaseAdminConfigured()) {
@@ -622,14 +742,21 @@ export const getMapSitePlatformById = cache(async function getMapSitePlatformByI
 
   try {
     const supabase = getSupabaseAdmin();
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from("mapsites")
-      .select(SELECT_COLUMNS)
+      .select(SELECT_COLUMNS_WITH_PIN_MEDIA)
       .eq("id", mapsiteId)
       .maybeSingle();
+    if (error && isMissingPinPhotoCaptionColumn(error.message)) {
+      ({ data, error } = await supabase
+        .from("mapsites")
+        .select(SELECT_COLUMNS)
+        .eq("id", mapsiteId)
+        .maybeSingle());
+    }
 
     if (error || !data) return null;
-    return mapRow(data as MapSiteRow);
+    return mapRow(data as unknown as MapSiteRow);
   } catch (error) {
     console.warn("[mapsite-platform] Could not load Mapsite by id:", error);
     return null;
@@ -879,7 +1006,7 @@ export async function markMapSiteClaimedByBuildRequest(params: {
       .ilike("code", params.fastCode);
   }
 
-  if (data) return mapRow(data as MapSiteRow);
+  if (data) return mapRow(data as unknown as MapSiteRow);
 
   return applyBuildRequestLocationToMapSite(
     {
@@ -916,12 +1043,19 @@ export const getMapSitePlatformByFastCode = cache(async function getMapSitePlatf
   if (!fastCode.trim()) return null;
   const reader = getSupabaseReadClient();
   if (reader) {
-    const { data, error } = await reader
+    let { data, error } = await reader
       .from("mapsites")
-      .select(SELECT_COLUMNS)
+      .select(SELECT_COLUMNS_WITH_PIN_MEDIA)
       .ilike("fast_code", fastCode.trim())
       .maybeSingle();
-    if (!error && data) return mapRow(data as MapSiteRow);
+    if (error && isMissingPinPhotoCaptionColumn(error.message)) {
+      ({ data, error } = await reader
+        .from("mapsites")
+        .select(SELECT_COLUMNS)
+        .ilike("fast_code", fastCode.trim())
+        .maybeSingle());
+    }
+    if (!error && data) return mapRow(data as unknown as MapSiteRow);
   }
   if (!isSupabaseAdminConfigured()) {
     return createFallbackDemoMapSite({

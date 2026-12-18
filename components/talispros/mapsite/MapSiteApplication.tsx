@@ -273,7 +273,7 @@ export default function MapSiteApplication({
   clientCard = null,
   belowWriteUp = null,
 }: MapSiteApplicationProps) {
-  const [mapsite] = useState(initialMapSite);
+  const [mapsite, setMapSite] = useState(initialMapSite);
   const locale = useLocale() === "de" ? "de" : "en";
   const [rootContext, setRootContext] = useState<MapSiteRootContext>(
     () => initialRootContext ?? EMPTY_ROOT_CONTEXT,
@@ -692,6 +692,20 @@ export default function MapSiteApplication({
         onPinDashboardChange={setPinDashboard}
         onPinEditorChange={setPinEditor}
         onDashboardOpenChange={setOwnerDashboardOpen}
+        onMainPinDetailsChange={(details) =>
+          setMapSite((current) => ({
+            ...current,
+            ...(details.propertyAddress !== undefined
+              ? { property_address: details.propertyAddress }
+              : {}),
+            ...(details.pinPhotoUrl !== undefined
+              ? { pin_photo_url: details.pinPhotoUrl }
+              : {}),
+            ...(details.pinCaption !== undefined
+              ? { pin_caption: details.pinCaption }
+              : {}),
+          }))
+        }
         onEditHomePin={
           canMovePins
             ? () => {
@@ -778,6 +792,7 @@ function MapSiteChrome({
   onPinEditorChange,
   onDashboardOpenChange,
   onEditHomePin,
+  onMainPinDetailsChange,
   canManageDashboard,
   initialOwnerCustomizations,
   rootContext,
@@ -824,6 +839,7 @@ function MapSiteChrome({
   onPinDashboardChange: (dashboard: MapSitePinDashboardState) => void;
   /** Opens Unlink & Move PINs for the Home PIN; undefined when the viewer cannot move PINs. */
   onEditHomePin?: () => void;
+  onMainPinDetailsChange?: (details: { propertyAddress?: string | null; pinPhotoUrl?: string | null; pinCaption?: string | null }) => void;
   onPinEditorChange: (editor: PinEditorState) => void;
   /** Tells the map whether the owner Dashboard is open (hides Unlink & Move PINs). */
   onDashboardOpenChange?: (open: boolean) => void;
@@ -1734,6 +1750,10 @@ function MapSiteChrome({
                   setPinSavedNote({ label });
                   setFitAllRequest((n) => n + 1);
                 }}
+                mainPinAddress={mapsite.property_address}
+                mainPinPhotoUrl={mapsite.pin_photo_url ?? null}
+                mainPinCaption={mapsite.pin_caption ?? null}
+                onMainPinDetailsChange={onMainPinDetailsChange}
                 onEditHomePin={
                   onEditHomePin
                     ? () => {
@@ -1869,6 +1889,16 @@ function MapSiteChrome({
               extraPinId={(() => {
                 if (!selectedPinId || selectedPinId === mapsite.id) return null;
                 return selectedPinId;
+              })()}
+              pinPhotoUrl={(() => {
+                const extra = pinDashboard.pins.find((pin) => pin.id === selectedPinId);
+                if (extra) return extra.photoUrl ?? null;
+                return selectedPinId === mapsite.id ? (cardMapSite.pin_photo_url ?? null) : null;
+              })()}
+              pinCaption={(() => {
+                const extra = pinDashboard.pins.find((pin) => pin.id === selectedPinId);
+                if (extra) return extra.caption ?? null;
+                return selectedPinId === mapsite.id ? (cardMapSite.pin_caption ?? null) : null;
               })()}
               extraPinListingUrl={(() => {
                 const extra = pinDashboard.pins.find((pin) => pin.id === selectedPinId);

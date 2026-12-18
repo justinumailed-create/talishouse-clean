@@ -203,6 +203,10 @@ interface MapSitePropertyPopupProps {
    */
   extraPinId?: string | null;
   extraPinListingUrl?: string | null;
+  /** Standalone photo uploaded for this PIN (main or extra). Never pulled from eBooks. */
+  pinPhotoUrl?: string | null;
+  /** Short caption for this PIN when set. */
+  pinCaption?: string | null;
   onListingUrlSaved?: (url: string | null, pinId?: string | null) => void;
   onClose: () => void;
 }
@@ -232,6 +236,8 @@ export default function MapSitePropertyPopup({
   listingUrl,
   extraPinId = null,
   extraPinListingUrl = null,
+  pinPhotoUrl = null,
+  pinCaption = null,
   onListingUrlSaved,
   onClose,
 }: MapSitePropertyPopupProps) {
@@ -283,7 +289,10 @@ export default function MapSitePropertyPopup({
     RESOURCES.find((resource) => resource.key === "teb")?.resolveHref(mapsite) ?? null,
   );
   const canUploadEbook = canManageFlags && Boolean(fastCode) && Boolean(newEbookHref);
-  const popupHeroImage = useGenericCard ? genericHeroImage : null;
+  const standalonePinPhoto = !useGenericCard ? pinPhotoUrl?.trim() || null : null;
+  const standalonePinCaption = !useGenericCard ? pinCaption?.trim() || null : null;
+  const popupHeroImage = useGenericCard ? genericHeroImage : standalonePinPhoto;
+  const showPhotoBanner = useGenericCard || Boolean(standalonePinPhoto);
   // Claimed / live cards prefer the property address — never stay stuck on a demo title.
   const popupTitle = pinCard
     ? pinCard.title
@@ -325,12 +334,15 @@ export default function MapSitePropertyPopup({
         }}
       >
         <div className="mapsite-popup-card pointer-events-auto flex flex-col overflow-hidden rounded-2xl bg-white/75 shadow-[0_12px_40px_rgba(0,0,0,0.28)] ring-1 ring-black/5 backdrop-blur-sm">
-          {useGenericCard ? (
+          {showPhotoBanner ? (
           <div
+            data-testid={useGenericCard ? undefined : "mapsite-pin-card-photo"}
             className={`mapsite-popup-hero relative w-full shrink-0 bg-neutral-200/80 ${
               dense
                 ? "h-20 sm:h-24"
-                : "aspect-video"
+                : useGenericCard
+                  ? "aspect-video"
+                  : "h-32 sm:h-36"
             }`}
           >
             <div className="absolute inset-0 z-0">
@@ -363,14 +375,22 @@ export default function MapSitePropertyPopup({
           ) : null}
 
           <div className="flex flex-col bg-gradient-to-b from-white/70 to-white/80 px-3.5 pb-3 pt-2">
-            <div className="relative shrink-0 pr-10">
+            <div className={`relative shrink-0 ${showPhotoBanner ? "" : "pr-10"}`}>
               <h2
                 className="m-0 text-[15px] font-semibold leading-tight tracking-tight text-black"
                 data-testid="mapsite-pin-card-title"
               >
                 {popupTitle}
               </h2>
-              {useGenericCard ? null : (
+              {standalonePinCaption ? (
+                <p
+                  data-testid="mapsite-pin-card-caption"
+                  className="m-0 mt-1 text-[12px] leading-snug text-neutral-700"
+                >
+                  {standalonePinCaption}
+                </p>
+              ) : null}
+              {showPhotoBanner ? null : (
                 <button
                   type="button"
                   onClick={onClose}

@@ -8,6 +8,7 @@ import {
   linkMapSitePinEbook,
   listMapSitePinEbooks,
   placeMapSiteAdditionalPin,
+  updateMapSiteMainPinDetailsAction,
 } from "@/app/talispros/mapsite/pin-actions";
 import type { MapSitePinEbookOption } from "@/lib/talispros/mapsite-pin-ebooks";
 import {
@@ -24,6 +25,14 @@ import { useMapEngine } from "@/components/talismaps/map-engine/MapEngineProvide
 import MapSitePlaceSearch, {
   type MapSitePlaceSelection,
 } from "@/components/talispros/mapsite/MapSitePlaceSearch";
+import MapSitePinMediaFields from "@/components/talispros/mapsite/MapSitePinMediaFields";
+import {
+  PIN_ADDRESS_MAX_LENGTH,
+  formatPlaceSelectionAddress,
+  normalizePinAddress,
+  normalizePinCaption,
+  normalizePinPhotoUrl,
+} from "@/lib/talispros/mapsite-pin-details";
 import type { PinCategoryOption } from "@/lib/talispros/mapsite-pin-categories";
 import SamCartWebCheckout from "@/components/talisu/SamCartWebCheckout";
 import { useMapSiteDashboardEmbedded } from "@/components/talispros/mapsite/MapSiteDashboardChrome";
@@ -56,6 +65,8 @@ type PinDraft = {
   assignFastCode: string;
   /** Assign to Mapsite while editing a placed PIN. */
   editAssign: string;
+  editPhotoUrl?: string;
+  editCaption?: string;
 };
 
 /** One visible screen in the sequential Add Pin flow. */
@@ -180,6 +191,15 @@ type MapSitePinDashboardProps = {
    * a success note and fits every PIN (Arun, Dec 16).
    */
   onPinSaved?: (label: string) => void;
+  /** Main PIN address, standalone photo, and short caption for editing on Your PINs. */
+  mainPinAddress?: string | null;
+  mainPinPhotoUrl?: string | null;
+  mainPinCaption?: string | null;
+  onMainPinDetailsChange?: (details: {
+    propertyAddress?: string | null;
+    pinPhotoUrl?: string | null;
+    pinCaption?: string | null;
+  }) => void;
 };
 
 export default function MapSitePinDashboard({
@@ -197,6 +217,10 @@ export default function MapSitePinDashboard({
   onEditorChange,
   onEditHomePin,
   onPinSaved,
+  mainPinAddress = null,
+  mainPinPhotoUrl = null,
+  mainPinCaption = null,
+  onMainPinDetailsChange,
 }: MapSitePinDashboardProps) {
   const titleId = useId();
   const t = useT();
@@ -220,6 +244,8 @@ export default function MapSitePinDashboard({
       editCategory: draftString(draft.editCategory),
       assignFastCode: draftString(draft.assignFastCode),
       editAssign: draftString(draft.editAssign),
+      editPhotoUrl: draftString(draft.editPhotoUrl),
+      editCaption: draftString(draft.editCaption),
     };
     return pinDraftHasWork(restored) ? restored : null;
   });
@@ -242,6 +268,18 @@ export default function MapSitePinDashboard({
   const [searchAvailable, setSearchAvailable] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(initialDraft?.editingId || null);
   const [editLabel, setEditLabel] = useState(initialDraft?.editingId ? initialDraft.editLabel : "");
+  const [editPhotoUrl, setEditPhotoUrl] = useState<string | null>(
+    initialDraft?.editingId && initialDraft.editPhotoUrl ? initialDraft.editPhotoUrl : null,
+  );
+  const [editCaption, setEditCaption] = useState(
+    initialDraft?.editingId ? initialDraft.editCaption ?? "" : "",
+  );
+  const [placePhotoUrl, setPlacePhotoUrl] = useState<string | null>(null);
+  const [placeCaption, setPlaceCaption] = useState("");
+  const [editingHomeDetails, setEditingHomeDetails] = useState(false);
+  const [homeAddress, setHomeAddress] = useState(mainPinAddress || "");
+  const [homePhotoUrl, setHomePhotoUrl] = useState<string | null>(mainPinPhotoUrl || null);
+  const [homeCaption, setHomeCaption] = useState(mainPinCaption || "");
   const [editCategory, setEditCategory] = useState(
     initialDraft?.editingId ? initialDraft.editCategory : "",
   );
@@ -290,6 +328,8 @@ export default function MapSitePinDashboard({
       editCategory: editingId ? editCategory : "",
       assignFastCode,
       editAssign: editingId ? editAssign : "",
+      editPhotoUrl: editingId && editPhotoUrl ? editPhotoUrl : "",
+      editCaption: editingId ? editCaption : "",
     };
     if (pinDraftHasWork(draft)) writeFormDraft(draftKey, draft);
     else clearFormDraft(draftKey);
@@ -304,6 +344,8 @@ export default function MapSitePinDashboard({
     editCategory,
     assignFastCode,
     editAssign,
+    editPhotoUrl,
+    editCaption,
   ]);
 
   useEffect(() => {
@@ -330,6 +372,8 @@ export default function MapSitePinDashboard({
     setLastPlacedId(added[0]);
     setEditingId(added[0]);
     setEditLabel(pin?.label || "");
+    setEditPhotoUrl(pin?.photoUrl ?? null);
+    setEditCaption(pin?.caption ?? "");
     setEditCategory(pin?.category || "");
     setEditAssign((pin?.assignedFastCode || "").toUpperCase());
     setConfirmDeleteId(null);
@@ -387,7 +431,13 @@ export default function MapSitePinDashboard({
     });
   }
 
-  function placeAt(lat: number, lng: number, pinLabel: string, onDone?: () => void) {
+  function placeAt(
+    lat: number,
+    lng: number,
+    pinLabel: string,
+    onDone?: () => void,
+    media?: { photoUrl?: string | null; caption?: string | null },
+  ) {
     setError(null);
     setMessage(null);
     startTransition(async () => {
@@ -399,6 +449,8 @@ export default function MapSitePinDashboard({
         label: pinLabel,
         category: placeCategory || null,
         assignedFastCode: placeAssignment,
+        photoUrl: media?.photoUrl ?? null,
+        caption: media?.caption ?? null,
       });
       if (!("dashboard" in result)) {
         setError(result.error);
@@ -414,8 +466,8 @@ export default function MapSitePinDashboard({
     const lng = normalizePinCoordinate(place.longitude, "lng");
     if (lat == null || lng == null) return;
     setViewport({ center: { latitude: lat, longitude: lng }, zoom: 18 });
-    // Only the label is stored (no address column); default to the place name.
-    placeAt(lat, lng, place.name || place.formattedAddress);
+    // Keep the full formatted address so owners do not lose city/province.
+    placeAt(lat, lng, formatPlaceSelectionAddress(place));
   }
 
   function placeFromForm() {
@@ -426,11 +478,19 @@ export default function MapSitePinDashboard({
       return;
     }
     setViewport({ center: { latitude: lat, longitude: lng }, zoom: 18 });
-    placeAt(lat, lng, label, () => {
-      setLabel("");
-      setLatitude("");
-      setLongitude("");
-    });
+    placeAt(
+      lat,
+      lng,
+      label,
+      () => {
+        setLabel("");
+        setLatitude("");
+        setLongitude("");
+        setPlacePhotoUrl(null);
+        setPlaceCaption("");
+      },
+      { photoUrl: placePhotoUrl, caption: placeCaption },
+    );
   }
 
   function startEdit(pinId: string) {
@@ -439,10 +499,53 @@ export default function MapSitePinDashboard({
     setMessage(null);
     setConfirmDeleteId(null);
     setEditLabel(pin?.label || "");
+    setEditPhotoUrl(pin?.photoUrl ?? null);
+    setEditCaption(pin?.caption ?? "");
     setEditCategory(pin?.category || "");
     setEditAssign((pin?.assignedFastCode || "").toUpperCase());
     setEditingId(pinId);
     setFlowScreen(3);
+  }
+
+  function startEditHomeDetails() {
+    setError(null);
+    setMessage(null);
+    setHomeAddress(mainPinAddress || "");
+    setHomePhotoUrl(mainPinPhotoUrl || null);
+    setHomeCaption(mainPinCaption || "");
+    setEditingHomeDetails(true);
+  }
+
+  function saveHomePinDetails() {
+    const cleanedAddress = normalizePinAddress(homeAddress);
+    if (!cleanedAddress) {
+      setError(d.homePinAddressRequired);
+      return;
+    }
+    const nextPhoto = normalizePinPhotoUrl(homePhotoUrl);
+    const nextCaption = normalizePinCaption(homeCaption);
+    setError(null);
+    setMessage(null);
+    startTransition(async () => {
+      const result = await updateMapSiteMainPinDetailsAction({
+        mapsiteId,
+        fastCode,
+        propertyAddress: cleanedAddress,
+        pinPhotoUrl: nextPhoto,
+        pinCaption: nextCaption,
+      });
+      if ("error" in result && result.error) {
+        setError(result.error);
+        return;
+      }
+      onMainPinDetailsChange?.({
+        propertyAddress: cleanedAddress,
+        pinPhotoUrl: nextPhoto,
+        pinCaption: nextCaption,
+      });
+      setEditingHomeDetails(false);
+      setMessage(d.homePinUpdated);
+    });
   }
 
   function saveLabel(pinId: string, advanceToReview = false) {
@@ -450,9 +553,13 @@ export default function MapSitePinDashboard({
     if (!pin) return;
     setError(null);
     const savedLabel = editLabel.trim() || pin.label.trim();
+    const nextPhoto = normalizePinPhotoUrl(editPhotoUrl);
+    const nextCaption = normalizePinCaption(editCaption);
     const finish = () => {
       setEditingId(null);
       setEditLabel("");
+      setEditPhotoUrl(null);
+      setEditCaption("");
       setEditCategory("");
       setEditAssign("");
       setDraftRestored(false);
@@ -465,7 +572,9 @@ export default function MapSitePinDashboard({
     const unchanged =
       editLabel.trim() === pin.label.trim() &&
       (editCategory || "") === (pin.category || "") &&
-      normalizeAssignedFastCode(editAssign) === normalizeAssignedFastCode(pin.assignedFastCode);
+      normalizeAssignedFastCode(editAssign) === normalizeAssignedFastCode(pin.assignedFastCode) &&
+      (nextPhoto ?? null) === (pin.photoUrl ?? null) &&
+      (nextCaption ?? null) === (pin.caption ?? null);
     if (unchanged) {
       finish();
       return;
@@ -480,6 +589,8 @@ export default function MapSitePinDashboard({
         label: editLabel,
         category: editCategory || null,
         assignedFastCode: editAssign,
+        photoUrl: nextPhoto,
+        caption: nextCaption,
       });
       if (!report(result)) return;
       finish();
@@ -951,15 +1062,24 @@ export default function MapSitePinDashboard({
                   </summary>
                   <div className="mt-2 space-y-2">
                     <label className="block text-xs text-neutral-600">
-                      {d.label}
+                      {d.fullAddressLabel}
                       <input
                         value={label}
                         onChange={(event) => setLabel(event.target.value)}
-                        maxLength={80}
-                        placeholder={d.labelPlaceholder}
+                        maxLength={PIN_ADDRESS_MAX_LENGTH}
+                        placeholder={d.fullAddressPlaceholder}
                         className="mt-1 block w-full rounded-md border border-neutral-300 px-2 py-1 text-sm"
                       />
                     </label>
+                    <MapSitePinMediaFields
+                      fastCode={fastCode}
+                      photoUrl={placePhotoUrl}
+                      caption={placeCaption}
+                      disabled={pending}
+                      testIdPrefix="pin-create-media"
+                      onPhotoChange={setPlacePhotoUrl}
+                      onCaptionChange={setPlaceCaption}
+                    />
                     <div className="grid grid-cols-2 gap-2">
                       <label className="block text-xs text-neutral-600">
                         {d.latitude}
@@ -1046,8 +1166,9 @@ export default function MapSitePinDashboard({
                 {editingPin.label.trim() || `PIN ${editingIndex + 2}`}
               </p>
               <label className="block text-xs text-neutral-600">
-                {d.label}
+                {d.fullAddressLabel}
                 <input
+                  data-testid="pin-edit-address"
                   value={editLabel}
                   onChange={(event) => setEditLabel(event.target.value)}
                   onKeyDown={(event) => {
@@ -1058,12 +1179,22 @@ export default function MapSitePinDashboard({
                       setEditingId(null);
                     }
                   }}
-                  maxLength={80}
+                  maxLength={PIN_ADDRESS_MAX_LENGTH}
                   autoFocus
-                  placeholder={d.labelPlaceholder}
+                  placeholder={d.fullAddressPlaceholder}
                   className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm"
                 />
+                <span className="mt-1 block text-[11px] text-neutral-500">{d.fullAddressHint}</span>
               </label>
+              <MapSitePinMediaFields
+                fastCode={fastCode}
+                photoUrl={editPhotoUrl}
+                caption={editCaption}
+                disabled={pending}
+                testIdPrefix="pin-edit-media"
+                onPhotoChange={setEditPhotoUrl}
+                onCaptionChange={setEditCaption}
+              />
               {categoryOptions.length > 0 ? (
                 <label className="block text-xs text-neutral-600">
                   {d.category}
@@ -1154,25 +1285,95 @@ export default function MapSitePinDashboard({
         <section data-testid="pin-step-5" className="space-y-3">
           <p className="text-[12px] leading-snug text-neutral-600">{d.step5Body}</p>
           <div
-            className="rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1.5"
+            className="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-2"
             data-testid="pin-home-row"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-medium">{d.homePin}</span>
-                <span className="block text-[10px] leading-snug text-neutral-500">{d.homePinNote}</span>
-              </span>
-              {onEditHomePin ? (
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex min-w-0 items-start gap-2">
+                {mainPinPhotoUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={mainPinPhotoUrl}
+                    alt=""
+                    className="mt-0.5 h-9 w-9 shrink-0 rounded object-cover ring-1 ring-black/10"
+                  />
+                ) : null}
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-medium">
+                    {mainPinAddress?.trim() || d.homePin}
+                  </span>
+                  {mainPinCaption?.trim() ? (
+                    <span className="block truncate text-[11px] text-neutral-600">
+                      {mainPinCaption.trim()}
+                    </span>
+                  ) : null}
+                  <span className="block text-[10px] leading-snug text-neutral-500">{d.homePinNote}</span>
+                </span>
+              </div>
+              <span className="flex shrink-0 flex-wrap gap-1">
                 <button
                   type="button"
-                  onClick={onEditHomePin}
-                  data-testid="pin-edit-home"
-                  className="shrink-0 rounded-md border border-neutral-300 bg-white px-2 py-1 text-[11px] font-semibold"
+                  onClick={startEditHomeDetails}
+                  data-testid="pin-edit-home-details"
+                  className="rounded-md border border-neutral-300 bg-white px-2 py-1 text-[11px] font-semibold"
                 >
-                  {d.editHomePin}
+                  {d.editHomePinDetails}
                 </button>
-              ) : null}
+                {onEditHomePin ? (
+                  <button
+                    type="button"
+                    onClick={onEditHomePin}
+                    data-testid="pin-edit-home"
+                    className="rounded-md border border-neutral-300 bg-white px-2 py-1 text-[11px] font-semibold"
+                  >
+                    {d.moveHomePin}
+                  </button>
+                ) : null}
+              </span>
             </div>
+            {editingHomeDetails ? (
+              <div className="mt-2.5 space-y-2.5 border-t border-neutral-200 pt-2.5" data-testid="pin-home-details-form">
+                <label className="block text-xs text-neutral-600">
+                  {d.fullAddressLabel}
+                  <input
+                    data-testid="pin-home-address-input"
+                    value={homeAddress}
+                    onChange={(event) => setHomeAddress(event.target.value)}
+                    maxLength={PIN_ADDRESS_MAX_LENGTH}
+                    placeholder={d.fullAddressPlaceholder}
+                    className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm text-neutral-900"
+                  />
+                </label>
+                <MapSitePinMediaFields
+                  fastCode={fastCode}
+                  photoUrl={homePhotoUrl}
+                  caption={homeCaption}
+                  disabled={pending}
+                  testIdPrefix="pin-home-media"
+                  onPhotoChange={setHomePhotoUrl}
+                  onCaptionChange={setHomeCaption}
+                />
+                <div className="flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => setEditingHomeDetails(false)}
+                    className="rounded-md border border-neutral-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-neutral-700"
+                  >
+                    {d.cancel}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={saveHomePinDetails}
+                    data-testid="pin-home-details-save"
+                    className="rounded-md bg-[#046BD9] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#035bb8] disabled:opacity-50"
+                  >
+                    {d.save}
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
           {dashboard.pins.length === 0 ? (
             <p className="text-xs text-neutral-500">{d.noneYet}</p>
@@ -1188,10 +1389,24 @@ export default function MapSitePinDashboard({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="min-w-0">
-                      <span className="block truncate text-xs font-medium">
-                        {pin.label.trim() || `PIN ${index + 2}`}
-                      </span>
+                    <div className="flex min-w-0 items-start gap-2">
+                      {pin.photoUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={pin.photoUrl}
+                          alt=""
+                          className="mt-0.5 h-9 w-9 shrink-0 rounded object-cover ring-1 ring-black/10"
+                        />
+                      ) : null}
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-medium">
+                          {pin.label.trim() || `PIN ${index + 2}`}
+                        </span>
+                        {pin.caption ? (
+                          <span className="block truncate text-[11px] text-neutral-600">
+                            {pin.caption}
+                          </span>
+                        ) : null}
                       {editingId === pin.id ? (
                         <span className="mt-0.5 inline-block rounded bg-violet-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">
                           {d.editingNow}
@@ -1233,7 +1448,8 @@ export default function MapSitePinDashboard({
                       <span className="block font-mono text-[10px] text-neutral-500">
                         {pin.latitude.toFixed(5)}, {pin.longitude.toFixed(5)}
                       </span>
-                    </span>
+                      </span>
+                    </div>
                     <span className="flex shrink-0 gap-1">
                       <button
                         type="button"

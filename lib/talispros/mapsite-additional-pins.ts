@@ -1,3 +1,5 @@
+import { PIN_ADDRESS_MAX_LENGTH } from "@/lib/talispros/mapsite-pin-details";
+
 /**
  * Mapsite additional PIN capacity.
  * Every Mapsite includes 1 PIN. Owners buy more at $7 CAD each, up to 100 total.
@@ -41,6 +43,10 @@ export type MapSiteAdditionalPin = {
    * never falls back to the main PIN's eBook (Arun, Dec 16).
    */
   tebHref?: string | null;
+  /** Standalone photo uploaded for this PIN (never pulled from eBooks). */
+  photoUrl?: string | null;
+  /** Short caption displayed on this PIN's popup when set. */
+  caption?: string | null;
 };
 
 export type MapSitePinCapacity = {
@@ -304,7 +310,7 @@ export function quantityFromCheckoutMetadata(
 }
 
 export function normalizePinLabel(value: string | null | undefined): string {
-  return (value || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  return (value || "").replace(/\s+/g, " ").trim().slice(0, PIN_ADDRESS_MAX_LENGTH);
 }
 
 /**

@@ -30,6 +30,11 @@ import { getMapSiteByFastCode } from "@/lib/mapsite-service";
 import { isMissingAssignmentColumn } from "@/lib/talispros/mapsite-pin-assignment";
 import { isMissingPinListingUrlColumn } from "@/lib/talispros/mapsite-pin-urls";
 import {
+  isMissingPinPhotoCaptionColumn,
+  normalizePinCaption,
+  normalizePinPhotoUrl,
+} from "@/lib/talispros/mapsite-pin-details";
+import {
   deleteEbooksLinkedToPin,
   loadMapSiteBooks,
 } from "@/lib/talispros/mapsite-pin-ebooks-service";
@@ -38,6 +43,8 @@ import { pinTebHrefsFromBooks } from "@/lib/talispros/mapsite-pin-teb";
 const PIN_COLUMNS = "id, latitude, longitude, label, sort_order, created_by_kind, category";
 const ASSIGNMENT_NOT_READY =
   "Assign to Mapsite is not ready yet. Apply supabase/migrations/132_mapsite_pin_assigned_fast_code.sql.";
+const PIN_MEDIA_NOT_READY =
+  "PIN photo and caption storage is not ready yet. Apply supabase/migrations/135_mapsite_pin_photo_caption.sql.";
 
 const MIGRATION_HINT =
   "Additional PIN storage is not ready. Apply supabase/migrations/092_mapsite_additional_pins.sql and 095_mapsite_free_pin_credits.sql.";
@@ -135,10 +142,13 @@ export async function loadMapSitePinDashboard(
         .select("pin_quota, purchased_pins, free_pin_credits, fast_code")
         .eq("id", id)
         .maybeSingle(),
-      readPins(`${PIN_COLUMNS}, assigned_fast_code, listing_url`),
+      readPins(`${PIN_COLUMNS}, assigned_fast_code, listing_url, photo_url, caption`),
     ]);
-    // Before migration 132 / 134 a column is missing: fall back to fewer columns.
+    // Before migrations 132 / 134 / 135 a column may be missing: fall back gracefully.
     let pinResult = firstPins;
+    if (isMissingPinPhotoCaptionColumn(pinResult.error?.message)) {
+      pinResult = await readPins(`${PIN_COLUMNS}, assigned_fast_code, listing_url`);
+    }
     if (isMissingPinListingUrlColumn(pinResult.error?.message)) {
       pinResult = await readPins(`${PIN_COLUMNS}, assigned_fast_code`);
     }
@@ -155,6 +165,8 @@ export async function loadMapSitePinDashboard(
       category: string | null;
       assigned_fast_code?: string | null;
       listing_url?: string | null;
+      photo_url?: string | null;
+      caption?: string | null;
     }> | null;
     const pinError = pinResult.error;
 
@@ -176,6 +188,8 @@ export async function loadMapSitePinDashboard(
       category: pin.category ?? null,
       assignedFastCode: pin.assigned_fast_code ?? null,
       listingUrl: pin.listing_url ?? null,
+      photoUrl: pin.photo_url ?? null,
+      caption: pin.caption ?? null,
       tebHref: null,
     }));
     await attachPinTebHrefs(pins, id, (row as { fast_code?: string | null } | null)?.fast_code);
@@ -362,6 +376,10 @@ export async function placeAdditionalPinRecord(input: {
   category?: string | null;
   /** Already validated Broker FAST Code (Assign to Mapsite); null = own Mapsite only. */
   assignedFastCode?: string | null;
+  /** Standalone PIN photo URL (never pulled from eBooks). */
+  photoUrl?: string | null;
+  /** Short caption shown on this PIN popup. */
+  caption?: string | null;
   createdBy?: { label: string; kind: "owner" | "admin" | "agent" } | null;
 }): Promise<{ pin?: MapSiteAdditionalPin; dashboard?: MapSitePinDashboardState; error?: string }> {
   const latitude = normalizePinCoordinate(input.latitude, "lat");
@@ -396,8 +414,10 @@ export async function placeAdditionalPinRecord(input: {
       created_by: input.createdBy?.label ?? null,
       created_by_kind: input.createdBy?.kind ?? null,
       category: input.category ?? null,
-      // Only sent when set, so PINs still place before migration 132 is applied.
+      // Only sent when set, so PINs still place before migrations 132 / 135 are applied.
       ...(input.assignedFastCode ? { assigned_fast_code: input.assignedFastCode } : {}),
+      ...(normalizePinPhotoUrl(input.photoUrl) ? { photo_url: normalizePinPhotoUrl(input.photoUrl) } : {}),
+      ...(normalizePinCaption(input.caption) ? { caption: normalizePinCaption(input.caption) } : {}),
     })
     .select("id, latitude, longitude, label, sort_order")
     .single();
@@ -408,6 +428,7 @@ export async function placeAdditionalPinRecord(input: {
       return { error: "Buy another PIN before placing more." };
     }
     if (isMissingAssignmentColumn(message)) return { error: ASSIGNMENT_NOT_READY };
+    if (isMissingPinPhotoCaptionColumn(message)) return { error: PIN_MEDIA_NOT_READY };
     if (isMissingPinSchema(message)) return { error: MIGRATION_HINT };
     return { error: "Could not place PIN." };
   }
@@ -435,6 +456,10 @@ export async function fixAdditionalPinRecord(input: {
   category?: string | null;
   /** Already validated Broker FAST Code; undefined = unchanged, null = own Mapsite only. */
   assignedFastCode?: string | null;
+  /** Standalone PIN photo URL; undefined = unchanged, null / "" = clear. */
+  photoUrl?: string | null;
+  /** Short caption; undefined = unchanged, null / "" = clear. */
+  caption?: string | null;
 }): Promise<{ pin?: MapSiteAdditionalPin; dashboard?: MapSitePinDashboardState; error?: string }> {
   const latitude = normalizePinCoordinate(input.latitude, "lat");
   const longitude = normalizePinCoordinate(input.longitude, "lng");
@@ -453,6 +478,8 @@ export async function fixAdditionalPinRecord(input: {
     label?: string;
     category?: string | null;
     assigned_fast_code?: string | null;
+    photo_url?: string | null;
+    caption?: string | null;
   } = {
     latitude,
     longitude,
@@ -466,6 +493,12 @@ export async function fixAdditionalPinRecord(input: {
   }
   if (input.assignedFastCode !== undefined) {
     patch.assigned_fast_code = input.assignedFastCode;
+  }
+  if (input.photoUrl !== undefined) {
+    patch.photo_url = normalizePinPhotoUrl(input.photoUrl);
+  }
+  if (input.caption !== undefined) {
+    patch.caption = normalizePinCaption(input.caption);
   }
 
   const runUpdate = (values: typeof patch) =>
@@ -483,9 +516,22 @@ export async function fixAdditionalPinRecord(input: {
     delete rest.assigned_fast_code;
     ({ data, error } = await runUpdate(rest));
   }
+  // Before migration 135: clearing photo/caption is a no-op, so retry without them.
+  if (
+    error &&
+    isMissingPinPhotoCaptionColumn(error.message) &&
+    !normalizePinPhotoUrl(input.photoUrl) &&
+    !normalizePinCaption(input.caption)
+  ) {
+    const rest = { ...patch };
+    delete rest.photo_url;
+    delete rest.caption;
+    ({ data, error } = await runUpdate(rest));
+  }
 
   if (error) {
     if (isMissingAssignmentColumn(error.message)) return { error: ASSIGNMENT_NOT_READY };
+    if (isMissingPinPhotoCaptionColumn(error.message)) return { error: PIN_MEDIA_NOT_READY };
     if (isMissingPinSchema(error.message)) return { error: MIGRATION_HINT };
     return { error: "Could not update PIN." };
   }

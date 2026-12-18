@@ -29,7 +29,10 @@ import {
   redeemFreePinCredits,
 } from "@/lib/talispros/mapsite-additional-pins-service";
 import { parsePinCategory } from "@/lib/talispros/mapsite-pin-categories";
-import { moveMapSiteMainPinLocation } from "@/lib/talispros/mapsite-platform";
+import {
+  moveMapSiteMainPinLocation,
+  updateMapSiteMainPinDetails,
+} from "@/lib/talispros/mapsite-platform";
 import {
   listMapSitePinEbookOptions,
   setMapSitePinEbookLink,
@@ -333,6 +336,10 @@ export async function placeMapSiteAdditionalPin(input: {
   category?: string | null;
   /** Assign to Mapsite: Broker FAST Code (required for Agents). */
   assignedFastCode?: string | null;
+  /** Standalone PIN photo URL (never pulled from eBooks). */
+  photoUrl?: string | null;
+  /** Short caption shown on this PIN popup. */
+  caption?: string | null;
 }): Promise<PinActionOk | PinActionError> {
   const fastCode = input.fastCode.trim();
   const denied = await authorizePinEdit(fastCode);
@@ -361,6 +368,8 @@ export async function placeMapSiteAdditionalPin(input: {
     label: input.label,
     category,
     assignedFastCode: assignment.assignedFastCode,
+    photoUrl: input.photoUrl,
+    caption: input.caption,
     createdBy: await resolvePinActor(fastCode),
   });
   if (placed.error || !placed.dashboard) {
@@ -382,6 +391,10 @@ export async function fixMapSiteAdditionalPin(input: {
   category?: string | null;
   /** Assign to Mapsite. undefined = unchanged; "" = own Mapsite only (not allowed for Agents). */
   assignedFastCode?: string | null;
+  /** Standalone PIN photo URL; undefined = unchanged, null / "" = clear. */
+  photoUrl?: string | null;
+  /** Short caption; undefined = unchanged, null / "" = clear. */
+  caption?: string | null;
 }): Promise<PinActionOk | PinActionError> {
   const fastCode = input.fastCode.trim();
   const denied = await authorizePinEdit(fastCode);
@@ -415,6 +428,8 @@ export async function fixMapSiteAdditionalPin(input: {
     label: input.label,
     category,
     assignedFastCode,
+    photoUrl: input.photoUrl,
+    caption: input.caption,
   });
   if (fixed.error || !fixed.dashboard) {
     return { error: fixed.error || "Could not update PIN." };
@@ -455,6 +470,51 @@ export async function moveMapSiteMainPin(input: {
   if (!result.ok) return { error: result.error };
   revalidateMapSite(fastCode);
   return { latitude, longitude };
+}
+
+/**
+ * Owner updates the main PIN's full address, standalone photo, and/or short caption
+ * across all Mapsites (Ralf, Dec 17).
+ */
+export async function updateMapSiteMainPinDetailsAction(input: {
+  mapsiteId: string;
+  fastCode: string;
+  propertyAddress?: string | null;
+  pinPhotoUrl?: string | null;
+  pinCaption?: string | null;
+}): Promise<
+  | {
+      propertyAddress?: string | null;
+      pinPhotoUrl?: string | null;
+      pinCaption?: string | null;
+      error?: undefined;
+    }
+  | PinActionError
+> {
+  const fastCode = input.fastCode.trim();
+  const denied = await authorizePinEdit(fastCode);
+  if (denied) return denied;
+
+  const mapsite = await readMapSiteForPinPurchase(input.mapsiteId);
+  if (!mapsite) return { error: "Mapsite was not found." };
+  if (mapsite.fastCode.trim().toLowerCase() !== fastCode.toLowerCase()) {
+    return { error: "FAST Code™ does not match this Mapsite." };
+  }
+
+  const result = await updateMapSiteMainPinDetails({
+    mapsiteId: mapsite.id,
+    fastCode,
+    propertyAddress: input.propertyAddress,
+    pinPhotoUrl: input.pinPhotoUrl,
+    pinCaption: input.pinCaption,
+  });
+  if (!result.ok) return { error: result.error };
+  revalidateMapSite(fastCode);
+  return {
+    propertyAddress: result.propertyAddress,
+    pinPhotoUrl: result.pinPhotoUrl,
+    pinCaption: result.pinCaption,
+  };
 }
 
 export async function deleteMapSiteAdditionalPin(input: {
