@@ -12,6 +12,7 @@ import {
 } from "@/lib/talispros/form-drafts";
 import { isMapSiteDashboardSectionVisible } from "@/lib/talispros/mapsite-dashboard-tabs";
 import { DashboardNotice } from "./MapSiteDashboardPanel";
+import MapSiteExtraPinUrlsEditor, { type ExtraPinUrlRow } from "./MapSiteExtraPinUrlsEditor";
 
 /** localStorage scope for an unsaved listing URL, keyed per Mapsite. */
 export const MAPSITE_LINKS_DRAFT_SCOPE = "mapsite-links";
@@ -22,6 +23,9 @@ type MapSiteListingLinksEditorProps = {
   initialListingUrl: string | null;
   onOpenSection: (section: "ebooks" | "bookshelf") => void;
   onSaved?: (listingUrl: string | null) => void;
+  /** Extra PINs of this Mapsite, each with its own URL button (Arun, Dec 18). */
+  extraPins?: ExtraPinUrlRow[];
+  onExtraPinUrlSaved?: (pinId: string, url: string | null) => void;
 };
 
 /** URL 1 (listing / brokerage) plus jumps to the TEB and Bookshelf editors. */
@@ -31,6 +35,8 @@ export default function MapSiteListingLinksEditor({
   initialListingUrl,
   onOpenSection,
   onSaved,
+  extraPins = [],
+  onExtraPinUrlSaved,
 }: MapSiteListingLinksEditorProps) {
   const copy = useT().mapsite.dashboardPage;
   const draftKey = formDraftKey(MAPSITE_LINKS_DRAFT_SCOPE, mapsiteId || fastCode);
@@ -100,6 +106,12 @@ export default function MapSiteListingLinksEditor({
       >
         {pending ? copy.saving : copy.saveLinks}
       </button>
+      <MapSiteExtraPinUrlsEditor
+        mapsiteId={mapsiteId}
+        fastCode={fastCode}
+        pins={extraPins}
+        onPinUrlSaved={onExtraPinUrlSaved}
+      />
       {showEbook || showBookshelf ? (
       <div className="flex flex-wrap gap-2 border-t border-neutral-200 pt-4">
         {showEbook ? (

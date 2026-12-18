@@ -1752,6 +1752,19 @@ function MapSiteChrome({
                 initialListingUrl={listingUrl || null}
                 onOpenSection={(next) => openDashboardSection(next)}
                 onSaved={(url) => setListingUrl(url ?? "")}
+                extraPins={pinDashboard.pins.map((pin) => ({
+                  id: pin.id,
+                  label: pin.label,
+                  listingUrl: pin.listingUrl ?? null,
+                }))}
+                onExtraPinUrlSaved={(pinId, url) =>
+                  onPinDashboardChange({
+                    ...pinDashboard,
+                    pins: pinDashboard.pins.map((pin) =>
+                      pin.id === pinId ? { ...pin, listingUrl: url ?? null } : pin,
+                    ),
+                  })
+                }
               />
             ) : null}
             {dashboardPanel === "branding" ? (
