@@ -12,6 +12,7 @@ import {
   hiddenBookHref,
   hiddenBookshelfMetadata,
 } from "@/lib/talisbooks/hidden-bookshelf";
+import { spreadIndexFromPageIndex } from "@/lib/talisbooks/viewer/spreads";
 
 type HiddenBookPageProps = {
   params: Promise<{ slug: string }>;
@@ -47,10 +48,13 @@ export default async function HiddenBookPage({ params, searchParams }: HiddenBoo
     Array.isArray(value) ? value[0] : value;
   const pageIndex = Number(first(query.page));
   const spreadIndex = Number(first(query.spread));
-  const single = Number.isFinite(pageIndex);
   const initialNavIndex = Math.max(
     0,
-    single ? pageIndex : Number.isFinite(spreadIndex) ? spreadIndex : 0,
+    Number.isFinite(spreadIndex)
+      ? spreadIndex
+      : Number.isFinite(pageIndex)
+        ? spreadIndexFromPageIndex(pageIndex)
+        : 0,
   );
 
   return (
@@ -66,10 +70,8 @@ export default async function HiddenBookPage({ params, searchParams }: HiddenBoo
           hideClaim
           hidePlatformLinks
           keyboardNav
-          singleOnMobile
           backHref={HIDDEN_BOOKSHELF_PATH}
           backLabel="Back to Private Bookshelf"
-          initialViewMode={single ? "single" : "spread"}
           initialNavIndex={initialNavIndex}
         />
       </div>

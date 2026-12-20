@@ -1,25 +1,15 @@
 "use client";
 
-import {
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  RectangleVertical,
-} from "lucide-react";
-import { type TalisBooksViewerViewMode } from "@/lib/talisbooks/viewer";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 interface TalisBooksViewerControlsProps {
   pageLabel: string;
-  viewMode: TalisBooksViewerViewMode;
-  onViewModeChange: (mode: TalisBooksViewerViewMode) => void;
   onPrevious: () => void;
   onNext: () => void;
 }
 
 export default function TalisBooksViewerControls({
   pageLabel,
-  viewMode,
-  onViewModeChange,
   onPrevious,
   onNext,
 }: TalisBooksViewerControlsProps) {
@@ -76,45 +66,6 @@ export default function TalisBooksViewerControls({
           aria-label="Next page"
         >
           <ChevronRight className="h-5 w-5" />
-        </button>
-      </div>
-
-      <div
-        className="talisbooks-viewer-controls__view"
-        role="group"
-        aria-label="View mode"
-      >
-        <button
-          type="button"
-          className={[
-            "talisbooks-viewer-controls__view-btn",
-            viewMode === "spread"
-              ? "talisbooks-viewer-controls__view-btn--active"
-              : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          aria-pressed={viewMode === "spread"}
-          onClick={() => onViewModeChange("spread")}
-        >
-          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-          Spread
-        </button>
-        <button
-          type="button"
-          className={[
-            "talisbooks-viewer-controls__view-btn",
-            viewMode === "single"
-              ? "talisbooks-viewer-controls__view-btn--active"
-              : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          aria-pressed={viewMode === "single"}
-          onClick={() => onViewModeChange("single")}
-        >
-          <RectangleVertical className="h-3.5 w-3.5" aria-hidden="true" />
-          Single
         </button>
       </div>
 

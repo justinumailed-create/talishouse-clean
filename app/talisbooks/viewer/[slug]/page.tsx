@@ -16,6 +16,7 @@ import {
 } from "@/lib/talispros/mapsite-og-image";
 import { createMetadata } from "@/lib/seo";
 import { isBookshelfViewerOrigin } from "@/lib/talisbooks/viewer/origin";
+import { spreadIndexFromPageIndex } from "@/lib/talisbooks/viewer/spreads";
 import { canDownloadReplaceImageTemplates } from "@/lib/talispros/replace-image-templates.server";
 import { isTebSampleBookSlug } from "@/lib/talispros/marketing-ebooks";
 import {
@@ -134,10 +135,13 @@ export default async function TalisBooksViewerSlugPage({
     Array.isArray(value) ? value[0] : value;
   const pageIndex = Number(first(query.page));
   const spreadIndex = Number(first(query.spread));
-  const single = Number.isFinite(pageIndex);
   const initialNavIndex = Math.max(
     0,
-    single ? pageIndex : Number.isFinite(spreadIndex) ? spreadIndex : 0,
+    Number.isFinite(spreadIndex)
+      ? spreadIndex
+      : Number.isFinite(pageIndex)
+        ? spreadIndexFromPageIndex(pageIndex)
+        : 0,
   );
 
   return (
@@ -145,8 +149,6 @@ export default async function TalisBooksViewerSlugPage({
       book={book}
       fromBookshelf={fromBookshelf}
       hideClaim={isTebSampleBookSlug(book.slug)}
-      singleOnMobile
-      initialViewMode={single ? "single" : "spread"}
       initialNavIndex={initialNavIndex}
       platformLinksUnlocked={platformLinksUnlocked}
       ownerActions={

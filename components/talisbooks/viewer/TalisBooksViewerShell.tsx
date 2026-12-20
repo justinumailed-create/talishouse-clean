@@ -8,7 +8,6 @@ import {
   orderedViewerImageUrls,
   warmViewerImages,
 } from "@/lib/talisbooks/viewer/image-preloader";
-import { TalisBooksViewerPlaybackRail } from "@/components/talisbooks/viewer/TalisBooksViewerRails";
 import TalisBooksViewerStage, {
   type TalisBooksViewerBinding,
 } from "@/components/talisbooks/viewer/TalisBooksViewerStage";
@@ -20,7 +19,6 @@ import {
   talisBooksViewerCta,
 } from "@/lib/talisbooks/cta-mode";
 import {
-  convertViewerNavIndex,
   createEmptyNarrationController,
   enrichCoverPagesWithAgentBranding,
   getViewerSpread,
@@ -30,7 +28,6 @@ import {
   useAutoPageTurn,
   type TalisBooksNarrationController,
   type TalisBooksViewerBook,
-  type TalisBooksViewerViewMode,
 } from "@/lib/talisbooks/viewer";
 import DemoClaimMarketButton from "@/components/talispros/mapsite/DemoClaimMarketButton";
 import EbookPlatformLinks from "@/components/talisbooks/viewer/EbookPlatformLinks";
@@ -55,11 +52,7 @@ interface TalisBooksViewerShellProps {
   hideClaim?: boolean;
   /** ArrowLeft / ArrowRight turn pages while the reader is on screen. */
   keyboardNav?: boolean;
-  /** Phones (≤ 640 px wide) open in single-page view instead of spreads. */
-  singleOnMobile?: boolean;
-  /** First paint: spread or one page. Used by preview links. */
-  initialViewMode?: TalisBooksViewerViewMode;
-  /** First paint index (a spread index, or a page index in single view). */
+  /** First paint spread index. */
   initialNavIndex?: number;
   /** Server-checked registered owner. Platform files stay locked until this is true. */
   platformLinksUnlocked?: boolean;
@@ -86,8 +79,6 @@ export default function TalisBooksViewerShell({
   fromBookshelf = false,
   hideClaim = false,
   keyboardNav = false,
-  singleOnMobile = false,
-  initialViewMode = "spread",
   initialNavIndex = 0,
   platformLinksUnlocked = false,
   ownerActions = null,
@@ -107,12 +98,6 @@ export default function TalisBooksViewerShell({
     setBook(withCoverBranding(initialBook));
   }, [initialBook]);
 
-  const [viewMode, setViewMode] = useState<TalisBooksViewerViewMode>(initialViewMode);
-  const viewModeRef = useRef(viewMode);
-  useEffect(() => {
-    viewModeRef.current = viewMode;
-  }, [viewMode]);
-
   /** Mobile portrait: CSS-rotate the flipbook stage to landscape for spreads. */
   const [stageLandscape, setStageLandscape] = useState(false);
 
@@ -129,13 +114,7 @@ export default function TalisBooksViewerShell({
     () => getViewerSpreadCount(book.pages.length),
     [book.pages.length],
   );
-  const navCount = useMemo(
-    () =>
-      viewMode === "single"
-        ? Math.max(book.pages.length, 1)
-        : Math.max(spreadCount, 1),
-    [viewMode, book.pages.length, spreadCount],
-  );
+  const navCount = useMemo(() => Math.max(spreadCount, 1), [spreadCount]);
 
   const isMagazine = true;
 
@@ -166,31 +145,19 @@ export default function TalisBooksViewerShell({
       setBinding("closed-back");
     },
     onPageChange: (nextNavIndex) => {
-      const mode = viewModeRef.current;
-      if (mode === "spread") {
-        const previous = getViewerSpread(
-          book.pages,
-          previousNavRef.current,
-          spreadOptions,
-        );
-        const next = getViewerSpread(book.pages, nextNavIndex, spreadOptions);
-        const leavePage = previous.right ?? previous.left;
-        const enterPage = next.left ?? next.right;
-        if (leavePage) {
-          notifyNarrationPageLeave(narrationController, leavePage.pageNumber);
-        }
-        if (enterPage) {
-          notifyNarrationPageEnter(narrationController, enterPage.pageNumber);
-        }
-      } else {
-        const leavePage = book.pages[previousNavRef.current];
-        const enterPage = book.pages[nextNavIndex];
-        if (leavePage) {
-          notifyNarrationPageLeave(narrationController, leavePage.pageNumber);
-        }
-        if (enterPage) {
-          notifyNarrationPageEnter(narrationController, enterPage.pageNumber);
-        }
+      const previous = getViewerSpread(
+        book.pages,
+        previousNavRef.current,
+        spreadOptions,
+      );
+      const next = getViewerSpread(book.pages, nextNavIndex, spreadOptions);
+      const leavePage = previous.right ?? previous.left;
+      const enterPage = next.left ?? next.right;
+      if (leavePage) {
+        notifyNarrationPageLeave(narrationController, leavePage.pageNumber);
+      }
+      if (enterPage) {
+        notifyNarrationPageEnter(narrationController, enterPage.pageNumber);
       }
       previousNavRef.current = nextNavIndex;
     },
@@ -200,12 +167,11 @@ export default function TalisBooksViewerShell({
     goToRef.current = goTo;
   }, [goTo]);
 
-  // Latest nav handlers for window-level listeners (keyboard, media query).
+  // Latest nav handlers for window-level keyboard listeners.
   const navHandlersRef = useRef<{
     next: () => void;
     previous: () => void;
-    setMode: (mode: TalisBooksViewerViewMode) => void;
-  }>({ next: () => {}, previous: () => {}, setMode: () => {} });
+  }>({ next: () => {}, previous: () => {} });
 
   useEffect(() => {
     if (!keyboardNav) return;
@@ -230,15 +196,6 @@ export default function TalisBooksViewerShell({
     return () => window.removeEventListener("keydown", onKey);
   }, [keyboardNav]);
 
-  useEffect(() => {
-    if (!singleOnMobile || typeof window.matchMedia !== "function") return;
-    const query = window.matchMedia("(max-width: 640px)");
-    const apply = () => navHandlersRef.current.setMode(query.matches ? "single" : "spread");
-    apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
-  }, [singleOnMobile]);
-
   const effectiveNavIndex = navIndex;
   const lastNavIndex = Math.max(navCount - 1, 0);
   const spread =
@@ -248,12 +205,9 @@ export default function TalisBooksViewerShell({
 
   // Faces paint from CSS backgrounds, so an unwarmed page turns into a blank
   // leaf mid-flip. Keep downloads running ahead of wherever the reader is.
-  const activePageIndex =
-    viewMode === "single"
-      ? effectiveNavIndex
-      : (spread.left ?? spread.right)
-        ? book.pages.indexOf((spread.left ?? spread.right)!)
-        : 0;
+  const activePageIndex = (spread.left ?? spread.right)
+    ? book.pages.indexOf((spread.left ?? spread.right)!)
+    : 0;
 
   useEffect(() => {
     warmViewerImages(orderedViewerImageUrls(book, Math.max(activePageIndex, 0)));
@@ -278,21 +232,6 @@ export default function TalisBooksViewerShell({
     setDirection(1);
     goTo(toNav);
     previousNavRef.current = toNav;
-  };
-
-  const handleViewModeChange = (nextMode: TalisBooksViewerViewMode) => {
-    if (nextMode === viewMode) {
-      return;
-    }
-    const target = convertViewerNavIndex(
-      viewMode,
-      nextMode,
-      effectiveNavIndex,
-      book.pages.length,
-    );
-    setViewMode(nextMode);
-    goToRef.current(target);
-    previousNavRef.current = target;
   };
 
   const handleNext = () => {
@@ -347,7 +286,6 @@ export default function TalisBooksViewerShell({
   navHandlersRef.current = {
     next: handleNext,
     previous: handlePrevious,
-    setMode: handleViewModeChange,
   };
 
   const handleOpenBook = () => {
@@ -457,15 +395,9 @@ export default function TalisBooksViewerShell({
         {/*
           Stage column = every pixel under the navbar + compact header. It is a
           CSS size container: the open book contain-fits it (see globals.css),
-          and the rail / orient FAB overlay its corners instead of eating rows.
+          and the orient FAB overlays a corner instead of eating rows.
         */}
         <div className="talisbooks-viewer__stage-column">
-          <TalisBooksViewerPlaybackRail
-            viewMode={viewMode}
-            stageLandscape={stageLandscape}
-            onViewModeChange={handleViewModeChange}
-            onToggleStageLandscape={() => setStageLandscape((current) => !current)}
-          />
           <button
             type="button"
             className={[
@@ -489,7 +421,6 @@ export default function TalisBooksViewerShell({
           <TalisBooksViewerStage
             book={book}
             binding={isMagazine ? "open" : binding}
-            viewMode={viewMode}
             navIndex={effectiveNavIndex}
             navCount={navCount}
             direction={direction}

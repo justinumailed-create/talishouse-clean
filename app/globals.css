@@ -1497,7 +1497,7 @@ body.mapsite-gallery-open [data-paypal-button] {
  * The reader stage owns the space formerly used by the bottom controls.
  */
 .talisbooks-viewer {
-  /* Side room for the prev/next arrows and the right playback rail. */
+  /* Side room for the prev/next arrows. */
   --viewer-gutter: 0.35rem;
   --viewer-stage-pad-top: 0.35rem;
   /* Strip under the spread for the "Use arrows…" hint (and CTA on desktop). */
@@ -4875,7 +4875,7 @@ body.mapsite-gallery-open [data-paypal-button] {
 }
 
 /*
- * Desktop: reserve side gutters for the arrows + playback rail, and a bottom
+ * Desktop: reserve side gutters for the arrows, and a bottom
  * strip that holds the hint (centered) and the CTA (right) so neither covers
  * the pages. Short landscape phones keep their own strip (above).
  */
@@ -4898,9 +4898,11 @@ body.mapsite-gallery-open [data-paypal-button] {
 }
 
 /* Portrait phones/tablets: spreads are width-limited with vertical slack, so
-   lift the hint above the bottom-right CTA instead of colliding with it. */
+   lift the hint above the bottom-right CTA instead of colliding with it.
+   Reserve side gutters so the prev/next arrows sit beside the spread. */
 @media (max-width: 860px) and (orientation: portrait) {
   .talisbooks-viewer:not(.talisbooks-viewer--stage-landscape) {
+    --viewer-gutter: 2.55rem;
     --viewer-stage-pad-bottom: 4.6rem;
     --viewer-hint-bottom: 3.75rem;
   }
@@ -6198,7 +6200,7 @@ p.guide-user {
 /* /talisu/tsplits — the Tsplits™ Talisbook™ inside the 1400 px working frame.
    The viewer is height-driven (100%), so give it the open spread's height:
    frame width ÷ spread aspect (3704×2400 ≈ 1.543) + the compact header and
-   the hint strip. Phones read one portrait page (926×1200 ≈ 0.772). */
+   the hint strip. Phones keep the same spread layout. */
 .tsplits-book {
   /* Spread height, but never taller than the window under the navbar. */
   height: min(calc((min(100vw - 3rem, 1400px) - 1rem) / 1.543 + 5.25rem), calc(100dvh - 6.5rem));
@@ -6206,7 +6208,9 @@ p.guide-user {
 }
 @media (max-width: 640px) {
   .tsplits-book {
-    height: calc((100vw - 1.5rem - 1rem) / 0.772 + 7.5rem);
+    /* Keep a tall reader so phone spreads can contain-fit cleanly. */
+    height: calc(100dvh - 10.5rem);
+    min-height: 28rem;
   }
 }
 

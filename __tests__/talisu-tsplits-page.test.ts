@@ -99,12 +99,14 @@ describe("Tsplits™ page (/talisu/tsplits)", () => {
     const src = pageSrc();
     expect(src).toContain("talis-working-bg");
     expect(src).toContain("max-w-[1400px]");
-    expect(src).toMatch(/<TalisBooksViewerShell[^>]*\bhideClaim\b[^>]*\bkeyboardNav\b[^>]*\bsingleOnMobile\b/);
+    expect(src).toMatch(/<TalisBooksViewerShell[^>]*\bhideClaim\b[^>]*\bkeyboardNav\b/);
+    expect(src).not.toContain("singleOnMobile");
     expect(src.replace(/\bhideClaim\b/g, "")).not.toMatch(/Claim|Assign/);
     const shell = shellSrc();
     expect(shell).toContain('event.key === "ArrowRight"');
     expect(shell).toContain('event.key === "ArrowLeft"');
     expect(shell).toContain("const showClaim = !fromBookshelf && !hideClaim;");
-    expect(shell).toContain('matchMedia("(max-width: 640px)")');
+    expect(shell).not.toContain("singleOnMobile");
+    expect(shell).not.toContain('matchMedia("(max-width: 640px)")');
   });
 });
