@@ -300,12 +300,12 @@ export const TALISU_REGISTER = {
     claim: "Build Mapsite",
     terms: "Terms of Service",
     register: "Register",
-    upgradesLabel: "TEB, TVA and TTV are PIN upgrades.",
+    upgradesLabel: "TEB, TVA and TTV are PIN upgrades. PIN and TEB use the same $7/week checkout, where you can also add TVA and TTV.",
     upgrades: [
-      { id: "pin", label: "PIN", hint: "Place your listing on the map" },
-      { id: "teb", label: "TEB", hint: "Your Talisbooks\u2122 bookshelf" },
-      { id: "tva", label: "TVA", hint: "Listing analysis" },
-      { id: "ttv", label: "TTV", hint: "Your TalisTV\u2122 channel" },
+      { id: "pin", label: "PIN", hint: "$7/week. Place your listing on the map. Same checkout as TEB, with optional TVA and TTV." },
+      { id: "teb", label: "TEB", hint: "$7/week. Your Talisbooks\u2122 bookshelf. Same checkout as PIN, with optional TVA and TTV." },
+      { id: "tva", label: "TVA", hint: "$200 TVA promotion + $50/month" },
+      { id: "ttv", label: "TTV", hint: "$500 TTV promotion + $100/month" },
     ],
     checkouts: [
       {
@@ -381,6 +381,7 @@ export const TALISU_REGISTER = {
         directoryLabel: "Syndication Directory",
         sidebar: [
           { kind: "p", text: "PIN Placement is an important function as part of the Mapsite platform advertising process." },
+          { kind: "p", text: "PIN and TEB use the same $7/week checkout. On that checkout you can also add TVA and TTV." },
           { kind: "p", text: "How often would you \u201cforget\u201d to delete a PIN, when the Listing sells? Yes, same here ;-)\u2026!" },
           { kind: "p", text: "How often would you \u201cforget\u201d to cancel a subscription, when you do not need it any more? Again, same here ;-)\u2026!" },
           { kind: "p", text: "A weekly subscription cycle almost guarantees that sold Listings will not be pinned for more than six days, once they are no longer available." },
@@ -393,6 +394,7 @@ export const TALISU_REGISTER = {
         directoryLabel: "",
         sidebar: [
           { kind: "p", text: "TEB is your Talisbooks™ online bookshelf: digital lead magnets that attract prospects and differentiate in competitive markets." },
+          { kind: "p", text: "TEB and PIN use the same $7/week checkout. On that checkout you can also add TVA and TTV." },
           { kind: "p", text: "We provide and manage your bookshelf to highlight qualifying listings by actively promoting pinned digital publications globally." },
         ],
       },
@@ -402,6 +404,7 @@ export const TALISU_REGISTER = {
         directoryLabel: "",
         sidebar: [
           { kind: "p", text: "TVA is a remote showing: up to ten rooms or scenes with you narrating a virtual walk-through." },
+          { kind: "p", text: "$200 TVA promotion + $50/month." },
           { kind: "p", text: "We analyze qualifying listings to establish suitability for investor classes that seek advanced transaction structures, including Lease-to-Own, Fractionalization and Tokenization." },
         ],
       },
@@ -411,6 +414,7 @@ export const TALISU_REGISTER = {
         directoryLabel: "",
         sidebar: [
           { kind: "p", text: "TTV is TalisTV™, your in-house online TV: infomercials and green screen technology, with you as the host or co-host." },
+          { kind: "p", text: "$500 TTV promotion + $100/month." },
           { kind: "p", text: "We provide and manage an in-house online TV Station by giving it its digital home, and we assist in weekly channel programming." },
         ],
       },

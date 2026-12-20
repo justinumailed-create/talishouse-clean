@@ -11,6 +11,7 @@ import { PMC_PATHS } from "@/lib/talispros/mapsite-contract";
 import { MAPSITE_MARKET_PARTNER_FALLBACK_IMAGE } from "@/lib/talispros/market-pages";
 import { hasCheckoutAccess } from "@/lib/talisu/register-entry";
 import {
+  isPublicPinTebCheckout,
   isRegisterCheckoutId,
   type RegisterCheckoutId,
 } from "@/lib/talisu/register-checkout";
@@ -30,8 +31,8 @@ import {
 
 /**
  * Product checkout: Aisha's portrait at about 25%, SamCart at about 75%.
- * The official sc-checkout element is returned only after the agent-code gate,
- * so the product embed is not in the HTML before verification.
+ * PIN and TEB embed the shared tebpin checkout with no registration-code gate.
+ * Other products return the official sc-checkout element only after that gate.
  */
 export default async function RegisterProductCheckout({
   product,
@@ -39,7 +40,9 @@ export default async function RegisterProductCheckout({
   product: RegisterCheckoutId;
 }) {
   if (!isRegisterCheckoutId(product)) notFound();
-  if (!(await hasCheckoutAccess())) {
+  // PIN and TEB share the public tebpin checkout (Ralf, Dec 20). Other
+  // products still open only after the registration-code gate.
+  if (!isPublicPinTebCheckout(product) && !(await hasCheckoutAccess())) {
     redirect(`/register?locked=code&product=${product}`);
   }
   const samcartProduct = registerCheckoutProduct(product);

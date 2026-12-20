@@ -1620,12 +1620,12 @@
    "image": "/og/pages/talisu-reg-pin",
    "en": {
     "title": "PIN Checkout | Tsplits™",
-    "description": "Add a PIN with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. The PIN fee is quoted in CAD.",
+    "description": "Add a PIN with Aisha C. beside you. PIN and TEB use the same $7/week checkout, where you can also add TVA and TTV. Prices are in CAD.",
     "alt": "Aisha C., Team Leader with the Tsplits™ tree logo: Add a PIN to your account"
    },
    "de": {
     "title": "PIN-Checkout | Tsplits™",
-    "description": "Registrieren Sie einen PIN. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Die Gebühr steht in CAD.",
+    "description": "Registrieren Sie einen PIN. PIN und TEB nutzen denselben Checkout für 7 $ pro Woche. Dort können Sie auch TVA und TTV hinzufügen. Preise in CAD.",
     "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: Einen PIN zum Konto hinzufügen"
    }
   },
@@ -1635,12 +1635,12 @@
    "image": "/og/pages/talisu-reg-teb",
    "en": {
     "title": "TEB Checkout | Tsplits™",
-    "description": "Add TEB, your Talisbooks™ bookshelf, with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
+    "description": "Add TEB, your Talisbooks™ bookshelf, with Aisha C. beside you. TEB and PIN use the same $7/week checkout, where you can also add TVA and TTV. Prices are in CAD.",
     "alt": "Aisha C., Team Leader with the Tsplits™ tree logo: Add TEB to your PIN"
    },
    "de": {
     "title": "TEB-Checkout | Tsplits™",
-    "description": "Fügen Sie TEB hinzu, Ihr Talisbooks™ Bücherregal. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
+    "description": "Fügen Sie TEB hinzu, Ihr Talisbooks™ Bücherregal. TEB und PIN nutzen denselben Checkout für 7 $ pro Woche. Dort können Sie auch TVA und TTV hinzufügen. Preise in CAD.",
     "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: TEB zu Ihrem PIN hinzufügen"
    }
   },
@@ -1650,12 +1650,12 @@
    "image": "/og/pages/talisu-reg-tva",
    "en": {
     "title": "TVA Checkout | Tsplits™",
-    "description": "Add TVA, a remote showing for your listing, with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
+    "description": "Add TVA with Aisha C. beside you. The TVA promotion is $200, then $50/month. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
     "alt": "Aisha C., Team Leader with the Tsplits™ tree logo: Add TVA to your PIN"
    },
    "de": {
     "title": "TVA-Checkout | Tsplits™",
-    "description": "Fügen Sie TVA hinzu, eine Remote-Besichtigung. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
+    "description": "Fügen Sie TVA hinzu. Die TVA-Aktion kostet 200 $, danach 50 $ pro Monat. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
     "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: TVA zu Ihrem PIN hinzufügen"
    }
   },
@@ -1665,12 +1665,12 @@
    "image": "/og/pages/talisu-reg-ttv",
    "en": {
     "title": "TTV Checkout | Tsplits™",
-    "description": "Add TTV, your in-house online TV, with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
+    "description": "Add TTV, your in-house online TV, with Aisha C. beside you. The TTV promotion is $500, then $100/month. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
     "alt": "Aisha C., Team Leader with the Tsplits™ tree logo: Add TTV to your PIN"
    },
    "de": {
     "title": "TTV-Checkout | Tsplits™",
-    "description": "Fügen Sie TTV hinzu, Ihr hauseigenes Online-TV. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
+    "description": "Fügen Sie TTV hinzu, Ihr hauseigenes Online-TV. Die TTV-Aktion kostet 500 $, danach 100 $ pro Monat. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
     "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: TTV zu Ihrem PIN hinzufügen"
    }
   },

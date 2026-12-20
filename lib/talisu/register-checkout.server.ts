@@ -1,6 +1,9 @@
 import "server-only";
 import {
   isRegisterCheckoutId,
+  REGISTER_TEBPIN_PRODUCT,
+  REGISTER_TTVPIN_PRODUCT,
+  REGISTER_TVAPIN_PRODUCT,
   type RegisterCheckoutId,
 } from "@/lib/talisu/register-checkout";
 
@@ -8,24 +11,29 @@ import {
 export const SAMCART_CHECKOUT_SUBDOMAIN = "talispros";
 
 /**
- * SamCart product slugs. The PIN page is our route `/register/pin`; SamCart's
- * product id is `listpin`. TEB, TVA and TTV use `tebpin`, `tvapin` and `ttvpin`
- * (Ralf, Dec 5). Resolved only after the agent-code gate, so the embed is
- * not in the HTML before verification. A raw checkout link on SamCart stays
- * public for anyone who already has it.
+ * SamCart product slugs. PIN and TEB both use `tebpin` (Ralf, Dec 20). The
+ * old PIN product is gone and returns 404. TVA and TTV keep `tvapin` and
+ * `ttvpin`. Account checkouts still resolve only after the agent-code gate.
+ * PIN and TEB open without that gate.
  */
 const REGISTER_CHECKOUT_PRODUCTS: Record<RegisterCheckoutId, string> = {
   broker: "broker",
   agent: "agent",
   fsbo: "fsbo",
   adpro: "adpro",
-  pin: "listpin",
-  teb: "tebpin",
-  tva: "tvapin",
-  ttv: "ttvpin",
+  pin: REGISTER_TEBPIN_PRODUCT,
+  teb: REGISTER_TEBPIN_PRODUCT,
+  tva: REGISTER_TVAPIN_PRODUCT,
+  ttv: REGISTER_TTVPIN_PRODUCT,
 };
 
 export function registerCheckoutProduct(id: string | null | undefined): string | null {
   if (!isRegisterCheckoutId(id)) return null;
   return REGISTER_CHECKOUT_PRODUCTS[id];
+}
+
+/** Public SamCart URL for a Register product, or null when the id is unknown. */
+export function registerCheckoutUrl(id: string | null | undefined): string | null {
+  const product = registerCheckoutProduct(id);
+  return product ? `https://${SAMCART_CHECKOUT_SUBDOMAIN}.mysamcart.com/checkout/${product}` : null;
 }
