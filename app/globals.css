@@ -1534,12 +1534,27 @@ body.mapsite-gallery-open [data-paypal-button] {
   padding: 0.3rem clamp(0.75rem, 2vw, 1.35rem) 0.2rem;
 }
 
+/* Headline and the eBook action buttons share one row above the spread. */
+.talisbooks-viewer__headline-row {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.85rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .talisbooks-viewer__heading {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.05rem 0.65rem;
   min-width: 0;
+  max-width: min(22rem, 34%);
+  margin-right: auto;
 }
 
 .talisbooks-viewer__eyebrow {
@@ -1594,6 +1609,112 @@ body.mapsite-gallery-open [data-paypal-button] {
   align-items: center;
   gap: 0.55rem;
   flex-wrap: wrap;
+}
+
+/*
+ * Homepage brushed-metal shiny buttons (TalisprosHomeShowcase / METAL_TAB):
+ * same gradient, sheen, inset highlight, and drop shadow, sized as a uniform
+ * header set beside the eBook headline.
+ */
+.talisbooks-viewer__header-actions--ebook {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.talisbooks-viewer__ebook-btn-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  max-width: 100%;
+}
+
+.talisbooks-viewer__platform-locked-wrap {
+  width: 100%;
+}
+
+.talisbooks-viewer__shiny-btn {
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 10.35rem;
+  min-width: 10.35rem;
+  max-width: 10.35rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  max-height: 2.75rem;
+  flex: 0 0 10.35rem;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #171717;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: #c4c4c4;
+  background-image:
+    linear-gradient(155deg, #f4f4f4 0%, #d8d8d8 16%, #a8a8a8 38%, #ececec 52%, #b5b5b5 72%, #cfcfcf 88%, #9e9e9e 100%),
+    repeating-linear-gradient(95deg, rgba(255, 255, 255, 0.14) 0px, rgba(255, 255, 255, 0.14) 1px, rgba(0, 0, 0, 0.035) 2px, rgba(0, 0, 0, 0.035) 3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 6px 14px rgba(0, 0, 0, 0.22);
+  transition:
+    filter 200ms ease,
+    transform 200ms ease;
+}
+
+.talisbooks-viewer__shiny-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom right,
+    rgba(255, 255, 255, 0.35),
+    transparent,
+    rgba(0, 0, 0, 0.2)
+  );
+}
+
+.talisbooks-viewer__shiny-btn:hover {
+  filter: brightness(1.05);
+  color: #171717;
+}
+
+.talisbooks-viewer__shiny-btn:active {
+  transform: scale(0.98);
+}
+
+.talisbooks-viewer__shiny-btn:focus-visible {
+  outline: 2px solid #262626;
+  outline-offset: 2px;
+}
+
+.talisbooks-viewer__shiny-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  filter: none;
+  transform: none;
+}
+
+.talisbooks-viewer__platform-locked {
+  text-align: right;
 }
 
 .talisbooks-viewer__header-actions--matched {
@@ -4674,6 +4795,43 @@ body.mapsite-gallery-open [data-paypal-button] {
     width: 100%;
   }
 
+  .talisbooks-viewer__headline-row {
+    gap: 0.4rem;
+  }
+
+  .talisbooks-viewer__heading {
+    max-width: 100%;
+    margin-right: 0;
+  }
+
+  .talisbooks-viewer__header-actions--ebook {
+    flex: 1 1 100%;
+    align-items: stretch;
+  }
+
+  .talisbooks-viewer__ebook-btn-row {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .talisbooks-viewer__shiny-btn {
+    width: calc(50% - 0.2rem);
+    min-width: calc(50% - 0.2rem);
+    max-width: calc(50% - 0.2rem);
+    flex: 0 0 calc(50% - 0.2rem);
+    height: 2.65rem;
+    min-height: 2.65rem;
+    max-height: 2.65rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  .talisbooks-viewer__platform-locked {
+    flex: 1 0 100%;
+    margin-left: 0;
+    text-align: left;
+  }
+
   .talisbooks-viewer__header-actions--matched {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     width: 100%;
@@ -4795,6 +4953,14 @@ body.mapsite-gallery-open [data-paypal-button] {
     padding: 0.2rem 0.7rem;
     border-radius: 0.65rem;
     font-size: 0.68rem;
+  }
+
+  .talisbooks-viewer__shiny-btn {
+    height: 2.15rem;
+    min-height: 2.15rem;
+    max-height: 2.15rem;
+    font-size: 0.68rem;
+    border-radius: 0.65rem;
   }
 
   .talisbooks-viewer__header-actions--matched {
@@ -5785,7 +5951,8 @@ body.mapsite-gallery-open [data-paypal-button] {
   .talisbooks-viewer__header,
   .talisbooks-viewer-controls,
   .talisbooks-viewer-stage__nav,
-  .talisbooks-viewer__back {
+  .talisbooks-viewer__back,
+  .talisbooks-viewer__shiny-btn {
     display: none !important;
   }
 
