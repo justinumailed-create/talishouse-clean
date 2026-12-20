@@ -25,27 +25,20 @@ import {
   TALISBOOKS_VIEWER_DRAG_THRESHOLD_PX,
   TALISBOOKS_VIEWER_FLIP_COMMIT_PROGRESS,
   TALISBOOKS_VIEWER_LONG_PRESS_MS,
-  TALISBOOKS_VIEWER_SINGLE_DRAG_THRESHOLD_PX,
-  TALISBOOKS_VIEWER_SINGLE_FLIP_COMMIT_PROGRESS,
-  TALISBOOKS_VIEWER_SINGLE_FLIP_COMMIT_VELOCITY,
-  TALISBOOKS_VIEWER_SINGLE_TURN_DURATION_MS,
   TALISBOOKS_VIEWER_TURN_DURATION_MS,
   TALISBOOKS_VIEWER_WRAP_IN_MS,
   TALISBOOKS_VIEWER_WRAP_OUT_MS,
   TALISBOOKS_VIEWER_WRAP_SWAP_MS,
   adjacentNavIndex,
-  describeViewerPage,
   describeViewerSpread,
   getViewerSpread,
   magazineSoloShiftPercent,
   playViewerFlipSound,
   resolveFlippingSpreadFaces,
-  singleFlipRotateY,
   spreadFlipRotateY,
   type TalisBooksViewerBook,
   type TalisBooksViewerPage,
   type TalisBooksViewerSpread,
-  type TalisBooksViewerViewMode,
 } from "@/lib/talisbooks/viewer";
 
 export type TalisBooksViewerBinding = "closed-front" | "open" | "closed-back";
@@ -53,13 +46,12 @@ export type TalisBooksViewerBinding = "closed-front" | "open" | "closed-back";
 interface TalisBooksViewerStageProps {
   book: TalisBooksViewerBook;
   binding: TalisBooksViewerBinding;
-  viewMode: TalisBooksViewerViewMode;
   navIndex: number;
   navCount: number;
   direction: 1 | -1;
   /** Issuu soft-cover magazine: no hardcover spine / closed case. */
   magazine?: boolean;
-  onHoverChange: (hovered: boolean) => void;
+  onHoverChange?: (hovered: boolean) => void;
   onFlippingChange?: (flipping: boolean) => void;
   onRequestNext: () => void;
   onRequestPrevious: () => void;
@@ -323,64 +315,6 @@ function FlipLeaf({
           style={{ opacity: backShade }}
           aria-hidden="true"
         />
-      </div>
-      <span className="talisbooks-viewer-book__leaf-edge" aria-hidden="true" />
-    </motion.div>
-  );
-}
-
-/** Single-page peel with a paper back so the 90° edge is never a black plane. */
-function SingleFlipLeaf({
-  direction,
-  page,
-  progress,
-  magazine = false,
-}: {
-  direction: 1 | -1;
-  page: TalisBooksViewerPage | null;
-  progress: MotionValue<number>;
-  magazine?: boolean;
-}) {
-  const forward = direction > 0;
-  const [fromY, toY] = singleFlipRotateY(direction);
-  const rotateY = useTransform(progress, [0, 1], [fromY, toY]);
-  const liftX = useTransform(progress, [0, 0.45, 1], [0, 8, 0]);
-  const liftZ = useTransform(progress, [0, 0.45, 1], [0, 36, 0]);
-  const shade = useTransform(progress, [0, 0.4, 0.85, 1], [0.06, 0.46, 0.2, 0.04]);
-  const opacity = useTransform(progress, [0, 0.86, 1], [1, 1, 0]);
-
-  return (
-    <motion.div
-      className={[
-        "talisbooks-viewer-book__leaf",
-        "talisbooks-viewer-book__leaf--single",
-        forward
-          ? "talisbooks-viewer-book__leaf--single-fwd"
-          : "talisbooks-viewer-book__leaf--single-bwd",
-      ].join(" ")}
-      style={{
-        transformStyle: "preserve-3d",
-        rotateY,
-        rotateX: liftX,
-        translateZ: liftZ,
-        opacity,
-      }}
-    >
-      <div className="talisbooks-viewer-book__leaf-face talisbooks-viewer-book__leaf-face--front talisbooks-viewer-book__leaf-face--single">
-        <BookPageFace page={page} side={forward ? "right" : "left"} magazine={magazine} />
-        <motion.span
-          className={[
-            "talisbooks-viewer-book__leaf-shade",
-            forward ? "" : "talisbooks-viewer-book__leaf-shade--rtl",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          style={{ opacity: shade }}
-          aria-hidden="true"
-        />
-      </div>
-      <div className="talisbooks-viewer-book__leaf-face talisbooks-viewer-book__leaf-face--back talisbooks-viewer-book__leaf-face--single">
-        <SoftBlank side={forward ? "left" : "right"} />
       </div>
       <span className="talisbooks-viewer-book__leaf-edge" aria-hidden="true" />
     </motion.div>
@@ -1180,516 +1114,9 @@ function OpenBookSpread({
   );
 }
 
-function OpenBookSingle({
-  book,
-  navIndex,
-  navCount,
-  direction,
-  magazine = false,
-  onRequestNext,
-  onRequestPrevious,
-  onFlippingChange,
-}: {
-  book: TalisBooksViewerBook;
-  navIndex: number;
-  navCount: number;
-  direction: 1 | -1;
-  magazine?: boolean;
-  onRequestNext: () => void;
-  onRequestPrevious: () => void;
-  onFlippingChange?: (flipping: boolean) => void;
-}) {
-  const tv = useT().viewer;
-  const [displayedIndex, setDisplayedIndex] = useState(navIndex);
-  const [flip, setFlip] = useState<ActiveFlip | null>(null);
-  const [grabbing, setGrabbing] = useState(false);
-  const [wrapPhase, setWrapPhase] = useState<WrapPhase>("idle");
-  const prefersReducedMotion = useReducedMotion();
-
-  const flipProgress = useMotionValue(0);
-  const targetNavRef = useRef(navIndex);
-  const busyRef = useRef(false);
-  const flipRef = useRef<ActiveFlip | null>(flip);
-  flipRef.current = flip;
-  const directionRef = useRef(direction);
-  directionRef.current = direction;
-  const onRequestNextRef = useRef(onRequestNext);
-  const onRequestPreviousRef = useRef(onRequestPrevious);
-  onRequestNextRef.current = onRequestNext;
-  onRequestPreviousRef.current = onRequestPrevious;
-  const pageWidthRef = useRef(320);
-  const pageNodeRef = useRef<HTMLDivElement | null>(null);
-  const gestureRef = useRef<{
-    startX: number;
-    startY: number;
-    pointerId: number;
-    dragging: boolean;
-    direction: 1 | -1 | null;
-    lastX: number;
-    lastT: number;
-    velocityX: number;
-  } | null>(null);
-
-  targetNavRef.current = navIndex;
-
-  const notifyFlipping = (active: boolean) => {
-    busyRef.current = active;
-    onFlippingChange?.(active);
-  };
-
-  const finishActiveFlip = (active: ActiveFlip) => {
-    setDisplayedIndex(active.to);
-    flipRef.current = null;
-    setFlip(null);
-    notifyFlipping(false);
-    if (active.mode === "local") {
-      if (active.direction > 0) {
-        onRequestNextRef.current();
-      } else {
-        onRequestPreviousRef.current();
-      }
-    }
-  };
-
-  const beginAnimatedFlip = (nextFlip: ActiveFlip) => {
-    flipRef.current = nextFlip;
-    setFlip(nextFlip);
-    notifyFlipping(true);
-  };
-
-  const turnBy = (flipDirection: 1 | -1) => {
-    if (busyRef.current || wrapPhase !== "idle") {
-      return;
-    }
-
-    const to = adjacentNavIndex(displayedIndex, navCount, flipDirection);
-    if (to == null) {
-      if (flipDirection > 0) {
-        onRequestNextRef.current();
-      } else {
-        onRequestPreviousRef.current();
-      }
-      return;
-    }
-
-    if (prefersReducedMotion) {
-      setDisplayedIndex(to);
-      if (flipDirection > 0) {
-        onRequestNextRef.current();
-      } else {
-        onRequestPreviousRef.current();
-      }
-      return;
-    }
-
-    beginAnimatedFlip({
-      from: displayedIndex,
-      to,
-      direction: flipDirection,
-      mode: "local",
-    });
-  };
-
-  useEffect(() => {
-    if (navIndex === displayedIndex) {
-      return;
-    }
-    if (gestureRef.current?.dragging) {
-      return;
-    }
-    if (flipRef.current && flipRef.current.to === navIndex) {
-      return;
-    }
-
-    // Last → first wrap: fade out in place, hold, then fade the front cover in.
-    if (magazine && displayedIndex === navCount - 1 && navIndex === 0) {
-      if (prefersReducedMotion) {
-        setDisplayedIndex(0);
-        flipRef.current = null;
-        setFlip(null);
-        setWrapPhase("idle");
-        notifyFlipping(false);
-        return;
-      }
-      setWrapPhase("out");
-      notifyFlipping(true);
-      playViewerFlipSound();
-      const showFront = window.setTimeout(() => {
-        setDisplayedIndex(0);
-        setWrapPhase("swap");
-      }, TALISBOOKS_VIEWER_WRAP_OUT_MS);
-      const fadeIn = window.setTimeout(() => {
-        setWrapPhase("in");
-      }, TALISBOOKS_VIEWER_WRAP_OUT_MS + TALISBOOKS_VIEWER_WRAP_SWAP_MS);
-      const settle = window.setTimeout(() => {
-        setWrapPhase("idle");
-        notifyFlipping(false);
-      }, TALISBOOKS_VIEWER_WRAP_OUT_MS + TALISBOOKS_VIEWER_WRAP_SWAP_MS + TALISBOOKS_VIEWER_WRAP_IN_MS);
-      return () => {
-        window.clearTimeout(showFront);
-        window.clearTimeout(fadeIn);
-        window.clearTimeout(settle);
-      };
-    }
-
-    if (prefersReducedMotion) {
-      setDisplayedIndex(navIndex);
-      flipRef.current = null;
-      setFlip(null);
-      notifyFlipping(false);
-      return;
-    }
-
-    beginAnimatedFlip({
-      from: displayedIndex,
-      to: navIndex,
-      direction: directionRef.current,
-      mode: "program",
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [navIndex]);
-
-  useEffect(() => {
-    if (!flip || flip.mode === "gesture") {
-      return;
-    }
-
-    flipProgress.set(0);
-    playViewerFlipSound();
-    const controls = animate(flipProgress, 1, {
-      duration: TALISBOOKS_VIEWER_SINGLE_TURN_DURATION_MS / 1000,
-      ease: FLIP_EASE,
-    });
-
-    const timer = window.setTimeout(() => {
-      finishActiveFlip(flip);
-    }, TALISBOOKS_VIEWER_SINGLE_TURN_DURATION_MS);
-
-    return () => {
-      controls.stop();
-      window.clearTimeout(timer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flip]);
-
-  const beginGestureFlip = (flipDirection: 1 | -1) => {
-    if (busyRef.current) {
-      return;
-    }
-
-    const to =
-      flipDirection > 0
-        ? Math.min(displayedIndex + 1, navCount - 1)
-        : Math.max(displayedIndex - 1, 0);
-
-    const nextFlip = {
-      from: displayedIndex,
-      to,
-      direction: flipDirection,
-      mode: "gesture" as const,
-    };
-    flipRef.current = nextFlip;
-    setFlip(nextFlip);
-    flipProgress.set(0);
-    notifyFlipping(true);
-    setGrabbing(true);
-  };
-
-  const cancelGestureFlip = () => {
-    gestureRef.current = null;
-    setGrabbing(false);
-
-    if (!flipRef.current || flipRef.current.mode !== "gesture") {
-      return;
-    }
-
-    const controls = animate(flipProgress, 0, {
-      duration: 0.22,
-      ease: FLIP_EASE,
-    });
-    window.setTimeout(() => {
-      controls.stop();
-      flipRef.current = null;
-      setFlip(null);
-      notifyFlipping(false);
-    }, 240);
-  };
-
-  const commitGestureFlip = () => {
-    const activeFlip = flipRef.current;
-    gestureRef.current = null;
-    setGrabbing(false);
-
-    if (!activeFlip || activeFlip.mode !== "gesture") {
-      return;
-    }
-
-    if (activeFlip.to === activeFlip.from) {
-      // Already at first/last page — close the hard cover.
-      flipRef.current = null;
-      setFlip(null);
-      flipProgress.set(0);
-      notifyFlipping(false);
-      if (activeFlip.direction > 0) {
-        onRequestNext();
-      } else {
-        onRequestPrevious();
-      }
-      return;
-    }
-
-    playViewerFlipSound();
-    const remaining = Math.max(0.12, 1 - flipProgress.get());
-    animate(flipProgress, 1, {
-      duration: remaining * (TALISBOOKS_VIEWER_SINGLE_TURN_DURATION_MS / 1000),
-      ease: FLIP_EASE,
-    });
-
-    window.setTimeout(() => {
-      setDisplayedIndex(activeFlip.to);
-      flipRef.current = null;
-      setFlip(null);
-      notifyFlipping(false);
-      if (activeFlip.direction > 0) {
-        onRequestNext();
-      } else {
-        onRequestPrevious();
-      }
-    }, remaining * TALISBOOKS_VIEWER_SINGLE_TURN_DURATION_MS + 16);
-  };
-
-  const updateGestureProgress = (clientX: number) => {
-    const gesture = gestureRef.current;
-    if (!gesture?.dragging || gesture.direction == null) {
-      return;
-    }
-
-    const width = Math.max(pageWidthRef.current * 0.92, 180);
-    const delta = clientX - gesture.startX;
-    const raw =
-      gesture.direction > 0 ? Math.max(0, -delta) / width : Math.max(0, delta) / width;
-    // Soft rubber-band past full swipe.
-    const eased = raw <= 1 ? raw : 1 + (raw - 1) * 0.12;
-    flipProgress.set(Math.min(1.08, eased));
-  };
-
-  const onHitPointerDown = (event: ReactPointerEvent) => {
-    if (event.button !== 0 || busyRef.current) {
-      return;
-    }
-
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-
-    const bounds = pageNodeRef.current?.getBoundingClientRect();
-    if (bounds) {
-      pageWidthRef.current = bounds.width;
-    }
-
-    const now = performance.now();
-    gestureRef.current = {
-      startX: event.clientX,
-      startY: event.clientY,
-      pointerId: event.pointerId,
-      dragging: false,
-      direction: null,
-      lastX: event.clientX,
-      lastT: now,
-      velocityX: 0,
-    };
-  };
-
-  const onHitPointerMove = (event: ReactPointerEvent) => {
-    const gesture = gestureRef.current;
-    if (!gesture || gesture.pointerId !== event.pointerId) {
-      return;
-    }
-
-    const now = performance.now();
-    const dt = Math.max(1, now - gesture.lastT);
-    gesture.velocityX = (event.clientX - gesture.lastX) / dt;
-    gesture.lastX = event.clientX;
-    gesture.lastT = now;
-
-    const dx = event.clientX - gesture.startX;
-    const dy = event.clientY - gesture.startY;
-    const distance = Math.hypot(dx, dy);
-
-    if (!gesture.dragging && distance >= TALISBOOKS_VIEWER_SINGLE_DRAG_THRESHOLD_PX) {
-      // Prefer horizontal intent; ignore mostly-vertical scrapes.
-      if (Math.abs(dx) < Math.abs(dy) * 0.65) {
-        return;
-      }
-      const flipDirection: 1 | -1 = dx < 0 ? 1 : -1;
-      gesture.dragging = true;
-      gesture.direction = flipDirection;
-      beginGestureFlip(flipDirection);
-    }
-
-    if (gesture.dragging) {
-      updateGestureProgress(event.clientX);
-    }
-  };
-
-  const onHitPointerUp = (event: ReactPointerEvent) => {
-    const gesture = gestureRef.current;
-    if (!gesture || gesture.pointerId !== event.pointerId) {
-      return;
-    }
-
-    if (!gesture.dragging) {
-      gestureRef.current = null;
-      return;
-    }
-
-    const progress = Math.min(1, flipProgress.get());
-    const velocity = gesture.velocityX;
-    const towardCommit =
-      gesture.direction != null &&
-      ((gesture.direction > 0 && velocity < 0) ||
-        (gesture.direction < 0 && velocity > 0));
-    const flickCommit =
-      towardCommit &&
-      Math.abs(velocity) >= TALISBOOKS_VIEWER_SINGLE_FLIP_COMMIT_VELOCITY &&
-      progress >= 0.08;
-
-    if (progress >= TALISBOOKS_VIEWER_SINGLE_FLIP_COMMIT_PROGRESS || flickCommit) {
-      commitGestureFlip();
-    } else {
-      cancelGestureFlip();
-    }
-  };
-
-  const onHitPointerCancel = () => {
-    if (gestureRef.current?.dragging) {
-      cancelGestureFlip();
-    } else {
-      gestureRef.current = null;
-    }
-  };
-
-  const currentPage = book.pages[displayedIndex] ?? null;
-  const incomingPage = flip ? (book.pages[flip.to] ?? null) : null;
-  const flipping = Boolean(flip);
-  const forward = (flip?.direction ?? direction) > 0;
-  const basePage = flipping ? incomingPage : currentPage;
-  const leafPage = flipping ? currentPage : null;
-  const labelPage =
-    flipping && incomingPage && flip && flip.to !== flip.from
-      ? incomingPage
-      : currentPage;
-
-  const bookSpreadUrl = useMemo(
-    () => bookFrameSpreadImageUrl(book.pages, book.fixedPageFrame),
-    [book.fixedPageFrame, book.pages],
-  );
-  const { aspect: spreadAspect, measured: geometryReady } =
-    useContinuousSpreadAspectRatio(bookSpreadUrl);
-
-  return (
-    <>
-      <div className="talisbooks-viewer-stage__open-book">
-      <motion.div
-        className={[
-          "talisbooks-viewer-book",
-          "talisbooks-viewer-book--single",
-          magazine ? "talisbooks-viewer-book--magazine" : "",
-          flipping ? "talisbooks-viewer-book--flipping" : "",
-          grabbing ? "talisbooks-viewer-book--grabbing" : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        data-spread-fit="image"
-        data-geometry={geometryReady ? "ready" : "pending"}
-        data-wrap-phase={wrapPhase === "idle" ? undefined : wrapPhase}
-        style={
-          {
-            ["--book-spread-aspect"]: String(displayBookSpreadAspect(spreadAspect)),
-          } as CSSProperties
-        }
-        aria-label={magazine ? tv.openMagazineSingle : tv.openBookSingle}
-        initial={magazine ? { opacity: 0, rotateY: 0, scale: 1 } : { opacity: 0.7, rotateY: -6, scale: 0.96 }}
-        animate={{
-          opacity:
-            !geometryReady || wrapPhase === "out" || wrapPhase === "swap" ? 0 : 1,
-          rotateY: 0,
-          scale: 1,
-        }}
-        transition={{
-          opacity: {
-            duration: wrapOpacityDuration(wrapPhase),
-            ease: FLIP_EASE,
-          },
-          scale: {
-            duration: wrapOpacityDuration(wrapPhase),
-            ease: FLIP_EASE,
-          },
-          rotateY: { duration: 0.5, ease: OPEN_EASE },
-        }}
-      >
-        <div className="talisbooks-viewer-book__shadow" aria-hidden="true" />
-
-        <div className="talisbooks-viewer-book__volume">
-          {magazine ? null : (
-            <>
-              <div className="talisbooks-viewer-book__edge talisbooks-viewer-book__edge--left" />
-              <div className="talisbooks-viewer-book__edge talisbooks-viewer-book__edge--right" />
-            </>
-          )}
-          <div className="talisbooks-viewer-book__single" ref={pageNodeRef}>
-            <div
-              role="presentation"
-              className="talisbooks-viewer-book__hit talisbooks-viewer-book__hit--single"
-              aria-hidden="true"
-              onPointerDown={onHitPointerDown}
-              onPointerMove={onHitPointerMove}
-              onPointerUp={onHitPointerUp}
-              onPointerCancel={onHitPointerCancel}
-            />
-
-            <div className="talisbooks-viewer-book__page talisbooks-viewer-book__page--single">
-              <BookPageFace
-                page={basePage}
-                side={forward ? "left" : "right"}
-                magazine={magazine}
-              />
-            </div>
-
-            {flipping ? (
-              <SingleFlipLeaf
-                key={`${flip!.from}-${flip!.to}-${flip!.direction}-${flip!.mode}`}
-                direction={flip!.direction}
-                page={leafPage}
-                progress={flipProgress}
-                magazine={magazine}
-              />
-            ) : null}
-          </div>
-        </div>
-      </motion.div>
-      <ViewerTurnButtons
-        disablePrev={magazine && displayedIndex <= 0}
-        disableNext={false}
-        busy={Boolean(flip) || wrapPhase !== "idle"}
-        onPrevious={() => turnBy(-1)}
-        onNext={() => turnBy(1)}
-      />
-      </div>
-
-      <p className="talisbooks-viewer-stage__hint" aria-live="polite">
-        {tv.hintSingle} · {describeViewerPage(labelPage, tv.describe)} ·{" "}
-        {tv.pageOf
-          .replace("{n}", String(Math.min(displayedIndex, navCount - 1) + 1))
-          .replace("{total}", String(navCount))}
-      </p>
-    </>
-  );
-}
-
 export default function TalisBooksViewerStage({
   book,
   binding,
-  viewMode,
   navIndex,
   navCount,
   direction,
@@ -1711,17 +1138,16 @@ export default function TalisBooksViewerStage({
         binding === "open"
           ? "talisbooks-viewer-stage--open"
           : "talisbooks-viewer-stage--closed",
-        viewMode === "single" ? "talisbooks-viewer-stage--single" : "",
         magazine ? "talisbooks-viewer-stage--magazine" : "",
       ]
         .filter(Boolean)
         .join(" ")}
-      onPointerEnter={() => onHoverChange(true)}
-      onPointerLeave={() => onHoverChange(false)}
-      onFocusCapture={() => onHoverChange(true)}
+      onPointerEnter={() => onHoverChange?.(true)}
+      onPointerLeave={() => onHoverChange?.(false)}
+      onFocusCapture={() => onHoverChange?.(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          onHoverChange(false);
+          onHoverChange?.(false);
         }
       }}
     >
@@ -1774,36 +1200,23 @@ export default function TalisBooksViewerStage({
 
             {binding === "open" || magazine ? (
               <motion.div
-                key={`open-book-${viewMode}`}
+                key="open-book-spread"
                 className="talisbooks-viewer-stage__open"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: magazine ? 0.2 : 0.5, ease: OPEN_EASE }}
               >
-                {viewMode === "single" ? (
-                  <OpenBookSingle
-                    book={book}
-                    navIndex={navIndex}
-                    navCount={navCount}
-                    direction={direction}
-                    magazine={magazine}
-                    onRequestNext={onRequestNext}
-                    onRequestPrevious={onRequestPrevious}
-                    onFlippingChange={onFlippingChange}
-                  />
-                ) : (
-                  <OpenBookSpread
-                    book={book}
-                    navIndex={navIndex}
-                    navCount={navCount}
-                    direction={direction}
-                    magazine={magazine}
-                    onRequestNext={onRequestNext}
-                    onRequestPrevious={onRequestPrevious}
-                    onFlippingChange={onFlippingChange}
-                  />
-                )}
+                <OpenBookSpread
+                  book={book}
+                  navIndex={navIndex}
+                  navCount={navCount}
+                  direction={direction}
+                  magazine={magazine}
+                  onRequestNext={onRequestNext}
+                  onRequestPrevious={onRequestPrevious}
+                  onFlippingChange={onFlippingChange}
+                />
               </motion.div>
             ) : null}
           </AnimatePresence>

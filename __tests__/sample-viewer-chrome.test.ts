@@ -44,16 +44,14 @@ describe("sample Talisbooks™ viewer chrome", () => {
     expect(shell).toContain("talisbooks-viewer__header-actions--matched");
   });
 
-  it("keeps PlaybackRail beside the restored header and omits the left brand rail", () => {
+  it("omits the empty top-right rail and the left brand rail", () => {
     expect(shell).not.toContain("TalisBooksViewerLiveEditor");
     expect(shell).not.toContain("showViewerSidebar");
     expect(shell).not.toContain("TalisBooksViewerBrandRail");
-    expect(shell).toContain("TalisBooksViewerPlaybackRail");
+    expect(shell).not.toContain("TalisBooksViewerPlaybackRail");
+    expect(shell).not.toContain("talisbooks-viewer__rail");
     expect(shell).toContain("talisbooks-viewer__header");
     expect(shell).not.toContain("TalisBooksViewerControls");
-    const rails = readSource("components/talisbooks/viewer/TalisBooksViewerRails.tsx");
-    expect(rails).not.toContain("talisbooks-viewer__map-pin");
-    expect(rails).not.toContain("talisbooks-viewer__rail--left");
   });
 
 
@@ -62,9 +60,7 @@ describe("sample Talisbooks™ viewer chrome", () => {
     expect(shell).toContain("talisbooks-viewer--stage-landscape");
     expect(shell).toContain("talisbooks-viewer__orient-fab");
     expect(shell).toMatch(/Landscape|Portrait/);
-    const rails = readSource("components/talisbooks/viewer/TalisBooksViewerRails.tsx");
-    expect(rails).toContain("onToggleStageLandscape");
-    expect(rails).toContain("talisbooks-viewer__rail-btn--orient");
+    expect(shell).toContain("setStageLandscape");
     const css = readSource("app/globals.css");
     expect(css).toContain("talisbooks-viewer--stage-landscape");
     expect(css).toContain("rotate(90deg)");
@@ -80,6 +76,40 @@ describe("sample Talisbooks™ viewer chrome", () => {
     const css = readSource("app/globals.css");
     expect(css).toContain("formerly used by the bottom controls");
     expect(css).not.toContain("--viewer-book-height");
+  });
+
+  it("omits autoplay Play and interval controls from the shared viewer", () => {
+    expect(shell).not.toContain("handleToggleAutoplay");
+    expect(shell).not.toContain("setAutoPlaying");
+    expect(shell).not.toContain("onToggleAutoplay");
+    expect(shell).not.toContain("talisbooks-viewer__rail-btn--play");
+    expect(shell).not.toContain("talisbooks-viewer__seconds");
+    expect(shell).toContain("onRequestNext={handleNext}");
+    expect(shell).toContain("onRequestPrevious={handlePrevious}");
+    const stage = readSource("components/talisbooks/viewer/TalisBooksViewerStage.tsx");
+    expect(stage).toContain("tv.previousPage");
+    expect(stage).toContain("tv.nextPage");
+  });
+
+  it("always renders spreads and omits the single-page toggle", () => {
+    expect(shell).not.toContain("singleOnMobile");
+    expect(shell).not.toContain("initialViewMode");
+    expect(shell).not.toContain("handleViewModeChange");
+    expect(shell).not.toContain('viewMode === "single"');
+    const stage = readSource("components/talisbooks/viewer/TalisBooksViewerStage.tsx");
+    expect(stage).toContain("OpenBookSpread");
+    expect(stage).not.toContain("OpenBookSingle");
+    expect(stage).not.toContain('viewMode === "single"');
+    expect(stage).toContain("tv.hintSpread");
+    const css = readSource("app/globals.css");
+    expect(css).toMatch(
+      /@media \(max-width: 860px\) and \(orientation: portrait\) \{[\s\S]*?--viewer-gutter:\s*2\.55rem;/,
+    );
+    const viewerPage = readSource("app/talisbooks/viewer/[slug]/page.tsx");
+    expect(viewerPage).not.toContain("singleOnMobile");
+    expect(viewerPage).not.toContain('initialViewMode={single ? "single" : "spread"}');
+    const tsplits = readSource("app/talisu/tsplits/page.tsx");
+    expect(tsplits).not.toContain("singleOnMobile");
   });
 
   it("fills the viewport under the navbar and contain-fits spreads", () => {
@@ -128,11 +158,8 @@ describe("sample Talisbooks™ viewer chrome", () => {
     );
   });
 
-  it("keeps the playback rail inside the stage column and the header compact", () => {
-    const railIndex = shell.indexOf("<TalisBooksViewerPlaybackRail");
-    expect(shell.indexOf('className="talisbooks-viewer__stage-column"')).toBeLessThan(
-      railIndex,
-    );
+  it("keeps the stage column and the header compact", () => {
+    expect(shell).toContain('className="talisbooks-viewer__stage-column"');
     expect(shell).toContain('className="talisbooks-viewer__heading"');
     // Title metadata is still rendered.
     expect(shell).toContain("talisbooks-viewer__eyebrow");

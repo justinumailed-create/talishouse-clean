@@ -17,7 +17,7 @@ export async function generateMetadata() {
  * /talisu/tsplits — Tsplits™ – from Vision to Implementation as a
  * page-turning Talisbook™ (EN / DE via the talis_locale cookie). First item
  * in the TalisU dropdown. Cover first, back cover last; click or use the
- * arrow keys to turn pages. Open spread on desktop, single page on phones.
+ * arrow keys to turn pages. Spreads on desktop and phones.
  */
 export default async function TsplitsPage() {
   const locale = tsplitsLocale(await getLocale());
@@ -38,7 +38,7 @@ export default async function TsplitsPage() {
           data-testid="tsplits-book"
           className="tsplits-book overflow-hidden rounded-[20px] shadow-[0_1px_2px_rgba(0,0,0,0.05),0_18px_50px_rgba(0,0,0,0.10)]"
         >
-          <TalisBooksViewerShell key={locale} book={book} hideClaim keyboardNav singleOnMobile />
+          <TalisBooksViewerShell key={locale} book={book} hideClaim keyboardNav />
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px]">
           <a

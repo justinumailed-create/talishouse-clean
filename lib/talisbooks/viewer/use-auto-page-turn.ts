@@ -1,20 +1,12 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import {
-  clampViewerIntervalMs,
-  nextPageIndex,
-  previousPageIndex,
-  shouldAutoAdvance,
-} from "./auto-page-turn";
-import { TALISBOOKS_VIEWER_SPEED_DEFAULT_MS } from "./constants";
+import { nextPageIndex, previousPageIndex } from "./auto-page-turn";
 
 export interface UseAutoPageTurnOptions {
   pageCount: number;
   initialIndex?: number;
-  initialIntervalMs?: number;
-  initialAutoPlaying?: boolean;
-  /** When false, next/autoplay stop at the last page and invoke onReachEnd. */
+  /** When false, next stops at the last page and invokes onReachEnd. */
   wrap?: boolean;
   onPageChange?: (pageIndex: number) => void;
   onReachEnd?: () => void;
@@ -23,18 +15,11 @@ export interface UseAutoPageTurnOptions {
 export function useAutoPageTurn({
   pageCount,
   initialIndex = 0,
-  initialIntervalMs = TALISBOOKS_VIEWER_SPEED_DEFAULT_MS,
-  initialAutoPlaying = true,
   wrap = true,
   onPageChange,
   onReachEnd,
 }: UseAutoPageTurnOptions) {
   const [pageIndex, setPageIndex] = useState(initialIndex);
-  const [autoPlaying, setAutoPlaying] = useState(initialAutoPlaying);
-  const [pausedByHover, setPausedByHover] = useState(false);
-  const [intervalMs, setIntervalMsState] = useState(() =>
-    clampViewerIntervalMs(initialIntervalMs),
-  );
 
   const pageIndexRef = useRef(pageIndex);
   pageIndexRef.current = pageIndex;
@@ -86,39 +71,10 @@ export function useAutoPageTurn({
     setPageIndex((current) => previousPageIndex(current, pageCount));
   };
 
-  const setIntervalMs = (value: number) => {
-    setIntervalMsState(clampViewerIntervalMs(value));
-  };
-
-  useEffect(() => {
-    if (!shouldAutoAdvance({ autoPlaying, pausedByHover, pageCount })) {
-      return;
-    }
-
-    const timer = window.setInterval(() => {
-      const current = pageIndexRef.current;
-      if (!wrap && current >= pageCount - 1) {
-        notifyReachEnd();
-        return;
-      }
-      const next = nextPageIndex(current, pageCount);
-      setPageIndex(next);
-    }, intervalMs);
-
-    return () => window.clearInterval(timer);
-  }, [autoPlaying, pausedByHover, intervalMs, pageCount, wrap]);
-
   return {
     pageIndex,
-    autoPlaying,
-    pausedByHover,
-    intervalMs,
-    isPaused: pausedByHover || !autoPlaying,
     goTo,
     goNext,
     goPrevious,
-    setAutoPlaying,
-    setPausedByHover,
-    setIntervalMs,
   };
 }
