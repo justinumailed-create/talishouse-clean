@@ -1726,8 +1726,7 @@ body.mapsite-gallery-open [data-paypal-button] {
   right: 0.45rem;
 }
 
-.talisbooks-viewer__rail-btn,
-.talisbooks-viewer__seconds-btn {
+.talisbooks-viewer__rail-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1742,34 +1741,10 @@ body.mapsite-gallery-open [data-paypal-button] {
   text-decoration: none;
 }
 
-.talisbooks-viewer__rail-btn:hover,
-.talisbooks-viewer__seconds-btn:hover {
+.talisbooks-viewer__rail-btn:hover {
   background: #ffffff;
 }
 
-.talisbooks-viewer__rail-btn--play {
-  background: var(--talis-nav-blue);
-  color: #ffffff;
-}
-
-.talisbooks-viewer__rail-btn--play:hover {
-  background: var(--talis-nav-blue-hover);
-}
-
-.talisbooks-viewer__seconds {
-  display: flex;
-  flex-direction: column;
-  gap: 0.28rem;
-}
-
-.talisbooks-viewer__seconds-btn {
-  height: 1.7rem;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.talisbooks-viewer__seconds-btn--active,
 .talisbooks-viewer__rail-btn--active {
   background: var(--talis-nav-blue);
   color: #ffffff;
@@ -4654,17 +4629,12 @@ body.mapsite-gallery-open [data-paypal-button] {
   gap: 0.4rem;
 }
 
-.talisbooks-viewer-controls__icon-btn,
-.talisbooks-viewer-controls__play-btn,
-.talisbooks-viewer-controls__preset {
+.talisbooks-viewer-controls__icon-btn {
   border: 1px solid #e5e5e5;
   background: #ffffff;
   color: #171717;
   cursor: pointer;
   transition: background 150ms ease, border-color 150ms ease;
-}
-
-.talisbooks-viewer-controls__icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4673,27 +4643,8 @@ body.mapsite-gallery-open [data-paypal-button] {
   border-radius: 0.65rem;
 }
 
-.talisbooks-viewer-controls__play-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  height: 2.15rem;
-  padding: 0 0.7rem;
-  border-radius: 0.7rem;
-  font-size: 0.78rem;
-  font-weight: 500;
-  background: var(--talis-nav-blue);
-  color: #ffffff;
-  border-color: var(--talis-nav-blue);
-}
-
-.talisbooks-viewer-controls__icon-btn:hover,
-.talisbooks-viewer-controls__preset:hover {
+.talisbooks-viewer-controls__icon-btn:hover {
   background: #f5f5f5;
-}
-
-.talisbooks-viewer-controls__play-btn:hover {
-  background: var(--talis-nav-blue-hover);
 }
 
 .talisbooks-viewer-controls__meta {
@@ -4705,45 +4656,6 @@ body.mapsite-gallery-open [data-paypal-button] {
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: capitalize;
-}
-
-.talisbooks-viewer-controls__status {
-  margin: 0.15rem 0 0;
-  font-size: 0.68rem;
-  color: #737373;
-}
-
-.talisbooks-viewer-controls__speed-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.68rem;
-  color: #525252;
-  margin-bottom: 0.3rem;
-}
-
-.talisbooks-viewer-controls__slider {
-  width: 100%;
-  accent-color: var(--talis-nav-blue);
-}
-
-.talisbooks-viewer-controls__presets {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.3rem;
-  margin-top: 0.45rem;
-}
-
-.talisbooks-viewer-controls__preset {
-  border-radius: 0.5rem;
-  padding: 0.35rem 0.2rem;
-  font-size: 0.65rem;
-  font-weight: 500;
-}
-
-.talisbooks-viewer-controls__preset--active {
-  background: var(--talis-nav-blue);
-  color: #ffffff;
-  border-color: var(--talis-nav-blue);
 }
 
 @media (max-width: 639px) {

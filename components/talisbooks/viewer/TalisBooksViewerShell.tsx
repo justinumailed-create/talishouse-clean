@@ -144,28 +144,20 @@ export default function TalisBooksViewerShell({
   );
   const [direction, setDirection] = useState<1 | -1>(1);
   const previousNavRef = useRef(0);
-  const stageHoverRef = useRef(false);
   const flippingRef = useRef(false);
   const goToRef = useRef<(index: number) => void>(() => {});
 
   const {
     pageIndex: navIndex,
-    autoPlaying,
-    intervalMs,
     goNext,
     goPrevious,
     goTo,
-    setAutoPlaying,
-    setPausedByHover,
-    setIntervalMs,
   } = useAutoPageTurn({
     pageCount: navCount,
     initialIndex: initialNavIndex,
-    initialAutoPlaying: false,
     wrap: false,
     onReachEnd: () => {
       setDirection(1);
-      setAutoPlaying(false);
       if (isMagazine) {
         goToRef.current(0);
         previousNavRef.current = 0;
@@ -247,10 +239,6 @@ export default function TalisBooksViewerShell({
     return () => query.removeEventListener("change", apply);
   }, [singleOnMobile]);
 
-  const syncStagePause = () => {
-    setPausedByHover(stageHoverRef.current || flippingRef.current);
-  };
-
   const effectiveNavIndex = navIndex;
   const lastNavIndex = Math.max(navCount - 1, 0);
   const spread =
@@ -321,7 +309,6 @@ export default function TalisBooksViewerShell({
     }
     if (effectiveNavIndex >= lastNavIndex) {
       setDirection(1);
-      setAutoPlaying(false);
       if (isMagazine) {
         // Last spread → restart at the front cover.
         goTo(0);
@@ -332,7 +319,6 @@ export default function TalisBooksViewerShell({
       return;
     }
     setDirection(1);
-    setAutoPlaying(false);
     goNext();
   };
 
@@ -349,14 +335,12 @@ export default function TalisBooksViewerShell({
     }
     if (effectiveNavIndex <= 0) {
       setDirection(-1);
-      setAutoPlaying(false);
       if (!isMagazine) {
         setBinding("closed-front");
       }
       return;
     }
     setDirection(-1);
-    setAutoPlaying(false);
     goPrevious();
   };
 
@@ -364,15 +348,6 @@ export default function TalisBooksViewerShell({
     next: handleNext,
     previous: handlePrevious,
     setMode: handleViewModeChange,
-  };
-
-  const handleToggleAutoplay = () => {
-    if (!isMagazine && binding !== "open") {
-      openBook(binding === "closed-back" ? lastNavIndex : 0);
-      setAutoPlaying(true);
-      return;
-    }
-    setAutoPlaying((current) => !current);
   };
 
   const handleOpenBook = () => {
@@ -487,12 +462,8 @@ export default function TalisBooksViewerShell({
         <div className="talisbooks-viewer__stage-column">
           <TalisBooksViewerPlaybackRail
             viewMode={viewMode}
-            autoPlaying={autoPlaying}
-            intervalMs={intervalMs}
             stageLandscape={stageLandscape}
             onViewModeChange={handleViewModeChange}
-            onToggleAutoplay={handleToggleAutoplay}
-            onIntervalChange={setIntervalMs}
             onToggleStageLandscape={() => setStageLandscape((current) => !current)}
           />
           <button
@@ -523,13 +494,8 @@ export default function TalisBooksViewerShell({
             navCount={navCount}
             direction={direction}
             magazine={isMagazine}
-            onHoverChange={(hovered) => {
-              stageHoverRef.current = hovered;
-              syncStagePause();
-            }}
             onFlippingChange={(flipping) => {
               flippingRef.current = flipping;
-              syncStagePause();
             }}
             onRequestNext={handleNext}
             onRequestPrevious={handlePrevious}

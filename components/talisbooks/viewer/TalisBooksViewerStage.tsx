@@ -59,7 +59,7 @@ interface TalisBooksViewerStageProps {
   direction: 1 | -1;
   /** Issuu soft-cover magazine: no hardcover spine / closed case. */
   magazine?: boolean;
-  onHoverChange: (hovered: boolean) => void;
+  onHoverChange?: (hovered: boolean) => void;
   onFlippingChange?: (flipping: boolean) => void;
   onRequestNext: () => void;
   onRequestPrevious: () => void;
@@ -1716,12 +1716,12 @@ export default function TalisBooksViewerStage({
       ]
         .filter(Boolean)
         .join(" ")}
-      onPointerEnter={() => onHoverChange(true)}
-      onPointerLeave={() => onHoverChange(false)}
-      onFocusCapture={() => onHoverChange(true)}
+      onPointerEnter={() => onHoverChange?.(true)}
+      onPointerLeave={() => onHoverChange?.(false)}
+      onFocusCapture={() => onHoverChange?.(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          onHoverChange(false);
+          onHoverChange?.(false);
         }
       }}
     >

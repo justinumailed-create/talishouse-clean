@@ -82,6 +82,24 @@ describe("sample Talisbooks™ viewer chrome", () => {
     expect(css).not.toContain("--viewer-book-height");
   });
 
+  it("omits autoplay Play and interval controls from the shared viewer rail", () => {
+    const rails = readSource("components/talisbooks/viewer/TalisBooksViewerRails.tsx");
+    expect(rails).not.toContain("onToggleAutoplay");
+    expect(rails).not.toContain("onIntervalChange");
+    expect(rails).not.toContain("talisbooks-viewer__rail-btn--play");
+    expect(rails).not.toContain("talisbooks-viewer__seconds");
+    expect(rails).not.toContain("TALISBOOKS_VIEWER_SPEED_PRESETS");
+    expect(rails).toContain("onViewModeChange");
+    expect(shell).not.toContain("handleToggleAutoplay");
+    expect(shell).not.toContain("setAutoPlaying");
+    expect(shell).not.toContain("onToggleAutoplay");
+    expect(shell).toContain("onRequestNext={handleNext}");
+    expect(shell).toContain("onRequestPrevious={handlePrevious}");
+    const stage = readSource("components/talisbooks/viewer/TalisBooksViewerStage.tsx");
+    expect(stage).toContain("tv.previousPage");
+    expect(stage).toContain("tv.nextPage");
+  });
+
   it("fills the viewport under the navbar and contain-fits spreads", () => {
     const layout = readSource(
       "components/talisbooks/platform/TalisBooksLayoutClient.tsx",
