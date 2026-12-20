@@ -39,18 +39,16 @@ vi.mock("server-only", () => ({}));
 import TalisURegisterPage from "../app/register/page";
 import RegisterProductCheckout from "../components/talisu/RegisterProductCheckout";
 import {
-  isPublicPinTebCheckout,
-  registerChoiceHref,
-  REGISTER_TEBPIN_CHECKOUT_URL,
+  registerEntryTargetPath,
   REGISTER_TEBPIN_PRODUCT,
-  REGISTER_TTVPIN_CHECKOUT_URL,
-  REGISTER_TVAPIN_CHECKOUT_URL,
 } from "../lib/talisu/register-checkout";
 import { registerCheckoutProduct, registerCheckoutUrl } from "../lib/talisu/register-checkout.server";
 import { en } from "../lib/i18n/dictionaries/en";
 import { de } from "../lib/i18n/dictionaries/de";
 
 const TEBPIN = "https://talispros.mysamcart.com/checkout/tebpin";
+const TVAPIN = "https://talispros.mysamcart.com/checkout/tvapin";
+const TTVPIN = "https://talispros.mysamcart.com/checkout/ttvpin";
 
 async function landingHtml() {
   const tree = await TalisURegisterPage({ searchParams: Promise.resolve({}) });
@@ -68,13 +66,9 @@ beforeEach(() => {
 
 describe("Register PIN and TEB checkout (Ralf, Dec 20)", () => {
   it("routes both PIN and TEB to the shared tebpin checkout, not a 404 PIN product", () => {
-    expect(REGISTER_TEBPIN_CHECKOUT_URL).toBe(TEBPIN);
     expect(REGISTER_TEBPIN_PRODUCT).toBe("tebpin");
-    expect(isPublicPinTebCheckout("pin")).toBe(true);
-    expect(isPublicPinTebCheckout("teb")).toBe(true);
-    expect(isPublicPinTebCheckout("tva")).toBe(false);
-    expect(registerChoiceHref("pin")).toBe(TEBPIN);
-    expect(registerChoiceHref("teb")).toBe(TEBPIN);
+    expect(registerEntryTargetPath("pin")).toBe("/register/pin");
+    expect(registerEntryTargetPath("teb")).toBe("/register/teb");
     expect(registerCheckoutProduct("pin")).toBe("tebpin");
     expect(registerCheckoutProduct("teb")).toBe("tebpin");
     expect(registerCheckoutUrl("pin")).toBe(TEBPIN);
@@ -82,14 +76,48 @@ describe("Register PIN and TEB checkout (Ralf, Dec 20)", () => {
     expect(registerCheckoutUrl("pin")).not.toContain("/checkout/listpin");
     expect(registerCheckoutProduct("tva")).toBe("tvapin");
     expect(registerCheckoutProduct("ttv")).toBe("ttvpin");
-    expect(registerCheckoutUrl("tva")).toBe(REGISTER_TVAPIN_CHECKOUT_URL);
-    expect(registerCheckoutUrl("ttv")).toBe(REGISTER_TTVPIN_CHECKOUT_URL);
-    expect(registerChoiceHref("tva")).toBe("/register/tva");
-    expect(registerChoiceHref("ttv")).toBe("/register/ttv");
+    expect(registerCheckoutUrl("tva")).toBe(TVAPIN);
+    expect(registerCheckoutUrl("ttv")).toBe(TTVPIN);
+    expect(registerEntryTargetPath("tva")).toBe("/register/tva");
+    expect(registerEntryTargetPath("ttv")).toBe("/register/ttv");
   });
 
-  it("opens /register/pin and /register/teb without the registration-code gate", async () => {
+  it("opens the PIN pop-up and asks TEB for the registration code first", async () => {
+    const ui = readFileSync(resolve("components/talisu/RegisterActions.tsx"), "utf8");
+    expect(ui).toContain('setModal("pin")');
+    expect(ui).toContain("form.haveCode");
+    expect(ui).toContain("form.isNew");
+    expect(ui).toContain('setModal("entry")');
+    expect(ui).not.toContain("isPublicPinTebCheckout");
+    expect(ui).not.toContain("mysamcart");
+
+    const english = await landingHtml();
+    expect(english).toContain('data-testid="register-action-pin"');
+    expect(english).toContain('data-testid="register-action-teb"');
+    expect(english).not.toContain("mysamcart");
+    expect(english).not.toContain('href="/register/pin"');
+    expect(english).not.toContain('href="/register/teb"');
+    expect(english).toMatch(/<button[^>]*data-testid="register-action-pin"/);
+    expect(english).toMatch(/<button[^>]*data-testid="register-action-teb"/);
+
+    env.entry = true;
+    const granted = await landingHtml();
+    expect(granted).not.toContain('href="/register/pin"');
+    expect(granted).toMatch(/<button[^>]*data-testid="register-action-pin"/);
+    expect(granted.match(/data-testid="register-action-teb"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/teb");
+    expect(granted).not.toContain("mysamcart");
+  });
+
+  it("requires hasCheckoutAccess() on /register/pin and /register/teb, then embeds tebpin", async () => {
     env.entry = false;
+    await expect(RegisterProductCheckout({ product: "pin" })).rejects.toThrow(
+      "NEXT_REDIRECT;/register?locked=code&product=pin",
+    );
+    await expect(RegisterProductCheckout({ product: "teb" })).rejects.toThrow(
+      "NEXT_REDIRECT;/register?locked=code&product=teb",
+    );
+
+    env.entry = true;
     const pin = await RegisterProductCheckout({ product: "pin" });
     const teb = await RegisterProductCheckout({ product: "teb" });
     const pinHtml = renderToStaticMarkup(pin as ReactElement);
@@ -102,7 +130,9 @@ describe("Register PIN and TEB checkout (Ralf, Dec 20)", () => {
     expect(tebHtml).not.toContain("listpin");
     expect(tebHtml).not.toContain("404");
     const checkout = readFileSync(resolve("components/talisu/RegisterProductCheckout.tsx"), "utf8");
-    expect(checkout).toContain("isPublicPinTebCheckout(product)");
+    expect(checkout).toContain("hasCheckoutAccess()");
+    expect(checkout).not.toContain("isPublicPinTebCheckout");
+    expect(checkout.indexOf("hasCheckoutAccess()")).toBeLessThan(checkout.indexOf("<SamCartWebCheckout"));
     expect(readFileSync(resolve("app/register/pin/page.tsx"), "utf8")).toContain(
       '<RegisterProductCheckout product="pin" />',
     );
@@ -120,14 +150,16 @@ describe("Register PIN and TEB checkout (Ralf, Dec 20)", () => {
     expect(hint(de, "teb")).toContain("7 $ pro Woche");
     expect(hint(de, "tva")).toBe("200 $ TVA-Aktion + 50 $ pro Monat");
     expect(hint(de, "ttv")).toBe("500 $ TTV-Aktion + 100 $ pro Monat");
+    expect(en.talisu.register.pinForm.haveCode).toBe("I have a FAST Code");
+    expect(en.talisu.register.pinForm.isNew).toBe("I\u2019m new");
+    expect(en.talisu.register.pinForm.levelLabel).toBe("What best describes you?");
 
     const english = await landingHtml();
     expect(english).toContain("$7/week");
     expect(english).toContain("$200 TVA promotion + $50/month");
     expect(english).toContain("$500 TTV promotion + $100/month");
     expect(english).toContain("Same checkout as TEB");
-    expect(english).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-pin"/);
-    expect(english).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-teb"/);
+    expect(english).not.toContain("mysamcart");
     expect(english).not.toContain("404");
     expect(english).not.toMatch(/\u2014/);
     expect(english).not.toMatch(/TODO|PLACEHOLDER|scraped|Kyptronix/i);
@@ -138,8 +170,7 @@ describe("Register PIN and TEB checkout (Ralf, Dec 20)", () => {
     expect(german).toContain("200 $ TVA-Aktion + 50 $ pro Monat");
     expect(german).toContain("500 $ TTV-Aktion + 100 $ pro Monat");
     expect(german).toContain("Derselbe Checkout wie TEB");
-    expect(german).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-pin"/);
-    expect(german).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-teb"/);
+    expect(german).not.toContain("mysamcart");
     expect(german).not.toMatch(/\u2014/);
   });
 

@@ -13,8 +13,9 @@ export const SAMCART_CHECKOUT_SUBDOMAIN = "talispros";
 /**
  * SamCart product slugs. PIN and TEB both use `tebpin` (Ralf, Dec 20). The
  * old PIN product is gone and returns 404. TVA and TTV keep `tvapin` and
- * `ttvpin`. Account checkouts still resolve only after the agent-code gate.
- * PIN and TEB open without that gate.
+ * `ttvpin`. Resolved only after the agent-code gate, so the embed is not in
+ * the HTML before verification. A raw checkout link on SamCart stays public
+ * for anyone who already has it.
  */
 const REGISTER_CHECKOUT_PRODUCTS: Record<RegisterCheckoutId, string> = {
   broker: "broker",

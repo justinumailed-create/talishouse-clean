@@ -57,7 +57,8 @@ describe("checkout agent codes", () => {
     expect(body).not.toContain("acceptSecret(");
     const page = readFileSync(resolve("components/talisu/RegisterProductCheckout.tsx"), "utf8");
     expect(page).toContain('redirect(`/register?locked=code&product=${product}`)');
-    expect(page).toContain("isPublicPinTebCheckout(product)");
+    expect(page).toContain("hasCheckoutAccess()");
+    expect(page).not.toContain("isPublicPinTebCheckout");
     expect(page.indexOf("hasCheckoutAccess()")).toBeLessThan(page.indexOf("<SamCartWebCheckout"));
   });
 });

@@ -21,8 +21,6 @@ import { fmt } from "@/lib/i18n/format";
 import type { Localized } from "@/lib/i18n/types";
 import type { TALISU_REGISTER } from "@/lib/talisu/content";
 import {
-  isPublicPinTebCheckout,
-  registerChoiceHref,
   registerEntryTargetPath,
   REGISTER_UPGRADE_IDS,
 } from "@/lib/talisu/register-checkout";
@@ -87,13 +85,9 @@ const LABEL = "block text-[13px] font-semibold text-neutral-700";
 const PRIMARY =
   "inline-flex min-h-12 items-center justify-center rounded-full bg-[#046BD9] px-6 py-2 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0358b3] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:shadow-none sm:text-[16px]";
 
-/** PIN and TEB share the tebpin checkout. Other choices keep /register/<id>. */
+/** Every button has its own checkout page: /register/<id>. */
 function actionHref(id: string): string | null {
-  return registerChoiceHref(id);
-}
-
-function isExternalCheckoutHref(href: string): boolean {
-  return href.startsWith("https://");
+  return registerEntryTargetPath(id);
 }
 
 type CheckState = {
@@ -107,11 +101,18 @@ type ModalView = "pin" | "entry" | null;
 type PathChoice = "existing" | "new";
 
 /**
- * /register (Ralf, Dec 11; PIN and TEB checkout, Dec 20): four plain choices,
- * PIN, TEB, TVA and TTV. PIN and TEB open the shared tebpin checkout. TVA and
- * TTV still ask for the registration code, then open their own checkout.
+ * /register (Ralf, Dec 11): a clean page with four plain choices, PIN, TEB,
+ * TVA and TTV (the last three upgrade a PIN). The PIN form opens only as a
+ * pop-up.
  *
- * The PIN form stays in this component for the account registration path.
+ * PIN pop-up:
+ * 1. "I already have a FAST Code": the code is looked up (read-only), nothing
+ *    is generated, and the visitor goes on to PIN registration.
+ * 2. "I'm new": "What best describes you?" (Root, Derivative, FSBO, Adpro;
+ *    a Derivative also enters its Root Account), the
+ *    initials check for the next free FAST Code (read-only), then
+ *    "Register the Account", which opens that level's checkout (after the
+ *    agent code), and the checkout leads on to the PIN registration.
  * The registration code (agent entry) is asked in the same pop-up.
  */
 export default function RegisterActions({
@@ -196,31 +197,20 @@ export default function RegisterActions({
         <span className={`${METAL_TAB_LABEL} text-balance leading-tight`}>{label}</span>
       </>
     );
-    // PIN and TEB always open the shared tebpin checkout (Ralf, Dec 20).
-    // TVA and TTV go to their checkout once the registration code is accepted.
-    const href = isPublicPinTebCheckout(id) || entryGranted ? actionHref(id) : null;
+    // PIN always opens the pop-up. The upgrades go straight to their checkout
+    // once the registration code is accepted, and ask for it in the pop-up first.
+    const href = id !== "pin" && entryGranted ? actionHref(id) : null;
     return (
       <div key={id} className="flex min-w-0 flex-col items-stretch gap-1.5">
         {href ? (
-          isExternalCheckoutHref(href) ? (
-            <a
-              href={href}
-              data-testid={`register-action-${id}`}
-              className={tab}
-              style={{ backgroundImage: ADVISER_METAL_BG }}
-            >
-              {inner}
-            </a>
-          ) : (
-            <Link
-              href={href}
-              data-testid={`register-action-${id}`}
-              className={tab}
-              style={{ backgroundImage: ADVISER_METAL_BG }}
-            >
-              {inner}
-            </Link>
-          )
+          <Link
+            href={href}
+            data-testid={`register-action-${id}`}
+            className={tab}
+            style={{ backgroundImage: ADVISER_METAL_BG }}
+          >
+            {inner}
+          </Link>
         ) : (
           <button
             type="button"
@@ -229,6 +219,10 @@ export default function RegisterActions({
             style={{ backgroundImage: ADVISER_METAL_BG }}
             onClick={() => {
               setError(null);
+              if (id === "pin") {
+                setModal("pin");
+                return;
+              }
               setChosen(id);
               setModal("entry");
             }}
@@ -248,12 +242,7 @@ export default function RegisterActions({
 
   function goAfterCode(productId: string | null) {
     const id = productId || chosen;
-    const href = (id && actionHref(id)) || hrefs.register;
-    if (isExternalCheckoutHref(href)) {
-      window.location.assign(href);
-      return;
-    }
-    router.push(href);
+    router.push((id && actionHref(id)) || hrefs.register);
     router.refresh();
   }
 
@@ -311,12 +300,7 @@ export default function RegisterActions({
       }
       writeRegisterPlanCookie({ level: REGISTER_EXISTING_LEVEL, fastCode: res.fastCode, rootAccount: null });
       if (entryGranted) {
-        const pinHref = actionHref("pin") ?? hrefs.register;
-        if (isExternalCheckoutHref(pinHref)) {
-          window.location.assign(pinHref);
-          return;
-        }
-        router.push(pinHref);
+        router.push(actionHref("pin") ?? hrefs.register);
         return;
       }
       setChosen("pin");

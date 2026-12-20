@@ -416,17 +416,17 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       expect(html).not.toContain("$99.95");
       expect(html).not.toContain("$499.95");
       expect(html).not.toContain("first 20");
-      // PIN and TEB always open the shared tebpin checkout, with or without a code.
-      expect(html).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-pin"/);
-      expect(html).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-teb"/);
+      expect(html).not.toContain("mysamcart");
       if (entry) {
         // The level is chosen in the form; no direct account checkout links.
         for (const id of ["broker", "agent", "fsbo", "adpro"]) {
           expect(html).not.toContain(`href="/register/${id}"`);
         }
+        // PIN opens the pop-up; the upgrades link to their checkout.
         expect(html).not.toContain('href="/register/pin"');
         expect(html).toContain('data-testid="register-action-teb"');
-        // TVA and TTV keep their own first-party checkout pages.
+        // TEB / TVA / TTV each have their own checkout page.
+        expect(html.match(/data-testid="register-action-teb"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/teb");
         expect(html.match(/data-testid="register-action-tva"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/tva");
         expect(html.match(/data-testid="register-action-ttv"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/ttv");
       } else {
@@ -456,8 +456,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(html).toContain("7 $ pro Woche");
     expect(html).toContain("200 $ TVA-Aktion + 50 $ pro Monat");
     expect(html).toContain("500 $ TTV-Aktion + 100 $ pro Monat");
-    expect(html).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-pin"/);
-    expect(html).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-teb"/);
+    expect(html).not.toContain("mysamcart");
     expect(html).toContain("Was möchten Sie registrieren?");
     expect(html).toContain("Teamleiterin: Aisha C., AMBA");
     expect(html).not.toContain("Makler oder Teamleiter");
@@ -511,7 +510,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(urls).toContain("mysamcart.com/checkout");
     const checkout = readFileSync(resolve("components/talisu/RegisterProductCheckout.tsx"), "utf8");
     expect(checkout).toContain("hasCheckoutAccess()");
-    expect(checkout).toContain("isPublicPinTebCheckout(product)");
+    expect(checkout).not.toContain("isPublicPinTebCheckout");
     expect(checkout.indexOf("hasCheckoutAccess()")).toBeLessThan(checkout.indexOf("<SamCartWebCheckout"));
     expect(checkout).not.toContain("<iframe");
     expect(checkout).not.toContain("SamCartEmbed");
