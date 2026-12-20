@@ -21,16 +21,15 @@ export default async function EbookOwnerTebActions({
   const copy = getDictionary(locale).ebookUpload;
   const href = (intent: "replace" | "add") =>
     `${ownerEbookUploadPath(fastCode, viewerPath)}&intent=${intent}&book=${encodeURIComponent(bookId)}`;
-  const cls =
-    "talisbooks-viewer__back min-h-11 text-[15px] font-semibold";
+  const cls = "talisbooks-viewer__shiny-btn";
   return (
-    <div className="flex flex-wrap justify-end gap-1.5" data-testid="ebook-owner-teb-actions">
+    <>
       <Link href={href("replace")} className={cls} data-testid="ebook-owner-replace">
         {copy.replaceThisEbook}
       </Link>
       <Link href={href("add")} className={cls} data-testid="ebook-owner-add">
         {copy.addNewEbook}
       </Link>
-    </div>
+    </>
   );
 }

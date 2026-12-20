@@ -334,61 +334,82 @@ export default function TalisBooksViewerShell({
             <span>{backLabel ?? tv.backToBookshelf}</span>
           </Link>
         ) : null}
-        <div className="talisbooks-viewer__heading">
-          <p className="talisbooks-viewer__eyebrow">
-            {isMagazine
-              ? book.listingProfile === "fsbo"
-                ? tv.eyebrowFsbo
-                : tv.eyebrowMagazine
-              : tv.eyebrowViewer}
-          </p>
-          <h1 className="talisbooks-viewer__title">{book.title}</h1>
-          {book.subtitle ? (
-            <p className="talisbooks-viewer__subtitle">{book.subtitle}</p>
-          ) : null}
-        </div>
         <div
-          className={[
-            "talisbooks-viewer__header-actions",
-            isPinnedShowcase ? "talisbooks-viewer__header-actions--matched" : "",
-          ].join(" ")}
+          className="talisbooks-viewer__headline-row"
+          data-testid="ebook-viewer-headline-row"
         >
-          {isPinnedShowcase ? (
-            <Link href={ROUTES.HOME} className="talisbooks-viewer__back">
-              {tv.home}
-            </Link>
-          ) : null}
-          {/* No Back to Mapsite on the ebook viewer — the blue navbar handles navigation. */}
-          {isPinnedShowcase ? (
-            <Link href={ROUTES.CATALOG} className="talisbooks-viewer__back">
-              {tv.product}
-            </Link>
-          ) : null}
-          {isPinnedShowcase && book.pdfDownloadUrl ? (
-            <a
-              href={book.pdfDownloadUrl}
-              download={book.pdfDownloadFileName || true}
-              className="talisbooks-viewer__back"
-            >
-              {tv.downloadPdf}
-            </a>
-          ) : null}
-          {isPinnedShowcase || hidePlatformLinks ? null : (
-            <>
-              {ownerActions}
-              <EbookPlatformLinks unlocked={platformLinksUnlocked} />
-            </>
-          )}
-          {isPinnedShowcase ? (
-            <Link href={MAPSITE_APP_PATH} className="talisbooks-viewer__back">
-              {tv.markets}
-            </Link>
-          ) : null}
-          {isPinnedShowcase ? (
-            <Link href={ROUTES.ADMIN_DASHBOARD} className="talisbooks-viewer__back">
-              {tv.globalAdmin}
-            </Link>
-          ) : null}
+          <div className="talisbooks-viewer__heading">
+            <p className="talisbooks-viewer__eyebrow">
+              {isMagazine
+                ? book.listingProfile === "fsbo"
+                  ? tv.eyebrowFsbo
+                  : tv.eyebrowMagazine
+                : tv.eyebrowViewer}
+            </p>
+            <h1 className="talisbooks-viewer__title">{book.title}</h1>
+            {book.subtitle ? (
+              <p className="talisbooks-viewer__subtitle">{book.subtitle}</p>
+            ) : null}
+          </div>
+          <div
+            className={[
+              "talisbooks-viewer__header-actions",
+              isPinnedShowcase ? "talisbooks-viewer__header-actions--matched" : "",
+              isPinnedShowcase || hidePlatformLinks
+                ? ""
+                : "talisbooks-viewer__header-actions--ebook",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            data-testid="ebook-viewer-header-actions"
+          >
+            {isPinnedShowcase ? (
+              <Link href={ROUTES.HOME} className="talisbooks-viewer__back">
+                {tv.home}
+              </Link>
+            ) : null}
+            {/* No Back to Mapsite on the ebook viewer — the blue navbar handles navigation. */}
+            {isPinnedShowcase ? (
+              <Link href={ROUTES.CATALOG} className="talisbooks-viewer__back">
+                {tv.product}
+              </Link>
+            ) : null}
+            {isPinnedShowcase && book.pdfDownloadUrl ? (
+              <a
+                href={book.pdfDownloadUrl}
+                download={book.pdfDownloadFileName || true}
+                className="talisbooks-viewer__back"
+              >
+                {tv.downloadPdf}
+              </a>
+            ) : null}
+            {isPinnedShowcase || hidePlatformLinks ? null : (
+              <>
+                <div className="talisbooks-viewer__ebook-btn-row">
+                  {ownerActions}
+                  <EbookPlatformLinks
+                    unlocked={platformLinksUnlocked}
+                    variant="viewer"
+                    buttonsOnly
+                  />
+                </div>
+                <EbookPlatformLinks
+                  unlocked={platformLinksUnlocked}
+                  variant="viewer"
+                />
+              </>
+            )}
+            {isPinnedShowcase ? (
+              <Link href={MAPSITE_APP_PATH} className="talisbooks-viewer__back">
+                {tv.markets}
+              </Link>
+            ) : null}
+            {isPinnedShowcase ? (
+              <Link href={ROUTES.ADMIN_DASHBOARD} className="talisbooks-viewer__back">
+                {tv.globalAdmin}
+              </Link>
+            ) : null}
+          </div>
         </div>
       </header>
       <div className="talisbooks-viewer__layout">

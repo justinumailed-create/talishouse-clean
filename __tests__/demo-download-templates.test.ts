@@ -134,8 +134,8 @@ describe("templates are not public", () => {
     expect(menu).toContain("ROUTES.TALISU_REGISTER");
     expect(menu).toContain("/api/templates/");
     expect(menu).not.toMatch(/docs\.google|1UmNQdsJZtonuw16i54PNP16WXEfBP2f3x3TVthcb3kA/);
-    expect(en.demo.downloadMenuPptx).toBe("Microsoft PowerPoint (.pptx)");
-    expect(en.demo.downloadMenuKeynote).toBe("Apple Keynote (.key)");
+    expect(en.demo.downloadMenuPptx).toBe("Microsoft PowerPoint");
+    expect(en.demo.downloadMenuKeynote).toBe("Apple Keynote");
     expect(en.demo.downloadMenuSlides).toBe("Google Slides");
     expect(en.demo.downloadMenuMakeCopy).toBe("Make a copy");
     expect(en.demo.downloadMenuComingSoon).toBe("Coming soon");

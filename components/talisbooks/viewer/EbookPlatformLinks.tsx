@@ -16,10 +16,16 @@ const FORMATS = ["pptx", "key", "slides"] as const;
 export default function EbookPlatformLinks({
   unlocked,
   fastCode = null,
+  variant = "default",
+  buttonsOnly = false,
 }: {
   unlocked: boolean;
   /** Bookshelf (TEB) flow: check this FAST Code's registration. */
   fastCode?: string | null;
+  /** Viewer header uses the Homepage brushed-metal shiny buttons. */
+  variant?: "default" | "viewer";
+  /** Viewer button row: render the three format buttons without the lock note. */
+  buttonsOnly?: boolean;
 }) {
   const d = useT().demo;
   const [busy, setBusy] = useState<string | null>(null);
@@ -29,6 +35,10 @@ export default function EbookPlatformLinks({
     key: d.downloadMenuKeynote,
     slides: d.downloadMenuSlides,
   };
+  const viewer = variant === "viewer";
+  const buttonClass = viewer
+    ? "talisbooks-viewer__shiny-btn"
+    : "talisbooks-viewer__back min-h-11 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-45";
 
   async function openTemplate(format: (typeof FORMATS)[number]) {
     if (!unlocked) return;
@@ -59,34 +69,62 @@ export default function EbookPlatformLinks({
     }
   }
 
+  const buttons = FORMATS.map((format) => (
+    <button
+      key={format}
+      type="button"
+      disabled={!unlocked || busy === format}
+      onClick={() => void openTemplate(format)}
+      data-testid={`ebook-platform-${format}`}
+      className={buttonClass}
+    >
+      {labels[format]}
+    </button>
+  ));
+
+  const lockedNote = unlocked ? null : (
+    <p
+      className={
+        viewer
+          ? "talisbooks-viewer__platform-locked m-0 text-[15px] font-semibold text-neutral-950"
+          : "m-0 text-[15px] font-semibold text-neutral-950"
+      }
+      data-testid="ebook-platform-locked"
+    >
+      <Link href={ROUTES.TALISU_REGISTER} className="underline">
+        {d.downloadMenuRegister}
+      </Link>
+    </p>
+  );
+
+  const statusNote = note ? (
+    <p
+      className={
+        viewer
+          ? "talisbooks-viewer__platform-locked m-0 text-[15px] font-semibold text-neutral-950"
+          : "m-0 text-[15px] font-semibold text-neutral-950"
+      }
+      role="status"
+    >
+      {note}
+    </p>
+  ) : null;
+
+  if (viewer) {
+    if (buttonsOnly) return <>{buttons}</>;
+    return (
+      <>
+        {lockedNote}
+        {statusNote}
+      </>
+    );
+  }
+
   return (
     <div className="flex flex-col items-end gap-1" data-testid="ebook-platform-links">
-      <div className="flex flex-wrap justify-end gap-1.5">
-        {FORMATS.map((format) => (
-          <button
-            key={format}
-            type="button"
-            disabled={!unlocked || busy === format}
-            onClick={() => void openTemplate(format)}
-            data-testid={`ebook-platform-${format}`}
-            className="talisbooks-viewer__back min-h-11 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            {labels[format]}
-          </button>
-        ))}
-      </div>
-      {unlocked ? null : (
-        <p className="m-0 text-[15px] font-semibold text-neutral-950" data-testid="ebook-platform-locked">
-          <Link href={ROUTES.TALISU_REGISTER} className="underline">
-            {d.downloadMenuRegister}
-          </Link>
-        </p>
-      )}
-      {note ? (
-        <p className="m-0 text-[15px] font-semibold text-neutral-950" role="status">
-          {note}
-        </p>
-      ) : null}
+      <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div>
+      {lockedNote}
+      {statusNote}
     </div>
   );
 }
