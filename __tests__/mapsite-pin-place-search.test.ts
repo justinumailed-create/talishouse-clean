@@ -46,9 +46,11 @@ describe("PIN Dashboard place-and-fix flow", () => {
     expect(panel).toContain("d.undo");
   });
 
-  it("buys extra PINs through the Register listpin checkout, in CAD", () => {
+  it("buys extra PINs through the Register tebpin checkout, in CAD", () => {
     const panel = read("components/talispros/mapsite/MapSitePinDashboard.tsx");
-    expect(panel).toContain('product="listpin"');
+    expect(panel).toContain('product="tebpin"');
+    expect(panel).not.toContain('product="listpin"');
+    expect(panel).toContain("tebpin");
     expect(panel).toContain('subdomain="talispros"');
     expect(panel).toContain("SamCartWebCheckout");
     expect(panel).not.toContain("window.location.assign");

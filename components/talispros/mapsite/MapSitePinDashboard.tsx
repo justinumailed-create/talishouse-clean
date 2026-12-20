@@ -835,7 +835,7 @@ export default function MapSitePinDashboard({
           {samcartOpen ? (
             <div className="space-y-2" data-testid="additional-pin-samcart">
               <p className="text-[12px] leading-snug text-neutral-700">{d.checkoutNote}</p>
-              <SamCartWebCheckout product="listpin" subdomain="talispros" />
+              <SamCartWebCheckout product="tebpin" subdomain="talispros" />
               <button
                 type="button"
                 className="text-[12px] font-medium text-neutral-600 underline"

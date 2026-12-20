@@ -226,7 +226,9 @@ describe("Register landing (Ralf, Dec 11)", () => {
       // The slide-out panel is no longer linked from the page.
       expect(html).not.toContain('data-testid="register-levels-drawer"');
       expect(html).not.toContain("About these account levels");
-      expect(html).not.toMatch(/CAD\s?\d|\$\d/);
+      expect(html).toContain("$7/week");
+      expect(html).toContain("$200 TVA promotion + $50/month");
+      expect(html).toContain("$500 TTV promotion + $100/month");
       expect(html).not.toContain("Fees:");
     }
   });
@@ -246,7 +248,8 @@ describe("Register landing (Ralf, Dec 11)", () => {
     expect(ui.indexOf('data-testid="register-pin-check"')).toBeGreaterThan(newPath);
     expect(ui.indexOf('data-testid="register-pin-root"')).toBeGreaterThan(newPath);
     expect(ui.indexOf('data-testid="register-pin-existing-code"')).toBeLessThan(newPath);
-    expect(ui).toContain('setModal("pin")');
+    expect(ui).toContain("isPublicPinTebCheckout(id)");
+    expect(ui).toContain("registerChoiceHref");
   });
 
   it("I'm new: 'What best describes you?' level choices come first; only a Derivative names a Root Account (Ralf, Dec 13)", () => {

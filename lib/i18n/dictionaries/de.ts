@@ -436,12 +436,12 @@ export const de: Dictionary = {
         claim: "Mapsite erstellen",
         terms: "Nutzungsbedingungen",
         register: "Registrieren",
-        upgradesLabel: "TEB, TVA und TTV sind PIN-Upgrades.",
+        upgradesLabel: "TEB, TVA und TTV sind PIN-Upgrades. PIN und TEB nutzen denselben Checkout für 7 $ pro Woche. Dort können Sie auch TVA und TTV hinzufügen.",
         upgrades: [
-          { id: "pin", label: "PIN", hint: "Ihr Angebot auf die Karte setzen" },
-          { id: "teb", label: "TEB", hint: "Ihr Talisbooks™ Bücherregal" },
-          { id: "tva", label: "TVA", hint: "Angebotsanalyse" },
-          { id: "ttv", label: "TTV", hint: "Ihr TalisTV™ Kanal" },
+          { id: "pin", label: "PIN", hint: "7 $ pro Woche. Ihr Angebot auf die Karte setzen. Derselbe Checkout wie TEB, mit optionaler TVA und TTV." },
+          { id: "teb", label: "TEB", hint: "7 $ pro Woche. Ihr Talisbooks™ Bücherregal. Derselbe Checkout wie PIN, mit optionaler TVA und TTV." },
+          { id: "tva", label: "TVA", hint: "200 $ TVA-Aktion + 50 $ pro Monat" },
+          { id: "ttv", label: "TTV", hint: "500 $ TTV-Aktion + 100 $ pro Monat" },
         ],
         checkouts: [
           {
@@ -517,6 +517,7 @@ export const de: Dictionary = {
             directoryLabel: "Syndizierungsverzeichnis",
             sidebar: [
               { kind: "p", text: "Das Setzen von PINs ist eine wichtige Funktion im Werbeablauf der Mapsite-Plattform." },
+              { kind: "p", text: "PIN und TEB nutzen denselben Checkout für 7 $ pro Woche. Dort können Sie auch TVA und TTV hinzufügen." },
               { kind: "p", text: "Wie oft würden Sie \u201evergessen\u201c, einen PIN zu löschen, wenn das Angebot verkauft ist? Ja, hier genauso ;-)\u2026!" },
               { kind: "p", text: "Wie oft würden Sie \u201evergessen\u201c, ein Abonnement zu kündigen, wenn Sie es nicht mehr brauchen? Wieder genauso ;-)\u2026!" },
               { kind: "p", text: "Ein wöchentlicher Abo-Zyklus sorgt fast dafür, dass verkaufte Angebote nicht länger als sechs Tage angepinnt bleiben, sobald sie nicht mehr verfügbar sind." },
@@ -529,6 +530,7 @@ export const de: Dictionary = {
             directoryLabel: "",
             sidebar: [
               { kind: "p", text: "TEB ist Ihr Talisbooks™ Online-Bücherregal: digitale Lead-Magneten, die Interessenten anziehen und sich in umkämpften Märkten abheben." },
+              { kind: "p", text: "TEB und PIN nutzen denselben Checkout für 7 $ pro Woche. Dort können Sie auch TVA und TTV hinzufügen." },
               { kind: "p", text: "Wir stellen Ihr Bücherregal bereit und verwalten es, um qualifizierte Angebote hervorzuheben, indem wir angeheftete digitale Publikationen weltweit aktiv bewerben." },
             ],
           },
@@ -538,6 +540,7 @@ export const de: Dictionary = {
             directoryLabel: "",
             sidebar: [
               { kind: "p", text: "TVA ist eine Remote-Besichtigung: bis zu zehn Räume oder Szenen mit Ihnen als Erzähler des virtuellen Rundgangs." },
+              { kind: "p", text: "200 $ TVA-Aktion + 50 $ pro Monat." },
               { kind: "p", text: "Wir analysieren qualifizierte Angebote, um ihre Eignung für Investorengruppen zu ermitteln, die fortgeschrittene Transaktionsstrukturen suchen, darunter Mietkauf, Fraktionalisierung und Tokenisierung." },
             ],
           },
@@ -547,6 +550,7 @@ export const de: Dictionary = {
             directoryLabel: "",
             sidebar: [
               { kind: "p", text: "TTV ist TalisTV™, Ihr hauseigener Online-TV-Sender: Infomercials und Green-Screen-Technologie, mit Ihnen als Host oder Co-Host." },
+              { kind: "p", text: "500 $ TTV-Aktion + 100 $ pro Monat." },
               { kind: "p", text: "Wir stellen einen hauseigenen Online-TV-Sender bereit, verwalten ihn und geben ihm sein digitales Zuhause, und wir unterstützen Sie bei der wöchentlichen Programmgestaltung." },
             ],
           },

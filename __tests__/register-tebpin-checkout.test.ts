@@ -1,0 +1,154 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const env = vi.hoisted(() => ({
+  locale: "en" as "en" | "de",
+  entry: false,
+}));
+
+vi.mock("@/lib/talisu/register-entry", () => ({
+  hasRegisterEntry: async () => env.entry,
+  hasCheckoutAccess: async () => env.entry,
+}));
+vi.mock("@/app/talisu/reg/actions", () => ({ redeemRegisterEntryAction: vi.fn() }));
+vi.mock("@/app/register/pin-form-actions", () => ({
+  checkRegisterPinAction: vi.fn(),
+  checkExistingFastCodeAction: vi.fn(),
+}));
+vi.mock("@/lib/talisu/pmc-gate", () => ({
+  enforcePmcRegistrationGate: vi.fn(async () => undefined),
+  firstParam: (v: unknown) => (Array.isArray(v) ? v[0] : v),
+}));
+vi.mock("@/lib/i18n/server", () => ({ getLocale: async () => env.locale }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ push: () => undefined, refresh: () => undefined }),
+  redirect: (url: string) => {
+    throw new Error(`NEXT_REDIRECT;${url}`);
+  },
+  notFound: () => {
+    throw new Error("NEXT_NOT_FOUND");
+  },
+}));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
+vi.mock("server-only", () => ({}));
+
+import TalisURegisterPage from "../app/register/page";
+import RegisterProductCheckout from "../components/talisu/RegisterProductCheckout";
+import {
+  isPublicPinTebCheckout,
+  registerChoiceHref,
+  REGISTER_TEBPIN_CHECKOUT_URL,
+  REGISTER_TEBPIN_PRODUCT,
+  REGISTER_TTVPIN_CHECKOUT_URL,
+  REGISTER_TVAPIN_CHECKOUT_URL,
+} from "../lib/talisu/register-checkout";
+import { registerCheckoutProduct, registerCheckoutUrl } from "../lib/talisu/register-checkout.server";
+import { en } from "../lib/i18n/dictionaries/en";
+import { de } from "../lib/i18n/dictionaries/de";
+
+const TEBPIN = "https://talispros.mysamcart.com/checkout/tebpin";
+
+async function landingHtml() {
+  const tree = await TalisURegisterPage({ searchParams: Promise.resolve({}) });
+  return renderToStaticMarkup(tree as ReactElement);
+}
+
+function hint(locale: typeof en | typeof de, id: string) {
+  return locale.talisu.register.actions.upgrades.find((item) => item.id === id)?.hint ?? "";
+}
+
+beforeEach(() => {
+  env.locale = "en";
+  env.entry = false;
+});
+
+describe("Register PIN and TEB checkout (Ralf, Dec 20)", () => {
+  it("routes both PIN and TEB to the shared tebpin checkout, not a 404 PIN product", () => {
+    expect(REGISTER_TEBPIN_CHECKOUT_URL).toBe(TEBPIN);
+    expect(REGISTER_TEBPIN_PRODUCT).toBe("tebpin");
+    expect(isPublicPinTebCheckout("pin")).toBe(true);
+    expect(isPublicPinTebCheckout("teb")).toBe(true);
+    expect(isPublicPinTebCheckout("tva")).toBe(false);
+    expect(registerChoiceHref("pin")).toBe(TEBPIN);
+    expect(registerChoiceHref("teb")).toBe(TEBPIN);
+    expect(registerCheckoutProduct("pin")).toBe("tebpin");
+    expect(registerCheckoutProduct("teb")).toBe("tebpin");
+    expect(registerCheckoutUrl("pin")).toBe(TEBPIN);
+    expect(registerCheckoutUrl("teb")).toBe(TEBPIN);
+    expect(registerCheckoutUrl("pin")).not.toContain("/checkout/listpin");
+    expect(registerCheckoutProduct("tva")).toBe("tvapin");
+    expect(registerCheckoutProduct("ttv")).toBe("ttvpin");
+    expect(registerCheckoutUrl("tva")).toBe(REGISTER_TVAPIN_CHECKOUT_URL);
+    expect(registerCheckoutUrl("ttv")).toBe(REGISTER_TTVPIN_CHECKOUT_URL);
+    expect(registerChoiceHref("tva")).toBe("/register/tva");
+    expect(registerChoiceHref("ttv")).toBe("/register/ttv");
+  });
+
+  it("opens /register/pin and /register/teb without the registration-code gate", async () => {
+    env.entry = false;
+    const pin = await RegisterProductCheckout({ product: "pin" });
+    const teb = await RegisterProductCheckout({ product: "teb" });
+    const pinHtml = renderToStaticMarkup(pin as ReactElement);
+    const tebHtml = renderToStaticMarkup(teb as ReactElement);
+    expect(pinHtml).toContain('data-testid="register-checkout-pin"');
+    expect(tebHtml).toContain('data-testid="register-checkout-teb"');
+    expect(pinHtml).toContain('product="tebpin"');
+    expect(tebHtml).toContain('product="tebpin"');
+    expect(pinHtml).not.toContain("listpin");
+    expect(tebHtml).not.toContain("listpin");
+    expect(tebHtml).not.toContain("404");
+    const checkout = readFileSync(resolve("components/talisu/RegisterProductCheckout.tsx"), "utf8");
+    expect(checkout).toContain("isPublicPinTebCheckout(product)");
+    expect(readFileSync(resolve("app/register/pin/page.tsx"), "utf8")).toContain(
+      '<RegisterProductCheckout product="pin" />',
+    );
+    expect(readFileSync(resolve("app/register/teb/page.tsx"), "utf8")).toContain(
+      '<RegisterProductCheckout product="teb" />',
+    );
+  });
+
+  it("renders the updated English and German pricing copy on Register", async () => {
+    expect(hint(en, "pin")).toContain("$7/week");
+    expect(hint(en, "teb")).toContain("$7/week");
+    expect(hint(en, "tva")).toBe("$200 TVA promotion + $50/month");
+    expect(hint(en, "ttv")).toBe("$500 TTV promotion + $100/month");
+    expect(hint(de, "pin")).toContain("7 $ pro Woche");
+    expect(hint(de, "teb")).toContain("7 $ pro Woche");
+    expect(hint(de, "tva")).toBe("200 $ TVA-Aktion + 50 $ pro Monat");
+    expect(hint(de, "ttv")).toBe("500 $ TTV-Aktion + 100 $ pro Monat");
+
+    const english = await landingHtml();
+    expect(english).toContain("$7/week");
+    expect(english).toContain("$200 TVA promotion + $50/month");
+    expect(english).toContain("$500 TTV promotion + $100/month");
+    expect(english).toContain("Same checkout as TEB");
+    expect(english).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-pin"/);
+    expect(english).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-teb"/);
+    expect(english).not.toContain("404");
+    expect(english).not.toMatch(/\u2014/);
+    expect(english).not.toMatch(/TODO|PLACEHOLDER|scraped|Kyptronix/i);
+
+    env.locale = "de";
+    const german = await landingHtml();
+    expect(german).toContain("7 $ pro Woche");
+    expect(german).toContain("200 $ TVA-Aktion + 50 $ pro Monat");
+    expect(german).toContain("500 $ TTV-Aktion + 100 $ pro Monat");
+    expect(german).toContain("Derselbe Checkout wie TEB");
+    expect(german).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-pin"/);
+    expect(german).toMatch(/href="https:\/\/talispros\.mysamcart\.com\/checkout\/tebpin"[^>]*data-testid="register-action-teb"/);
+    expect(german).not.toMatch(/\u2014/);
+  });
+
+  it("keeps extra Mapsite PINs on the same tebpin checkout, without changing multi-PIN pricing copy", () => {
+    const panel = readFileSync(resolve("components/talispros/mapsite/MapSitePinDashboard.tsx"), "utf8");
+    expect(panel).toContain('product="tebpin"');
+    expect(panel).not.toContain("listpin");
+    expect(en.mapsite.pinDashboard.checkoutNote).toBe(
+      "Each extra PIN is $7 CAD. This is the same checkout as the PIN option on Register.",
+    );
+  });
+});
