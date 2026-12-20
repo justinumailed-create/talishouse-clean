@@ -21,6 +21,7 @@ import {
   savedPersonalHomePinShortcuts,
 } from "@/lib/talispros/personal-home-pin-shortcuts";
 import PersonalHomeWriteUp from "@/components/talispros/personal-home/PersonalHomeWriteUp";
+import PersonalHomeSidePreview from "@/components/talispros/personal-home/PersonalHomeSidePreview";
 import {
   WRITE_UP_TOKENS,
   wrapWriteUpSelection,
@@ -482,6 +483,7 @@ export default function PersonalHomeEditor({
               <img
                 src={previewSrc}
                 alt=""
+                data-testid="personal-home-button-photo-preview"
                 className="h-20 w-20 shrink-0 rounded-xl border border-neutral-200 object-cover object-top"
               />
               <div className="flex flex-col items-start gap-1.5">
@@ -647,6 +649,7 @@ export default function PersonalHomeEditor({
                 />
               </label>
             ) : null}
+            <PersonalHomeSidePreview kind={sideKind} url={sideUrl} />
           </div>
 
           <label className="block">
