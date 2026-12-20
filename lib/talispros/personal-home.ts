@@ -173,6 +173,39 @@ export function normalizePersonalHomeSideMedia(value: unknown): PersonalHomeSide
   return null;
 }
 
+/** What Edit Home Page shows for left-side media that differs from the top button photo. */
+export type PersonalHomeEditorSidePreview =
+  | { mode: "hidden" }
+  | { mode: "image"; url: string }
+  | { mode: "video" };
+
+const PERSONAL_HOME_MP4_URL = /\.mp4(?:$|[?#])/i;
+
+/**
+ * Preview for the left-side choice in Edit Home Page.
+ * Same as the top button photo (or no separate file) stays hidden.
+ * A different still image is shown. MP4, YouTube and Vimeo use a video
+ * placeholder and never a live player.
+ */
+export function personalHomeEditorSidePreview(
+  kind: "" | PersonalHomeSideMedia["kind"] | null | undefined,
+  url: string | null | undefined,
+): PersonalHomeEditorSidePreview {
+  const trimmed = (url ?? "").trim();
+  if (!kind || !trimmed) return { mode: "hidden" };
+  if (kind === "video") return { mode: "video" };
+  if (kind === "embed") {
+    return parsePersonalHomeEmbed(trimmed) ? { mode: "video" } : { mode: "hidden" };
+  }
+  if (kind === "image") {
+    if (PERSONAL_HOME_MP4_URL.test(trimmed) || parsePersonalHomeEmbed(trimmed)) {
+      return { mode: "video" };
+    }
+    return { mode: "image", url: trimmed };
+  }
+  return { mode: "hidden" };
+}
+
 /** What the owner saved (every field optional; null = use the default). */
 export type PersonalHomeContent = {
   imageUrl: string | null;
