@@ -248,8 +248,9 @@ describe("Register landing (Ralf, Dec 11)", () => {
     expect(ui.indexOf('data-testid="register-pin-check"')).toBeGreaterThan(newPath);
     expect(ui.indexOf('data-testid="register-pin-root"')).toBeGreaterThan(newPath);
     expect(ui.indexOf('data-testid="register-pin-existing-code"')).toBeLessThan(newPath);
-    expect(ui).toContain("isPublicPinTebCheckout(id)");
-    expect(ui).toContain("registerChoiceHref");
+    expect(ui).toContain('setModal("pin")');
+    expect(ui).not.toContain("isPublicPinTebCheckout");
+    expect(ui).not.toContain("mysamcart");
   });
 
   it("I'm new: 'What best describes you?' level choices come first; only a Derivative names a Root Account (Ralf, Dec 13)", () => {
