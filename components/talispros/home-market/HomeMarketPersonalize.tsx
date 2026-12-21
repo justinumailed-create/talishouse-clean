@@ -327,6 +327,23 @@ export default function HomeMarketPersonalize({
                 />
               </div>
 
+              <div>
+                <label htmlFor={`${ids}-brokerage`} className="text-sm font-medium text-neutral-800">
+                  {h.brokerageLabel}
+                </label>
+                <input
+                  id={`${ids}-brokerage`}
+                  type="text"
+                  autoComplete="organization"
+                  maxLength={HOME_MARKET_BROKERAGE_MAX}
+                  value={brokerage}
+                  onChange={(event) => setBrokerageEdit(event.target.value)}
+                  placeholder={h.brokeragePlaceholder}
+                  data-testid="home-market-brokerage"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/20"
+                />
+              </div>
+
               <fieldset>
                 <legend className="text-sm font-medium text-neutral-800">{h.accountLabel}</legend>
                 <div className="mt-1.5 grid grid-cols-1 gap-2">
@@ -351,23 +368,6 @@ export default function HomeMarketPersonalize({
                   })}
                 </div>
               </fieldset>
-
-              <div>
-                <label htmlFor={`${ids}-brokerage`} className="text-sm font-medium text-neutral-800">
-                  {h.brokerageLabel}
-                </label>
-                <input
-                  id={`${ids}-brokerage`}
-                  type="text"
-                  autoComplete="organization"
-                  maxLength={HOME_MARKET_BROKERAGE_MAX}
-                  value={brokerage}
-                  onChange={(event) => setBrokerageEdit(event.target.value)}
-                  placeholder={h.brokeragePlaceholder}
-                  data-testid="home-market-brokerage"
-                  className="mt-1.5 h-11 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/20"
-                />
-              </div>
 
               <div>
                 <label htmlFor={`${ids}-photo`} className="text-sm font-medium text-neutral-800">

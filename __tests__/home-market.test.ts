@@ -655,6 +655,15 @@ describe("Ralf, Dec 21: Claim Market, account levels, preview flag and GEB label
     expect(de.homeMarket.accountLabel).toBe("Was beschreibt Sie am besten?");
     expect(en.homeMarket.accountLabel).not.toBe("Account type");
     expect(de.homeMarket.accountLabel).not.toBe("Kontotyp");
+    const personalize = read("components/talispros/home-market/HomeMarketPersonalize.tsx");
+    const firstNameAt = personalize.indexOf('data-testid="home-market-first-name"');
+    const brokerageAt = personalize.indexOf('data-testid="home-market-brokerage"');
+    const accountAt = personalize.indexOf("{h.accountLabel}");
+    const photoAt = personalize.indexOf('data-testid="home-market-photo"');
+    expect(firstNameAt).toBeGreaterThan(-1);
+    expect(brokerageAt).toBeGreaterThan(firstNameAt);
+    expect(accountAt).toBeGreaterThan(brokerageAt);
+    expect(photoAt).toBeGreaterThan(accountAt);
     expect(en.homeMarket.accountTypes.broker).toBe("Root - others use your Mapsite to advertise");
     expect(en.homeMarket.accountTypes.agent).toBe("Derivative - you are using Root Mapsites to advertise");
     expect(en.homeMarket.accountTypes.fsbo).toBe("FSBO - you are selling your own assets");
