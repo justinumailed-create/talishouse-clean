@@ -1562,7 +1562,7 @@ export const en = {
     formTitle: "Personalize your Mapsite",
     firstNameLabel: "First name",
     firstNamePlaceholder: "Your first name",
-    accountLabel: "Account type",
+    accountLabel: "What best describes you?",
     accountTypes: {
       broker: "Root - others use your Mapsite to advertise",
       agent: "Derivative - you are using Root Mapsites to advertise",

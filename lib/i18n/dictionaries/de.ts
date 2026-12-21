@@ -2087,7 +2087,7 @@ export const de: Dictionary = {
     formTitle: "Personalisieren Sie Ihre Mapsite",
     firstNameLabel: "Vorname",
     firstNamePlaceholder: "Ihr Vorname",
-    accountLabel: "Kontotyp",
+    accountLabel: "Was beschreibt Sie am besten?",
     accountTypes: {
       broker: "Root - andere nutzen Ihre Mapsite zum Werben",
       agent: "Derivative - Sie nutzen Root-Mapsites zum Werben",
