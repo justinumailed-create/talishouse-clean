@@ -444,6 +444,9 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       expect(html).toContain('data-testid="register-consent"');
       expect(html).toContain('href="/terms"');
       expect(html).toContain('href="/privacy"');
+      expect(html).toContain("Aisha C., GEB*");
+      expect(html).toContain("* Global Exposure Bot");
+      expect(html).not.toContain("Team Leader: Aisha C., AMBA");
       expect(html).not.toContain("register-structures-");
     }
   });
@@ -462,7 +465,9 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(html).not.toContain("500 $ TTV-Aktion + 100 $ pro Monat");
     expect(html).not.toContain("mysamcart");
     expect(html).toContain("Was möchten Sie registrieren?");
-    expect(html).toContain("Teamleiterin: Aisha C., AMBA");
+    expect(html).toContain("Aisha C., GEB*");
+    expect(html).toContain("* Bot für globale Sichtbarkeit");
+    expect(html).not.toContain("Teamleiterin: Aisha C., AMBA");
     expect(html).not.toContain("Makler oder Teamleiter");
     expect(html).toContain("Nutzungsbedingungen");
     expect(html).toContain("Datenschutzerklärung");
@@ -581,11 +586,15 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     );
     expect(en.talisu.register.adviserKicker).toBe("Registration options");
     expect(en.talisu.register.actions.label).toBe("What would you like to register?");
-    expect(en.talisu.register.leaderLine).toBe("Team Leader: Aisha C., AMBA");
+    expect(en.talisu.register.leaderLine).toBe("Aisha C., GEB*");
+    expect(en.talisu.register.leaderFootnote).toBe("* Global Exposure Bot");
+    expect(en.talisu.register.leaderFootnote).toBe(en.homeMarket.aishaFootnote);
     expect(en.talisu.register.actions.consentBefore).toBe("Registration means you agree to the");
     expect(de.talisu.register.adviserTitle).toMatch(/^Setzen Sie einen PIN\./);
     expect(de.talisu.register.adviserTitle).not.toBe(en.talisu.register.adviserTitle);
-    expect(de.talisu.register.leaderLine).toBe("Teamleiterin: Aisha C., AMBA");
+    expect(de.talisu.register.leaderLine).toBe("Aisha C., GEB*");
+    expect(de.talisu.register.leaderFootnote).toBe("* Bot für globale Sichtbarkeit");
+    expect(de.talisu.register.leaderFootnote).toBe(de.homeMarket.aishaFootnote);
     expect(de.talisu.register.actions.checkouts.find((item) => item.id === "broker")?.listLabel).toBe("Root");
     expect(en.talisu.register.actions.checkouts.find((item) => item.id === "broker")?.label).toBe(
       "Root",
@@ -606,6 +615,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(checkout).not.toContain("ROUTES.TERMS");
     expect(checkout).not.toContain("ROUTES.PRIVACY");
     expect(checkout).toContain("copy.leaderLine");
+    expect(checkout).toContain("copy.leaderFootnote");
     expect(checkout).not.toContain("register-checkout-terms");
     expect(checkout).not.toContain("register-checkout-privacy");
     expect(checkout).toContain("register-checkout-sidebar-");

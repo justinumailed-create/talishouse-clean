@@ -398,7 +398,8 @@ export const de: Dictionary = {
       adviserTitle:
         "Setzen Sie einen PIN. Aisha und ihr Team bewerben ihn weltweit, und mit der Plattform können Sie Ihre Werbung umsatzwirksam machen.",
       adviserTitleLink: "bewerben ihn weltweit",
-      leaderLine: "Teamleiterin: Aisha C., AMBA",
+      leaderLine: "Aisha C., GEB*",
+      leaderFootnote: "* Bot für globale Sichtbarkeit",
       structuresLabel: "Wählen Sie Ihre Struktur",
       structures: [
         {

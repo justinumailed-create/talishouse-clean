@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { en } from "@/lib/i18n/dictionaries/en";
 import { de } from "@/lib/i18n/dictionaries/de";
 import {
+  pinHasTebEbook,
   pinTebHrefsFromBooks,
   resolvePinCardTebHref,
   showsPinActionExplainer,
@@ -31,6 +32,19 @@ describe("Each PIN has its own TEB (Arun, Dec 16)", () => {
     expect(popup).toContain('if (key === "teb" && extraPinTeb) return extraPinTeb.tebHref?.trim() || null;');
     const app = read("components/talispros/mapsite/MapSiteApplication.tsx");
     expect(app).toContain("tebHref: extra.tebHref ?? null");
+  });
+
+  it("knows when a PIN already has a TEB so the viewer can hide Add a new eBook", () => {
+    const books = [
+      { slug: "main-book", metadata: {} },
+      { slug: "pin-a-book", metadata: { pinId: "pin-a" } },
+      { slug: "shelf-extra", metadata: { pinId: "pin-b", shelfOnly: true } },
+    ];
+    expect(pinHasTebEbook({ books, tebUrl: "/talisbooks/viewer/main-book" })).toBe(true);
+    expect(pinHasTebEbook({ pinId: "pin-a", books })).toBe(true);
+    expect(pinHasTebEbook({ pinId: "pin-b", books })).toBe(false);
+    expect(pinHasTebEbook({ pinId: "pin-missing", books })).toBe(false);
+    expect(pinHasTebEbook({ books: [{ slug: "added", metadata: { shelfOnly: true } }] })).toBe(false);
   });
 
   it("main PIN TEB ignores eBooks that belong to an extra PIN", () => {

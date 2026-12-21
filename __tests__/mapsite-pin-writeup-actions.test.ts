@@ -43,13 +43,16 @@ describe("PIN card buttons are display only, write-ups carry the actions (Arun, 
     expect(explainer).toContain("links ? (");
   });
 
-  it("puts Replace this eBook and Add a new eBook on the viewer for the owner only", () => {
+  it("puts Replace this eBook on the viewer for the owner, and Add a new eBook only when the PIN has no TEB", () => {
     const page = read("app/talisbooks/viewer/[slug]/page.tsx");
     expect(page).toContain("canManageMapSiteEbooks(book.fastCode)");
     expect(page).toContain("<EbookOwnerTebActions");
+    expect(page).toContain("viewerPinHasTebEbook");
+    expect(page).toContain("showAddNewEbook={!pinHasEbook}");
     const actions = read("components/talisbooks/viewer/EbookOwnerTebActions.tsx");
     expect(actions).toContain('href("replace")');
     expect(actions).toContain('href("add")');
+    expect(actions).toContain("showAddNewEbook");
     expect(actions).toContain("ownerEbookUploadPath(fastCode, viewerPath)");
   });
 
