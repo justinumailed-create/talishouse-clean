@@ -12,7 +12,6 @@ function EbookCover({
   cover,
   title,
   label,
-  place,
   openLabel,
   testId,
 }: {
@@ -22,7 +21,6 @@ function EbookCover({
   title: string;
   /** Short label under the cover: Custom TEB or Auto TEB. */
   label: string;
-  place: string;
   openLabel: string;
   testId: string;
 }) {
@@ -51,7 +49,6 @@ function EbookCover({
         >
           {label}
         </p>
-        <p className="m-0 mt-1 text-[13px] leading-snug text-neutral-600 sm:text-[14px]">{place}</p>
       </figcaption>
     </figure>
   );
@@ -86,7 +83,6 @@ export default function DemoMapsitesPanel() {
                 cover={MARKETING_NORTH_SHORE.cover}
                 title={MARKETING_NORTH_SHORE.title}
                 label={m.northShoreLabel}
-                place={m.northShoreBody}
                 openLabel={m.northShoreOpen}
               />
             </div>
@@ -99,7 +95,6 @@ export default function DemoMapsitesPanel() {
                 cover={MARKETING_LISTINGS.cover}
                 title={m.listingsTitle}
                 label={m.listingsLabel}
-                place={m.listingsBody}
                 openLabel={m.listingsOpen}
               />
             </div>

@@ -1735,11 +1735,9 @@ export const de: Dictionary = {
     /** Marketing page (Ralf, Dec 11; Arun, Dec 13): two sample eBooks side by side. */
     marketing: {
       northShoreLabel: "Custom TEB",
-      northShoreBody: "Bay St. Lawrence, Neuschottland",
       northShoreOpen: "North Shore Nature Centre TEB™ öffnen",
       listingsTitle: "Inserate-eBook",
       listingsLabel: "Auto TEB",
-      listingsBody: "Auckland, Neuseeland",
       listingsOpen: "Inserate-TEB™ öffnen",
       weeklyNote: "Für Makler: Muster mit Ihren eigenen Inseraten, wie ein Wochenprospekt.",
     },
