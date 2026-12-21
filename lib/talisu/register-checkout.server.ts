@@ -1,6 +1,7 @@
 import "server-only";
 import {
   isRegisterCheckoutId,
+  REGISTER_PINPIN_PRODUCT,
   REGISTER_TEBPIN_PRODUCT,
   REGISTER_TTVPIN_PRODUCT,
   REGISTER_TVAPIN_PRODUCT,
@@ -11,18 +12,17 @@ import {
 export const SAMCART_CHECKOUT_SUBDOMAIN = "talispros";
 
 /**
- * SamCart product slugs. PIN and TEB both use `tebpin` (Ralf, Dec 20). The
- * old PIN product is gone and returns 404. TVA and TTV keep `tvapin` and
- * `ttvpin`. Resolved only after the agent-code gate, so the embed is not in
- * the HTML before verification. A raw checkout link on SamCart stays public
- * for anyone who already has it.
+ * SamCart product slugs. PIN uses `pinpin` (Ralf, Dec 21). TEB keeps
+ * `tebpin`. TVA and TTV keep `tvapin` and `ttvpin`. Resolved only after
+ * the agent-code gate, so the embed is not in the HTML before verification.
+ * A raw checkout link on SamCart stays public for anyone who already has it.
  */
 const REGISTER_CHECKOUT_PRODUCTS: Record<RegisterCheckoutId, string> = {
   broker: "broker",
   agent: "agent",
   fsbo: "fsbo",
   adpro: "adpro",
-  pin: REGISTER_TEBPIN_PRODUCT,
+  pin: REGISTER_PINPIN_PRODUCT,
   teb: REGISTER_TEBPIN_PRODUCT,
   tva: REGISTER_TVAPIN_PRODUCT,
   ttv: REGISTER_TTVPIN_PRODUCT,

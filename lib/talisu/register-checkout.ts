@@ -17,9 +17,10 @@ export const REGISTER_UPGRADE_IDS = ["pin", "teb", "tva", "ttv"] as const;
 export type RegisterCheckoutId = (typeof REGISTER_CHECKOUT_IDS)[number];
 
 /**
- * PIN and TEB share one SamCart checkout (Ralf, Dec 20). The old PIN
- * product returns 404, and buyers can add TVA and TTV on this page.
+ * PIN uses its own SamCart checkout (Ralf, Dec 21). TEB keeps `tebpin`.
+ * Buyers can still add TVA and TTV on those pages.
  */
+export const REGISTER_PINPIN_PRODUCT = "pinpin";
 export const REGISTER_TEBPIN_PRODUCT = "tebpin";
 
 /** TVA and TTV keep their own SamCart products. */

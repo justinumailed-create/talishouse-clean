@@ -35,6 +35,7 @@ import {
 } from "@/lib/talispros/mapsite-pin-details";
 import type { PinCategoryOption } from "@/lib/talispros/mapsite-pin-categories";
 import SamCartWebCheckout from "@/components/talisu/SamCartWebCheckout";
+import { REGISTER_PINPIN_PRODUCT } from "@/lib/talisu/register-checkout";
 import { useMapSiteDashboardEmbedded } from "@/components/talispros/mapsite/MapSiteDashboardChrome";
 import {
   PIN_ASSIGNMENT_RULES,
@@ -835,7 +836,7 @@ export default function MapSitePinDashboard({
           {samcartOpen ? (
             <div className="space-y-2" data-testid="additional-pin-samcart">
               <p className="text-[12px] leading-snug text-neutral-700">{d.checkoutNote}</p>
-              <SamCartWebCheckout product="tebpin" subdomain="talispros" />
+              <SamCartWebCheckout product={REGISTER_PINPIN_PRODUCT} subdomain="talispros" />
               <button
                 type="button"
                 className="text-[12px] font-medium text-neutral-600 underline"
