@@ -9,6 +9,7 @@ export const REGISTER_CHECKOUT_IDS = [
   "teb",
   "tva",
   "ttv",
+  "root",
 ] as const;
 
 /** Second Register row: PIN plus the TEB, TVA and TTV upgrades. */
@@ -26,6 +27,9 @@ export const REGISTER_TEBPIN_PRODUCT = "tebpin";
 /** TVA and TTV keep their own SamCart products. */
 export const REGISTER_TVAPIN_PRODUCT = "tvapin";
 export const REGISTER_TTVPIN_PRODUCT = "ttvpin";
+
+/** Root Account uses the CheckoutOS `accounts` product on /register/root. */
+export const REGISTER_ROOT_PRODUCT = "accounts";
 
 export function isRegisterCheckoutId(value: string | null | undefined): value is RegisterCheckoutId {
   return REGISTER_CHECKOUT_IDS.includes(value as RegisterCheckoutId);

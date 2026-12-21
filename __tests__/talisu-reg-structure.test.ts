@@ -432,10 +432,13 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
         expect(html.match(/data-testid="register-action-teb"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/teb");
         expect(html.match(/data-testid="register-action-tva"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/tva");
         expect(html.match(/data-testid="register-action-ttv"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/ttv");
+        expect(html.match(/data-testid="register-root-account"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/root");
       } else {
         expect(html).not.toContain("/register/");
         expect(html).not.toContain('href="/register/tva"');
         expect(html).not.toContain('href="/register/ttv"');
+        expect(html).not.toContain('href="/register/root"');
+        expect(html).toMatch(/<button[^>]*data-testid="register-root-account"/);
       }
       expect(html).not.toContain(">Root<");
       expect(html).not.toContain(">Derivative<");
@@ -648,6 +651,15 @@ describe("TEB, TVA and TTV checkout pages (Dec 8)", () => {
       const seo = readFileSync(resolve("lib/seo/pages.json"), "utf8");
       expect(seo).toContain(`"/register/${id}"`);
     }
+    const rootPage = readFileSync(resolve("app/register/root/page.tsx"), "utf8");
+    expect(rootPage).toContain('<RegisterProductCheckout product="root" />');
+    expect(rootPage).toContain('pageMetadata("/register/root")');
+    for (const dict of [en, de]) {
+      const item = dict.talisu.register.actions.checkouts.find((c) => c.id === "root");
+      expect(item?.label).toBe("Root");
+      expect(item && "sidebar" in item ? item.sidebar.length : 0).toBeGreaterThan(0);
+    }
+    expect(readFileSync(resolve("lib/seo/pages.json"), "utf8")).toContain('"/register/root"');
   });
 
   it("shows no account-level buttons on the page itself", async () => {

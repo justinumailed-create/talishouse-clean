@@ -47,7 +47,6 @@ export type RegisterActionLabels = {
   checkouts: ReadonlyArray<{ id: string; label: string; listLabel?: string }>;
   /** Full-width Root registration, default account level (Ralf, Dec 21). */
   rootRegister: string;
-  rootRegisterHref: string;
   /** Note under the choices: TEB, TVA and TTV are PIN upgrades. */
   upgradesLabel: string;
   upgrades: ReadonlyArray<{ id: string; label: string; hint: string }>;
@@ -192,6 +191,43 @@ export default function RegisterActions({
   }, [modal, closeModal]);
 
   const tab = `${METAL_TAB} ${METAL_TAB_UNSELECTED} cursor-pointer`;
+
+  function renderRootRegister() {
+    const inner = (
+      <>
+        <span className={METAL_TAB_SHEEN} aria-hidden />
+        <span className={`${METAL_TAB_LABEL} text-balance leading-tight`}>{labels.rootRegister}</span>
+      </>
+    );
+    // Same gate as TEB, TVA and TTV: ask for the registration code, then
+    // open the first-party /register/root checkout.
+    const href = entryGranted ? actionHref("root") : null;
+    const className = `${tab} mb-2.5 w-full`;
+    return href ? (
+      <Link
+        href={href}
+        data-testid="register-root-account"
+        className={className}
+        style={{ backgroundImage: ADVISER_METAL_BG }}
+      >
+        {inner}
+      </Link>
+    ) : (
+      <button
+        type="button"
+        data-testid="register-root-account"
+        className={className}
+        style={{ backgroundImage: ADVISER_METAL_BG }}
+        onClick={() => {
+          setError(null);
+          setChosen("root");
+          setModal("entry");
+        }}
+      >
+        {inner}
+      </button>
+    );
+  }
 
   function renderChoice(id: string, label: string) {
     const inner = (
@@ -581,15 +617,7 @@ export default function RegisterActions({
         {labels.label}
       </div>
       <div className="@container">
-        <a
-          href={labels.rootRegisterHref}
-          data-testid="register-root-account"
-          className={`${tab} mb-2.5 w-full`}
-          style={{ backgroundImage: ADVISER_METAL_BG }}
-        >
-          <span className={METAL_TAB_SHEEN} aria-hidden />
-          <span className={`${METAL_TAB_LABEL} text-balance leading-tight`}>{labels.rootRegister}</span>
-        </a>
+        {renderRootRegister()}
         <div className={CHOICE_GRID} data-testid="register-upgrades">
           {labels.upgrades
             .filter((item) => item.id === "pin" || (REGISTER_UPGRADE_IDS as ReadonlyArray<string>).includes(item.id))

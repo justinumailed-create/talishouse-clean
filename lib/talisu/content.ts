@@ -303,7 +303,6 @@ export const TALISU_REGISTER = {
     terms: "Terms of Service",
     register: "Register",
     rootRegister: "Register Root Account",
-    rootRegisterHref: "https://talispros.samcart.com/products/root",
     upgradesLabel: "",
     upgrades: [
       { id: "pin", label: "PIN", hint: "" },
@@ -420,6 +419,18 @@ export const TALISU_REGISTER = {
           { kind: "p", text: "TTV is TalisTV™, your in-house online TV: infomercials and green screen technology, with you as the host or co-host." },
           { kind: "p", text: "$500 TTV promotion + $100/month." },
           { kind: "p", text: "We provide and manage an in-house online TV Station by giving it its digital home, and we assist in weekly channel programming." },
+        ],
+      },
+      {
+        id: "root",
+        label: "Root",
+        listLabel: "Root",
+        directoryLabel: "",
+        sidebar: [
+          { kind: "p", text: "You are a Broker or Team Leader, who has registered a Mapsite account annually and maintains it monthly." },
+          { kind: "p", text: "You open it to Real Estate Professionals trading in real estate under your umbrella, or for FSBO and Adpro advertisers you that prospectively save or make money." },
+          { kind: "p", text: "You place one Home PIN yourself, then license an unlimited number of Listing PINs for a monthly maintenance insertion fee, plus a small advertising participation fee." },
+          { kind: "p", text: "We share a percentage of monthly and PIN fees, which means you break even, if seven of your agents opt in and average 10 PINs per day, each." },
         ],
       },
     ],

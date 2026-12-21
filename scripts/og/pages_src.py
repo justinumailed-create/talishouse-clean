@@ -797,3 +797,10 @@ add("/register/ttv", "talisu-reg-ttv", "utility", AISHA,
     ("TTV-Checkout | Tsplits™",
      "Fügen Sie TTV hinzu, Ihr hauseigenes Online-TV. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
      "TSPLITS™  ·  TTV", ["TTV zu", "Ihrem PIN", "hinzufügen"], ["Aisha C.", "Agenten-Code", "CAD"]))
+add("/register/root", "talisu-reg-root", "utility", AISHA,
+    ("Root Account Checkout | Tsplits™",
+     "Register a Root Account with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
+     "TSPLITS™  ·  ROOT", ["Register a", "Root", "Account"], ["Aisha C.", "Agent code", "CAD"]),
+    ("Root-Konto Checkout | Tsplits™",
+     "Registrieren Sie ein Root-Konto. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
+     "TSPLITS™  ·  ROOT", ["Root-Konto", "jetzt", "registrieren"], ["Aisha C.", "Agenten-Code", "CAD"]))
