@@ -1674,6 +1674,21 @@
     "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: TTV zu Ihrem PIN hinzufügen"
    }
   },
+  "/register/root": {
+   "kind": "utility",
+   "noindex": true,
+   "image": "/og/pages/talisu-reg-root",
+   "en": {
+    "title": "Root Account Checkout | Tsplits™",
+    "description": "Register a Root Account with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
+    "alt": "Aisha C., Team Leader with the Tsplits™ tree logo: Register a Root Account"
+   },
+   "de": {
+    "title": "Root-Konto Checkout | Tsplits™",
+    "description": "Registrieren Sie ein Root-Konto. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
+    "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: Root-Konto jetzt registrieren"
+   }
+  },
   "/associate": {
    "kind": "login",
    "noindex": true,

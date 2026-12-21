@@ -32,7 +32,7 @@ import {
  * Product checkout: Aisha's portrait at about 25%, SamCart at about 75%.
  * The official sc-checkout element is returned only after the agent-code gate,
  * so the product embed is not in the HTML before verification.
- * PIN embeds pinpin and TEB embeds tebpin after that gate.
+ * PIN embeds pinpin, TEB embeds tebpin, and Root embeds root after that gate.
  */
 export default async function RegisterProductCheckout({
   product,

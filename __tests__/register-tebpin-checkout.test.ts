@@ -41,6 +41,7 @@ import RegisterProductCheckout from "../components/talisu/RegisterProductCheckou
 import {
   registerEntryTargetPath,
   REGISTER_PINPIN_PRODUCT,
+  REGISTER_ROOT_PRODUCT,
   REGISTER_TEBPIN_PRODUCT,
 } from "../lib/talisu/register-checkout";
 import { registerCheckoutProduct, registerCheckoutUrl } from "../lib/talisu/register-checkout.server";
@@ -51,6 +52,7 @@ const PINPIN = "https://talispros.mysamcart.com/checkout/pinpin";
 const TEBPIN = "https://talispros.mysamcart.com/checkout/tebpin";
 const TVAPIN = "https://talispros.mysamcart.com/checkout/tvapin";
 const TTVPIN = "https://talispros.mysamcart.com/checkout/ttvpin";
+const ROOT = "https://talispros.mysamcart.com/checkout/root";
 
 async function landingHtml() {
   const tree = await TalisURegisterPage({ searchParams: Promise.resolve({}) });
@@ -84,6 +86,10 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     expect(registerCheckoutUrl("ttv")).toBe(TTVPIN);
     expect(registerEntryTargetPath("tva")).toBe("/register/tva");
     expect(registerEntryTargetPath("ttv")).toBe("/register/ttv");
+    expect(REGISTER_ROOT_PRODUCT).toBe("root");
+    expect(registerEntryTargetPath("root")).toBe("/register/root");
+    expect(registerCheckoutProduct("root")).toBe("root");
+    expect(registerCheckoutUrl("root")).toBe(ROOT);
   });
 
   it("opens the PIN pop-up and asks TEB for the registration code first", async () => {
@@ -109,6 +115,7 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     expect(granted).not.toContain('href="/register/pin"');
     expect(granted).toMatch(/<button[^>]*data-testid="register-action-pin"/);
     expect(granted.match(/data-testid="register-action-teb"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/teb");
+    expect(granted.match(/data-testid="register-root-account"[^>]*href="([^"]+)"/)?.[1]).toBe("/register/root");
     expect(granted).not.toContain("mysamcart");
   });
 
@@ -153,14 +160,16 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     expect(hint(en, "tva")).toBe("");
     expect(hint(en, "ttv")).toBe("");
     expect(en.talisu.register.actions.rootRegister).toBe("Register Root Account");
-    expect(en.talisu.register.actions.rootRegisterHref).toBe("https://talispros.samcart.com/products/root");
+    expect(en.talisu.register.actions).not.toHaveProperty("rootRegisterHref");
     expect(en.talisu.register.pinForm.haveCode).toBe("I have a FAST Code");
     expect(en.talisu.register.pinForm.isNew).toBe("I\u2019m new");
     expect(en.talisu.register.pinForm.levelLabel).toBe("What best describes you?");
 
     const english = await landingHtml();
     expect(english).toContain("Register Root Account");
-    expect(english).toContain("https://talispros.samcart.com/products/root");
+    expect(english).toMatch(/<button[^>]*data-testid="register-root-account"/);
+    expect(english).not.toContain("https://talispros.samcart.com/products/root");
+    expect(english).not.toContain('href="/register/root"');
     expect(english).toContain(">PIN<");
     expect(english).toContain(">TEB<");
     expect(english).toContain(">TVA<");
@@ -179,7 +188,7 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     env.locale = "de";
     const german = await landingHtml();
     expect(german).toContain("Root-Konto registrieren");
-    expect(german).toContain("https://talispros.samcart.com/products/root");
+    expect(german).not.toContain("https://talispros.samcart.com/products/root");
     expect(german).not.toContain("7 $ pro Woche");
     expect(german).not.toContain("200 $ TVA-Aktion + 50 $ pro Monat");
     expect(german).not.toContain("500 $ TTV-Aktion + 100 $ pro Monat");
@@ -187,6 +196,30 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     expect(german).not.toContain("Derselbe Checkout wie TEB");
     expect(german).not.toContain("mysamcart");
     expect(german).not.toMatch(/\u2014/);
+  });
+
+  it("requires hasCheckoutAccess() on /register/root, then embeds the root CheckoutOS product", async () => {
+    env.entry = false;
+    await expect(RegisterProductCheckout({ product: "root" })).rejects.toThrow(
+      "NEXT_REDIRECT;/register?locked=code&product=root",
+    );
+
+    env.entry = true;
+    const root = await RegisterProductCheckout({ product: "root" });
+    const rootHtml = renderToStaticMarkup(root as ReactElement);
+    expect(rootHtml).toContain('data-testid="register-checkout-root"');
+    expect(rootHtml).toContain('product="root"');
+    expect(rootHtml).not.toContain("products/root");
+    expect(rootHtml).not.toContain("pinpin");
+    expect(rootHtml).not.toContain("tebpin");
+    expect(readFileSync(resolve("app/register/root/page.tsx"), "utf8")).toContain(
+      '<RegisterProductCheckout product="root" />',
+    );
+    expect(readFileSync(resolve("app/register/root/page.tsx"), "utf8")).toContain(
+      'pageMetadata("/register/root")',
+    );
+    const seo = readFileSync(resolve("lib/seo/pages.json"), "utf8");
+    expect(seo).toContain('"/register/root"');
   });
 
   it("keeps extra Mapsite PINs on the pinpin checkout, without changing multi-PIN pricing copy", () => {

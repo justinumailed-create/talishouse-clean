@@ -438,7 +438,6 @@ export const de: Dictionary = {
         terms: "Nutzungsbedingungen",
         register: "Registrieren",
         rootRegister: "Root-Konto registrieren",
-        rootRegisterHref: "https://talispros.samcart.com/products/root",
         upgradesLabel: "",
         upgrades: [
           { id: "pin", label: "PIN", hint: "" },
@@ -555,6 +554,18 @@ export const de: Dictionary = {
               { kind: "p", text: "TTV ist TalisTV™, Ihr hauseigener Online-TV-Sender: Infomercials und Green-Screen-Technologie, mit Ihnen als Host oder Co-Host." },
               { kind: "p", text: "500 $ TTV-Aktion + 100 $ pro Monat." },
               { kind: "p", text: "Wir stellen einen hauseigenen Online-TV-Sender bereit, verwalten ihn und geben ihm sein digitales Zuhause, und wir unterstützen Sie bei der wöchentlichen Programmgestaltung." },
+            ],
+          },
+          {
+            id: "root",
+            label: "Root",
+            listLabel: "Root",
+            directoryLabel: "",
+            sidebar: [
+              { kind: "p", text: "Sie sind Makler oder Teamleiter, haben ein Mapsite-Konto jährlich registriert und pflegen es monatlich." },
+              { kind: "p", text: "Sie öffnen es für Immobilienprofis, die unter Ihrem Dach mit Immobilien handeln, oder für FSBO- und Adpro-Werbekunden, bei denen Sie voraussichtlich Geld sparen oder verdienen." },
+              { kind: "p", text: "Sie setzen selbst einen Home-PIN und lizenzieren dann unbegrenzt viele Listing-PINs gegen eine monatliche Pflegegebühr für die Einstellung plus eine kleine Werbe-Teilnahmegebühr." },
+              { kind: "p", text: "Wir teilen einen Prozentsatz der monatlichen Gebühren und der PIN-Gebühren. So erreichen Sie die Gewinnschwelle, wenn sieben Ihrer Agenten mitmachen und im Schnitt je 10 PINs pro Tag setzen." },
             ],
           },
         ],

@@ -2,6 +2,7 @@ import "server-only";
 import {
   isRegisterCheckoutId,
   REGISTER_PINPIN_PRODUCT,
+  REGISTER_ROOT_PRODUCT,
   REGISTER_TEBPIN_PRODUCT,
   REGISTER_TTVPIN_PRODUCT,
   REGISTER_TVAPIN_PRODUCT,
@@ -13,9 +14,10 @@ export const SAMCART_CHECKOUT_SUBDOMAIN = "talispros";
 
 /**
  * SamCart product slugs. PIN uses `pinpin` (Ralf, Dec 21). TEB keeps
- * `tebpin`. TVA and TTV keep `tvapin` and `ttvpin`. Resolved only after
- * the agent-code gate, so the embed is not in the HTML before verification.
- * A raw checkout link on SamCart stays public for anyone who already has it.
+ * `tebpin`. TVA and TTV keep `tvapin` and `ttvpin`. Root Account uses
+ * `root` on CheckoutOS. Resolved only after the agent-code gate, so the
+ * embed is not in the HTML before verification. A raw checkout link on
+ * SamCart stays public for anyone who already has it.
  */
 const REGISTER_CHECKOUT_PRODUCTS: Record<RegisterCheckoutId, string> = {
   broker: "broker",
@@ -26,6 +28,7 @@ const REGISTER_CHECKOUT_PRODUCTS: Record<RegisterCheckoutId, string> = {
   teb: REGISTER_TEBPIN_PRODUCT,
   tva: REGISTER_TVAPIN_PRODUCT,
   ttv: REGISTER_TTVPIN_PRODUCT,
+  root: REGISTER_ROOT_PRODUCT,
 };
 
 export function registerCheckoutProduct(id: string | null | undefined): string | null {
