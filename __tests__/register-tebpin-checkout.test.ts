@@ -52,7 +52,7 @@ const PINPIN = "https://talispros.mysamcart.com/checkout/pinpin";
 const TEBPIN = "https://talispros.mysamcart.com/checkout/tebpin";
 const TVAPIN = "https://talispros.mysamcart.com/checkout/tvapin";
 const TTVPIN = "https://talispros.mysamcart.com/checkout/ttvpin";
-const ROOT = "https://talispros.mysamcart.com/checkout/root";
+const ACCOUNTS = "https://talispros.mysamcart.com/checkout/accounts";
 
 async function landingHtml() {
   const tree = await TalisURegisterPage({ searchParams: Promise.resolve({}) });
@@ -86,10 +86,11 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     expect(registerCheckoutUrl("ttv")).toBe(TTVPIN);
     expect(registerEntryTargetPath("tva")).toBe("/register/tva");
     expect(registerEntryTargetPath("ttv")).toBe("/register/ttv");
-    expect(REGISTER_ROOT_PRODUCT).toBe("root");
+    expect(REGISTER_ROOT_PRODUCT).toBe("accounts");
     expect(registerEntryTargetPath("root")).toBe("/register/root");
-    expect(registerCheckoutProduct("root")).toBe("root");
-    expect(registerCheckoutUrl("root")).toBe(ROOT);
+    expect(registerCheckoutProduct("root")).toBe("accounts");
+    expect(registerCheckoutUrl("root")).toBe(ACCOUNTS);
+    expect(registerCheckoutUrl("root")).not.toContain("/checkout/root");
   });
 
   it("opens the PIN pop-up and asks TEB for the registration code first", async () => {
@@ -198,7 +199,7 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     expect(german).not.toMatch(/\u2014/);
   });
 
-  it("requires hasCheckoutAccess() on /register/root, then embeds the root CheckoutOS product", async () => {
+  it("requires hasCheckoutAccess() on /register/root, then embeds the accounts CheckoutOS product", async () => {
     env.entry = false;
     await expect(RegisterProductCheckout({ product: "root" })).rejects.toThrow(
       "NEXT_REDIRECT;/register?locked=code&product=root",
@@ -208,7 +209,8 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     const root = await RegisterProductCheckout({ product: "root" });
     const rootHtml = renderToStaticMarkup(root as ReactElement);
     expect(rootHtml).toContain('data-testid="register-checkout-root"');
-    expect(rootHtml).toContain('product="root"');
+    expect(rootHtml).toContain('product="accounts"');
+    expect(rootHtml).not.toContain('product="root"');
     expect(rootHtml).not.toContain("products/root");
     expect(rootHtml).not.toContain("pinpin");
     expect(rootHtml).not.toContain("tebpin");
