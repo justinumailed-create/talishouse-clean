@@ -63,6 +63,11 @@ export default function DemoHeroMap({
   accountLabel,
   testId = "demo-hero",
   cardOffsetClass = "top-4 lg:top-48",
+  pinImageSrc = CENTREFOLD_PIN_IMAGE,
+  pinImageAlt,
+  pinImageWide = false,
+  explainerCopy,
+  explainerUniform = false,
 }: {
   pin?: DemoHeroMapPin;
   title?: string;
@@ -71,6 +76,12 @@ export default function DemoHeroMap({
   testId?: string;
   /** Placement of the open PIN card over the map. */
   cardOffsetClass?: string;
+  pinImageSrc?: string;
+  pinImageAlt?: string;
+  /** Claim preview uses a single 16:9 green-screen banner. */
+  pinImageWide?: boolean;
+  explainerCopy?: Partial<Record<PinActionExplainerId, string>>;
+  explainerUniform?: boolean;
 } = {}) {
   const card = useT().demo.hero.pinCard;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -200,13 +211,15 @@ export default function DemoHeroMap({
           <div className="overflow-hidden rounded-2xl bg-white/75 shadow-[0_12px_40px_rgba(0,0,0,0.28)] ring-1 ring-black/5 backdrop-blur-sm">
             <Link
               href={CENTREFOLD_BOOK_HREF}
-              className="relative block h-16 w-full bg-neutral-200/80 sm:h-20 lg:h-28"
+              className={`relative block w-full bg-neutral-200/80 ${
+                pinImageWide ? "aspect-video" : "h-16 sm:h-20 lg:h-28"
+              }`}
               aria-label={card.openEbook}
               data-testid={`${testId}-pin-image`}
             >
               <Image
-                src={CENTREFOLD_PIN_IMAGE}
-                alt={CENTREFOLD_TITLE}
+                src={pinImageSrc}
+                alt={pinImageAlt ?? CENTREFOLD_TITLE}
                 fill
                 className={MAPSITE_LISTING_IMAGE_CLASS}
                 sizes="280px"
@@ -231,7 +244,12 @@ export default function DemoHeroMap({
                         ? "ttv"
                         : "url";
                   return (
-                    <PinActionExplainer key={label} action={explainer}>
+                    <PinActionExplainer
+                      key={label}
+                      action={explainer}
+                      copyOverride={explainerCopy?.[explainer]}
+                      uniform={explainerUniform}
+                    >
                       {label === TEB_LABEL ? (
                         <Link
                           href={CENTREFOLD_BOOK_HREF}

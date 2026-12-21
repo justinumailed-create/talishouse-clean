@@ -405,14 +405,17 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       expect(html).not.toContain('data-testid="register-pin-form"');
       expect(html).not.toContain('data-testid="register-level-');
       expect(html).not.toContain('data-testid="register-modal"');
-      expect(html).toContain("TEB, TVA and TTV are PIN upgrades.");
-      // PIN, TEB, TVA and TTV show Ralf's Dec 20 pricing on the landing.
+      expect(html).toContain("Register Root Account");
+      expect(html).toContain('data-testid="register-root-account"');
+      expect(html).not.toContain("TEB, TVA and TTV are PIN upgrades.");
+      // PIN, TEB, TVA and TTV show only the level names; pricing is on SamCart.
+      expect(html).toContain(">PIN<");
       expect(html).toContain(">TEB<");
       expect(html).toContain(">TVA<");
       expect(html).toContain(">TTV<");
-      expect(html).toContain("$7/week");
-      expect(html).toContain("$200 TVA promotion + $50/month");
-      expect(html).toContain("$500 TTV promotion + $100/month");
+      expect(html).not.toContain("$7/week");
+      expect(html).not.toContain("$200 TVA promotion + $50/month");
+      expect(html).not.toContain("$500 TTV promotion + $100/month");
       expect(html).not.toContain("$99.95");
       expect(html).not.toContain("$499.95");
       expect(html).not.toContain("first 20");
@@ -449,13 +452,14 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     env.locale = "de";
     const html = renderToStaticMarkup((await renderReg({})) as ReactElement);
     expect(html).toContain(">PIN<");
-    expect(html).toContain("TEB, TVA und TTV sind PIN-Upgrades.");
+    expect(html).toContain("Root-Konto registrieren");
+    expect(html).not.toContain("TEB, TVA und TTV sind PIN-Upgrades.");
     expect(html).toContain(">TEB<");
     expect(html).toContain(">TVA<");
     expect(html).toContain(">TTV<");
-    expect(html).toContain("7 $ pro Woche");
-    expect(html).toContain("200 $ TVA-Aktion + 50 $ pro Monat");
-    expect(html).toContain("500 $ TTV-Aktion + 100 $ pro Monat");
+    expect(html).not.toContain("7 $ pro Woche");
+    expect(html).not.toContain("200 $ TVA-Aktion + 50 $ pro Monat");
+    expect(html).not.toContain("500 $ TTV-Aktion + 100 $ pro Monat");
     expect(html).not.toContain("mysamcart");
     expect(html).toContain("Was möchten Sie registrieren?");
     expect(html).toContain("Teamleiterin: Aisha C., AMBA");

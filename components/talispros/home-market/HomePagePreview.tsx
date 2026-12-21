@@ -7,12 +7,12 @@ import { useT } from "@/lib/i18n/client";
 import {
   cleanFirstName,
   homeMarketPreviewOpacity,
+  HOME_MARKET_FLAG_IMAGE,
   HOME_MARKET_PHOTO_FALLBACK,
   type HomeMarketDraft,
 } from "@/lib/talispros/home-market-flow";
 import {
   HOME_MARKET_OWN_PIN_COLOR,
-  homeMarketDisplayName,
   type HomeMarketPin,
 } from "@/lib/talisu/north-america-markets";
 
@@ -42,7 +42,7 @@ export default function HomePagePreview({
   const opacity = homeMarketPreviewOpacity(draft, built);
   const firstName = cleanFirstName(draft.firstName);
   const brokerage = draft.brokerage.trim();
-  const account = draft.accountType ? t.accountTypes[draft.accountType] : "";
+  const account = draft.accountType ? t.accountLevels[draft.accountType] : "";
   const photoSrc = draft.photoUrl || HOME_MARKET_PHOTO_FALLBACK;
   const displayPin = useMemo<DemoHeroMapPin>(() => {
     const lat = Number.parseFloat(pin.latitude);
@@ -57,12 +57,8 @@ export default function HomePagePreview({
     };
   }, [pin.latitude, pin.longitude, pin.mapZoom, market.latitude, market.longitude, market.mapZoom]);
 
-  const title = brokerage || firstName || homeMarketDisplayName(market);
-  const bodyParts = [
-    brokerage && firstName ? firstName : null,
-    draft.pinPlaced && draft.homeAddress ? draft.homeAddress : null,
-  ].filter(Boolean);
-  const body = bodyParts.join(" · ") || t.previewWelcome;
+  const title = brokerage || t.sampleBrokerage;
+  const body = t.previewContinue;
 
   return (
     <section
@@ -111,6 +107,11 @@ export default function HomePagePreview({
             accountLabel={account}
             testId="home-market-preview"
             cardOffsetClass="top-4 lg:top-8"
+            pinImageSrc={HOME_MARKET_FLAG_IMAGE}
+            pinImageAlt={t.previewFlagAlt}
+            pinImageWide
+            explainerCopy={t.pinActions}
+            explainerUniform
           />
         </div>
       </div>

@@ -126,7 +126,8 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
     expect(map).toContain("data-testid={`${testId}-pin-link`}");
     expect(map).toContain("calc(50% + ${pinOffsetY}px)");
     expect(map.match(/href={CENTREFOLD_BOOK_HREF}/g)).toHaveLength(3);
-    expect(map).toContain("src={CENTREFOLD_PIN_IMAGE}");
+    expect(map).toContain("pinImageSrc = CENTREFOLD_PIN_IMAGE");
+    expect(map).toContain("src={pinImageSrc}");
     expect(map).not.toContain("img-11-1280x720");
     expect(map).toContain("pointer-events-none");
     expect(map).toContain("bg-[#046BD9]");

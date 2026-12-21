@@ -362,8 +362,10 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     );
     expect(en.homeMarket.intro).toContain("50 miles / 80 kilometres");
     expect(de.homeMarket.intro).toContain("50 Meilen / 80 Kilometern");
-    expect(en.homeMarket.aishaRole).toBe("Your Customer Service Rep.");
-    expect(de.homeMarket.aishaRole).toBe("Ihre Kundenbetreuerin.");
+    expect(en.homeMarket.aishaRole).toBe("GEB*");
+    expect(de.homeMarket.aishaRole).toBe("GEB*");
+    expect(en.homeMarket.aishaFootnote).toBe("* Global Exposure Bot");
+    expect(de.homeMarket.aishaFootnote).toBe("* Bot für globale Sichtbarkeit");
     expect(en.homeMarket.previewManager).toBe("Your Marketing Manager");
     expect(JSON.stringify(en.homeMarket)).not.toMatch(/100,000 people/);
     expect(JSON.stringify(de.homeMarket)).not.toMatch(/100\.000 Menschen/);
@@ -635,5 +637,68 @@ describe("Ralf, Dec 21: one Register pill and Claim draft survives Back", () => 
     expect(page).toContain("getLatestHomeMarketClaimDraftSnapshot");
     expect(page).toContain("clearHomeMarketClaimDraft(activeMarket.id)");
     expect(read("lib/talispros/home-market-claim-draft.ts")).toContain("sessionStorage");
+  });
+});
+
+describe("Ralf, Dec 21: Claim Market, account levels, preview flag and GEB label", () => {
+  it("renames the homepage and Claim submit CTA to Claim Market", () => {
+    expect(en.home.systemDemo).toBe("Claim Market");
+    expect(de.home.systemDemo).toBe("Markt sichern");
+    expect(en.homeMarket.buildMapsite).toBe("Claim Market");
+    expect(de.homeMarket.buildMapsite).toBe("Markt sichern");
+    expect(en.homeMarket.brokerageLabel).toBe("Business Name");
+    expect(de.homeMarket.brokerageLabel).toBe("Firmenname");
+  });
+
+  it("shows Root, Derivative, FSBO and Adpro labels while keeping broker/agent routes", () => {
+    expect(en.homeMarket.accountTypes.broker).toBe("Root - others use your Mapsite to advertise");
+    expect(en.homeMarket.accountTypes.agent).toBe("Derivative - you are using Root Mapsites to advertise");
+    expect(en.homeMarket.accountTypes.fsbo).toBe("FSBO - you are selling your own assets");
+    expect(en.homeMarket.accountTypes.adpro).toBe("Adpro - you are establishing virtual markets");
+    expect(en.homeMarket.accountLevels).toEqual({
+      broker: "Root",
+      agent: "Derivative",
+      fsbo: "FSBO",
+      adpro: "Adpro",
+    });
+    expect(de.homeMarket.accountLevels).toEqual(en.homeMarket.accountLevels);
+    const flow = read("components/talispros/home-market/HomeMarketPersonalize.tsx");
+    expect(flow).toContain("h.accountTypes[type]");
+    expect(flow).toContain('data-testid="home-market-aisha-label"');
+    expect(flow).toContain("h.aishaFootnote");
+    const market = homeMarketById("us01")!;
+    expect(new URL(homeMarketRegisterHref("broker", market), "https://x.invalid").searchParams.get("product")).toBe("broker");
+    expect(new URL(homeMarketRegisterHref("agent", market), "https://x.invalid").searchParams.get("product")).toBe("agent");
+  });
+
+  it("uses a 16:9 green-screen flag, left-column pointer text, and uniform explainers", async () => {
+    const { HOME_MARKET_FLAG_IMAGE } = await import("@/lib/talispros/home-market-flow");
+    expect(HOME_MARKET_FLAG_IMAGE).toBe("/talisbooks/centrefold/green-screen-16x9.webp");
+    expect(existsSync(resolve("public", HOME_MARKET_FLAG_IMAGE.slice(1)))).toBe(true);
+    const preview = read("components/talispros/home-market/HomePagePreview.tsx");
+    expect(preview).toContain("HOME_MARKET_FLAG_IMAGE");
+    expect(preview).toContain("pinImageWide");
+    expect(preview).toContain("t.previewContinue");
+    expect(preview).toContain("t.accountLevels");
+    expect(preview).toContain("explainerUniform");
+    expect(preview).not.toContain("draft.homeAddress");
+    expect(en.homeMarket.previewContinue).toBe(
+      "Please continue to register this market by proceeding on the left",
+    );
+    expect(de.homeMarket.previewContinue).toBe(
+      "Bitte fahren Sie links fort, um diesen Markt zu registrieren",
+    );
+    expect(en.homeMarket.pinActions.url).toBe(en.mapsite.pinActions.url);
+    expect(en.homeMarket.pinActions.teb).toContain("Tsplits™ eBook");
+    expect(en.homeMarket.pinActions.tva).toContain("10-scene walk-through");
+    expect(en.homeMarket.pinActions.ttv).toContain("in-house online TV Channel");
+    expect(en.homeMarket.pinActions.teb).not.toMatch(/Mapsite™/);
+    const explainer = read("components/talispros/mapsite/PinActionExplainer.tsx");
+    expect(explainer).toContain("uniform");
+    expect(explainer).toContain("h-[10.5rem]");
+    expect(explainer).toContain("text-[13px]");
+    const hero = read("components/talispros/demo-mapsite/DemoHeroMap.tsx");
+    expect(hero).toContain("aspect-video");
+    expect(hero).toContain("explainerCopy");
   });
 });
