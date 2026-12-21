@@ -278,9 +278,6 @@ export default function HomeMarketPersonalize({
                     {homeMarketGoodJob(firstName, h.goodJob)}
                   </p>
                   <p className="m-0 mt-2 text-[14px] text-neutral-700">{h.registerHint}</p>
-                  <p className="m-0 mt-2 text-[12px] font-semibold text-neutral-500">
-                    {h.aishaName}, {h.aishaRole}
-                  </p>
                 </div>
               </div>
               {aishaLive ? (
@@ -332,7 +329,7 @@ export default function HomeMarketPersonalize({
 
               <fieldset>
                 <legend className="text-sm font-medium text-neutral-800">{h.accountLabel}</legend>
-                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                <div className="mt-1.5 grid grid-cols-1 gap-2">
                   {HOME_MARKET_ACCOUNT_TYPES.map((type) => {
                     const active = accountType === type;
                     return (
@@ -348,8 +345,7 @@ export default function HomeMarketPersonalize({
                             : "border-neutral-200 bg-white hover:border-neutral-400"
                         }`}
                       >
-                        <span className="block text-[14px] font-semibold text-neutral-950">{h.accountTypes[type]}</span>
-                        <span className="mt-0.5 block text-[12px] leading-snug text-neutral-500">{h.accountHints[type]}</span>
+                        <span className="block text-[14px] font-semibold leading-snug text-neutral-950">{h.accountTypes[type]}</span>
                       </button>
                     );
                   })}
@@ -439,6 +435,12 @@ export default function HomeMarketPersonalize({
           >
             {actionLabel}
           </button>
+          <p className="m-0 mt-4 text-[12px] font-semibold text-neutral-500" data-testid="home-market-aisha-label">
+            {h.aishaName}, {h.aishaRole}
+          </p>
+          <p className="m-0 mt-1 text-[11px] leading-snug text-neutral-400" data-testid="home-market-aisha-footnote">
+            {h.aishaFootnote}
+          </p>
         </div>
       </div>
     </div>

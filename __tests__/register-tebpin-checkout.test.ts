@@ -147,24 +147,29 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     );
   });
 
-  it("renders the updated English and German pricing copy on Register", async () => {
-    expect(hint(en, "pin")).toContain("$7/week");
-    expect(hint(en, "teb")).toContain("$7/week");
-    expect(hint(en, "tva")).toBe("$200 TVA promotion + $50/month");
-    expect(hint(en, "ttv")).toBe("$500 TTV promotion + $100/month");
-    expect(hint(de, "pin")).toContain("7 $ pro Woche");
-    expect(hint(de, "teb")).toContain("7 $ pro Woche");
-    expect(hint(de, "tva")).toBe("200 $ TVA-Aktion + 50 $ pro Monat");
-    expect(hint(de, "ttv")).toBe("500 $ TTV-Aktion + 100 $ pro Monat");
+  it("keeps PIN names on the landing and leaves pricing to SamCart", async () => {
+    expect(hint(en, "pin")).toBe("");
+    expect(hint(en, "teb")).toBe("");
+    expect(hint(en, "tva")).toBe("");
+    expect(hint(en, "ttv")).toBe("");
+    expect(en.talisu.register.actions.rootRegister).toBe("Register Root Account");
+    expect(en.talisu.register.actions.rootRegisterHref).toBe("https://talispros.samcart.com/products/root");
     expect(en.talisu.register.pinForm.haveCode).toBe("I have a FAST Code");
     expect(en.talisu.register.pinForm.isNew).toBe("I\u2019m new");
     expect(en.talisu.register.pinForm.levelLabel).toBe("What best describes you?");
 
     const english = await landingHtml();
-    expect(english).toContain("$7/week");
-    expect(english).toContain("$200 TVA promotion + $50/month");
-    expect(english).toContain("$500 TTV promotion + $100/month");
-    expect(english).toContain("Optional TVA and TTV");
+    expect(english).toContain("Register Root Account");
+    expect(english).toContain("https://talispros.samcart.com/products/root");
+    expect(english).toContain(">PIN<");
+    expect(english).toContain(">TEB<");
+    expect(english).toContain(">TVA<");
+    expect(english).toContain(">TTV<");
+    expect(english).not.toContain("$7/week");
+    expect(english).not.toContain("$200 TVA promotion + $50/month");
+    expect(english).not.toContain("$500 TTV promotion + $100/month");
+    expect(english).not.toContain("TEB, TVA and TTV are PIN upgrades.");
+    expect(english).not.toContain("Optional TVA and TTV");
     expect(english).not.toContain("Same checkout as TEB");
     expect(english).not.toContain("mysamcart");
     expect(english).not.toContain("404");
@@ -173,10 +178,12 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
 
     env.locale = "de";
     const german = await landingHtml();
-    expect(german).toContain("7 $ pro Woche");
-    expect(german).toContain("200 $ TVA-Aktion + 50 $ pro Monat");
-    expect(german).toContain("500 $ TTV-Aktion + 100 $ pro Monat");
-    expect(german).toContain("Optionale TVA und TTV");
+    expect(german).toContain("Root-Konto registrieren");
+    expect(german).toContain("https://talispros.samcart.com/products/root");
+    expect(german).not.toContain("7 $ pro Woche");
+    expect(german).not.toContain("200 $ TVA-Aktion + 50 $ pro Monat");
+    expect(german).not.toContain("500 $ TTV-Aktion + 100 $ pro Monat");
+    expect(german).not.toContain("Optionale TVA und TTV");
     expect(german).not.toContain("Derselbe Checkout wie TEB");
     expect(german).not.toContain("mysamcart");
     expect(german).not.toMatch(/\u2014/);

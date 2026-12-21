@@ -31,6 +31,9 @@ export const HOME_MARKET_BROKERAGE_MAX = 80;
  */
 export const HOME_MARKET_PHOTO_FALLBACK = "/talisbooks/centrefold/pages/page-08.webp";
 
+/** Clean 16:9 green-screen banner on the Claim preview flag (Ralf, Dec 21). */
+export const HOME_MARKET_FLAG_IMAGE = "/talisbooks/centrefold/green-screen-16x9.webp";
+
 export type HomeMarketDraft = {
   firstName: string;
   accountType: HomeMarketAccountType | null;

@@ -206,7 +206,9 @@ describe("Register landing (Ralf, Dec 11)", () => {
       expect(html).toContain("What would you like to register?");
       const order = [...html.matchAll(/data-testid="register-action-(\w+)"/g)].map((m) => m[1]);
       expect(order).toEqual(["pin", "teb", "tva", "ttv"]);
-      expect(html).toContain("TEB, TVA and TTV are PIN upgrades.");
+      expect(html).toContain("Register Root Account");
+      expect(html).toContain('data-testid="register-root-account"');
+      expect(html).not.toContain("TEB, TVA and TTV are PIN upgrades.");
       // The PIN form, its level buttons and the account question open only as a pop-up.
       for (const gone of [
         'data-testid="register-pin-form"',
@@ -226,9 +228,9 @@ describe("Register landing (Ralf, Dec 11)", () => {
       // The slide-out panel is no longer linked from the page.
       expect(html).not.toContain('data-testid="register-levels-drawer"');
       expect(html).not.toContain("About these account levels");
-      expect(html).toContain("$7/week");
-      expect(html).toContain("$200 TVA promotion + $50/month");
-      expect(html).toContain("$500 TTV promotion + $100/month");
+      expect(html).not.toContain("$7/week");
+      expect(html).not.toContain("$200 TVA promotion + $50/month");
+      expect(html).not.toContain("$500 TTV promotion + $100/month");
       expect(html).not.toContain("Fees:");
     }
   });
@@ -286,7 +288,8 @@ describe("Register landing (Ralf, Dec 11)", () => {
     const html = await landingHtml();
     expect(html).toContain("Setzen Sie einen PIN.");
     expect(html).toContain("Was möchten Sie registrieren?");
-    expect(html).toContain("TEB, TVA und TTV sind PIN-Upgrades.");
+    expect(html).toContain("Root-Konto registrieren");
+    expect(html).not.toContain("TEB, TVA und TTV sind PIN-Upgrades.");
     expect(html).not.toContain("Welchem Root Account zuordnen");
   });
 

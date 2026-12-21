@@ -5,6 +5,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type FocusEvent,
   type MouseEvent,
   type ReactElement,
@@ -36,11 +37,17 @@ export default function PinActionExplainer({
   action,
   children,
   links = null,
+  copyOverride,
+  uniform = false,
 }: {
   action: PinActionExplainerId;
   children: ReactElement;
   /** Open links and owner actions shown under the write-up (PIN card buttons are display only). */
   links?: ReactNode;
+  /** Claim preview uses its own explainer copy (Ralf, Dec 21). */
+  copyOverride?: string;
+  /** Same fixed width and height for URL, TEB, TVA and TTV. */
+  uniform?: boolean;
 }) {
   const copy = useT().mapsite.pinActions;
   const reactId = useId();
@@ -50,15 +57,18 @@ export default function PinActionExplainer({
   const hideTimer = useRef<number | null>(null);
   const bridgeRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   /** Invisible strip joining the PIN card and the write-up, so the pointer can cross to its links. */
   const [bridge, setBridge] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
 
-  const text = copy[action];
+  const text = copyOverride ?? copy[action];
 
   useEffect(() => {
-    setMounted(true);
     return () => {
       if (hideTimer.current) window.clearTimeout(hideTimer.current);
     };
@@ -81,8 +91,8 @@ export default function PinActionExplainer({
       const pop = popRef.current?.getBoundingClientRect();
       if (!trigger) return;
       const margin = 8;
-      const width = pop?.width || 320;
-      const height = pop?.height || 120;
+      const width = pop?.width || (uniform ? 352 : 320);
+      const height = pop?.height || (uniform ? 168 : 120);
       // Sit above the whole PIN card (the flag) when the control lives in one,
       // so the explainer never covers the card's other buttons.
       const flag = rootRef.current
@@ -125,7 +135,7 @@ export default function PinActionExplainer({
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [open, text, links]);
+  }, [open, text, links, uniform]);
 
   useEffect(() => {
     if (!open) return;
@@ -172,7 +182,11 @@ export default function PinActionExplainer({
       id={popoverId}
       role="tooltip"
       data-testid={`pin-action-explainer-${action}`}
-      className={`pointer-events-auto ${FLAG_MESSAGE_POPOVER_WIDTH_CLASS} rounded-xl bg-white px-4 py-3 text-[16px] leading-relaxed text-neutral-950 shadow-[0_12px_40px_rgba(0,0,0,0.28)] ring-1 ring-neutral-900/15`}
+      className={`pointer-events-auto ${
+        uniform
+          ? "h-[10.5rem] w-[min(22rem,calc(100vw-1rem))] overflow-hidden px-3 py-2.5 text-[13px] leading-snug"
+          : `${FLAG_MESSAGE_POPOVER_WIDTH_CLASS} px-4 py-3 text-[16px] leading-relaxed`
+      } rounded-xl bg-white text-neutral-950 shadow-[0_12px_40px_rgba(0,0,0,0.28)] ring-1 ring-neutral-900/15`}
       style={{
         position: "fixed",
         top: pos?.top ?? -9999,
@@ -182,7 +196,7 @@ export default function PinActionExplainer({
       onMouseEnter={show}
       onMouseLeave={scheduleHide}
     >
-      <p className={FLAG_MESSAGE_TEXT_CLASS}>{text}</p>
+      <p className={uniform ? "m-0 text-[13px] leading-snug" : FLAG_MESSAGE_TEXT_CLASS}>{text}</p>
       {links ? (
         <div className="mt-3 flex flex-wrap gap-2" data-testid={`pin-action-links-${action}`}>
           {links}

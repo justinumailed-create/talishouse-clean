@@ -45,6 +45,9 @@ export type RegisterActionLabels = {
   terms: string;
   register: string;
   checkouts: ReadonlyArray<{ id: string; label: string; listLabel?: string }>;
+  /** Full-width Root registration, default account level (Ralf, Dec 21). */
+  rootRegister: string;
+  rootRegisterHref: string;
   /** Note under the choices: TEB, TVA and TTV are PIN upgrades. */
   upgradesLabel: string;
   upgrades: ReadonlyArray<{ id: string; label: string; hint: string }>;
@@ -190,7 +193,7 @@ export default function RegisterActions({
 
   const tab = `${METAL_TAB} ${METAL_TAB_UNSELECTED} cursor-pointer`;
 
-  function renderChoice(id: string, label: string, hint: string) {
+  function renderChoice(id: string, label: string) {
     const inner = (
       <>
         <span className={METAL_TAB_SHEEN} aria-hidden />
@@ -201,7 +204,7 @@ export default function RegisterActions({
     // once the registration code is accepted, and ask for it in the pop-up first.
     const href = id !== "pin" && entryGranted ? actionHref(id) : null;
     return (
-      <div key={id} className="flex min-w-0 flex-col items-stretch gap-1.5">
+      <div key={id} className="flex min-w-0 flex-col items-stretch">
         {href ? (
           <Link
             href={href}
@@ -230,12 +233,6 @@ export default function RegisterActions({
             {inner}
           </button>
         )}
-        <span
-          className="text-balance text-center text-[12.5px] leading-snug text-neutral-700"
-          data-testid={`register-action-hint-${id}`}
-        >
-          {hint}
-        </span>
       </div>
     );
   }
@@ -584,16 +581,19 @@ export default function RegisterActions({
         {labels.label}
       </div>
       <div className="@container">
+        <a
+          href={labels.rootRegisterHref}
+          data-testid="register-root-account"
+          className={`${tab} mb-2.5 w-full`}
+          style={{ backgroundImage: ADVISER_METAL_BG }}
+        >
+          <span className={METAL_TAB_SHEEN} aria-hidden />
+          <span className={`${METAL_TAB_LABEL} text-balance leading-tight`}>{labels.rootRegister}</span>
+        </a>
         <div className={CHOICE_GRID} data-testid="register-upgrades">
           {labels.upgrades
             .filter((item) => item.id === "pin" || (REGISTER_UPGRADE_IDS as ReadonlyArray<string>).includes(item.id))
-            .map((item) => renderChoice(item.id, item.label, item.hint))}
-        </div>
-        <div
-          className="mt-4 text-[13.5px] leading-relaxed text-neutral-700"
-          data-testid="register-upgrades-label"
-        >
-          {labels.upgradesLabel}
+            .map((item) => renderChoice(item.id, item.label))}
         </div>
       </div>
       <p className="mt-5 max-w-[40rem] text-[13px] leading-relaxed text-neutral-600" data-testid="register-consent">

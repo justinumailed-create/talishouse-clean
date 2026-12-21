@@ -300,12 +300,14 @@ export const TALISU_REGISTER = {
     claim: "Build Mapsite",
     terms: "Terms of Service",
     register: "Register",
-    upgradesLabel: "TEB, TVA and TTV are PIN upgrades. PIN and TEB are $7/week. You can also add TVA and TTV.",
+    rootRegister: "Register Root Account",
+    rootRegisterHref: "https://talispros.samcart.com/products/root",
+    upgradesLabel: "",
     upgrades: [
-      { id: "pin", label: "PIN", hint: "$7/week. Place your listing on the map. Optional TVA and TTV." },
-      { id: "teb", label: "TEB", hint: "$7/week. Your Talisbooks\u2122 bookshelf. Optional TVA and TTV." },
-      { id: "tva", label: "TVA", hint: "$200 TVA promotion + $50/month" },
-      { id: "ttv", label: "TTV", hint: "$500 TTV promotion + $100/month" },
+      { id: "pin", label: "PIN", hint: "" },
+      { id: "teb", label: "TEB", hint: "" },
+      { id: "tva", label: "TVA", hint: "" },
+      { id: "ttv", label: "TTV", hint: "" },
     ],
     checkouts: [
       {
