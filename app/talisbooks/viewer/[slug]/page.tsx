@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import TalisBooksViewerShell from "@/components/talisbooks/viewer/TalisBooksViewerShell";
 import EbookOwnerTebActions from "@/components/talisbooks/viewer/EbookOwnerTebActions";
 import { canManageMapSiteEbooks } from "@/lib/mapsite-edit-auth";
+import { viewerPinHasTebEbook } from "@/lib/talispros/mapsite-pin-ebooks-service";
 import { resolveViewerBookBySlug } from "@/lib/talisbooks/viewer/load-book";
 import { PINNED_TALISBOOK_SLUG } from "@/lib/talisbooks/library/pinned-catalog";
 import { TALISBOOKS_ROUTES } from "@/lib/talisbooks/routes";
@@ -121,11 +122,20 @@ export default async function TalisBooksViewerSlugPage({
   const platformLinksUnlocked = book
     ? await canDownloadReplaceImageTemplates(book.fastCode).catch(() => false)
     : false;
-  // Owner / editor of this eBook's Mapsite sees Replace this eBook / Add a new eBook.
+  // Owner / editor of this eBook's Mapsite sees Replace this eBook. Add a new
+  // eBook stays on the viewer only while that PIN does not yet have a TEB.
   const ownerTebActions =
     book?.fastCode && book.id && !book.isolatedBookshelf
       ? await canManageMapSiteEbooks(book.fastCode).catch(() => false)
       : false;
+  const pinHasEbook =
+    ownerTebActions && book?.fastCode && book.id
+      ? await viewerPinHasTebEbook({
+          mapsiteId: book.mapsiteId,
+          fastCode: book.fastCode,
+          bookId: book.id,
+        }).catch(() => true)
+      : true;
 
   if (!book) {
     notFound();
@@ -157,6 +167,7 @@ export default async function TalisBooksViewerSlugPage({
             fastCode={book.fastCode}
             bookId={book.id}
             viewerPath={`${TALISBOOKS_ROUTES.VIEWER}/${book.slug}`}
+            showAddNewEbook={!pinHasEbook}
           />
         ) : null
       }

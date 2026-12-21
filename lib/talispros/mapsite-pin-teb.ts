@@ -1,5 +1,6 @@
 import { ROUTES } from "@/lib/routes";
 import { bookIsShelfOnly, bookLinkedPinId } from "@/lib/talispros/mapsite-pin-ebooks";
+import { resolveMainPinTebSlug, type MainPinTebBook } from "@/lib/talispros/main-pin-teb";
 
 /**
  * Every PIN has its own TEB™ (Arun, Dec 16): an extra PIN opens only the
@@ -34,4 +35,18 @@ export function resolvePinCardTebHref(input: {
 /** A PIN-card button explainer shows only while that button is still empty (grey). */
 export function showsPinActionExplainer(href: string | null | undefined): boolean {
   return !href?.trim();
+}
+
+/**
+ * True when this PIN already has a TEB eBook. Extra PINs use metadata.pinId;
+ * the main PIN uses its own (non-shelf) books. Shelf-only extras never count.
+ */
+export function pinHasTebEbook(input: {
+  pinId?: string | null;
+  books: ReadonlyArray<MainPinTebBook>;
+  tebUrl?: string | null;
+}): boolean {
+  const pinId = input.pinId?.trim() || "";
+  if (pinId) return pinTebHrefsFromBooks(input.books).has(pinId);
+  return Boolean(resolveMainPinTebSlug(input.books, input.tebUrl));
 }

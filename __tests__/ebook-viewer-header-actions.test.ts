@@ -37,6 +37,8 @@ describe("TalisBooks viewer header actions sit beside the headline", () => {
     );
     expect(shell).toContain("talisbooks-viewer__ebook-btn-row");
     expect(css).toContain(".talisbooks-viewer__ebook-btn-row");
+    expect(owner).toContain("showAddNewEbook");
+    expect(viewerPage).toContain("showAddNewEbook={!pinHasEbook}");
   });
 
   it("reuses the Homepage brushed-metal shiny button finish", () => {

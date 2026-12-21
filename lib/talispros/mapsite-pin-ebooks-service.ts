@@ -13,6 +13,8 @@ import {
   bookIsShelfOnly,
   type MapSitePinEbookOption,
 } from "@/lib/talispros/mapsite-pin-ebooks";
+import { pinHasTebEbook } from "@/lib/talispros/mapsite-pin-teb";
+import { getMapSiteByFastCode } from "@/lib/mapsite-service";
 
 type AdminClient = SupabaseClient<Database>;
 
@@ -358,4 +360,33 @@ export async function readMapSiteBookPinId(input: {
   const pinId = book ? bookLinkedPinId(book.metadata) : null;
   if (!pinId) return null;
   return (await mapsitePinExists({ mapsiteId: input.mapsiteId, pinId })) ? pinId : null;
+}
+
+/**
+ * Viewer owner actions: whether the PIN that owns this eBook already has a TEB.
+ * Unknown lookups treat a Mapsite eBook as already present so "Add a new eBook"
+ * stays off the viewer of an existing PIN eBook.
+ */
+export async function viewerPinHasTebEbook(input: {
+  mapsiteId?: string | null;
+  fastCode: string;
+  bookId: string;
+}): Promise<boolean> {
+  const fastCode = input.fastCode.trim();
+  const bookId = input.bookId.trim();
+  if (!fastCode || !bookId) return true;
+  const mapsite = await getMapSiteByFastCode(fastCode).catch(() => null);
+  const mapsiteId = input.mapsiteId?.trim() || mapsite?.id || "";
+  if (!mapsiteId || !isSupabaseAdminConfigured()) return true;
+  const loaded = await loadMapSiteBooks(getSupabaseAdmin(), { mapsiteId, fastCode });
+  if (loaded.error) return true;
+  const book = loaded.books.find((row) => row.id === bookId);
+  const pinId = book ? bookLinkedPinId(book.metadata) : null;
+  const extraPinId =
+    pinId && (await mapsitePinExists({ mapsiteId, pinId })) ? pinId : null;
+  return pinHasTebEbook({
+    pinId: extraPinId,
+    books: loaded.books,
+    tebUrl: mapsite?.tebUrl ?? null,
+  });
 }

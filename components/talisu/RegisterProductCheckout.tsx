@@ -91,6 +91,7 @@ export default async function RegisterProductCheckout({
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-4 pb-4 pt-14 text-white">
               <div className="text-[18px] font-semibold leading-tight">{copy.leaderLine}</div>
+              <div className="mt-1 text-[11px] leading-snug text-white/70">{copy.leaderFootnote}</div>
             </div>
           </div>
           {plan ? (

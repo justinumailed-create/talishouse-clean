@@ -204,6 +204,9 @@ describe("Register landing (Ralf, Dec 11)", () => {
       expect(html.replace(/<[^>]+>/g, "")).toContain("Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.");
       expect(html).toMatch(/<a href="\/talisu\/media-directory" target="_blank" rel="noopener noreferrer"[^>]*>promote it globally<\/a>/);
       expect(html).toContain("What would you like to register?");
+      expect(html).toContain("Aisha C., GEB*");
+      expect(html).toContain("* Global Exposure Bot");
+      expect(html).toContain('data-testid="talisu-register-aisha-footnote"');
       const order = [...html.matchAll(/data-testid="register-action-(\w+)"/g)].map((m) => m[1]);
       expect(order).toEqual(["pin", "teb", "tva", "ttv"]);
       expect(html).toContain("Register Root Account");
@@ -289,6 +292,8 @@ describe("Register landing (Ralf, Dec 11)", () => {
     expect(html).toContain("Setzen Sie einen PIN.");
     expect(html).toContain("Was möchten Sie registrieren?");
     expect(html).toContain("Root-Konto registrieren");
+    expect(html).toContain("Aisha C., GEB*");
+    expect(html).toContain("* Bot für globale Sichtbarkeit");
     expect(html).not.toContain("TEB, TVA und TTV sind PIN-Upgrades.");
     expect(html).not.toContain("Welchem Root Account zuordnen");
   });
