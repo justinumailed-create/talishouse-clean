@@ -158,6 +158,11 @@ export interface HomePinLocationSectionProps {
   errors?: Partial<Record<keyof HomePinLocationValues | "pinImage", string>>;
   /** Demo variant: keep steps 1 and 2 stacked at every width (narrow side panels). */
   stacked?: boolean;
+  /**
+   * Home Market Personalize: circular ~80 km radius map, no scroll-wheel zoom,
+   * and side padding so the page can still scroll.
+   */
+  homeMarketMap?: boolean;
 }
 
 export default function HomePinLocationSection({
@@ -176,6 +181,7 @@ export default function HomePinLocationSection({
   addressInvalid = false,
   errors = {},
   stacked = false,
+  homeMarketMap = false,
 }: HomePinLocationSectionProps) {
   const pinImageInputRef = useRef<HTMLInputElement>(null);
   const coordsEditedRef = useRef(false);
@@ -498,9 +504,13 @@ export default function HomePinLocationSection({
           </div>
           <div className="min-w-0" data-testid="demo-step-pin">
             <DemoStepHeading step={2} title={copy?.step2Title ?? "Adjust the PIN on the map"} hint={copy?.step2Hint} />
-            <div className="mt-3">
+            <div className={`mt-3 ${homeMarketMap ? "px-4 sm:px-6" : ""}`} data-testid={homeMarketMap ? "home-market-radius-map" : undefined}>
               <TalisMapsPinPicker
-                heightClassName="h-[280px] sm:h-[320px] lg:h-[340px]"
+                heightClassName={
+                  homeMarketMap
+                    ? "mx-auto aspect-square h-auto w-full max-w-[20rem]"
+                    : "h-[280px] sm:h-[320px] lg:h-[340px]"
+                }
                 latitude={values.latitude}
                 longitude={values.longitude}
                 streetAddress={values.streetAddress}
@@ -510,6 +520,8 @@ export default function HomePinLocationSection({
                 pinStyle={pinPickerStyle}
                 onLocationChange={handleLocationChange}
                 onMapZoomChange={(mapZoom) => onChange({ mapZoom })}
+                scrollZoom={!homeMarketMap}
+                circular={homeMarketMap}
               />
               <p
                 className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500"

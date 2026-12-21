@@ -43,7 +43,7 @@ describe("editing extra PIN URLs from the Dashboard links editor", () => {
   it("the editor saves and clears with the extra PIN id", () => {
     const editor = read("components/talispros/mapsite/MapSiteExtraPinUrlsEditor.tsx");
     expect(editor).toContain("pinId: pin.id");
-    expect(editor).toContain('submit("", true)');
+    expect(editor).toContain('submit(emptyPinPresentationEditorValue(""), true)');
     expect(editor).toContain('data-testid="mapsite-extra-pin-url-save"');
     expect(editor).toContain('data-testid="mapsite-extra-pin-url-clear"');
     const links = read("components/talispros/mapsite/MapSiteListingLinksEditor.tsx");

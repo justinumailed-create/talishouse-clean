@@ -302,7 +302,7 @@ export const TALISU_REGISTER = {
     claim: "Build Mapsite",
     terms: "Terms of Service",
     register: "Register",
-    rootRegister: "Register Root Account",
+    rootRegister: "Register Account",
     upgradesLabel: "",
     upgrades: [
       { id: "pin", label: "PIN", hint: "" },

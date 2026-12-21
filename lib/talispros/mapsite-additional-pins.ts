@@ -47,6 +47,8 @@ export type MapSiteAdditionalPin = {
   photoUrl?: string | null;
   /** Short caption displayed on this PIN's popup when set. */
   caption?: string | null;
+  /** Optional Presentation Page fields for this extra PIN. */
+  presentation?: unknown;
 };
 
 export type MapSitePinCapacity = {

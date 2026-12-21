@@ -15,6 +15,11 @@ import {
   FLAG_ATTACHMENT_TYPES,
   type GreyFlagAction,
 } from "@/lib/talispros/mapsite-flag-attachments";
+import MapSitePinPresentationEditor, {
+  emptyPinPresentationEditorValue,
+  type PinPresentationEditorValue,
+} from "@/components/talispros/mapsite/MapSitePinPresentationEditor";
+import { pinPresentationHasFields, parsePinPresentation } from "@/lib/talispros/mapsite-pin-presentation";
 
 /**
  * One focused action for an owner who clicks a grey PIN-card link
@@ -35,11 +40,13 @@ export default function MapSiteGreyFlagAction({
   /** Extra PIN whose URL is saved; null or omitted = main PIN (Mapsite URL). */
   pinId?: string | null;
   onClose: () => void;
-  onUrlSaved: (url: string | null) => void;
+  onUrlSaved: (url: string | null, presentation?: unknown) => void;
   onAttached: (kind: "teb" | "tva", url: string) => void;
 }) {
   const copy = useT().mapsite.flagActions;
-  const [url, setUrl] = useState("");
+  const [presentation, setPresentation] = useState<PinPresentationEditorValue>(
+    emptyPinPresentationEditorValue(""),
+  );
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,12 +74,18 @@ export default function MapSiteGreyFlagAction({
     setError(null);
     setMessage(null);
     startTransition(async () => {
-      const result = await saveMapSiteListingLinksAction({ mapsiteId, fastCode, listingUrl: url, pinId });
+      const result = await saveMapSiteListingLinksAction({
+        mapsiteId,
+        fastCode,
+        listingUrl: presentation.listingUrl,
+        pinId,
+        presentation: parsePinPresentation(presentation),
+      });
       if ("error" in result) {
         setError(result.error);
         return;
       }
-      onUrlSaved(result.listingUrl);
+      onUrlSaved(result.listingUrl, result.presentation ?? parsePinPresentation(presentation));
       setMessage(copy.urlSaved);
     });
   }
@@ -154,19 +167,19 @@ export default function MapSiteGreyFlagAction({
 
       {action === "url" ? (
         <div className="mt-2 flex flex-col gap-2">
-          <input
-            type="url"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            placeholder="https://"
-            autoComplete="off"
-            data-testid="mapsite-grey-flag-url-input"
-            className="block w-full rounded-md border border-neutral-300 px-2.5 py-1.5 text-[14px] text-neutral-950"
+          <MapSitePinPresentationEditor
+            fastCode={fastCode}
+            value={presentation}
+            onChange={setPresentation}
+            compact
           />
           <button
             type="button"
             onClick={saveUrl}
-            disabled={pending || !url.trim()}
+            disabled={
+              pending ||
+              (!presentation.listingUrl.trim() && !pinPresentationHasFields(parsePinPresentation(presentation)))
+            }
             data-testid="mapsite-grey-flag-url-save"
             className="inline-flex min-h-9 items-center justify-center rounded-full bg-[#046BD9] px-4 text-[13px] font-semibold text-white hover:bg-[#0558b3] disabled:opacity-60"
           >

@@ -81,10 +81,12 @@ describe("per-PIN URL wiring", () => {
 
   it("the popup shows an extra PIN's own URL and saves to that PIN", () => {
     const popup = read("components/talispros/mapsite/MapSitePropertyPopup.tsx");
-    expect(popup).toContain('if (key === "url" && extraPinId) return extraPinListingUrl?.trim() || null;');
+    expect(popup).toContain("extraPinListingUrl?.trim() || null");
+    expect(popup).toContain("pinPresentationPath(code, pinId)");
     expect(popup).toContain("pinId={extraPinId}");
     const grey = read("components/talispros/mapsite/MapSiteGreyFlagAction.tsx");
-    expect(grey).toContain("listingUrl: url, pinId");
+    expect(grey).toContain("listingUrl: presentation.listingUrl");
+    expect(grey).toContain("pinId");
   });
 
   it("saving an extra PIN URL updates only that PIN row", () => {

@@ -82,7 +82,10 @@ export const PUBLIC_SITE_ROUTES: ReadonlyArray<{
 export function publicSiteRewritePath(pathname: string, code: string): string | null {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
   const route = PUBLIC_SITE_ROUTES.find((r) => r.path === path);
-  return route ? route.to(code.toLowerCase()) : null;
+  if (route) return route.to(code.toLowerCase());
+  const pin = /^\/pin\/([^/]+)$/.exec(path);
+  if (pin) return `/mapsite/${code.toLowerCase()}/pin/${pin[1]}`;
+  return null;
 }
 
 /** Subdomain path for an internal route, or null when it has no public path. */

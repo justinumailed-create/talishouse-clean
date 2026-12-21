@@ -4,14 +4,23 @@ import { useState, useTransition } from "react";
 import { saveMapSiteListingLinksAction } from "@/app/talispros/mapsite/dashboard-actions";
 import { useT } from "@/lib/i18n/client";
 import { fmt } from "@/lib/i18n/format";
+import { parsePinPresentation } from "@/lib/talispros/mapsite-pin-presentation";
 import { DashboardNotice } from "./MapSiteDashboardPanel";
+import MapSitePinPresentationEditor, {
+  emptyPinPresentationEditorValue,
+  type PinPresentationEditorValue,
+} from "./MapSitePinPresentationEditor";
 
-export type ExtraPinUrlRow = { id: string; label: string; listingUrl: string | null };
+export type ExtraPinUrlRow = {
+  id: string;
+  label: string;
+  listingUrl: string | null;
+  presentation?: unknown;
+};
 
 /**
- * Owner: view, edit and clear the URL button of each extra PIN (Arun, Dec 18:
- * "add the edit option for later"). Each save writes only that PIN's
- * mapsite_additional_pins.listing_url.
+ * Owner: view, edit and clear the Presentation Page of each extra PIN.
+ * Each save writes only that PIN's listing_url and presentation.
  */
 export default function MapSiteExtraPinUrlsEditor({
   mapsiteId,
@@ -22,7 +31,7 @@ export default function MapSiteExtraPinUrlsEditor({
   mapsiteId: string;
   fastCode: string;
   pins: ExtraPinUrlRow[];
-  onPinUrlSaved?: (pinId: string, url: string | null) => void;
+  onPinUrlSaved?: (pinId: string, url: string | null, presentation?: unknown) => void;
 }) {
   const copy = useT().mapsite.dashboardPage;
   if (pins.length === 0) return null;
@@ -57,34 +66,35 @@ function ExtraPinUrlItem({
   fastCode: string;
   pin: ExtraPinUrlRow;
   fallbackLabel: string;
-  onPinUrlSaved?: (pinId: string, url: string | null) => void;
+  onPinUrlSaved?: (pinId: string, url: string | null, presentation?: unknown) => void;
 }) {
   const copy = useT().mapsite.dashboardPage;
-  const [saved, setSaved] = useState(pin.listingUrl ?? "");
-  const [value, setValue] = useState(pin.listingUrl ?? "");
+  const [value, setValue] = useState<PinPresentationEditorValue>(() =>
+    emptyPinPresentationEditorValue(pin.listingUrl ?? "", parsePinPresentation(pin.presentation)),
+  );
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const label = pin.label.trim() || fallbackLabel;
 
-  function submit(next: string, cleared: boolean) {
+  function submit(next: PinPresentationEditorValue, cleared: boolean) {
     setError(null);
     setMessage(null);
     startTransition(async () => {
       const result = await saveMapSiteListingLinksAction({
         mapsiteId,
         fastCode,
-        listingUrl: next,
+        listingUrl: cleared ? "" : next.listingUrl,
         pinId: pin.id,
+        presentation: cleared ? parsePinPresentation(null) : parsePinPresentation(next),
       });
       if ("error" in result) {
         setError(result.error);
         return;
       }
-      const stored = result.listingUrl ?? "";
-      setSaved(stored);
+      const stored = emptyPinPresentationEditorValue(result.listingUrl ?? "", result.presentation);
       setValue(stored);
-      onPinUrlSaved?.(pin.id, result.listingUrl);
+      onPinUrlSaved?.(pin.id, result.listingUrl, result.presentation);
       setMessage(cleared ? copy.extraPinUrlCleared : copy.extraPinUrlSaved);
     });
   }
@@ -95,25 +105,17 @@ function ExtraPinUrlItem({
       data-testid="mapsite-extra-pin-url-row"
       data-pin-id={pin.id}
     >
-      <label className="block text-xs font-medium text-neutral-700">
-        {label}
-        <input
-          type="url"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder="https://"
-          autoComplete="off"
-          data-testid="mapsite-extra-pin-url"
-          className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-[14px] text-neutral-950"
-        />
-      </label>
+      <p className="m-0 text-xs font-medium text-neutral-700">{label}</p>
+      <div data-testid="mapsite-extra-pin-url">
+        <MapSitePinPresentationEditor fastCode={fastCode} value={value} onChange={setValue} compact />
+      </div>
       {message ? <DashboardNotice tone="success">{message}</DashboardNotice> : null}
       {error ? <DashboardNotice tone="error">{error}</DashboardNotice> : null}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => submit(value, false)}
-          disabled={pending || value.trim() === saved}
+          disabled={pending}
           data-testid="mapsite-extra-pin-url-save"
           className="inline-flex min-h-9 items-center rounded-full bg-[#046BD9] px-4 text-[13px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60"
         >
@@ -121,8 +123,8 @@ function ExtraPinUrlItem({
         </button>
         <button
           type="button"
-          onClick={() => submit("", true)}
-          disabled={pending || !saved}
+          onClick={() => submit(emptyPinPresentationEditorValue(""), true)}
+          disabled={pending}
           data-testid="mapsite-extra-pin-url-clear"
           className="inline-flex min-h-9 items-center rounded-full border border-neutral-300 bg-white px-4 text-[13px] font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-60"
         >

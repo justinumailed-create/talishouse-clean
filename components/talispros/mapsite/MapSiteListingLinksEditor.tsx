@@ -13,6 +13,11 @@ import {
 import { isMapSiteDashboardSectionVisible } from "@/lib/talispros/mapsite-dashboard-tabs";
 import { DashboardNotice } from "./MapSiteDashboardPanel";
 import MapSiteExtraPinUrlsEditor, { type ExtraPinUrlRow } from "./MapSiteExtraPinUrlsEditor";
+import MapSitePinPresentationEditor, {
+  emptyPinPresentationEditorValue,
+  type PinPresentationEditorValue,
+} from "./MapSitePinPresentationEditor";
+import { parsePinPresentation } from "@/lib/talispros/mapsite-pin-presentation";
 
 /** localStorage scope for an unsaved listing URL, keyed per Mapsite. */
 export const MAPSITE_LINKS_DRAFT_SCOPE = "mapsite-links";
@@ -21,11 +26,12 @@ type MapSiteListingLinksEditorProps = {
   mapsiteId: string;
   fastCode: string;
   initialListingUrl: string | null;
+  initialPresentation?: unknown;
   onOpenSection: (section: "ebooks" | "bookshelf") => void;
-  onSaved?: (listingUrl: string | null) => void;
+  onSaved?: (listingUrl: string | null, presentation?: unknown) => void;
   /** Extra PINs of this Mapsite, each with its own URL button (Arun, Dec 18). */
   extraPins?: ExtraPinUrlRow[];
-  onExtraPinUrlSaved?: (pinId: string, url: string | null) => void;
+  onExtraPinUrlSaved?: (pinId: string, url: string | null, presentation?: unknown) => void;
 };
 
 /** URL 1 (listing / brokerage) plus jumps to the TEB and Bookshelf editors. */
@@ -33,6 +39,7 @@ export default function MapSiteListingLinksEditor({
   mapsiteId,
   fastCode,
   initialListingUrl,
+  initialPresentation = null,
   onOpenSection,
   onSaved,
   extraPins = [],
@@ -46,6 +53,9 @@ export default function MapSiteListingLinksEditor({
     const draft = readFormDraft<{ listingUrl: string }>(draftKey);
     return draft ? draftString(draft.listingUrl, savedUrl) : savedUrl;
   });
+  const [presentation, setPresentation] = useState<PinPresentationEditorValue>(() =>
+    emptyPinPresentationEditorValue(savedUrl, parsePinPresentation(initialPresentation)),
+  );
   const showEbook = isMapSiteDashboardSectionVisible("ebooks");
   const showBookshelf = isMapSiteDashboardSectionVisible("bookshelf");
 
@@ -64,7 +74,8 @@ export default function MapSiteListingLinksEditor({
       const result = await saveMapSiteListingLinksAction({
         mapsiteId,
         fastCode,
-        listingUrl,
+        listingUrl: presentation.listingUrl,
+        presentation: parsePinPresentation(presentation),
       });
       if ("error" in result) {
         setError(result.error);
@@ -72,7 +83,8 @@ export default function MapSiteListingLinksEditor({
       }
       clearFormDraft(draftKey);
       setListingUrl(result.listingUrl ?? "");
-      onSaved?.(result.listingUrl);
+      setPresentation(emptyPinPresentationEditorValue(result.listingUrl ?? "", result.presentation));
+      onSaved?.(result.listingUrl, result.presentation);
       setMessage(copy.linksSaved);
     });
   }
@@ -82,21 +94,17 @@ export default function MapSiteListingLinksEditor({
       <p className="text-[13px] leading-relaxed text-neutral-600">{copy.linksIntro}</p>
       {message ? <DashboardNotice tone="success">{message}</DashboardNotice> : null}
       {error ? <DashboardNotice tone="error">{error}</DashboardNotice> : null}
-      <label className="block text-xs font-medium text-neutral-700">
-        {copy.listingUrl}
-        <input
-          type="url"
-          value={listingUrl}
-          onChange={(event) => setListingUrl(event.target.value)}
-          placeholder="https://"
-          autoComplete="off"
-          data-testid="mapsite-listing-url"
-          className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-[14px] text-neutral-950"
+      <div data-testid="mapsite-listing-url">
+        <MapSitePinPresentationEditor
+          fastCode={fastCode}
+          value={{ ...presentation, listingUrl: presentation.listingUrl || listingUrl }}
+          onChange={(next) => {
+            setPresentation(next);
+            setListingUrl(next.listingUrl);
+          }}
         />
-        <span className="mt-1 block text-[12px] font-normal text-neutral-500">
-          {copy.listingUrlHint}
-        </span>
-      </label>
+      </div>
+      <p className="text-[12px] font-normal text-neutral-500">{copy.listingUrlHint}</p>
       <button
         type="button"
         onClick={save}

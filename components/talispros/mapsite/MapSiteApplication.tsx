@@ -1770,18 +1770,22 @@ function MapSiteChrome({
                 mapsiteId={mapsite.id}
                 fastCode={mapsite.fast_code || ""}
                 initialListingUrl={listingUrl || null}
+                initialPresentation={cardMapSite.main_pin_presentation ?? mapsite.main_pin_presentation ?? null}
                 onOpenSection={(next) => openDashboardSection(next)}
                 onSaved={(url) => setListingUrl(url ?? "")}
                 extraPins={pinDashboard.pins.map((pin) => ({
                   id: pin.id,
                   label: pin.label,
                   listingUrl: pin.listingUrl ?? null,
+                  presentation: pin.presentation ?? null,
                 }))}
-                onExtraPinUrlSaved={(pinId, url) =>
+                onExtraPinUrlSaved={(pinId, url, presentation) =>
                   onPinDashboardChange({
                     ...pinDashboard,
                     pins: pinDashboard.pins.map((pin) =>
-                      pin.id === pinId ? { ...pin, listingUrl: url ?? null } : pin,
+                      pin.id === pinId
+                        ? { ...pin, listingUrl: url ?? null, presentation: presentation ?? pin.presentation }
+                        : pin,
                     ),
                   })
                 }
@@ -1906,12 +1910,19 @@ function MapSiteChrome({
                 // A partner PIN from another Mapsite never shows this Mapsite's URL.
                 return selectedPinId && selectedPinId !== mapsite.id ? "" : null;
               })()}
-              onListingUrlSaved={(url, pinId) => {
+              mainPinPresentation={cardMapSite.main_pin_presentation ?? mapsite.main_pin_presentation ?? null}
+              extraPinPresentation={(() => {
+                const extra = pinDashboard.pins.find((pin) => pin.id === selectedPinId);
+                return extra ? extra.presentation ?? null : null;
+              })()}
+              onListingUrlSaved={(url, pinId, presentation) => {
                 if (pinId) {
                   onPinDashboardChange({
                     ...pinDashboard,
                     pins: pinDashboard.pins.map((pin) =>
-                      pin.id === pinId ? { ...pin, listingUrl: url ?? null } : pin,
+                      pin.id === pinId
+                        ? { ...pin, listingUrl: url ?? null, presentation: presentation ?? pin.presentation }
+                        : pin,
                     ),
                   });
                   return;

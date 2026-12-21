@@ -51,6 +51,10 @@ export interface TalisMapsPinPickerProps {
   onMapZoomChange?: (zoom: number) => void;
   /** Height classes for the map frame (default h-[280px] sm:h-[320px]). */
   heightClassName?: string;
+  /** When false, wheel zoom is off so a parent form can scroll. */
+  scrollZoom?: boolean;
+  /** Clip the map to a circle (Home Market radius preview). */
+  circular?: boolean;
 }
 
 const HOME_PIN_ID = "home-pin";
@@ -170,6 +174,7 @@ function TalisMapsPinPickerMap({
   pinStyle,
   onLocationChange,
   onMapZoomChange,
+  scrollZoom = true,
 }: TalisMapsPinPickerProps) {
   const skipGeocodeRef = useRef(false);
   const lastGeocodedAddressRef = useRef("");
@@ -345,7 +350,7 @@ function TalisMapsPinPickerMap({
   }, [streetAddress, manualPlacement, addressLookupNonce]);
 
   return (
-    <div className="h-full w-full touch-none">
+    <div className="absolute inset-0 touch-none">
       <MapEngineProvider
         providerId={defaults.providerId}
         basemapView={defaults.basemapView}
@@ -355,6 +360,7 @@ function TalisMapsPinPickerMap({
         onPinDrag={handlePinDrag}
         onPinDragStart={handlePinDragStart}
         onMapClick={handleMapClick}
+        scrollZoom={scrollZoom}
       >
         <PinPickerViewportSync
           latitude={latitude}
@@ -363,7 +369,40 @@ function TalisMapsPinPickerMap({
         />
         <PinPickerZoomReporter onZoomChange={reportZoom} />
         <MapEngineCanvas className="h-full w-full touch-none" />
+        {scrollZoom ? null : <PinPickerZoomButtons />}
       </MapEngineProvider>
+    </div>
+  );
+}
+
+function PinPickerZoomButtons() {
+  const { viewport, setViewport, isReady } = useMapEngine();
+  function step(delta: number) {
+    setViewport({
+      center: viewport.center,
+      zoom: clampMapZoom(viewport.zoom + delta),
+    });
+  }
+  return (
+    <div className="absolute bottom-3 right-3 z-20 flex flex-col gap-1" data-testid="pin-picker-zoom-controls">
+      <button
+        type="button"
+        aria-label="Zoom in"
+        disabled={!isReady}
+        onClick={() => step(1)}
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/15 bg-white text-[18px] font-semibold text-neutral-900 shadow"
+      >
+        +
+      </button>
+      <button
+        type="button"
+        aria-label="Zoom out"
+        disabled={!isReady}
+        onClick={() => step(-1)}
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/15 bg-white text-[18px] font-semibold text-neutral-900 shadow"
+      >
+        −
+      </button>
     </div>
   );
 }
@@ -397,11 +436,19 @@ export default function TalisMapsPinPicker({
 
   return (
     <div
-      className={`relative w-full touch-none rounded-xl border border-neutral-200 ${
-        props.heightClassName ?? "h-[280px] sm:h-[320px]"
-      }`}
+      className={`relative w-full overflow-hidden border border-neutral-200 ${
+        props.circular ? "rounded-full" : "touch-none rounded-xl"
+      } ${props.heightClassName ?? "h-[280px] sm:h-[320px]"}`}
+      data-circular-map={props.circular ? "true" : undefined}
     >
       <TalisMapsPinPickerMap {...props} pinStyle={stablePinStyle} />
+      {props.circular ? (
+        <div
+          className="pointer-events-none absolute inset-[12%] rounded-full border-2 border-white/80 shadow-[0_0_0_1px_rgba(4,107,217,0.35)]"
+          aria-hidden
+          data-testid="home-market-radius-ring"
+        />
+      ) : null}
       {!hasValidCoordinates(props.latitude, props.longitude) ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-white/95 to-transparent px-4 pb-3 pt-8 text-center text-xs text-neutral-500">
           Click the map to place a PIN, paste coordinates, or enter an optional
