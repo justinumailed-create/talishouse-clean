@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import HomePinLocationSection from "@/components/build-mapsite/HomePinLocationSection";
 import {
   defaultHomePinLocationValues,
@@ -11,6 +11,12 @@ import {
 import AishaConvaiWidget from "@/components/talispros/AishaConvaiWidget";
 import { useT } from "@/lib/i18n/client";
 import { ASSISTANT_PERSONAS } from "@/lib/talispros/assistant-personas";
+import {
+  getHomeMarketClaimDraftSnapshot,
+  persistableHomeMarketPhotoUrl,
+  subscribeHomeMarketClaimDraft,
+  writeHomeMarketClaimDraft,
+} from "@/lib/talispros/home-market-claim-draft";
 import {
   HOME_MARKET_ACCOUNT_TYPES,
   HOME_MARKET_BROKERAGE_MAX,
@@ -76,12 +82,31 @@ export default function HomeMarketPersonalize({
   const ids = useId();
   const firstNameRef = useRef<HTMLInputElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
-  const [firstName, setFirstName] = useState("");
-  const [accountType, setAccountType] = useState<HomeMarketDraft["accountType"]>(null);
-  const [brokerage, setBrokerage] = useState("");
-  const [photoUrl, setPhotoUrl] = useState("");
-  const [pin, setPin] = useState<HomePinLocationValues>(() => startPin(market));
-  const [built, setBuilt] = useState(false);
+  const restored = useSyncExternalStore(
+    subscribeHomeMarketClaimDraft,
+    () => getHomeMarketClaimDraftSnapshot(market.id),
+    () => null,
+  );
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const [firstNameEdit, setFirstNameEdit] = useState<string | null>(null);
+  const [accountTypeEdit, setAccountTypeEdit] = useState<HomeMarketDraft["accountType"] | undefined>(undefined);
+  const [brokerageEdit, setBrokerageEdit] = useState<string | null>(null);
+  const [photoUrlEdit, setPhotoUrlEdit] = useState<string | null>(null);
+  const [pinEdit, setPinEdit] = useState<HomePinLocationValues | null>(null);
+  const [builtEdit, setBuiltEdit] = useState<boolean | null>(null);
+  const firstName = firstNameEdit ?? restored?.firstName ?? "";
+  const accountType = accountTypeEdit !== undefined ? accountTypeEdit : (restored?.accountType ?? null);
+  const brokerage = brokerageEdit ?? restored?.brokerage ?? "";
+  const photoUrl = photoUrlEdit ?? restored?.photoUrl ?? "";
+  const pin = useMemo(
+    () => pinEdit ?? (restored ? { ...startPin(market), ...restored.pin } : startPin(market)),
+    [pinEdit, restored, market],
+  );
+  const built = builtEdit ?? restored?.built ?? false;
   /** Aisha's post-build call. Mounted by the Build Mapsite click. */
   const [aishaLive, setAishaLive] = useState(false);
   const [nudge, setNudge] = useState(false);
@@ -108,11 +133,58 @@ export default function HomeMarketPersonalize({
     };
   }, [photoUrl]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    writeHomeMarketClaimDraft({
+      marketId: market.id,
+      place: market.address ?? "",
+      firstName,
+      accountType,
+      brokerage,
+      photoUrl,
+      pin,
+      built,
+    });
+  }, [hydrated, market.id, market.address, firstName, accountType, brokerage, photoUrl, pin, built]);
+
+  function setPin(next: HomePinLocationValues | ((current: HomePinLocationValues) => HomePinLocationValues)) {
+    setPinEdit((current) => {
+      const base = current ?? (restored ? { ...startPin(market), ...restored.pin } : startPin(market));
+      return typeof next === "function" ? next(base) : next;
+    });
+  }
+
   function handlePhotoFile(file: File | undefined) {
     if (!file || !file.type.startsWith("image/")) return;
-    setPhotoUrl((current) => {
-      if (current.startsWith("blob:")) URL.revokeObjectURL(current);
-      return URL.createObjectURL(file);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? persistableHomeMarketPhotoUrl(reader.result) : "";
+      setPhotoUrlEdit((current) => {
+        const previous = current ?? restored?.photoUrl ?? "";
+        if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+        return result || URL.createObjectURL(file);
+      });
+    };
+    reader.onerror = () => {
+      setPhotoUrlEdit((current) => {
+        const previous = current ?? restored?.photoUrl ?? "";
+        if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+        return URL.createObjectURL(file);
+      });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function persistDraft(nextBuilt = built) {
+    writeHomeMarketClaimDraft({
+      marketId: market.id,
+      place: market.address ?? "",
+      firstName,
+      accountType,
+      brokerage,
+      photoUrl,
+      pin,
+      built: nextBuilt,
     });
   }
 
@@ -124,16 +196,19 @@ export default function HomeMarketPersonalize({
     }
     if (stage === "build") {
       setNudge(false);
-      setBuilt(true);
+      setBuiltEdit(true);
+      persistDraft(true);
       // Start Aisha's call from this click, so the browser counts it as the gesture for audio and mic.
       setAishaLive(true);
       setCelebrate(true);
       return;
     }
-    if (accountType) router.push(homeMarketRegisterHref(accountType, market));
+    if (accountType) {
+      persistDraft(true);
+      router.push(homeMarketRegisterHref(accountType, market));
+    }
   }
 
-  const registerHref = accountType ? homeMarketRegisterHref(accountType, market) : null;
   const previewRef = useRef<HTMLDivElement>(null);
   /** Close the Congratulations moment and land on their Mapsite (phones scroll to it). */
   const endCelebration = useCallback(() => {
@@ -155,7 +230,6 @@ export default function HomeMarketPersonalize({
           built={built}
           pin={pin}
           onUpdatePicture={() => photoInputRef.current?.click()}
-          registerHref={registerHref}
         />
       </div>
       {celebrate ? <HomeMarketCelebration firstName={firstName} onDone={endCelebration} /> : null}
@@ -228,7 +302,7 @@ export default function HomeMarketPersonalize({
                   onClick={() => {
                     setAishaLive(false);
                     setCelebrate(false);
-                    setBuilt(false);
+                    setBuiltEdit(false);
                   }}
                   className="text-neutral-600 underline-offset-2 hover:underline"
                 >
@@ -249,7 +323,7 @@ export default function HomeMarketPersonalize({
                   autoComplete="given-name"
                   maxLength={HOME_MARKET_FIRST_NAME_MAX}
                   value={firstName}
-                  onChange={(event) => setFirstName(event.target.value)}
+                  onChange={(event) => setFirstNameEdit(event.target.value)}
                   placeholder={h.firstNamePlaceholder}
                   data-testid="home-market-first-name"
                   className="mt-1.5 h-11 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/20"
@@ -266,7 +340,7 @@ export default function HomeMarketPersonalize({
                         key={type}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => setAccountType(type)}
+                        onClick={() => setAccountTypeEdit(type)}
                         data-testid={`home-market-account-${type}`}
                         className={`rounded-xl border px-3 py-2.5 text-left transition ${
                           active
@@ -292,7 +366,7 @@ export default function HomeMarketPersonalize({
                   autoComplete="organization"
                   maxLength={HOME_MARKET_BROKERAGE_MAX}
                   value={brokerage}
-                  onChange={(event) => setBrokerage(event.target.value)}
+                  onChange={(event) => setBrokerageEdit(event.target.value)}
                   placeholder={h.brokeragePlaceholder}
                   data-testid="home-market-brokerage"
                   className="mt-1.5 h-11 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/20"

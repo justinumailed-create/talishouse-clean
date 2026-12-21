@@ -1,9 +1,19 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import GoogleAddressInput from "@/components/build-mapsite/GoogleAddressInput";
 import { useT } from "@/lib/i18n/client";
-import { placedHomeMarket, isPlacedHomeMarket, type HomeMarketPin } from "@/lib/talisu/north-america-markets";
+import {
+  clearHomeMarketClaimDraft,
+  getLatestHomeMarketClaimDraftSnapshot,
+  subscribeHomeMarketClaimDraft,
+} from "@/lib/talispros/home-market-claim-draft";
+import {
+  homeMarketFromParams,
+  placedHomeMarket,
+  isPlacedHomeMarket,
+  type HomeMarketPin,
+} from "@/lib/talisu/north-america-markets";
 import HomeMarketMap, { PlacedCard, lookupHomeMarketQuery } from "./HomeMarketMap";
 import HomeMarketPersonalize from "./HomeMarketPersonalize";
 
@@ -22,22 +32,41 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
     isPlacedHomeMarket(initialMarket) ? initialMarket : null,
   );
   const [pinHost, setPinHost] = useState<HTMLDivElement | null>(null);
+  const latestDraft = useSyncExternalStore(
+    subscribeHomeMarketClaimDraft,
+    getLatestHomeMarketClaimDraftSnapshot,
+    () => null,
+  );
+  const restoredMarket =
+    !market && latestDraft ? homeMarketFromParams(latestDraft.marketId, latestDraft.place) : null;
+  const activeMarket = market ?? restoredMarket;
+  const activePlaced = placed ?? (isPlacedHomeMarket(activeMarket) ? activeMarket : null);
 
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (market) {
-      url.searchParams.set("market", market.id);
-      if (market.address) url.searchParams.set("place", market.address);
+    if (activeMarket) {
+      url.searchParams.set("market", activeMarket.id);
+      if (activeMarket.address) url.searchParams.set("place", activeMarket.address);
       else url.searchParams.delete("place");
     } else {
       url.searchParams.delete("market");
       url.searchParams.delete("place");
     }
     window.history.replaceState(window.history.state, "", url.toString());
-  }, [market]);
+  }, [activeMarket]);
 
-  if (market) {
-    return <HomeMarketPersonalize key={market.id} market={market} onBack={() => setMarket(null)} />;
+  if (activeMarket) {
+    return (
+      <HomeMarketPersonalize
+        key={activeMarket.id}
+        market={activeMarket}
+        onBack={() => {
+          if (isPlacedHomeMarket(activeMarket)) setPlaced(activeMarket);
+          clearHomeMarketClaimDraft(activeMarket.id);
+          setMarket(null);
+        }}
+      />
+    );
   }
 
   return (
@@ -48,7 +77,7 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
       <aside className="order-1 flex flex-col border-b border-neutral-200 px-5 py-5 sm:px-8 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:py-8">
         <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
           <HomeMarketPlaceFields
-            placed={placed}
+            placed={activePlaced}
             onPlace={setPlaced}
             pinHost={pinHost}
             pinSlotRef={setPinHost}
@@ -61,7 +90,7 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
           {t.title}
         </h1>
         <div className="relative h-[70dvh] min-h-[24rem] lg:h-auto lg:min-h-0 lg:flex-1">
-          <HomeMarketMap placed={placed} onPlace={setPlaced} onPersonalize={setMarket} pinHost={pinHost} />
+          <HomeMarketMap placed={activePlaced} onPlace={setPlaced} onPersonalize={setMarket} pinHost={pinHost} />
         </div>
       </section>
     </div>

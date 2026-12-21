@@ -211,7 +211,7 @@ describe("Personalize flow", () => {
   it("starts the live call from the Build Mapsite click and keeps the text", () => {
     const flow = read("components/talispros/home-market/HomeMarketPersonalize.tsx");
     expect(flow).not.toContain("home-market-hear-aisha");
-    expect(flow).toMatch(/setBuilt\(true\);[\s\S]{0,160}setAishaLive\(true\);/);
+    expect(flow).toMatch(/setBuiltEdit\(true\);[\s\S]{0,200}setAishaLive\(true\);/);
     expect(flow.match(/setAishaLive\(true\)/g)).toHaveLength(1);
     expect(flow).toMatch(/aishaLive \? \(/);
     expect(flow).toContain("firstMessage={homeMarketAishaFirstMessage(firstName)}");
@@ -462,12 +462,15 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     expect(viewer).not.toContain("webster-book-catalogue-end");
   });
 
-  it("celebrates Build Mapsite and invites them to register and add PINs", () => {
+  it("celebrates Build Mapsite and keeps a single Register this Market pill", () => {
     const flow = read("components/talispros/home-market/HomeMarketPersonalize.tsx");
     expect(flow).toMatch(/setAishaLive\(true\);\s*setCelebrate\(true\);/);
     expect(flow).toContain("<HomeMarketCelebration");
     const preview = read("components/talispros/home-market/HomePagePreview.tsx");
-    expect(preview).toContain('data-testid="home-market-add-pins"');
+    expect(preview).not.toContain('data-testid="home-market-add-pins"');
+    expect(preview).not.toContain("home-market-add-pins-register");
+    expect(preview).not.toContain("addPinsKicker");
+    expect(preview).not.toContain("addPinsCta");
     expect(en.homeMarket.congratsTitleName).toBe("Congratulations, {name}!");
   });
 
@@ -478,18 +481,159 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
 
 
 describe("Home Market listing labels", () => {
-  it("uses Desired Mapsite Name and shows Add Listing ID after the Mapsite is built", async () => {
+  it("uses Desired Mapsite Name and keeps the built Mapsite preview free of a second Register card", async () => {
     const { en } = await import("../lib/i18n/dictionaries/en");
     const { de } = await import("../lib/i18n/dictionaries/de");
     expect(en.homeMarket.sampleRole).toBe("Desired Mapsite Name");
     expect(de.homeMarket.sampleRole).toBe("Gewünschter Mapsite-Name");
-    expect(en.homeMarket.addListingId).toBe("Add Listing ID.");
-    expect(de.homeMarket.addListingId).toBe("Angebots-ID hinzufügen.");
-    const preview = require("node:fs").readFileSync(
-      require("node:path").join(process.cwd(), "components/talispros/home-market/HomePagePreview.tsx"),
-      "utf8",
+    expect("addListingId" in en.homeMarket).toBe(false);
+    expect("addListingId" in de.homeMarket).toBe(false);
+    expect("addPinsKicker" in en.homeMarket).toBe(false);
+    expect("addPinsTitle" in en.homeMarket).toBe(false);
+    expect("addPinsBody" in en.homeMarket).toBe(false);
+    expect("addPinsCta" in en.homeMarket).toBe(false);
+    expect("addPinsKicker" in de.homeMarket).toBe(false);
+    expect("addPinsTitle" in de.homeMarket).toBe(false);
+    expect("addPinsBody" in de.homeMarket).toBe(false);
+    expect("addPinsCta" in de.homeMarket).toBe(false);
+    const preview = read("components/talispros/home-market/HomePagePreview.tsx");
+    expect(preview).not.toContain("t.addListingId");
+    expect(preview).not.toContain("home-market-add-listing-id");
+    expect(preview).not.toContain("Register and add PINs");
+  });
+});
+
+describe("Ralf, Dec 21: one Register pill and Claim draft survives Back", () => {
+  const pin = {
+    streetAddress: "123 Main St, Moncton, NB",
+    latitude: "46.08781",
+    longitude: "-64.77825",
+    manualPlacement: true,
+    reverseGeocodedAddress: "123 Main St, Moncton, NB",
+    mapZoom: 12,
+    mlsUrl: "",
+    brokerUrl: "",
+    pinWriteup: "",
+    futurePinColor: "#1A73E8",
+    futurePinIcon: "none",
+    futurePinBorder: "none",
+    futurePinLabel: "",
+    futurePinWhiteCenter: false,
+    futurePinAnimated: false,
+    futurePinCategoryBadge: null,
+  };
+
+  function memoryStorage(): {
+    getItem: (key: string) => string | null;
+    setItem: (key: string, value: string) => void;
+    removeItem: (key: string) => void;
+    data: Map<string, string>;
+  } {
+    const data = new Map<string, string>();
+    return {
+      data,
+      getItem: (key) => data.get(key) ?? null,
+      setItem: (key, value) => {
+        data.set(key, value);
+      },
+      removeItem: (key) => {
+        data.delete(key);
+      },
+    };
+  }
+
+  it("keeps only the left-hand Register this Market pill after Build Mapsite", () => {
+    const preview = read("components/talispros/home-market/HomePagePreview.tsx");
+    const flow = read("components/talispros/home-market/HomeMarketPersonalize.tsx");
+    expect(preview).not.toContain("home-market-add-pins");
+    expect(preview).not.toContain("addPinsCta");
+    expect(preview).not.toContain("registerHref");
+    expect(flow).toContain('data-testid="home-market-action"');
+    expect(flow).toContain("h.registerMarket");
+    expect(flow).toContain("homeMarketRegisterHref(accountType, market)");
+    expect(flow).not.toContain("registerHref={registerHref}");
+    expect(en.homeMarket.registerMarket).toBe("Register this Market");
+    expect(de.homeMarket.registerMarket).toBe("Diesen Markt registrieren");
+    const market = homeMarketById("us01")!;
+    for (const type of ["broker", "agent", "fsbo", "adpro"] as const) {
+      const href = new URL(homeMarketRegisterHref(type, market), "https://x.invalid");
+      expect(href.pathname).toBe("/register");
+      expect(href.searchParams.get("product")).toBe(type);
+      expect(href.searchParams.get("locked")).toBe("code");
+      expect(href.searchParams.get("code")).toBe(HOME_MARKET_AGENT_CODE);
+      expect(href.searchParams.get("market")).toBe("us01");
+    }
+  });
+
+  it("saves and restores the Claim form and built Mapsite from sessionStorage", async () => {
+    const {
+      HOME_MARKET_CLAIM_DRAFT_LATEST_KEY,
+      clearHomeMarketClaimDraft,
+      homeMarketClaimDraftKey,
+      readHomeMarketClaimDraft,
+      parseHomeMarketClaimDraft,
+      readLatestHomeMarketClaimDraft,
+      writeHomeMarketClaimDraft,
+    } = await import("@/lib/talispros/home-market-claim-draft");
+    const storage = memoryStorage();
+    writeHomeMarketClaimDraft(
+      {
+        marketId: "pin-46.08781_-64.77825",
+        place: "123 Main St, Moncton, NB",
+        firstName: "Ralf",
+        accountType: "broker",
+        brokerage: "Meyer Realty",
+        photoUrl: "",
+        pin,
+        built: true,
+      },
+      storage,
     );
-    expect(preview).toContain("t.addListingId");
-    expect(preview).toContain("home-market-add-listing-id");
+    expect(storage.getItem(HOME_MARKET_CLAIM_DRAFT_LATEST_KEY)).toBe("pin-46.08781_-64.77825");
+    const restored = readHomeMarketClaimDraft("pin-46.08781_-64.77825", storage);
+    expect(restored).toMatchObject({
+      firstName: "Ralf",
+      accountType: "broker",
+      brokerage: "Meyer Realty",
+      built: true,
+      place: "123 Main St, Moncton, NB",
+    });
+    expect(restored?.pin.streetAddress).toBe("123 Main St, Moncton, NB");
+    expect(readLatestHomeMarketClaimDraft(storage)?.firstName).toBe("Ralf");
+    expect(readHomeMarketClaimDraft("us01", storage)).toBeNull();
+    expect(parseHomeMarketClaimDraft("{not json")).toBeNull();
+    expect(parseHomeMarketClaimDraft(JSON.stringify({ version: 1, marketId: "us01" }))).toBeNull();
+
+    writeHomeMarketClaimDraft(
+      {
+        marketId: "pin-46.08781_-64.77825",
+        place: "123 Main St, Moncton, NB",
+        firstName: "Ralf",
+        accountType: "broker",
+        brokerage: "Meyer Realty",
+        photoUrl: "",
+        pin,
+        built: false,
+      },
+      storage,
+    );
+    expect(readHomeMarketClaimDraft("pin-46.08781_-64.77825", storage)?.built).toBe(false);
+    expect(readHomeMarketClaimDraft("pin-46.08781_-64.77825", storage)?.firstName).toBe("Ralf");
+
+    clearHomeMarketClaimDraft("pin-46.08781_-64.77825", storage);
+    expect(storage.getItem(homeMarketClaimDraftKey("pin-46.08781_-64.77825"))).toBeNull();
+    expect(readLatestHomeMarketClaimDraft(storage)).toBeNull();
+  });
+
+  it("wires sessionStorage restore into the Claim page and clears it on Back to the map", () => {
+    const flow = read("components/talispros/home-market/HomeMarketPersonalize.tsx");
+    const page = read("components/talispros/home-market/HomeMarketPage.tsx");
+    expect(flow).toContain("getHomeMarketClaimDraftSnapshot(market.id)");
+    expect(flow).toContain("writeHomeMarketClaimDraft");
+    expect(flow).toContain("persistDraft(true)");
+    expect(flow).toContain("useSyncExternalStore");
+    expect(page).toContain("getLatestHomeMarketClaimDraftSnapshot");
+    expect(page).toContain("clearHomeMarketClaimDraft(activeMarket.id)");
+    expect(read("lib/talispros/home-market-claim-draft.ts")).toContain("sessionStorage");
   });
 });
