@@ -500,8 +500,9 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(gate).toContain("password_hash");
     const urls = readFileSync(resolve("lib/talisu/register-checkout.server.ts"), "utf8");
     expect(urls).toContain('import "server-only"');
+    expect(urls).toContain("REGISTER_PINPIN_PRODUCT");
     expect(urls).toContain("REGISTER_TEBPIN_PRODUCT");
-    expect(urls).toContain("pin: REGISTER_TEBPIN_PRODUCT");
+    expect(urls).toContain("pin: REGISTER_PINPIN_PRODUCT");
     expect(urls).toContain("teb: REGISTER_TEBPIN_PRODUCT");
     expect(urls).toContain("REGISTER_TVAPIN_PRODUCT");
     expect(urls).toContain("REGISTER_TTVPIN_PRODUCT");

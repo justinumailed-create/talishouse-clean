@@ -219,7 +219,7 @@ describe("PIN Dashboard sequential one-screen flow", () => {
     expect(review).toBeGreaterThan(name);
     expect(panel).toMatch(/<details[\s\S]*d\.advancedCoords[\s\S]*d\.placeAtCoords[\s\S]*<\/details>/);
     expect(panel).toContain('id="additional-pins"');
-    expect(panel).toContain('product="tebpin"');
+    expect(panel).toContain("REGISTER_PINPIN_PRODUCT");
     expect(panel).toContain("dashboard.remainingToPlace <= 0 ? morePinsSection");
     expect(panel).toContain('data-testid="pin-flow-view-existing"');
     expect(panel).toContain("setFlowScreen(4)");
