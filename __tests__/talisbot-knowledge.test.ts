@@ -35,7 +35,8 @@ describe("TalisBOT Tsplits™ knowledge", () => {
     expect(bot).toMatch(/\n\s*\{b\.exploreTsplits\}\n/);
     expect(en.bot.exploreTsplits).toBe("Explore Tsplits");
     expect(de.bot.exploreTsplits).toBe("Tsplits entdecken");
-    expect(bot).toContain('href={talisuHref("/talisu/tsplits")}');
+    expect(bot).toContain('href="/mapsites"');
+    expect(bot).not.toContain('href={talisuHref("/talisu/tsplits")}');
     expect(bot).not.toContain("Tsplits™ FAQ");
     expect(en.bot.subtitle).toBe("Engage without registering first");
     expect(bot).toContain("TALISU_MKTS_HEADER_BLUE");

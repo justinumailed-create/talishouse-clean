@@ -247,10 +247,16 @@ describe("Marketing page: two halves (Ralf Dec 11, Arun Dec 13)", () => {
     expect(en.demo.marketing.listingsLabel).toBe("Auto TEB");
     expect(de.demo.marketing.northShoreLabel).toBe("Custom TEB");
     expect(de.demo.marketing.listingsLabel).toBe("Auto TEB");
-    expect(en.demo.marketing.listingsBody).toBe("Auckland, New Zealand");
-    expect(de.demo.marketing.listingsBody).toBe("Auckland, Neuseeland");
+    expect("northShoreBody" in en.demo.marketing).toBe(false);
+    expect("listingsBody" in en.demo.marketing).toBe(false);
+    expect("northShoreBody" in de.demo.marketing).toBe(false);
+    expect("listingsBody" in de.demo.marketing).toBe(false);
     expect(mapsites).toContain("label={m.northShoreLabel}");
     expect(mapsites).toContain("label={m.listingsLabel}");
+    expect(mapsites).not.toContain("northShoreBody");
+    expect(mapsites).not.toContain("listingsBody");
+    expect(mapsites).not.toContain("Bay St. Lawrence");
+    expect(mapsites).not.toContain("Auckland");
     expect(de.demo.marketing.listingsTitle).toBe("Inserate-eBook");
     expect(mapsites).not.toMatch(/scrap/i);
   });

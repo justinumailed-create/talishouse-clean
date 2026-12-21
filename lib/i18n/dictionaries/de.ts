@@ -1735,11 +1735,9 @@ export const de: Dictionary = {
     /** Marketing page (Ralf, Dec 11; Arun, Dec 13): two sample eBooks side by side. */
     marketing: {
       northShoreLabel: "Custom TEB",
-      northShoreBody: "Bay St. Lawrence, Neuschottland",
       northShoreOpen: "North Shore Nature Centre TEB™ öffnen",
       listingsTitle: "Inserate-eBook",
       listingsLabel: "Auto TEB",
-      listingsBody: "Auckland, Neuseeland",
       listingsOpen: "Inserate-TEB™ öffnen",
       weeklyNote: "Für Makler: Muster mit Ihren eigenen Inseraten, wie ein Wochenprospekt.",
     },
@@ -2089,7 +2087,7 @@ export const de: Dictionary = {
     formTitle: "Personalisieren Sie Ihre Mapsite",
     firstNameLabel: "Vorname",
     firstNamePlaceholder: "Ihr Vorname",
-    accountLabel: "Kontotyp",
+    accountLabel: "Was beschreibt Sie am besten?",
     accountTypes: {
       broker: "Root - andere nutzen Ihre Mapsite zum Werben",
       agent: "Derivative - Sie nutzen Root-Mapsites zum Werben",
