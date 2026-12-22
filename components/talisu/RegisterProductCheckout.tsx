@@ -132,7 +132,7 @@ export default async function RegisterProductCheckout({
           ) : null}
           {sidebar.length ? (
             <div
-              className={`px-4 py-2 text-neutral-800 sm:px-5 ${accountCheckout ? "min-h-0 flex-1 space-y-0.5 text-[12px] leading-[1.28] lg:space-y-0.5 lg:px-3.5 lg:py-2 lg:text-[11px] lg:leading-[1.22]" : "space-y-3 py-4 text-[15px] leading-[1.45] sm:py-5"}`}
+              className={`px-4 py-2 text-neutral-800 sm:px-5 ${accountCheckout ? "min-h-0 flex-1 space-y-0.5 text-[12px] leading-[1.28] lg:space-y-0 lg:px-3.5 lg:py-1.5 lg:text-[10px] lg:leading-[1.18]" : "space-y-3 py-4 text-[15px] leading-[1.45] sm:py-5"}`}
               data-testid={`register-checkout-sidebar-${product}`}
             >
               {sidebar.map((block, index) =>
@@ -143,7 +143,7 @@ export default async function RegisterProductCheckout({
                     ))}
                   </ul>
                 ) : block.kind === "h" ? (
-                  <div key={index} className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "pt-1 text-[13px] lg:pt-1 lg:text-[12px]" : "text-[13px]"}`}>
+                  <div key={index} className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "pt-1 text-[13px] lg:pt-0.5 lg:text-[11px]" : "text-[13px]"}`}>
                     {block.text}
                   </div>
                 ) : (
