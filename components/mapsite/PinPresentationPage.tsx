@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import MapSiteContactForm from "@/components/mapsite/MapSiteContactForm";
 import { useT } from "@/lib/i18n/client";
 import {
-  mapsitePublicPath,
+  mapsitePinsPath,
   pinPresentationHasFields,
   type PinPresentationRecord,
 } from "@/lib/talispros/mapsite-pin-presentation";
@@ -21,7 +20,6 @@ export default function PinPresentationPage({
   agentEmail,
   presentation,
   mapsiteFastCode,
-  inquireOpenInitially = false,
 }: {
   fastCode: string;
   title: string;
@@ -35,7 +33,6 @@ export default function PinPresentationPage({
   inquireOpenInitially?: boolean;
 }) {
   const copy = useT().mapsite.presentation;
-  const [inquireOpen, setInquireOpen] = useState(inquireOpenInitially);
   const photos = presentation.photographs.length
     ? presentation.photographs
     : photoUrl
@@ -54,7 +51,7 @@ export default function PinPresentationPage({
     <div className="min-h-dvh bg-[#f6f3ee] text-neutral-950" data-testid="pin-presentation-page">
       <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
         <Link
-          href={mapsitePublicPath(mapsiteFastCode || fastCode)}
+          href={mapsitePinsPath(mapsiteFastCode || fastCode)}
           className="inline-flex text-[14px] font-semibold text-[#046BD9] underline-offset-2 hover:underline"
           data-testid="pin-presentation-back"
         >
@@ -153,22 +150,19 @@ export default function PinPresentationPage({
           <p className="m-0 text-[15px] leading-relaxed text-neutral-800">{copy.inquiryInvite}</p>
           <button
             type="button"
-            onClick={() => setInquireOpen(true)}
             data-testid="pin-presentation-inquire"
             className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-neutral-950 px-5 text-[15px] font-semibold text-white hover:bg-neutral-800"
           >
             {copy.inquire}
           </button>
-          {inquireOpen ? (
-            <div className="mt-4" data-testid="pin-presentation-inquiry-form">
-              <MapSiteContactForm
-                fastCode={fastCode}
-                agentName={agentName || "Tsplits™"}
-                agentEmail={agentEmail || ""}
-                embedded
-              />
-            </div>
-          ) : null}
+          <div className="mt-4" data-testid="pin-presentation-inquiry-form">
+            <MapSiteContactForm
+              fastCode={fastCode}
+              agentName={agentName || "Tsplits™"}
+              agentEmail={agentEmail || ""}
+              embedded
+            />
+          </div>
         </section>
       </div>
     </div>

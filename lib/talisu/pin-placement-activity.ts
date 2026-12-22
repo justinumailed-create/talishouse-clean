@@ -103,3 +103,13 @@ export async function loadPinPlacementsByFastCode(): Promise<PinPlacementGroup[]
       pins: pins.sort((a, b) => (b.placedAt || "").localeCompare(a.placedAt || "")),
     }));
 }
+
+/** PIN placements for one FAST Code. Empty when the code is blank or unknown. */
+export async function loadPinPlacementsForFastCode(
+  fastCode: string,
+): Promise<PinPlacementGroup | null> {
+  const code = fastCode.trim().toLowerCase();
+  if (!code) return null;
+  const groups = await loadPinPlacementsByFastCode();
+  return groups.find((group) => group.fastCode === code) ?? { fastCode: code, pins: [] };
+}

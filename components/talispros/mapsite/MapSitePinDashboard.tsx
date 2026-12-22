@@ -518,7 +518,7 @@ export default function MapSitePinDashboard({
   }
 
   function saveHomePinDetails() {
-    const cleanedAddress = normalizePinAddress(homeAddress);
+    const cleanedAddress = normalizePinAddress(homeAddress || mainPinAddress);
     if (!cleanedAddress) {
       setError(d.homePinAddressRequired);
       return;
@@ -851,6 +851,38 @@ export default function MapSitePinDashboard({
 
   const body = (
       <div className={embedded ? "space-y-4 text-sm" : "space-y-4 overflow-y-auto px-4 py-3 text-sm"}>
+        <p
+          className="m-0 text-[13px] font-medium text-neutral-700"
+          data-testid="pin-dashboard-max-pins"
+        >
+          {fmt(d.maxPins, { count: dashboard.pinQuota })}
+        </p>
+        <section
+          className="space-y-2 rounded-2xl border border-neutral-200 bg-neutral-50 p-3"
+          data-testid="pin-main-photo"
+        >
+          <h3 className="m-0 text-[13px] font-semibold text-neutral-900">{d.mainPinPhotoTitle}</h3>
+          <MapSitePinMediaFields
+            fastCode={fastCode}
+            photoUrl={homePhotoUrl}
+            caption={homeCaption}
+            disabled={pending}
+            testIdPrefix="pin-main-media"
+            onPhotoChange={setHomePhotoUrl}
+            onCaptionChange={setHomeCaption}
+          />
+          <div className="flex justify-end">
+            <button
+              type="button"
+              disabled={pending}
+              onClick={saveHomePinDetails}
+              data-testid="pin-main-photo-save"
+              className="rounded-md bg-[#046BD9] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#035bb8] disabled:opacity-50"
+            >
+              {d.save}
+            </button>
+          </div>
+        </section>
         <PinFlowProgress
           screen={flowScreen}
           label={flowTitle}

@@ -113,19 +113,19 @@ export const REGISTER_PIN_WRITEUP: readonly CheckoutWriteupBlock[] = [
   { kind: "p", text: "Flip books you make yourself by uploading PDF files, or in app." },
   {
     kind: "list",
-    items: ["Single PIN - no additional charge.", "$7 per week, weekly commitment."],
+    items: ["Single PIN - no additional charge.", "Weekly commitment."],
   },
   { kind: "p", text: "TVA - Tsplits Value Added" },
   { kind: "p", text: "Flip books converted to virtual walk through presentations." },
   {
     kind: "list",
-    items: ["One time $200 charge for single PIN TVA upgrades.", "Does not apply."],
+    items: ["Single PIN TVA upgrades.", "Does not apply."],
   },
   { kind: "p", text: "TTV - Tsplits Television" },
   { kind: "p", text: "Infomercials scheduled and broadcast to draw specific audiences." },
   {
     kind: "list",
-    items: ["One time $500 charge per single PIN TTV upgrades.", "Does not apply."],
+    items: ["Single PIN TTV upgrades.", "Does not apply."],
   },
   ...PIN_DELIVERABLES,
 ];
@@ -145,19 +145,19 @@ export const REGISTER_TEB_WRITEUP: readonly CheckoutWriteupBlock[] = [
   { kind: "p", text: "Flip books made for you: you supply the images and captions." },
   {
     kind: "list",
-    items: ["One time $50 charge for a single PIN TVA upgrade.", "$7 per week, weekly commitment."],
+    items: ["Single PIN TVA upgrade.", "Weekly commitment."],
   },
   { kind: "p", text: "TVA - Tsplits Value Added" },
   { kind: "p", text: "Flip books converted to virtual walk through presentations." },
   {
     kind: "list",
-    items: ["One time $200 charge for single PIN TVA upgrades.", "Does not apply."],
+    items: ["Single PIN TVA upgrades.", "Does not apply."],
   },
   { kind: "p", text: "TTV - Tsplits Television" },
   { kind: "p", text: "Infomercials scheduled and broadcast to draw specific audiences." },
   {
     kind: "list",
-    items: ["One time $500 charge per single PIN TTV upgrades.", "Does not apply."],
+    items: ["Single PIN TTV upgrades.", "Does not apply."],
   },
   ...PIN_DELIVERABLES,
 ];
@@ -177,19 +177,19 @@ export const REGISTER_TVA_WRITEUP: readonly CheckoutWriteupBlock[] = [
   { kind: "p", text: "Flip books made for you: you supply the images and captions." },
   {
     kind: "list",
-    items: ["One time $50 charge for a single PIN TVA upgrade.", "Does not apply."],
+    items: ["Single PIN TVA upgrade.", "Does not apply."],
   },
   { kind: "p", text: "TVA - Tsplits Value Added" },
   { kind: "p", text: "Flip books converted to virtual walk through presentations." },
   {
     kind: "list",
-    items: ["One time $200 charge for single PIN TVA upgrades.", "$7 per week, weekly commitment."],
+    items: ["Single PIN TVA upgrades.", "Weekly commitment."],
   },
   { kind: "p", text: "TTV - Tsplits Television" },
   { kind: "p", text: "Infomercials scheduled and broadcast to draw specific audiences." },
   {
     kind: "list",
-    items: ["One time $500 charge per single PIN TTV upgrades.", "Does not apply."],
+    items: ["Single PIN TTV upgrades.", "Does not apply."],
   },
   ...PIN_DELIVERABLES,
 ];
@@ -209,19 +209,19 @@ export const REGISTER_TTV_WRITEUP: readonly CheckoutWriteupBlock[] = [
   { kind: "p", text: "Flip books made for you: you supply the images and captions." },
   {
     kind: "list",
-    items: ["One time $50 charge for a single PIN TVA upgrade.", "Does not apply."],
+    items: ["Single PIN TVA upgrade.", "Does not apply."],
   },
   { kind: "p", text: "TVA - Tsplits Value Added" },
   { kind: "p", text: "Flip books converted to virtual walk through presentations." },
   {
     kind: "list",
-    items: ["One time $200 charge for single PIN TVA upgrades.", "Does not apply."],
+    items: ["Single PIN TVA upgrades.", "Does not apply."],
   },
   { kind: "p", text: "TTV - Tsplits Television" },
   { kind: "p", text: "Infomercials scheduled and broadcast to draw specific audiences." },
   {
     kind: "list",
-    items: ["One time $500 charge per single PIN TTV upgrades.", "$7 per week, weekly commitment."],
+    items: ["Single PIN TTV upgrades.", "Weekly commitment."],
   },
   ...PIN_DELIVERABLES,
 ];
@@ -328,19 +328,19 @@ export const REGISTER_PIN_WRITEUP_DE: readonly CheckoutWriteupBlock[] = [
   { kind: "p", text: "Flipbooks, die Sie selbst durch Hochladen von PDF-Dateien oder in der App erstellen." },
   {
     kind: "list",
-    items: ["Einzelner PIN ohne Aufpreis.", "7 $ pro Woche, wöchentliche Bindung."],
+    items: ["Einzelner PIN ohne Aufpreis.", "Wöchentliche Bindung."],
   },
   { kind: "p", text: "TVA - Tsplits-Mehrwert" },
   { kind: "p", text: "Flipbooks, umgewandelt in virtuelle Rundgang-Präsentationen." },
   {
     kind: "list",
-    items: ["Einmalig 200 $ für TVA-Upgrades einzelner PINs.", "Gilt nicht."],
+    items: ["TVA-Upgrades für einzelne PINs.", "Gilt nicht."],
   },
   { kind: "p", text: "TTV - Tsplits-Fernsehen" },
   { kind: "p", text: "Infomercials, geplant und gesendet, um bestimmte Zielgruppen zu erreichen." },
   {
     kind: "list",
-    items: ["Einmalig 500 $ für TTV-Upgrades einzelner PINs.", "Gilt nicht."],
+    items: ["TTV-Upgrades für einzelne PINs.", "Gilt nicht."],
   },
   ...PIN_DELIVERABLES_DE,
 ];
@@ -359,19 +359,19 @@ export const REGISTER_TEB_WRITEUP_DE: readonly CheckoutWriteupBlock[] = [
   { kind: "p", text: "Flipbooks, die für Sie erstellt werden: Sie liefern die Bilder und Bildunterschriften." },
   {
     kind: "list",
-    items: ["Einmalig 50 $ für ein TVA-Upgrade eines einzelnen PINs.", "7 $ pro Woche, wöchentliche Bindung."],
+    items: ["TVA-Upgrade für einen einzelnen PIN.", "Wöchentliche Bindung."],
   },
   { kind: "p", text: "TVA - Tsplits-Mehrwert" },
   { kind: "p", text: "Flipbooks, umgewandelt in virtuelle Rundgang-Präsentationen." },
   {
     kind: "list",
-    items: ["Einmalig 200 $ für TVA-Upgrades einzelner PINs.", "Gilt nicht."],
+    items: ["TVA-Upgrades für einzelne PINs.", "Gilt nicht."],
   },
   { kind: "p", text: "TTV - Tsplits-Fernsehen" },
   { kind: "p", text: "Infomercials, geplant und gesendet, um bestimmte Zielgruppen zu erreichen." },
   {
     kind: "list",
-    items: ["Einmalig 500 $ für TTV-Upgrades einzelner PINs.", "Gilt nicht."],
+    items: ["TTV-Upgrades für einzelne PINs.", "Gilt nicht."],
   },
   ...PIN_DELIVERABLES_DE,
 ];
@@ -390,19 +390,19 @@ export const REGISTER_TVA_WRITEUP_DE: readonly CheckoutWriteupBlock[] = [
   { kind: "p", text: "Flipbooks, die für Sie erstellt werden: Sie liefern die Bilder und Bildunterschriften." },
   {
     kind: "list",
-    items: ["Einmalig 50 $ für ein TVA-Upgrade eines einzelnen PINs.", "Gilt nicht."],
+    items: ["TVA-Upgrade für einen einzelnen PIN.", "Gilt nicht."],
   },
   { kind: "p", text: "TVA - Tsplits-Mehrwert" },
   { kind: "p", text: "Flipbooks, umgewandelt in virtuelle Rundgang-Präsentationen." },
   {
     kind: "list",
-    items: ["Einmalig 200 $ für TVA-Upgrades einzelner PINs.", "7 $ pro Woche, wöchentliche Bindung."],
+    items: ["TVA-Upgrades für einzelne PINs.", "Wöchentliche Bindung."],
   },
   { kind: "p", text: "TTV - Tsplits-Fernsehen" },
   { kind: "p", text: "Infomercials, geplant und gesendet, um bestimmte Zielgruppen zu erreichen." },
   {
     kind: "list",
-    items: ["Einmalig 500 $ für TTV-Upgrades einzelner PINs.", "Gilt nicht."],
+    items: ["TTV-Upgrades für einzelne PINs.", "Gilt nicht."],
   },
   ...PIN_DELIVERABLES_DE,
 ];
@@ -421,19 +421,19 @@ export const REGISTER_TTV_WRITEUP_DE: readonly CheckoutWriteupBlock[] = [
   { kind: "p", text: "Flipbooks, die für Sie erstellt werden: Sie liefern die Bilder und Bildunterschriften." },
   {
     kind: "list",
-    items: ["Einmalig 50 $ für ein TVA-Upgrade eines einzelnen PINs.", "Gilt nicht."],
+    items: ["TVA-Upgrade für einen einzelnen PIN.", "Gilt nicht."],
   },
   { kind: "p", text: "TVA - Tsplits-Mehrwert" },
   { kind: "p", text: "Flipbooks, umgewandelt in virtuelle Rundgang-Präsentationen." },
   {
     kind: "list",
-    items: ["Einmalig 200 $ für TVA-Upgrades einzelner PINs.", "Gilt nicht."],
+    items: ["TVA-Upgrades für einzelne PINs.", "Gilt nicht."],
   },
   { kind: "p", text: "TTV - Tsplits-Fernsehen" },
   { kind: "p", text: "Infomercials, geplant und gesendet, um bestimmte Zielgruppen zu erreichen." },
   {
     kind: "list",
-    items: ["Einmalig 500 $ für TTV-Upgrades einzelner PINs.", "7 $ pro Woche, wöchentliche Bindung."],
+    items: ["TTV-Upgrades für einzelne PINs.", "Wöchentliche Bindung."],
   },
   ...PIN_DELIVERABLES_DE,
 ];
