@@ -201,6 +201,12 @@ describe("personal home helpers", () => {
     expect(migration).toContain("Not applied");
     expect(en.personalHome.edit.sideHint).not.toMatch(/[—–]/);
     expect(de.personalHome.edit.sideHint).not.toMatch(/[—–]/);
+    expect(en.personalHome.edit.leftPanelPhotoHint).toContain("JPEG or PNG");
+    expect(en.personalHome.edit.leftPanelPhotoHint).toContain("787 x 1200");
+    expect(de.personalHome.edit.leftPanelPhotoHint).toContain("JPEG oder PNG");
+    expect(de.personalHome.edit.leftPanelPhotoHint).toContain("787 x 1200");
+    expect(en.personalHome.edit.leftPanelPhotoHint).not.toMatch(/[—–]/);
+    expect(de.personalHome.edit.leftPanelPhotoHint).not.toMatch(/[—–]/);
   });
 
   it("uses the brokerage on a FAST Code home page and falls back to the person", () => {

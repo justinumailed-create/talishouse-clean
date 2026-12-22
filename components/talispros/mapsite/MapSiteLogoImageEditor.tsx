@@ -258,6 +258,14 @@ export default function MapSiteLogoImageEditor({
               />
             </div>
             <p className="text-[11px] leading-relaxed text-neutral-500">{slot.help}</p>
+            {slot.field === "partnerImage" ? (
+              <p
+                className="text-[11px] leading-relaxed text-neutral-600"
+                data-testid="mapsite-left-card-photo-size"
+              >
+                {ed.leftCardPhotoHint}
+              </p>
+            ) : null}
             <div className="flex flex-wrap items-center gap-2">
               <label
                 htmlFor={inputId}

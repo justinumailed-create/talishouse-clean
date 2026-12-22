@@ -478,6 +478,12 @@ export default function PersonalHomeEditor({
           <div>
             <div className={LABEL}>{t.buttonPhoto}</div>
             <div className="mt-1 text-[12px] text-neutral-500">{t.buttonPhotoHint}</div>
+            <div
+              className="mt-1 text-[12px] leading-snug text-neutral-600"
+              data-testid="personal-home-button-photo-size"
+            >
+              {t.leftPanelPhotoHint}
+            </div>
             <div className="mt-2 flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -595,6 +601,12 @@ export default function PersonalHomeEditor({
             </div>
             {sideKind === "image" ? (
               <div className="mt-3">
+                <div
+                  className="mb-2 text-[12px] leading-snug text-neutral-600"
+                  data-testid="personal-home-side-photo-size"
+                >
+                  {t.leftPanelPhotoHint}
+                </div>
                 <input
                   ref={sideImageRef}
                   type="file"
