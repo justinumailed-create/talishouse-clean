@@ -10,13 +10,7 @@ import {
   TALISU_ENGAGE,
   TALISU_REGISTER,
 } from "@/lib/talisu/content";
-import {
-  REGISTER_ACCOUNT_WRITEUP_DE,
-  REGISTER_PIN_WRITEUP_DE,
-  REGISTER_TEB_WRITEUP_DE,
-  REGISTER_TTV_WRITEUP_DE,
-  REGISTER_TVA_WRITEUP_DE,
-} from "@/lib/talisu/register-checkout-writeups";
+import { REGISTER_ACCOUNT_WRITEUP_DE } from "@/lib/talisu/register-checkout-writeups";
 
 export const de: Dictionary = {
   langSwitch: {
@@ -483,25 +477,25 @@ export const de: Dictionary = {
             id: "pin",
             label: "PIN",
             directoryLabel: "Syndizierungsverzeichnis",
-            sidebar: REGISTER_PIN_WRITEUP_DE,
+            sidebar: REGISTER_ACCOUNT_WRITEUP_DE,
           },
           {
             id: "teb",
             label: "TEB",
             directoryLabel: "",
-            sidebar: REGISTER_TEB_WRITEUP_DE,
+            sidebar: REGISTER_ACCOUNT_WRITEUP_DE,
           },
           {
             id: "tva",
             label: "TVA",
             directoryLabel: "",
-            sidebar: REGISTER_TVA_WRITEUP_DE,
+            sidebar: REGISTER_ACCOUNT_WRITEUP_DE,
           },
           {
             id: "ttv",
             label: "TTV",
             directoryLabel: "",
-            sidebar: REGISTER_TTV_WRITEUP_DE,
+            sidebar: REGISTER_ACCOUNT_WRITEUP_DE,
           },
           {
             id: "root",

@@ -553,20 +553,23 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
         .flatMap((block) => (block.kind === "list" ? (block.items ?? []) : [block.text ?? ""]))
         .join("\n");
     const broker = flat(enCopy.find((item) => item.id === "broker")?.sidebar ?? []);
-    expect(broker).toContain("ACCOUNT POLICY");
+    expect(broker).toContain("ACCOUNT POLICIES");
     expect(broker).toContain("Registration required:");
     expect(broker).toContain("We charge no real estate or referral fees.");
+    expect(broker).toContain("DELIVERABLES");
+    expect(broker).toContain('Bonus: supply side access to "Space Capsules” for DIY placement and finishing (where available).');
     expect(broker).not.toMatch(/\$\d/);
-    const agent = enCopy.find((item) => item.id === "agent")?.sidebar ?? [];
-    expect(flat(agent)).toBe(broker);
+    for (const id of ["agent", "fsbo", "adpro", "pin", "teb", "tva", "ttv", "root"]) {
+      expect(flat(enCopy.find((item) => item.id === id)?.sidebar ?? [])).toBe(broker);
+      expect(flat(deCopy.find((item) => item.id === id)?.sidebar ?? [])).toBe(
+        flat(deCopy.find((item) => item.id === "broker")?.sidebar ?? []),
+      );
+    }
     const pin = flat(enCopy.find((item) => item.id === "pin")?.sidebar ?? []);
-    expect(pin).toContain("PIN POLICIES");
-    expect(pin).toContain("PIN - Place Of Interest Nodes");
-    expect(pin).toContain("DELIVERABLES");
+    expect(pin).toBe(broker);
     expect(pin).not.toMatch(/\$\d/);
     const teb = flat(enCopy.find((item) => item.id === "teb")?.sidebar ?? []);
-    expect(teb).toContain("TEB POLICIES");
-    expect(teb).toContain("DELIVERABLES");
+    expect(teb).toBe(broker);
     expect(teb).not.toMatch(/\$\d/);
     expect(enCopy.find((item) => item.id === "pin")?.directoryLabel).toBe("Syndication Directory");
     expect(enCopy.filter((item) => item.id !== "pin").every((item) => item.directoryLabel === "")).toBe(true);
@@ -575,7 +578,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       expect(text).not.toMatch(/TODO|TBD|character count|Account Types|Effective Date/i);
       expect(text).not.toMatch(/\u2014/);
     }
-    for (const id of ["broker", "agent", "fsbo", "adpro", "pin"]) {
+    for (const id of ["broker", "agent", "fsbo", "adpro", "pin", "teb", "tva", "ttv", "root"]) {
       const german = flat(deCopy.find((item) => item.id === id)?.sidebar ?? []);
       const english = flat(enCopy.find((item) => item.id === id)?.sidebar ?? []);
       expect(german.length).toBeGreaterThan(40);

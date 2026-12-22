@@ -1,10 +1,4 @@
-import {
-  REGISTER_ACCOUNT_WRITEUP,
-  REGISTER_PIN_WRITEUP,
-  REGISTER_TEB_WRITEUP,
-  REGISTER_TTV_WRITEUP,
-  REGISTER_TVA_WRITEUP,
-} from "@/lib/talisu/register-checkout-writeups";
+import { REGISTER_ACCOUNT_WRITEUP } from "@/lib/talisu/register-checkout-writeups";
 
 /** TalisU™ marketing content under /talisu. Sea-Can SKUs stay in source but are not routed. */
 
@@ -349,25 +343,25 @@ export const TALISU_REGISTER = {
         id: "pin",
         label: "PIN",
         directoryLabel: "Syndication Directory",
-        sidebar: REGISTER_PIN_WRITEUP,
+        sidebar: REGISTER_ACCOUNT_WRITEUP,
       },
       {
         id: "teb",
         label: "TEB",
         directoryLabel: "",
-        sidebar: REGISTER_TEB_WRITEUP,
+        sidebar: REGISTER_ACCOUNT_WRITEUP,
       },
       {
         id: "tva",
         label: "TVA",
         directoryLabel: "",
-        sidebar: REGISTER_TVA_WRITEUP,
+        sidebar: REGISTER_ACCOUNT_WRITEUP,
       },
       {
         id: "ttv",
         label: "TTV",
         directoryLabel: "",
-        sidebar: REGISTER_TTV_WRITEUP,
+        sidebar: REGISTER_ACCOUNT_WRITEUP,
       },
       {
         id: "root",
