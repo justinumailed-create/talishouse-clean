@@ -1499,6 +1499,9 @@
   "/mapsite/[slug]/map": {
    "kind": "dynamic"
   },
+  "/mapsite/[slug]/pin/[pinId]": {
+   "kind": "dynamic"
+  },
   "/ma/[fastcode]": {
    "kind": "dynamic"
   },
@@ -1679,14 +1682,14 @@
    "noindex": true,
    "image": "/og/pages/talisu-reg-root",
    "en": {
-    "title": "Root Account Checkout | Tsplits™",
-    "description": "Register a Root Account with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
-    "alt": "Aisha C., Team Leader with the Tsplits™ tree logo: Register a Root Account"
+    "title": "Register Account | Tsplits™",
+    "description": "Register an account with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
+    "alt": "Aisha C., Team Leader with the Tsplits™ tree logo: Register Account"
    },
    "de": {
-    "title": "Root-Konto Checkout | Tsplits™",
-    "description": "Registrieren Sie ein Root-Konto. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
-    "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: Root-Konto jetzt registrieren"
+    "title": "Konto registrieren | Tsplits™",
+    "description": "Registrieren Sie ein Konto. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
+    "alt": "Aisha C., Team Leader mit dem Tsplits™ Baumlogo: Konto registrieren"
    }
   },
   "/associate": {

@@ -62,6 +62,7 @@ describe("routes and origins", () => {
     expect(publicSiteRewritePath("/map", "rm22")).toBe("/map/rm22");
     expect(publicSiteRewritePath("/map/", "dc06")).toBe("/map/dc06");
     expect(publicSiteRewritePath("/book", "rm22")).toBeNull();
+    expect(publicSiteRewritePath("/pin/abc", "rm22")).toBe("/mapsite/rm22/pin/abc");
     expect(publicSiteRewritePath("/map/rm22", "rm22")).toBeNull();
   });
 

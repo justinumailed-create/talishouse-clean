@@ -10,6 +10,7 @@ import {
   normalizePinCaption,
   normalizePinPhotoUrl,
 } from "@/lib/talispros/mapsite-pin-details";
+import { isMissingPinPresentationColumn } from "@/lib/talispros/mapsite-pin-presentation";
 import {
   DEMO_MAPSITE_FAST_CODE,
   DEMO_MAPSITE_ID,
@@ -60,6 +61,8 @@ export type MapSitePlatformRecord = {
   pin_photo_url?: string | null;
   /** Short caption displayed on the main PIN popup when set. */
   pin_caption?: string | null;
+  /** Optional Presentation Page fields for the main PIN. */
+  main_pin_presentation?: unknown;
   /** Server-resolved viewer link when the FAST Code has exactly one own eBook. */
   teb_own_book_href?: string | null;
   /** Prepared prospect Mapsite: URL 1 opens the brokerage website (broker_url). */
@@ -127,6 +130,7 @@ type MapSiteRow = {
   is_demonstration?: boolean | null;
   pin_photo_url?: string | null;
   pin_caption?: string | null;
+  main_pin_presentation?: unknown;
   created_at: string | null;
   updated_at?: string | null;
 };
@@ -263,6 +267,7 @@ function mapRow(row: MapSiteRow): MapSitePlatformRecord {
     is_demonstration: Boolean(row.is_demonstration),
     pin_photo_url: row.pin_photo_url?.trim() || null,
     pin_caption: row.pin_caption?.trim() || null,
+    main_pin_presentation: row.main_pin_presentation ?? null,
     created_at: row.created_at,
     updated_at: row.updated_at ?? null,
   };
@@ -701,6 +706,7 @@ export async function mergeMapSiteWithSubmittedLocation(
 const SELECT_COLUMNS =
   "id, fast_code, status, latitude, longitude, map_zoom, property_title, property_address, property_description, cover_image, header_image_url, logo_url, profile_image_url, agent_name, owner_first_name, owner_last_name, gallery_images, mls_url, broker_url, website, teb_url, ttv_url, assigned_marketing_manager, is_demonstration, created_at, updated_at";
 const SELECT_COLUMNS_WITH_PIN_MEDIA = `${SELECT_COLUMNS}, pin_photo_url, pin_caption`;
+const SELECT_COLUMNS_WITH_PIN_PRESENTATION = `${SELECT_COLUMNS_WITH_PIN_MEDIA}, main_pin_presentation`;
 
 export async function getDemonstrationMapSite(): Promise<MapSitePlatformRecord> {
   if (!isSupabaseAdminConfigured()) {
@@ -744,9 +750,16 @@ export const getMapSitePlatformById = cache(async function getMapSitePlatformByI
     const supabase = getSupabaseAdmin();
     let { data, error } = await supabase
       .from("mapsites")
-      .select(SELECT_COLUMNS_WITH_PIN_MEDIA)
+      .select(SELECT_COLUMNS_WITH_PIN_PRESENTATION)
       .eq("id", mapsiteId)
       .maybeSingle();
+    if (error && isMissingPinPresentationColumn(error.message)) {
+      ({ data, error } = await supabase
+        .from("mapsites")
+        .select(SELECT_COLUMNS_WITH_PIN_MEDIA)
+        .eq("id", mapsiteId)
+        .maybeSingle());
+    }
     if (error && isMissingPinPhotoCaptionColumn(error.message)) {
       ({ data, error } = await supabase
         .from("mapsites")
@@ -1045,9 +1058,16 @@ export const getMapSitePlatformByFastCode = cache(async function getMapSitePlatf
   if (reader) {
     let { data, error } = await reader
       .from("mapsites")
-      .select(SELECT_COLUMNS_WITH_PIN_MEDIA)
+      .select(SELECT_COLUMNS_WITH_PIN_PRESENTATION)
       .ilike("fast_code", fastCode.trim())
       .maybeSingle();
+    if (error && isMissingPinPresentationColumn(error.message)) {
+      ({ data, error } = await reader
+        .from("mapsites")
+        .select(SELECT_COLUMNS_WITH_PIN_MEDIA)
+        .ilike("fast_code", fastCode.trim())
+        .maybeSingle());
+    }
     if (error && isMissingPinPhotoCaptionColumn(error.message)) {
       ({ data, error } = await reader
         .from("mapsites")

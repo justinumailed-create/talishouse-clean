@@ -92,7 +92,7 @@ export default function MapSiteContactForm({
 
   const formBody = submitted ? (
     <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-3">
-      Thank you — your interest has been submitted.
+      Thank you. Your interest has been submitted.
     </p>
   ) : (
     <form

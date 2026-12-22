@@ -405,7 +405,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       expect(html).not.toContain('data-testid="register-pin-form"');
       expect(html).not.toContain('data-testid="register-level-');
       expect(html).not.toContain('data-testid="register-modal"');
-      expect(html).toContain("Register Root Account");
+      expect(html).toContain("Register Account");
       expect(html).toContain('data-testid="register-root-account"');
       expect(html).not.toContain("TEB, TVA and TTV are PIN upgrades.");
       // PIN, TEB, TVA and TTV show only the level names; pricing is on SamCart.
@@ -448,7 +448,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
       expect(html).toContain('href="/terms"');
       expect(html).toContain('href="/privacy"');
       expect(html).toContain("Aisha C., GEB*");
-      expect(html).toContain("* Global Exposure Bot");
+      expect(html).not.toContain("* Global Exposure Bot");
       expect(html).not.toContain("Team Leader: Aisha C., AMBA");
       expect(html).not.toContain("register-structures-");
     }
@@ -458,7 +458,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     env.locale = "de";
     const html = renderToStaticMarkup((await renderReg({})) as ReactElement);
     expect(html).toContain(">PIN<");
-    expect(html).toContain("Root-Konto registrieren");
+    expect(html).toContain("Konto registrieren");
     expect(html).not.toContain("TEB, TVA und TTV sind PIN-Upgrades.");
     expect(html).toContain(">TEB<");
     expect(html).toContain(">TVA<");
@@ -469,7 +469,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(html).not.toContain("mysamcart");
     expect(html).toContain("Was möchten Sie registrieren?");
     expect(html).toContain("Aisha C., GEB*");
-    expect(html).toContain("* Bot für globale Sichtbarkeit");
+    expect(html).not.toContain("* Bot für globale Sichtbarkeit");
     expect(html).not.toContain("Teamleiterin: Aisha C., AMBA");
     expect(html).not.toContain("Makler oder Teamleiter");
     expect(html).toContain("Nutzungsbedingungen");
@@ -591,13 +591,13 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(en.talisu.register.actions.label).toBe("What would you like to register?");
     expect(en.talisu.register.leaderLine).toBe("Aisha C., GEB*");
     expect(en.talisu.register.leaderFootnote).toBe("* Global Exposure Bot");
-    expect(en.talisu.register.leaderFootnote).toBe(en.homeMarket.aishaFootnote);
+    expect(en.homeMarket).not.toHaveProperty("aishaFootnote");
     expect(en.talisu.register.actions.consentBefore).toBe("Registration means you agree to the");
     expect(de.talisu.register.adviserTitle).toMatch(/^Setzen Sie einen PIN\./);
     expect(de.talisu.register.adviserTitle).not.toBe(en.talisu.register.adviserTitle);
     expect(de.talisu.register.leaderLine).toBe("Aisha C., GEB*");
     expect(de.talisu.register.leaderFootnote).toBe("* Bot für globale Sichtbarkeit");
-    expect(de.talisu.register.leaderFootnote).toBe(de.homeMarket.aishaFootnote);
+    expect(de.homeMarket).not.toHaveProperty("aishaFootnote");
     expect(de.talisu.register.actions.checkouts.find((item) => item.id === "broker")?.listLabel).toBe("Root");
     expect(en.talisu.register.actions.checkouts.find((item) => item.id === "broker")?.label).toBe(
       "Root",
@@ -618,7 +618,10 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(checkout).not.toContain("ROUTES.TERMS");
     expect(checkout).not.toContain("ROUTES.PRIVACY");
     expect(checkout).toContain("copy.leaderLine");
-    expect(checkout).toContain("copy.leaderFootnote");
+    expect(checkout).not.toContain("copy.leaderFootnote");
+    expect(readFileSync(resolve("components/talisu/TalisUChrome.tsx"), "utf8")).toContain(
+      "t.talisu.register.leaderFootnote",
+    );
     expect(checkout).not.toContain("register-checkout-terms");
     expect(checkout).not.toContain("register-checkout-privacy");
     expect(checkout).toContain("register-checkout-sidebar-");

@@ -129,10 +129,7 @@ export default async function TalisURegisterPage({
               register: `/register?step=${REGISTER_CHOOSE_STEP}`,
             }}
           />
-          <RegisterAishaLine
-            line={TALISU_REGISTER.leaderLine}
-            footnote={TALISU_REGISTER.leaderFootnote}
-          />
+          <RegisterAishaLine line={TALISU_REGISTER.leaderLine} />
         </AdviserLayout>
       );
     }
@@ -162,10 +159,7 @@ export default async function TalisURegisterPage({
           ctaLabel={TALISU_REGISTER.ctaLabel}
           ctaNote={TALISU_REGISTER.ctaNote}
         />
-        <RegisterAishaLine
-          line={TALISU_REGISTER.leaderLine}
-          footnote={TALISU_REGISTER.leaderFootnote}
-        />
+        <RegisterAishaLine line={TALISU_REGISTER.leaderLine} />
       </AdviserLayout>
     );
   }
@@ -216,12 +210,6 @@ export default async function TalisURegisterPage({
           <h2 className="text-base font-semibold leading-snug text-[#0069CF]">
             {TALISU_REGISTER.leaderLine}
           </h2>
-          <div
-            className="mt-1 text-[11px] leading-snug text-neutral-400"
-            data-testid="talisu-register-aisha-footnote"
-          >
-            {TALISU_REGISTER.leaderFootnote}
-          </div>
           {structureTab ? (
             <div
               data-testid="register-structure"
@@ -256,17 +244,11 @@ export default async function TalisURegisterPage({
   );
 }
 
-/** Aisha's bottom line on /register, with the same GEB footnote as /home-market. */
-function RegisterAishaLine({ line, footnote }: { line: string; footnote: string }) {
+/** Aisha's bottom line on /register. The GEB note sits in the page footer. */
+function RegisterAishaLine({ line }: { line: string }) {
   return (
     <div className="mt-6" data-testid="talisu-register-partner">
       <div className="text-[15px] font-semibold text-neutral-950">{line}</div>
-      <div
-        className="mt-1 text-[11px] leading-snug text-neutral-400"
-        data-testid="talisu-register-aisha-footnote"
-      >
-        {footnote}
-      </div>
     </div>
   );
 }

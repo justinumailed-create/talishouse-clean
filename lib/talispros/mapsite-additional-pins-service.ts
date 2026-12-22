@@ -29,6 +29,7 @@ import { DEMO_MAPSITE_ID } from "@/lib/talispros/mapsite-state";
 import { getMapSiteByFastCode } from "@/lib/mapsite-service";
 import { isMissingAssignmentColumn } from "@/lib/talispros/mapsite-pin-assignment";
 import { isMissingPinListingUrlColumn } from "@/lib/talispros/mapsite-pin-urls";
+import { isMissingPinPresentationColumn } from "@/lib/talispros/mapsite-pin-presentation";
 import {
   isMissingPinPhotoCaptionColumn,
   normalizePinCaption,
@@ -142,10 +143,13 @@ export async function loadMapSitePinDashboard(
         .select("pin_quota, purchased_pins, free_pin_credits, fast_code")
         .eq("id", id)
         .maybeSingle(),
-      readPins(`${PIN_COLUMNS}, assigned_fast_code, listing_url, photo_url, caption`),
+      readPins(`${PIN_COLUMNS}, assigned_fast_code, listing_url, photo_url, caption, presentation`),
     ]);
-    // Before migrations 132 / 134 / 135 a column may be missing: fall back gracefully.
+    // Before migrations 132 / 134 / 135 / 136 a column may be missing: fall back gracefully.
     let pinResult = firstPins;
+    if (isMissingPinPresentationColumn(pinResult.error?.message)) {
+      pinResult = await readPins(`${PIN_COLUMNS}, assigned_fast_code, listing_url, photo_url, caption`);
+    }
     if (isMissingPinPhotoCaptionColumn(pinResult.error?.message)) {
       pinResult = await readPins(`${PIN_COLUMNS}, assigned_fast_code, listing_url`);
     }
@@ -167,6 +171,7 @@ export async function loadMapSitePinDashboard(
       listing_url?: string | null;
       photo_url?: string | null;
       caption?: string | null;
+      presentation?: unknown;
     }> | null;
     const pinError = pinResult.error;
 
@@ -190,6 +195,7 @@ export async function loadMapSitePinDashboard(
       listingUrl: pin.listing_url ?? null,
       photoUrl: pin.photo_url ?? null,
       caption: pin.caption ?? null,
+      presentation: pin.presentation ?? null,
       tebHref: null,
     }));
     await attachPinTebHrefs(pins, id, (row as { fast_code?: string | null } | null)?.fast_code);

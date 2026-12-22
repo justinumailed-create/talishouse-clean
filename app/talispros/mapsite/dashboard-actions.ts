@@ -4,6 +4,11 @@ import { revalidatePath } from "next/cache";
 import { updateMapSiteResources } from "@/lib/talispros/mapsite-platform";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import { isMissingPinListingUrlColumn } from "@/lib/talispros/mapsite-pin-urls";
+import { savePinPresentationRecord } from "@/lib/talispros/mapsite-pin-presentation-service";
+import {
+  parsePinPresentation,
+  type PinPresentationFields,
+} from "@/lib/talispros/mapsite-pin-presentation";
 import { personalHomePath } from "@/lib/talispros/personal-home";
 import { requireMapSiteEditAccess } from "@/lib/mapsite-edit-auth";
 import { getTalisBooksBookshelf } from "@/lib/talisbooks/library";
@@ -41,6 +46,7 @@ function revalidateOwnerSurfaces(fastCode: string) {
   if (!code) return;
   revalidatePath(`/mapsite/${code}`);
   revalidatePath(`/mapsite/${code}/map`);
+  revalidatePath(`/mapsite/${code}/pin`);
   revalidatePath(`/map/${code}`);
   revalidatePath(personalHomePath(code));
   revalidatePath(`/${code}`);
@@ -229,12 +235,30 @@ export async function saveMapSiteListingLinksAction(input: {
    * mapsite_additional_pins.listing_url (Ralf, Dec 17).
    */
   pinId?: string | null;
-}): Promise<{ listingUrl: string | null } | ActionError> {
+  /** Optional Presentation Page fields. Omitted keeps a URL-only save. */
+  presentation?: PinPresentationFields | null;
+}): Promise<{ listingUrl: string | null; presentation?: PinPresentationFields } | ActionError> {
   const auth = await authorizeOwner(input);
   if ("error" in auth) return auth;
   const parsed = normalizeOwnerListingUrl(input.listingUrl);
   if (parsed.invalid) return { error: "Enter a valid https:// web address." };
   const pinId = input.pinId?.trim() || "";
+  if (input.presentation) {
+    if (pinId && pinId !== auth.mapsiteId) {
+      const extra = await supabasePinExists(auth.mapsiteId, pinId);
+      if (extra) return extra;
+    }
+    const saved = await savePinPresentationRecord({
+      mapsiteId: auth.mapsiteId,
+      pinId: pinId && pinId !== auth.mapsiteId ? pinId : null,
+      listingUrl: parsed.url,
+      presentation: parsePinPresentation(input.presentation),
+    });
+    if ("error" in saved) return saved;
+    revalidateOwnerSurfaces(auth.fastCode);
+    revalidatePath(`/mapsite/${auth.fastCode}/pin/${pinId && pinId !== auth.mapsiteId ? pinId : auth.mapsiteId}`);
+    return { listingUrl: saved.listingUrl, presentation: saved.presentation };
+  }
   if (pinId && pinId !== auth.mapsiteId) {
     return saveExtraPinListingUrl(auth.mapsiteId, pinId, parsed.url, auth.fastCode);
   }
@@ -245,6 +269,22 @@ export async function saveMapSiteListingLinksAction(input: {
   if (!result.ok) return { error: result.error };
   revalidateOwnerSurfaces(auth.fastCode);
   return { listingUrl: result.mapsite.mls_url || result.mapsite.broker_url };
+}
+
+async function supabasePinExists(
+  mapsiteId: string,
+  pinId: string,
+): Promise<ActionError | null> {
+  if (!isSupabaseAdminConfigured()) return { error: "Saving is not available right now." };
+  const supabase = getSupabaseAdmin();
+  const { data: pin, error } = await supabase
+    .from("mapsite_additional_pins")
+    .select("id")
+    .eq("id", pinId)
+    .eq("mapsite_id", mapsiteId)
+    .maybeSingle();
+  if (error || !pin) return { error: "This PIN was not found on this Mapsite." };
+  return null;
 }
 
 /** Owner: set or clear (url = null) the URL button of one extra PIN only. */

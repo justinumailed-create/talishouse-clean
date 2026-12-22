@@ -205,11 +205,11 @@ describe("Register landing (Ralf, Dec 11)", () => {
       expect(html).toMatch(/<a href="\/talisu\/media-directory" target="_blank" rel="noopener noreferrer"[^>]*>promote it globally<\/a>/);
       expect(html).toContain("What would you like to register?");
       expect(html).toContain("Aisha C., GEB*");
-      expect(html).toContain("* Global Exposure Bot");
-      expect(html).toContain('data-testid="talisu-register-aisha-footnote"');
+      expect(html).not.toContain("* Global Exposure Bot");
+      expect(html).not.toContain('data-testid="talisu-register-aisha-footnote"');
       const order = [...html.matchAll(/data-testid="register-action-(\w+)"/g)].map((m) => m[1]);
       expect(order).toEqual(["pin", "teb", "tva", "ttv"]);
-      expect(html).toContain("Register Root Account");
+      expect(html).toContain("Register Account");
       expect(html).toContain('data-testid="register-root-account"');
       expect(html).not.toContain("TEB, TVA and TTV are PIN upgrades.");
       // The PIN form, its level buttons and the account question open only as a pop-up.
@@ -291,9 +291,9 @@ describe("Register landing (Ralf, Dec 11)", () => {
     const html = await landingHtml();
     expect(html).toContain("Setzen Sie einen PIN.");
     expect(html).toContain("Was möchten Sie registrieren?");
-    expect(html).toContain("Root-Konto registrieren");
+    expect(html).toContain("Konto registrieren");
+    expect(html).not.toContain("* Bot für globale Sichtbarkeit");
     expect(html).toContain("Aisha C., GEB*");
-    expect(html).toContain("* Bot für globale Sichtbarkeit");
     expect(html).not.toContain("TEB, TVA und TTV sind PIN-Upgrades.");
     expect(html).not.toContain("Welchem Root Account zuordnen");
   });

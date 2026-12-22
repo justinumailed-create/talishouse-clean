@@ -362,10 +362,12 @@ describe("Ralf, Nov 23: place your own PIN, zoom, Webster book, celebration, Map
     );
     expect(en.homeMarket.intro).toContain("50 miles / 80 kilometres");
     expect(de.homeMarket.intro).toContain("50 Meilen / 80 Kilometern");
-    expect(en.homeMarket.aishaRole).toBe("GEB*");
-    expect(de.homeMarket.aishaRole).toBe("GEB*");
-    expect(en.homeMarket.aishaFootnote).toBe("* Global Exposure Bot");
-    expect(de.homeMarket.aishaFootnote).toBe("* Bot für globale Sichtbarkeit");
+    expect(en.homeMarket.aishaName).toBe("Aisha C.");
+    expect(de.homeMarket.aishaName).toBe("Aisha C.");
+    expect(en.homeMarket).not.toHaveProperty("aishaRole");
+    expect(de.homeMarket).not.toHaveProperty("aishaRole");
+    expect(en.homeMarket).not.toHaveProperty("aishaFootnote");
+    expect(de.homeMarket).not.toHaveProperty("aishaFootnote");
     expect(en.homeMarket.previewManager).toBe("Your Marketing Manager");
     expect(JSON.stringify(en.homeMarket)).not.toMatch(/100,000 people/);
     expect(JSON.stringify(de.homeMarket)).not.toMatch(/100\.000 Menschen/);
@@ -679,7 +681,10 @@ describe("Ralf, Dec 21: Claim Market, account levels, preview flag and GEB label
     expect(flow).toContain("{h.accountLabel}");
     expect(flow).toContain("h.accountTypes[type]");
     expect(flow).toContain('data-testid="home-market-aisha-label"');
-    expect(flow).toContain("h.aishaFootnote");
+    expect(flow).toContain("{h.aishaName}");
+    expect(flow).not.toContain("h.aishaFootnote");
+    expect(flow).not.toContain("h.aishaRole");
+    expect(flow).toContain("homeMarketMap");
     const market = homeMarketById("us01")!;
     expect(new URL(homeMarketRegisterHref("broker", market), "https://x.invalid").searchParams.get("product")).toBe("broker");
     expect(new URL(homeMarketRegisterHref("agent", market), "https://x.invalid").searchParams.get("product")).toBe("agent");

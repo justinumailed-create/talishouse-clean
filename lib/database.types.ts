@@ -499,6 +499,7 @@ export interface Database {
           cover_image: string | null
           mls_url: string | null
           broker_url: string | null
+          main_pin_presentation: Record<string, unknown> | null
           teb_url: string | null
           ttv_url: string | null
           assigned_marketing_manager: string | null
@@ -544,6 +545,7 @@ export interface Database {
           cover_image?: string | null
           mls_url?: string | null
           broker_url?: string | null
+          main_pin_presentation?: Record<string, unknown> | null
           teb_url?: string | null
           ttv_url?: string | null
           assigned_marketing_manager?: string | null
@@ -589,6 +591,7 @@ export interface Database {
           cover_image?: string | null
           mls_url?: string | null
           broker_url?: string | null
+          main_pin_presentation?: Record<string, unknown> | null
           teb_url?: string | null
           ttv_url?: string | null
           assigned_marketing_manager?: string | null
@@ -689,6 +692,7 @@ export interface Database {
           category: string | null
           assigned_fast_code: string | null
           listing_url: string | null
+          presentation: Record<string, unknown> | null
         }
         Insert: {
           id?: string
@@ -704,6 +708,7 @@ export interface Database {
           category?: string | null
           assigned_fast_code?: string | null
           listing_url?: string | null
+          presentation?: Record<string, unknown> | null
         }
         Update: {
           id?: string
@@ -719,6 +724,7 @@ export interface Database {
           category?: string | null
           assigned_fast_code?: string | null
           listing_url?: string | null
+          presentation?: Record<string, unknown> | null
         }
         Relationships: [
           { foreignKeyName: "mapsite_additional_pins_mapsite_id_fkey"; columns: ["mapsite_id"]; referencedRelation: "mapsites"; referencedColumns: ["id"] }

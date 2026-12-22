@@ -160,14 +160,14 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     expect(hint(en, "teb")).toBe("");
     expect(hint(en, "tva")).toBe("");
     expect(hint(en, "ttv")).toBe("");
-    expect(en.talisu.register.actions.rootRegister).toBe("Register Root Account");
+    expect(en.talisu.register.actions.rootRegister).toBe("Register Account");
     expect(en.talisu.register.actions).not.toHaveProperty("rootRegisterHref");
     expect(en.talisu.register.pinForm.haveCode).toBe("I have a FAST Code");
     expect(en.talisu.register.pinForm.isNew).toBe("I\u2019m new");
     expect(en.talisu.register.pinForm.levelLabel).toBe("What best describes you?");
 
     const english = await landingHtml();
-    expect(english).toContain("Register Root Account");
+    expect(english).toContain("Register Account");
     expect(english).toMatch(/<button[^>]*data-testid="register-root-account"/);
     expect(english).not.toContain("https://talispros.samcart.com/products/root");
     expect(english).not.toContain('href="/register/root"');
@@ -188,7 +188,7 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
 
     env.locale = "de";
     const german = await landingHtml();
-    expect(german).toContain("Root-Konto registrieren");
+    expect(german).toContain("Konto registrieren");
     expect(german).not.toContain("https://talispros.samcart.com/products/root");
     expect(german).not.toContain("7 $ pro Woche");
     expect(german).not.toContain("200 $ TVA-Aktion + 50 $ pro Monat");

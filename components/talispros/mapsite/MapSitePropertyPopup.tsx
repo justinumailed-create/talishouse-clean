@@ -33,6 +33,11 @@ import PinActionExplainer, { type PinActionExplainerId } from "@/components/tali
 import MapSiteGreyFlagAction from "@/components/talispros/mapsite/MapSiteGreyFlagAction";
 import { loadMapSiteFlagAttachmentsAction } from "@/app/talispros/mapsite/flag-actions";
 import { greyFlagActionFor, type GreyFlagAction } from "@/lib/talispros/mapsite-flag-attachments";
+import {
+  parsePinPresentation,
+  pinPresentationPath,
+  pinUrlButtonIsFilled,
+} from "@/lib/talispros/mapsite-pin-presentation";
 
 type ResourceKey = MapSiteResourceKey;
 
@@ -203,11 +208,15 @@ interface MapSitePropertyPopupProps {
    */
   extraPinId?: string | null;
   extraPinListingUrl?: string | null;
+  /** Optional Presentation Page fields for the main PIN. */
+  mainPinPresentation?: unknown;
+  /** Optional Presentation Page fields for the selected extra PIN. */
+  extraPinPresentation?: unknown;
   /** Standalone photo uploaded for this PIN (main or extra). Never pulled from eBooks. */
   pinPhotoUrl?: string | null;
   /** Short caption for this PIN when set. */
   pinCaption?: string | null;
-  onListingUrlSaved?: (url: string | null, pinId?: string | null) => void;
+  onListingUrlSaved?: (url: string | null, pinId?: string | null, presentation?: unknown) => void;
   onClose: () => void;
 }
 
@@ -236,6 +245,8 @@ export default function MapSitePropertyPopup({
   listingUrl,
   extraPinId = null,
   extraPinListingUrl = null,
+  mainPinPresentation = null,
+  extraPinPresentation = null,
   pinPhotoUrl = null,
   pinCaption = null,
   onListingUrlSaved,
@@ -263,8 +274,18 @@ export default function MapSitePropertyPopup({
   }, [fastCode]);
   const resourceHref = (key: ResourceKey, resolved: string | null): string | null => {
     // An extra PIN shows only its own URL; it never falls back to the Mapsite URL.
-    if (key === "url" && extraPinId) return extraPinListingUrl?.trim() || null;
-    if (key === "url" && listingUrl !== undefined) return listingUrl?.trim() || resolved;
+    if (key === "url") {
+      const listing = extraPinId
+        ? extraPinListingUrl?.trim() || null
+        : listingUrl !== undefined
+          ? listingUrl?.trim() || resolved
+          : resolved;
+      const presentation = parsePinPresentation(extraPinId ? extraPinPresentation : mainPinPresentation);
+      if (!pinUrlButtonIsFilled({ listingUrl: listing, presentation })) return null;
+      const code = mapsite.fast_code?.trim() || "";
+      const pinId = extraPinId || mapsite.id;
+      return code && pinId ? pinPresentationPath(code, pinId) : listing;
+    }
     // An extra PIN opens only its own eBook; it never falls back to the main PIN's TEB.
     if (key === "teb" && extraPinTeb) return extraPinTeb.tebHref?.trim() || null;
     // TVA™ opens the attached TEB summary once the owner has added one.
@@ -498,7 +519,7 @@ export default function MapSitePropertyPopup({
                     fastCode={fastCode}
                     pinId={extraPinId}
                     onClose={() => setGreyAction(null)}
-                    onUrlSaved={(url) => onListingUrlSaved?.(url, extraPinId)}
+                    onUrlSaved={(url, presentation) => onListingUrlSaved?.(url, extraPinId, presentation)}
                     onAttached={(kind, url) =>
                       setAttachments((current) => ({ ...current, [kind]: url }))
                     }

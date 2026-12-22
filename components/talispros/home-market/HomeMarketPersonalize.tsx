@@ -35,12 +35,14 @@ import {
   isPlacedHomeMarket,
   type HomeMarketPin,
 } from "@/lib/talisu/north-america-markets";
+import { zoomForMapRadiusKm } from "@/lib/talispros/start-content";
 import HomeMarketCelebration from "./HomeMarketCelebration";
 import HomePagePreview from "./HomePagePreview";
 
 const HOME_MARKET_ADDRESS_INPUT_ID = "home-market-location-street";
 const HOME_MARKET_ADDRESS_INPUT_NAME = "home-market-location";
-const PIN_ZOOM = 9;
+const HOME_MARKET_RADIUS_KM = 80;
+const HOME_MARKET_MAP_PX = 320;
 
 function startPin(market: HomeMarketPin): HomePinLocationValues {
   return {
@@ -49,7 +51,7 @@ function startPin(market: HomeMarketPin): HomePinLocationValues {
     streetAddress: market.address ?? "",
     latitude: String(market.latitude),
     longitude: String(market.longitude),
-    mapZoom: isPlacedHomeMarket(market) ? Math.max(PIN_ZOOM, market.mapZoom) : PIN_ZOOM,
+    mapZoom: zoomForMapRadiusKm(market.latitude, HOME_MARKET_RADIUS_KM, HOME_MARKET_MAP_PX),
   };
 }
 
@@ -397,6 +399,7 @@ export default function HomeMarketPersonalize({
                   mode="essentials"
                   variant="demo"
                   stacked
+                  homeMarketMap
                   addressInputId={HOME_MARKET_ADDRESS_INPUT_ID}
                   addressInputName={HOME_MARKET_ADDRESS_INPUT_NAME}
                   demoCopy={{
@@ -436,10 +439,7 @@ export default function HomeMarketPersonalize({
             {actionLabel}
           </button>
           <p className="m-0 mt-4 text-[12px] font-semibold text-neutral-500" data-testid="home-market-aisha-label">
-            {h.aishaName}, {h.aishaRole}
-          </p>
-          <p className="m-0 mt-1 text-[11px] leading-snug text-neutral-400" data-testid="home-market-aisha-footnote">
-            {h.aishaFootnote}
+            {h.aishaName}
           </p>
         </div>
       </div>

@@ -719,6 +719,7 @@ add("/talispros/client/login", "client-login", "login", BRAND,
 for r, en_t, de_t in [
     ("/mapsite/[slug]", "Mapsite (name from record)", "Mapsite (Name aus Datensatz)"),
     ("/mapsite/[slug]/map", "Mapsite map (name from record)", "Mapsite-Karte"),
+    ("/mapsite/[slug]/pin/[pinId]", "Mapsite Presentation Page", "Mapsite-Präsentationsseite"),
     ("/ma/[fastcode]", "Mapsite by FAST Code", "Mapsite nach FAST Code"),
     ("/map/[fastCode]", "Mapsite by FAST Code", "Mapsite nach FAST Code"),
     ("/talispros/mapsites/[fastCode]", "Published Mapsite", "Veröffentlichte Mapsite"),
@@ -798,9 +799,9 @@ add("/register/ttv", "talisu-reg-ttv", "utility", AISHA,
      "Fügen Sie TTV hinzu, Ihr hauseigenes Online-TV. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
      "TSPLITS™  ·  TTV", ["TTV zu", "Ihrem PIN", "hinzufügen"], ["Aisha C.", "Agenten-Code", "CAD"]))
 add("/register/root", "talisu-reg-root", "utility", AISHA,
-    ("Root Account Checkout | Tsplits™",
-     "Register a Root Account with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
-     "TSPLITS™  ·  ROOT", ["Register a", "Root", "Account"], ["Aisha C.", "Agent code", "CAD"]),
-    ("Root-Konto Checkout | Tsplits™",
-     "Registrieren Sie ein Root-Konto. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
-     "TSPLITS™  ·  ROOT", ["Root-Konto", "jetzt", "registrieren"], ["Aisha C.", "Agenten-Code", "CAD"]))
+    ("Register Account | Tsplits™",
+     "Register an account with Aisha C. beside you. Checkout opens on Tsplits™ after your agent code is accepted. Prices are in CAD.",
+     "TSPLITS™  ·  ACCOUNT", ["Register", "Account"], ["Aisha C.", "Agent code", "CAD"]),
+    ("Konto registrieren | Tsplits™",
+     "Registrieren Sie ein Konto. Aisha C. bleibt an Ihrer Seite. Der Checkout öffnet sich nach dem Agenten-Code. Preise in CAD.",
+     "TSPLITS™  ·  KONTO", ["Konto", "jetzt", "registrieren"], ["Aisha C.", "Agenten-Code", "CAD"]))
