@@ -1365,7 +1365,7 @@ export const de: Dictionary = {
       pageHeading: "Mediendirektorium",
       activityLink: "Aktuelle Syndizierungsaktivität nach FAST Code ansehen",
       activityTitle: "Syndizierungsaktivität nach FAST Code",
-      activityNote: "Diese Zeilen sind PIN-Platzierungen nach FAST Code. Es sind keine bestätigten Beiträge auf externen Seiten.",
+      activityHeading: "Aktuelle PIN-Platzierungen nach FAST Code",
       activityBack: "Mediendirektorium",
       activityEmpty: "Noch keine PIN-Platzierungen erfasst.",
       activityNoDate: "Datum nicht erfasst",

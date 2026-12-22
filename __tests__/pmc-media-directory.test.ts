@@ -46,11 +46,17 @@ describe("PMC Media Directory", () => {
 
   it("activity view is PIN placements by FAST Code, not invented posts", () => {
     expect(activitySrc).toContain("loadPinPlacementsByFastCode");
-    expect(activitySrc).toContain("t.activityNote");
-    expect(en.pmc.media.activityNote).toContain("PIN placements");
-    expect(en.pmc.media.activityNote).toContain("not confirmed posts");
+    expect(activitySrc).toContain("t.activityHeading");
+    expect(activitySrc).not.toContain("not confirmed posts");
+    expect(en.pmc.media.activityHeading).toBe("Recent PIN Placements by FAST Code");
+    expect(de.pmc.media.activityHeading).toBe("Aktuelle PIN-Platzierungen nach FAST Code");
     expect(activitySrc).not.toMatch(/Properstar|TODO|PLACEHOLDER|scraped/i);
-    expect(en.pmc.media.activityNote).not.toMatch(/\u2014/);
-    expect(de.pmc.media.activityNote).not.toMatch(/\u2014/);
+    expect(en.pmc.media.activityHeading).not.toMatch(/\u2014/);
+    expect(de.pmc.media.activityHeading).not.toMatch(/\u2014/);
+    const loader = readFileSync(path.resolve(__dirname, "../lib/talisu/pin-placement-activity.ts"), "utf8");
+    expect(loader).toContain("assigned_fast_code");
+    expect(loader).toContain("property_title");
+    expect(loader).not.toContain("property_address");
+    expect(loader).not.toMatch(/email|phone|agent_name/);
   });
 });

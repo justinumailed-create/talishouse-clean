@@ -888,7 +888,7 @@ export const en = {
       pageHeading: "Media Directory",
       activityLink: "View recent Syndication Activity By FAST Code",
       activityTitle: "Syndication Activity By FAST Code",
-      activityNote: "These rows are PIN placements recorded by FAST Code. They are not confirmed posts to outside sites.",
+      activityHeading: "Recent PIN Placements by FAST Code",
       activityBack: "Media Directory",
       activityEmpty: "No PIN placements are recorded yet.",
       activityNoDate: "Date not recorded",

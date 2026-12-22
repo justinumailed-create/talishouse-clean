@@ -13,10 +13,7 @@ export async function generateMetadata() {
   return pageMetadata("/talisu/media-directory/activity");
 }
 
-/**
- * Real PIN placements grouped by FAST Code.
- * These are not confirmed posts to outside listing sites.
- */
+/** Real PIN placements grouped by FAST Code. */
 export default async function MediaDirectoryActivityPage() {
   const dict = getDictionary(await getLocale());
   const t = dict.pmc.media;
@@ -34,9 +31,9 @@ export default async function MediaDirectoryActivityPage() {
         kickerClassName="text-[15px] font-semibold leading-snug text-neutral-950 sm:text-[16px]"
         title=""
       >
-        <p className="mt-4 text-[15px] leading-relaxed text-neutral-800" data-testid="pmc-media-activity-note">
-          {t.activityNote}
-        </p>
+        <h1 className="mt-4 mb-0 text-[22px] font-semibold leading-snug text-neutral-950" data-testid="pmc-media-activity-heading">
+          {t.activityHeading}
+        </h1>
         <p className="mt-3">
           <Link
             href={PMC_PATHS.mediaDirectory}

@@ -22,7 +22,7 @@ function reader() {
 }
 
 function pinLabel(value: string | null | undefined, fallback: string): string {
-  const text = value?.replace(/\s+/g, " ").trim();
+  const text = value?.replace(/\s+/g, " ").replace(/[\u2014\u2013]/g, "-").trim();
   return text || fallback;
 }
 
@@ -40,13 +40,13 @@ export async function loadPinPlacementsByFastCode(): Promise<PinPlacementGroup[]
   const [{ data: mapsites, error: mapsiteError }, { data: extraPins, error: extraError }] = await Promise.all([
     supabase
       .from("mapsites")
-      .select("id, fast_code, property_title, property_address, created_at, latitude, longitude")
+      .select("id, fast_code, property_title, created_at, latitude, longitude")
       .not("fast_code", "is", null)
       .not("latitude", "is", null)
       .not("longitude", "is", null),
     supabase
       .from("mapsite_additional_pins")
-      .select("id, mapsite_id, label, created_at"),
+      .select("id, mapsite_id, label, created_at, assigned_fast_code"),
   ]);
 
   if (mapsiteError || extraError) return [];
@@ -60,7 +60,7 @@ export async function loadPinPlacementsByFastCode(): Promise<PinPlacementGroup[]
     mapsiteById.set(String(site.id), { fastCode });
     rows.push({
       fastCode,
-      pin: pinLabel(site.property_address || site.property_title, "Home PIN"),
+      pin: pinLabel(site.property_title, "Home PIN"),
       placedAt: placedDate(site.created_at),
     });
   }
@@ -78,10 +78,12 @@ export async function loadPinPlacementsByFastCode(): Promise<PinPlacementGroup[]
   }
 
   for (const pin of extraPins ?? []) {
+    const assigned = String(pin.assigned_fast_code || "").trim().toLowerCase();
     const owner = mapsiteById.get(String(pin.mapsite_id));
-    if (!owner) continue;
+    const fastCode = assigned || owner?.fastCode || "";
+    if (!fastCode) continue;
     rows.push({
-      fastCode: owner.fastCode,
+      fastCode,
       pin: pinLabel(pin.label, "PIN"),
       placedAt: placedDate(pin.created_at),
     });

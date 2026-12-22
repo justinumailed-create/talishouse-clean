@@ -93,10 +93,10 @@ add("/talisu/media-directory", "talisu-media-directory", "public", MAP,
      "TSPLITS™  ·  MEDIENDIREKTORIUM", ["Medien", "direktorium"], ["Länder", "FAST Code", "Aktivität"]))
 add("/talisu/media-directory/activity", "talisu-media-directory", "public", MAP,
     ("Syndication Activity By FAST Code",
-     "PIN placements grouped by FAST Code. These rows are not confirmed posts to outside sites.",
+     "Recent PIN placements grouped by FAST Code, with the date each PIN was placed.",
      "TSPLITS™  ·  MEDIA DIRECTORY", ["Activity", "By FAST", "Code"], ["PIN placements", "FAST Code", "Dates"]),
     ("Syndizierungsaktivität nach FAST Code",
-     "PIN-Platzierungen nach FAST Code. Diese Zeilen sind keine bestätigten Beiträge auf externen Seiten.",
+     "Aktuelle PIN-Platzierungen nach FAST Code, mit dem Datum jeder PIN-Platzierung.",
      "TSPLITS™  ·  MEDIENDIREKTORIUM", ["Aktivität", "nach FAST", "Code"], ["PIN-Platzierungen", "FAST Code", "Daten"]))
 add("/talisu/contract", "talisu-contract", "utility", BRAND,
     ("Service Agreement: Sign with Your Agent Code | Tsplits™",
