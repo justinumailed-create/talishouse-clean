@@ -118,10 +118,11 @@ export function pinUrlButtonIsFilled(input: {
   return Boolean(listingResourceHref(input.listingUrl) || pinPresentationHasFields(input.presentation));
 }
 
-export function pinPresentationPath(fastCode: string, pinId: string): string {
+export function pinPresentationPath(fastCode: string, pinId: string, inquire = false): string {
   const code = fastCode.trim().toLowerCase();
   const id = pinId.trim();
-  return `/mapsite/${encodeURIComponent(code)}/pin/${encodeURIComponent(id)}`;
+  const path = `/mapsite/${encodeURIComponent(code)}/pin/${encodeURIComponent(id)}`;
+  return inquire ? `${path}?inquire=1` : path;
 }
 
 export function mapsitePublicPath(fastCode: string): string {

@@ -46,7 +46,42 @@ import {
 import type { MapEnginePin } from "@/lib/talismaps/map-engine/types";
 import TalisUMarketsPinCard from "./TalisUMarketsPinCard";
 import TalisUMarketsSidebar from "./TalisUMarketsSidebar";
+import { HomeMarketZoomControls } from "@/components/talispros/home-market/HomeMarketMap";
 import { useT } from "@/lib/i18n/client";
+import type { MapViewport } from "@/lib/talismaps/map-engine/types";
+
+const MARKETS_VIEWPORT_KEY = "tsplits-markets-viewport";
+
+function marketsViewportKey(region: MarketsRegion): string {
+  return `${MARKETS_VIEWPORT_KEY}:${region}`;
+}
+
+function readSavedMarketsViewport(region: MarketsRegion): MapViewport | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.sessionStorage.getItem(marketsViewportKey(region));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as MapViewport;
+    if (
+      typeof parsed?.zoom !== "number" ||
+      typeof parsed?.center?.latitude !== "number" ||
+      typeof parsed?.center?.longitude !== "number"
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedMarketsViewport(region: MarketsRegion, viewport: MapViewport) {
+  try {
+    window.sessionStorage.setItem(marketsViewportKey(region), JSON.stringify(viewport));
+  } catch {
+    // Ignore private-mode storage failures.
+  }
+}
 
 const MapEngineCanvas = dynamic(
   () => import("@/components/talismaps/map-engine/MapEngineCanvas"),
@@ -88,6 +123,10 @@ export default function TalisUMarketsMapApp({
   const usa = region === "us";
   const layout = useMktsLayout();
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
+  const [fitGate, setFitGate] = useState<"wait" | "fit" | "skip">("wait");
+  useEffect(() => {
+    setFitGate(readSavedMarketsViewport(region) ? "skip" : "fit");
+  }, [region]);
   const focusingRef = useRef(false);
   const focusTimerRef = useRef<number | null>(null);
   /** Sidebar (or other) focus asked for a camera move; map clicks do not. */
@@ -167,21 +206,21 @@ export default function TalisUMarketsMapApp({
       onMapDragStart={dismissIfUserGesture}
       onMapZoom={dismissIfUserGesture}
       basemapView="satellite"
-      scrollZoom={false}
+      scrollZoom
       preserveViewport
     >
       {/* Desktop: unchanged Google fitBounds with the sidebar inset.
           Phones: MarketsChrome fits to the container's real size instead. */}
-      {layout === "desktop" ? (
-        <MapEngineFitBounds coordinates={fitCoordinates} padding={fitPadding} />
+      {layout === "desktop" && fitGate !== "wait" ? (
+        <MapEngineFitBounds coordinates={fitCoordinates} padding={fitPadding} skip={fitGate === "skip"} />
       ) : null}
       <MarketsChrome
+        region={region}
         mobile={layout === "mobile"}
         basePins={enginePins}
         fitCoordinates={fitCoordinates}
         pins={pins}
         footer={usa ? t.markets.us.footer : t.markets.footer}
-        region={region}
         selectedPinId={selectedPinId}
         setSelectedPinId={setSelectedPinId}
         beginFocusGuard={beginFocusGuard}
@@ -289,6 +328,20 @@ function MarketsChrome({
       window.removeEventListener("orientationchange", onOrientation);
     };
   }, [isReady, mobile, fitCoordinates, setViewport]);
+
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (!isReady) return;
+    if (!restoredRef.current) {
+      restoredRef.current = true;
+      const saved = readSavedMarketsViewport(region);
+      if (saved) {
+        setViewport(saved);
+        return;
+      }
+    }
+    writeSavedMarketsViewport(region, viewport);
+  }, [isReady, region, viewport, setViewport]);
 
   const zoomKey = Math.round(viewport.zoom * 10) / 10;
   const spreadPins = useMemo(() => {
@@ -481,6 +534,7 @@ function MarketsChrome({
           className="relative h-[58dvh] min-h-[18rem] shrink-0 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1"
         >
           <MapEngineCanvas className="h-full w-full" />
+          <HomeMarketZoomControls resetCoordinates={fitCoordinates} />
 
           {selectedPin && placement ? (
             <TalisUMarketsPinCard

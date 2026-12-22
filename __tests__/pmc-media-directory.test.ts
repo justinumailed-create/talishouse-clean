@@ -3,56 +3,60 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { en } from "@/lib/i18n/dictionaries/en";
 import { de } from "@/lib/i18n/dictionaries/de";
-import { PMC_MEDIA_DIRECTORY, pmcMediaRows } from "@/lib/talisu/pmc-media-directory";
+import { PMC_MEDIA_DIRECTORY, pmcMediaCountries, pmcMediaRows } from "@/lib/talisu/pmc-media-directory";
 
 const clientSrc = readFileSync(
   path.resolve(__dirname, "../components/talisu/pmc/MediaDirectoryClient.tsx"),
   "utf8",
 );
+const pageSrc = readFileSync(path.resolve(__dirname, "../app/talisu/media-directory/page.tsx"), "utf8");
+const activitySrc = readFileSync(
+  path.resolve(__dirname, "../app/talisu/media-directory/activity/page.tsx"),
+  "utf8",
+);
 
 describe("PMC Media Directory", () => {
-  it("public rows carry no outlet URLs and keep every outlet, including null-url ones", () => {
+  it("internal rows still carry no outlet URLs", () => {
     const rows = pmcMediaRows();
     expect(rows).toHaveLength(PMC_MEDIA_DIRECTORY.length);
     for (const row of rows) {
-      expect(Object.keys(row).sort()).toEqual(["flag", "location", "outlet"]);
       expect(JSON.stringify(row)).not.toMatch(/https?:\/\/|www\./);
     }
-    expect(rows.find((r) => r.outlet === "Edenway")?.flag).toBe("🌐");
   });
 
-  it("labels every row 'Syndicated <location>' in EN and 'Syndiziert <location>' in DE", () => {
-    const label = (tpl: string, loc: string) => tpl.replace("{location}", loc);
-    expect(label(en.pmc.media.syndicated, "Singapore")).toBe("Syndicated Singapore");
-    expect(label(en.pmc.media.syndicated, "Global")).toBe("Syndicated Global");
-    expect(label(de.pmc.media.syndicated, "Vietnam")).toBe("Syndiziert Vietnam");
+  it("public directory lists countries only, with no outlet identities or old write-up", () => {
+    const countries = pmcMediaCountries();
+    expect(countries.length).toBeGreaterThan(10);
+    expect(countries.length).toBeLessThan(PMC_MEDIA_DIRECTORY.length);
+    const names = countries.map((row) => row.location);
+    expect(new Set(names).size).toBe(names.length);
+    expect(JSON.stringify(countries)).not.toMatch(/Properstar|Fang\.com|99acres/i);
+    expect(pageSrc).toContain("pmcMediaCountries");
+    expect(pageSrc).toContain("AdviserLayout");
+    expect(pageSrc).toContain("t.media.activityLink");
+    expect(pageSrc).not.toContain("pmcMediaRows");
+    expect(pageSrc).not.toContain("t.media.intro");
+    expect(pageSrc).not.toContain("t.media.syndicationNote");
+    expect(clientSrc).toContain("pmc-media-countries");
+    expect(clientSrc).not.toMatch(/outlet|Properstar|Syndicated/);
+    expect(en.pmc.media.activityLink).toBe("View recent Syndication Activity By FAST Code");
+    expect(en.pmc.media.pageHeading).toBe("Media Directory");
+    expect(de.pmc.media.activityLink).not.toBe(en.pmc.media.activityLink);
   });
 
-  it("panel copy is final customer copy in both languages", () => {
-    expect(en.pmc.media.panelTitle).toBe("Exposure syndication");
-    expect(en.pmc.media.panelBody).toContain("10-day cycle: 7 days on, 3 days off");
-    expect(de.pmc.media.panelBody).toContain("10-Tage-Zyklus");
-    for (const d of [en.pmc.media, de.pmc.media]) {
-      expect(JSON.stringify(d)).not.toMatch(/TODO|TBD|Ralf|placeholder|lorem/i);
-    }
-  });
-
-  it("intro is localised: EN unchanged from the pitch copy, DE fully translated", async () => {
-    const { PMC_MEDIA_DIRECTORY_INTRO, PMC_SYNDICATION_NOTE } = await import("@/lib/talisu/pmc-pitch");
-    expect(en.pmc.media.intro).toEqual(PMC_MEDIA_DIRECTORY_INTRO);
-    expect(en.pmc.media.syndicationNote).toBe(PMC_SYNDICATION_NOTE);
-    expect(de.pmc.media.intro).toHaveLength(en.pmc.media.intro.length);
-    for (const line of [...de.pmc.media.intro, de.pmc.media.syndicationNote]) {
-      expect(en.pmc.media.intro).not.toContain(line);
-      expect(line).not.toMatch(/TODO|TBD|Ralf|Mapsites?™/);
-    }
-    const pageSrc = readFileSync(path.resolve(__dirname, "../app/talisu/media-directory/page.tsx"), "utf8");
-    expect(pageSrc).toContain("t.media.intro");
-    expect(pageSrc).not.toContain("PMC_MEDIA_DIRECTORY_INTRO");
-  });
-
-  it("client opens one syndication panel, never an outlet iframe or URL", () => {
-    expect(clientSrc).not.toMatch(/IframeModal|<iframe|\.url\b|href=/);
-    expect(clientSrc).toContain("pmc-syndication-panel");
+  it("activity view is PIN placements by FAST Code, not invented posts", () => {
+    expect(activitySrc).toContain("loadPinPlacementsByFastCode");
+    expect(activitySrc).toContain("t.activityHeading");
+    expect(activitySrc).not.toContain("not confirmed posts");
+    expect(en.pmc.media.activityHeading).toBe("Recent PIN Placements by FAST Code");
+    expect(de.pmc.media.activityHeading).toBe("Aktuelle PIN-Platzierungen nach FAST Code");
+    expect(activitySrc).not.toMatch(/Properstar|TODO|PLACEHOLDER|scraped/i);
+    expect(en.pmc.media.activityHeading).not.toMatch(/\u2014/);
+    expect(de.pmc.media.activityHeading).not.toMatch(/\u2014/);
+    const loader = readFileSync(path.resolve(__dirname, "../lib/talisu/pin-placement-activity.ts"), "utf8");
+    expect(loader).toContain("assigned_fast_code");
+    expect(loader).toContain("property_title");
+    expect(loader).not.toContain("property_address");
+    expect(loader).not.toMatch(/email|phone|agent_name/);
   });
 });

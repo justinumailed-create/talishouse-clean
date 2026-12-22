@@ -196,13 +196,15 @@ describe("Register existing FAST Code (read-only lookup)", () => {
 });
 
 describe("Register landing (Ralf, Dec 11)", () => {
-  it("is a clean page: Place a PIN, four plain choices, no form in the page", async () => {
+  it("is a clean page: Register account or place a PIN, four plain choices, no form in the page", async () => {
     for (const entry of [false, true]) {
       env.entry = entry;
       const html = await landingHtml();
-      // "promote it globally" is a link to the Media Directory (new tab), so compare the text without tags.
-      expect(html.replace(/<[^>]+>/g, "")).toContain("Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.");
-      expect(html).toMatch(/<a href="\/talisu\/media-directory" target="_blank" rel="noopener noreferrer"[^>]*>promote it globally<\/a>/);
+      // "promote them globally" is a link to the Media Directory (new tab), so compare the text without tags.
+      expect(html.replace(/<[^>]+>/g, "")).toContain("Register account, or place a PIN.");
+      expect(html.replace(/<[^>]+>/g, "")).toContain("Aisha and her team will promote them globally.");
+      expect(html.replace(/<[^>]+>/g, "")).toContain("The platform can make your in-house advertising revenue producing by setting up TVA and TTV options.");
+      expect(html).toMatch(/<a href="\/talisu\/media-directory" target="_blank" rel="noopener noreferrer"[^>]*>promote them globally<\/a>/);
       expect(html).toContain("What would you like to register?");
       expect(html).toContain("Aisha C., GEB*");
       expect(html).not.toContain("* Global Exposure Bot");
@@ -289,7 +291,7 @@ describe("Register landing (Ralf, Dec 11)", () => {
     expect(de.talisu.register.pinForm.haveCode).not.toBe(en.talisu.register.pinForm.haveCode);
     env.locale = "de";
     const html = await landingHtml();
-    expect(html).toContain("Setzen Sie einen PIN.");
+    expect(html).toContain("Konto registrieren oder einen PIN setzen.");
     expect(html).toContain("Was möchten Sie registrieren?");
     expect(html).toContain("Konto registrieren");
     expect(html).not.toContain("* Bot für globale Sichtbarkeit");

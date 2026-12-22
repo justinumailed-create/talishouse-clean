@@ -109,11 +109,14 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     ) ||
     pathname === "/contact" ||
     pathname === "/contact-us" ||
-    pathname.startsWith("/contact/");
+    pathname.startsWith("/contact/") ||
+    pathname.startsWith("/register/") ||
+    pathname === "/talisu/media-directory" ||
+    pathname.startsWith("/talisu/media-directory/");
   const showTsplitsTalisBot =
     (tsplitsPublicChrome || isEmbed) && !hideTalisBot && !hideTsplitsTalisBot;
   const tsplitsTalisBot = showTsplitsTalisBot ? (
-    <TalisBotChat position={pathname === "/" ? "top-right" : "left"} />
+    <TalisBotChat position={pathname === "/" || pathname === "/mapsites" ? "top-right" : "left"} />
   ) : null;
 
   if (tsplitsPublicChrome) {

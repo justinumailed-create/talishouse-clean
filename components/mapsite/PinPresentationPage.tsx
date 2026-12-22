@@ -20,6 +20,8 @@ export default function PinPresentationPage({
   agentName,
   agentEmail,
   presentation,
+  mapsiteFastCode,
+  inquireOpenInitially = false,
 }: {
   fastCode: string;
   title: string;
@@ -29,9 +31,11 @@ export default function PinPresentationPage({
   agentName: string | null;
   agentEmail: string | null;
   presentation: PinPresentationRecord;
+  mapsiteFastCode?: string;
+  inquireOpenInitially?: boolean;
 }) {
   const copy = useT().mapsite.presentation;
-  const [inquireOpen, setInquireOpen] = useState(false);
+  const [inquireOpen, setInquireOpen] = useState(inquireOpenInitially);
   const photos = presentation.photographs.length
     ? presentation.photographs
     : photoUrl
@@ -50,7 +54,7 @@ export default function PinPresentationPage({
     <div className="min-h-dvh bg-[#f6f3ee] text-neutral-950" data-testid="pin-presentation-page">
       <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
         <Link
-          href={mapsitePublicPath(fastCode)}
+          href={mapsitePublicPath(mapsiteFastCode || fastCode)}
           className="inline-flex text-[14px] font-semibold text-[#046BD9] underline-offset-2 hover:underline"
           data-testid="pin-presentation-back"
         >

@@ -305,7 +305,7 @@ export const en = {
     subtitle: "Engage without registering first",
     openAria: "Open TalisBOT",
     closeAria: "Close TalisBOT",
-    exploreTsplits: "Explore Tsplits",
+    exploreTsplits: "Compare TEB Options",
     getHelp: "Share a Project Vision",
     globalAdmin: "Global Admin",
     processesHeading: "Tsplits™ processes",
@@ -618,6 +618,8 @@ export const en = {
       inquiryInvite:
         "Interested in learning more? Request additional photographs, property details, survey information or arrange a private viewing.",
       inquire: "Inquire About This Property",
+      vitalData: "Vital Data",
+      expressInterest: "Express an Interest",
     },
     /** Hover / focus / tap explainers on PIN card actions (URL, TEB™, TVA™, TTV™). */
     pinActions: {
@@ -883,7 +885,14 @@ export const en = {
     media: {
       kicker: "Step 2 · Media Directory",
       title: "The Media Directory",
-      search: "Search outlet or country…",
+      pageHeading: "Media Directory",
+      activityLink: "View recent Syndication Activity By FAST Code",
+      activityTitle: "Syndication Activity By FAST Code",
+      activityHeading: "Recent PIN Placements by FAST Code",
+      activityBack: "Media Directory",
+      activityEmpty: "No PIN placements are recorded yet.",
+      activityNoDate: "Date not recorded",
+      search: "Search country…",
       all: "All",
       outlet: "Media outlet",
       location: "Location",
@@ -896,7 +905,7 @@ export const en = {
       panelOff: "days off",
       intro: PMC_MEDIA_DIRECTORY_INTRO,
       syndicationNote: PMC_SYNDICATION_NOTE,
-      count: "{n} outlets",
+      count: "{n} countries",
       modalNote: "Some publishers block embedding. If the page stays blank, open it in a new tab.",
       newTab: "Open in new tab",
       close: "Close",

@@ -135,3 +135,18 @@ export type PmcMediaRow = { outlet: string; location: string; flag: string };
 export function pmcMediaRows(list: PmcMediaOutlet[] = PMC_MEDIA_DIRECTORY): PmcMediaRow[] {
   return list.map((m) => ({ outlet: m.outlet, location: m.location, flag: flagEmoji(m.iso) }));
 }
+
+/** Public Media Directory: countries only, no outlet identities (Ralf, Dec 22). */
+export type PmcMediaCountry = { location: string; flag: string };
+
+export function pmcMediaCountries(list: PmcMediaOutlet[] = PMC_MEDIA_DIRECTORY): PmcMediaCountry[] {
+  const seen = new Set<string>();
+  const rows: PmcMediaCountry[] = [];
+  for (const item of list) {
+    const location = item.location.trim();
+    if (!location || seen.has(location)) continue;
+    seen.add(location);
+    rows.push({ location, flag: flagEmoji(item.iso) });
+  }
+  return rows.sort((a, b) => a.location.localeCompare(b.location));
+}

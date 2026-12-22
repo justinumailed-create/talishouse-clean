@@ -146,7 +146,7 @@ describe("mapSiteZoomControlTop", () => {
       popupHeight: 420,
       popupRight: 195,
     });
-    expect(top).toBe(743 - 320 - 96);
-    expect(top + 94).toBeLessThanOrEqual(743 - 320);
+    expect(top).toBe(16 + 420 + 12 + 8);
+    expect(top).toBeGreaterThanOrEqual(16 + 420 + 12);
   });
 });

@@ -1,36 +1,53 @@
+import Link from "next/link";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import AdviserLayout from "@/components/talisu/AdviserLayout";
 import MediaDirectoryClient from "@/components/talisu/pmc/MediaDirectoryClient";
-import { pmcMediaRows } from "@/lib/talisu/pmc-media-directory";
+import { pmcMediaCountries } from "@/lib/talisu/pmc-media-directory";
+import { MAPSITE_MARKET_PARTNER_FALLBACK_IMAGE } from "@/lib/talispros/market-pages";
+import { PMC_PATHS } from "@/lib/talispros/mapsite-contract";
 
 export async function generateMetadata() {
   return pageMetadata("/talisu/media-directory");
 }
 
 /**
- * Standalone Media Directory (Arun, Dec 13): reached only from the Register
- * "promote it globally" link. No step bar, no step label, no Back / Next.
+ * Standalone Media Directory. Aisha layout like /register.
+ * Countries only. No outlet identities, no marketing write-up (Ralf, Dec 22).
  */
 export default async function MediaDirectoryPage() {
-  const t = getDictionary(await getLocale()).pmc;
+  const dict = getDictionary(await getLocale());
+  const t = dict.pmc;
+  const register = dict.talisu.register;
 
   return (
-    <div data-testid="pmc-media-directory" className="pmc-page">
-      <section className="bg-gradient-to-br from-[#06182f] to-[#0069CF] text-white">
-        <div className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 sm:pt-14">
-          <h1 className="text-4xl font-black tracking-tight sm:text-5xl">{t.media.title}</h1>
-          <div className="mt-5 max-w-3xl space-y-3 text-[16px] leading-relaxed text-white/85">
-            {t.media.intro.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-            <p className="font-semibold text-white">{t.media.syndicationNote}</p>
-          </div>
+    <div data-testid="pmc-media-directory">
+      <AdviserLayout
+        testId="pmc-media-directory-adviser"
+        imageSrc={MAPSITE_MARKET_PARTNER_FALLBACK_IMAGE}
+        imageAlt={register.leaderLine}
+        imagePosition="center 20%"
+        kicker={t.media.pageHeading}
+        kickerClassName="text-[15px] font-semibold leading-snug text-neutral-950 sm:text-[16px]"
+        title=""
+      >
+        <div className="mt-5">
+          <Link
+            href={`${PMC_PATHS.mediaDirectory}/activity`}
+            data-testid="pmc-media-activity-link"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-neutral-950 px-4 text-[14px] font-semibold text-white no-underline hover:bg-neutral-800"
+          >
+            {t.media.activityLink}
+          </Link>
         </div>
-      </section>
-      <section className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6">
-        <MediaDirectoryClient rows={pmcMediaRows()} />
-      </section>
+        <div className="mt-6">
+          <MediaDirectoryClient countries={pmcMediaCountries()} />
+        </div>
+        <div className="mt-6" data-testid="pmc-media-directory-partner">
+          <div className="text-[15px] font-semibold text-neutral-950">{register.leaderLine}</div>
+        </div>
+      </AdviserLayout>
     </div>
   );
 }

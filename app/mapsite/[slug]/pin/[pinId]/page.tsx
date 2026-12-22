@@ -31,11 +31,15 @@ export async function generateMetadata({
 
 export default async function MapSitePinPresentationRoute({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug?: string; pinId?: string }>;
+  searchParams?: Promise<{ inquire?: string | string[] }>;
 }) {
   await connection();
   const { slug, pinId } = await params;
+  const query = (await searchParams) ?? {};
+  const inquire = (Array.isArray(query.inquire) ? query.inquire[0] : query.inquire) === "1";
   const code = slug?.toLowerCase().trim() || "";
   await requireProspectAccessForCode(code);
   if (!code || !pinId?.trim()) notFound();
@@ -43,7 +47,7 @@ export default async function MapSitePinPresentationRoute({
   if (!loaded) notFound();
   return (
     <PinPresentationPage
-      fastCode={loaded.fastCode}
+      fastCode={loaded.inquiryFastCode || loaded.fastCode}
       title={loaded.title}
       address={loaded.address}
       caption={loaded.caption}
@@ -51,6 +55,8 @@ export default async function MapSitePinPresentationRoute({
       agentName={loaded.agentName}
       agentEmail={loaded.agentEmail}
       presentation={loaded.presentation}
+      mapsiteFastCode={loaded.fastCode}
+      inquireOpenInitially={inquire}
     />
   );
 }

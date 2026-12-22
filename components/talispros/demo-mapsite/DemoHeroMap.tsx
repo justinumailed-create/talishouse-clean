@@ -83,7 +83,8 @@ export default function DemoHeroMap({
   explainerCopy?: Partial<Record<PinActionExplainerId, string>>;
   explainerUniform?: boolean;
 } = {}) {
-  const card = useT().demo.hero.pinCard;
+  const t = useT();
+  const card = t.demo.hero.pinCard;
   const rootRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLElement>(null);
   const [pinOffsetY, setPinOffsetY] = useState(0);
@@ -234,7 +235,7 @@ export default function DemoHeroMap({
                 </p>
               ) : null}
               <p className="m-0 mt-0.5 text-[12px] leading-snug text-neutral-800">{cardBody}</p>
-              <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+              <div className="mt-2.5 grid grid-cols-4 gap-1">
                 {DEMO_PIN_CARD_ACTIONS.map((label) => {
                   const explainer: PinActionExplainerId = label.startsWith("TEB")
                     ? "teb"
@@ -272,6 +273,14 @@ export default function DemoHeroMap({
                     </PinActionExplainer>
                   );
                 })}
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-1.5" data-testid={`${testId}-pin-interest-row`}>
+                <span className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-white px-1.5 text-center text-[11px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40">
+                  {t.mapsite.presentation.vitalData}
+                </span>
+                <span className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white">
+                  {t.mapsite.presentation.expressInterest}
+                </span>
               </div>
             </div>
           </div>

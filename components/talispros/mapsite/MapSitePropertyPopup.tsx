@@ -450,7 +450,7 @@ export default function MapSitePropertyPopup({
                     {p.tebPreparing}
                   </p>
                 ) : null}
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-4 gap-1">
                   {RESOURCES.map((resource) => {
                     const href = resourceHref(resource.key, resource.resolveHref(mapsite));
                     const action = greyFlagActionFor({
@@ -511,6 +511,24 @@ export default function MapSitePropertyPopup({
                     );
                   })}
                 </div>
+                {fastCode ? (
+                  <div className="grid grid-cols-2 gap-1.5" data-testid="pin-flag-interest-row">
+                    <Link
+                      href={pinPresentationPath(fastCode, extraPinId || mapsite.id)}
+                      data-testid="pin-vital-data"
+                      className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-white px-1.5 text-center text-[11px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 hover:bg-sky-50 sm:min-h-10 sm:text-[12px]"
+                    >
+                      {t.mapsite.presentation.vitalData}
+                    </Link>
+                    <Link
+                      href={pinPresentationPath(fastCode, extraPinId || mapsite.id, true)}
+                      data-testid="pin-express-interest"
+                      className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white hover:bg-neutral-800 sm:min-h-10 sm:text-[12px]"
+                    >
+                      {t.mapsite.presentation.expressInterest}
+                    </Link>
+                  </div>
+                ) : null}
                 {greyAction && canManageFlags ? (
                   <MapSiteGreyFlagAction
                     key={greyAction}

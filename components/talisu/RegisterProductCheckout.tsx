@@ -51,6 +51,7 @@ export default async function RegisterProductCheckout({
   const sidebar = checkout && "sidebar" in checkout ? checkout.sidebar : [];
   const directoryLabel =
     checkout && "directoryLabel" in checkout ? checkout.directoryLabel.trim() : "";
+  const accountCheckout = product === "root" || product === "broker" || product === "agent" || product === "fsbo" || product === "adpro";
 
   // Register PIN form (Ralf, Dec 8): the level, FAST Code and Root Account
   // chosen on /register, carried in a browser cookie (no database write).
@@ -76,10 +77,10 @@ export default async function RegisterProductCheckout({
         data-testid="register-checkout-grid"
       >
         <aside
-          className="register-checkout-aside flex flex-col bg-[#f6f3ee] lg:col-span-1"
+          className={`register-checkout-aside flex flex-col bg-[#f6f3ee] ${accountCheckout ? "lg:col-span-1 lg:sticky lg:top-[4.75rem] lg:h-[calc(100dvh-5.5rem)]" : "lg:col-span-1"}`}
           data-testid="register-checkout-aside"
         >
-          <div className="relative h-[180px] shrink-0 sm:h-[200px] lg:h-[220px]">
+          <div className={`relative shrink-0 ${accountCheckout ? "h-[200px] sm:h-[220px] lg:h-[240px]" : "h-[180px] sm:h-[200px] lg:h-[220px]"}`}>
             <Image
               src={MAPSITE_MARKET_PARTNER_FALLBACK_IMAGE}
               alt={copy.leaderLine}
@@ -87,7 +88,7 @@ export default async function RegisterProductCheckout({
               priority
               sizes="(min-width: 1024px) 25vw, 100vw"
               className="object-cover"
-              style={{ objectPosition: "center 20%" }}
+              style={{ objectPosition: "center 18%" }}
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-4 pb-4 pt-14 text-white">
               <div className="text-[18px] font-semibold leading-tight">{copy.leaderLine}</div>
@@ -131,16 +132,20 @@ export default async function RegisterProductCheckout({
           ) : null}
           {sidebar.length ? (
             <div
-              className="space-y-3 px-4 py-4 text-[15px] leading-[1.45] text-neutral-800 sm:px-5 sm:py-5"
+              className={`px-4 py-2 text-neutral-800 sm:px-5 ${accountCheckout ? "min-h-0 flex-1 space-y-0.5 text-[11px] leading-[1.25] lg:space-y-0 lg:px-3 lg:py-1.5 lg:text-[9px] lg:leading-[1.15]" : "space-y-3 py-4 text-[15px] leading-[1.45] sm:py-5"}`}
               data-testid={`register-checkout-sidebar-${product}`}
             >
               {sidebar.map((block, index) =>
                 "items" in block ? (
-                  <ul key={index} className="m-0 list-disc space-y-1 pl-5">
+                  <ul key={index} className={`m-0 list-disc pl-4 ${accountCheckout ? "space-y-0 lg:pl-3.5" : "space-y-1 pl-5"}`}>
                     {block.items.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
+                ) : block.kind === "h" ? (
+                  <div key={index} className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "pt-1 text-[12px] lg:pt-0.5 lg:text-[10px]" : "text-[13px]"}`}>
+                    {block.text}
+                  </div>
                 ) : (
                   <div key={index}>{block.text}</div>
                 ),

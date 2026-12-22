@@ -86,9 +86,17 @@ export default function TalisBotChat({
     }
   }, [step, activeKnowledgeId]);
 
+  // Close when the route changes so a panel left open is not still open on return
+  // (Ralf, Dec 22: TEB Options /mapsites).
+  useEffect(() => {
+    setOpen(false);
+    setStep("greeting");
+    setActiveKnowledgeId(null);
+  }, [pathname]);
+
   // Programmatic opener for the Discuss a Project form (no homepage caller today:
   // Level 2 Learn More buttons go to the TalisU FAQ, not back to the bot;
-  // the panel's first button is "Explore Tsplits" -> /mapsites).
+  // the panel's first button is "Compare TEB Options" -> /mapsites).
   useEffect(() => {
     function onOpenContact(event: Event) {
       const detail = (event as CustomEvent<OpenOwnershipContactDetail>).detail;

@@ -33,8 +33,8 @@ describe("TalisBOT Tsplits™ knowledge", () => {
     expect(bot).not.toMatch(/Talishouse \(Recreational\)/);
     expect(bot).not.toMatch(/Talishouse \(Residential\)/);
     expect(bot).toMatch(/\n\s*\{b\.exploreTsplits\}\n/);
-    expect(en.bot.exploreTsplits).toBe("Explore Tsplits");
-    expect(de.bot.exploreTsplits).toBe("Tsplits entdecken");
+    expect(en.bot.exploreTsplits).toBe("Compare TEB Options");
+    expect(de.bot.exploreTsplits).toBe("TEB-Optionen vergleichen");
     expect(bot).toContain('href="/mapsites"');
     expect(bot).not.toContain('href={talisuHref("/talisu/tsplits")}');
     expect(bot).not.toContain("Tsplits™ FAQ");
