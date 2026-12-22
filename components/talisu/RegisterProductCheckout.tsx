@@ -80,7 +80,7 @@ export default async function RegisterProductCheckout({
           className={`register-checkout-aside flex flex-col bg-[#f6f3ee] ${accountCheckout ? "lg:col-span-1 lg:sticky lg:top-[4.75rem] lg:h-[calc(100dvh-5.5rem)]" : "lg:col-span-1"}`}
           data-testid="register-checkout-aside"
         >
-          <div className={`relative shrink-0 ${accountCheckout ? "h-[180px] sm:h-[200px] lg:h-[156px]" : "h-[180px] sm:h-[200px] lg:h-[220px]"}`}>
+          <div className={`relative shrink-0 ${accountCheckout ? "h-[200px] sm:h-[220px] lg:h-[240px]" : "h-[180px] sm:h-[200px] lg:h-[220px]"}`}>
             <Image
               src={MAPSITE_MARKET_PARTNER_FALLBACK_IMAGE}
               alt={copy.leaderLine}
@@ -132,18 +132,18 @@ export default async function RegisterProductCheckout({
           ) : null}
           {sidebar.length ? (
             <div
-              className={`px-4 py-2 text-neutral-800 sm:px-5 ${accountCheckout ? "min-h-0 flex-1 space-y-0.5 text-[10px] leading-[1.18]" : "space-y-3 py-4 text-[15px] leading-[1.45] sm:py-5"}`}
+              className={`px-4 py-2 text-neutral-800 sm:px-5 ${accountCheckout ? "min-h-0 flex-1 space-y-0.5 text-[11px] leading-[1.25] lg:space-y-0 lg:px-3 lg:py-1.5 lg:text-[9px] lg:leading-[1.15]" : "space-y-3 py-4 text-[15px] leading-[1.45] sm:py-5"}`}
               data-testid={`register-checkout-sidebar-${product}`}
             >
               {sidebar.map((block, index) =>
                 "items" in block ? (
-                  <ul key={index} className={`m-0 list-disc pl-4 ${accountCheckout ? "space-y-0.5" : "space-y-1 pl-5"}`}>
+                  <ul key={index} className={`m-0 list-disc pl-4 ${accountCheckout ? "space-y-0 lg:pl-3.5" : "space-y-1 pl-5"}`}>
                     {block.items.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
                 ) : block.kind === "h" ? (
-                  <div key={index} className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "pt-1 text-[11px]" : "text-[13px]"}`}>
+                  <div key={index} className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "pt-1 text-[12px] lg:pt-0.5 lg:text-[10px]" : "text-[13px]"}`}>
                     {block.text}
                   </div>
                 ) : (

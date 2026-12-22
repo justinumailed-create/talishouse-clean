@@ -247,6 +247,7 @@ export function placeOpenMapSiteCard(input: {
  * Zoom sits at the top right on a wide map, clear of the left card.
  * On a phone it drops below the left card, and it never sits on Aisha.
  * If the open flag reaches the right rail, the buttons move under the flag.
+ * On a phone the open flag always reaches that rail, so zoom stays under the flag.
  */
 export function mapSiteZoomControlTop(input: {
   rootWidth: number;
@@ -265,12 +266,14 @@ export function mapSiteZoomControlTop(input: {
   const clamp = (top: number) => Math.round(Math.min(Math.max(12, top), maxTop));
 
   if (input.compact) {
-    // The left column is full height on a phone. Sit under the open flag,
-    // which leaves a gap above Aisha, instead of following that tall column.
-    const below = input.popupOpen
-      ? input.popupTop + input.popupHeight + 4
-      : input.overlayBottom + 12;
-    return clamp(below);
+    // The open phone flag reaches the right rail, so zoom has to sit under it.
+    // Do not pull those buttons back up over the flag to clear Aisha.
+    if (input.popupOpen) {
+      const below = input.popupTop + input.popupHeight + MAPSITE_POPUP_TIP_HEIGHT_PX + 8;
+      return Math.round(Math.max(12, below));
+    }
+    // Closed flag: the left column is tall, so sit under it and stay above Aisha.
+    return clamp(input.overlayBottom + 12);
   }
 
   const railLeft = input.rootWidth - MAPSITE_ZOOM_RAIL_PX;
