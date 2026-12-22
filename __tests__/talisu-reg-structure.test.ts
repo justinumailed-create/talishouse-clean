@@ -186,6 +186,7 @@ describe("Aisha's /register landing", () => {
     const layout = findAll(tree, (el) => el.type === AdviserLayout)[0];
     expect(layout.props.imageSrc).toBe("/images/mapsites/aisha-c.webp");
     expect(layout.props.title).toBe(en.talisu.register.adviserTitle);
+    expect(layout.props.titleAsList).toBe(true);
     const tabs = findAll(tree, (el) => el.type === RegisterStructureTabs)[0];
     expect(tabs.props.initialId).toBeNull();
     expect(env.enforce).not.toHaveBeenCalled();

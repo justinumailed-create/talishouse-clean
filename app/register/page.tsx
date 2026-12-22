@@ -111,6 +111,7 @@ export default async function TalisURegisterPage({
           kickerClassName="text-[15px] font-semibold leading-snug text-neutral-950 sm:text-[16px]"
           title={TALISU_REGISTER.adviserTitle}
           titleLink={{ text: TALISU_REGISTER.adviserTitleLink, href: PMC_PATHS.mediaDirectory }}
+          titleAsList
         >
           <RegisterActions
             // Remount on ?locked=code / ?product=, so the agent-code panel
@@ -147,6 +148,7 @@ export default async function TalisURegisterPage({
         kickerClassName="text-[15px] font-semibold leading-snug text-neutral-950 sm:text-[16px]"
         title={TALISU_REGISTER.adviserTitle}
         titleLink={{ text: TALISU_REGISTER.adviserTitleLink, href: PMC_PATHS.mediaDirectory }}
+        titleAsList
       >
         <RegisterStructureTabs
           tabs={TALISU_REGISTER.structures}
