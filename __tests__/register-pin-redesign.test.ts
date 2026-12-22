@@ -205,6 +205,14 @@ describe("Register landing (Ralf, Dec 11)", () => {
       expect(html.replace(/<[^>]+>/g, "")).toContain("Aisha and her team will promote them globally.");
       expect(html.replace(/<[^>]+>/g, "")).toContain("The platform can make your in-house advertising revenue producing by setting up TVA and TTV options.");
       expect(html).toMatch(/<a href="\/talisu\/media-directory" target="_blank" rel="noopener noreferrer"[^>]*>promote them globally<\/a>/);
+      const title = html.match(/data-testid="talisu-register-landing-title"[\s\S]*?<\/h1>/)?.[0] ?? "";
+      expect(title).toContain("<ul");
+      expect(title.match(/<li[\s>]/g)).toHaveLength(3);
+      expect(title).toContain(">Register account, or place a PIN.</li>");
+      expect(title).toContain(">promote them globally</a>.</li>");
+      expect(title).toContain(
+        ">The platform can make your in-house advertising revenue producing by setting up TVA and TTV options.</li>",
+      );
       expect(html).toContain("What would you like to register?");
       expect(html).toContain("Aisha C., GEB*");
       expect(html).not.toContain("* Global Exposure Bot");
@@ -292,6 +300,14 @@ describe("Register landing (Ralf, Dec 11)", () => {
     env.locale = "de";
     const html = await landingHtml();
     expect(html).toContain("Konto registrieren oder einen PIN setzen.");
+    const title = html.match(/data-testid="talisu-register-landing-title"[\s\S]*?<\/h1>/)?.[0] ?? "";
+    expect(title).toContain("<ul");
+    expect(title.match(/<li[\s>]/g)).toHaveLength(3);
+    expect(title).toContain(">Konto registrieren oder einen PIN setzen.</li>");
+    expect(title).toContain(">bewerben sie weltweit</a>.</li>");
+    expect(title).toContain(
+      ">Die Plattform kann Ihre interne Werbung umsatzwirksam machen, indem TVA- und TTV-Optionen eingerichtet werden.</li>",
+    );
     expect(html).toContain("Was möchten Sie registrieren?");
     expect(html).toContain("Konto registrieren");
     expect(html).not.toContain("* Bot für globale Sichtbarkeit");
