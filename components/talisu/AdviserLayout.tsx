@@ -30,6 +30,7 @@ export default function AdviserLayout({
   media,
   mediaFit = "map",
   split = "half",
+  photoSize = "fill",
   children,
 }: {
   testId: string;
@@ -59,11 +60,18 @@ export default function AdviserLayout({
   mediaFit?: "map" | "cover";
   /** Home uses a 40/60 split. Other adviser pages stay half and half. */
   split?: "half" | "home";
+  /**
+   * Fill grows with the right column. Short keeps the Register-page crop
+   * and lets the right column scroll (Media Directory).
+   */
+  photoSize?: "fill" | "short";
   children?: ReactNode;
 }) {
   return (
     <div
-      className="talis-working-bg talis-adviser flex flex-col text-neutral-950 antialiased"
+      className={`talis-working-bg talis-adviser flex flex-col text-neutral-950 antialiased ${
+        photoSize === "short" ? "talis-adviser--short" : ""
+      }`}
       data-testid={testId}
     >
       <article
@@ -74,7 +82,7 @@ export default function AdviserLayout({
         <div
           className={`talis-adviser__photo relative shrink-0 overflow-hidden bg-[#2a2a2a] ${
             media && mediaFit === "map" ? "talis-adviser__photo--map" : ""
-          }`}
+          } ${photoSize === "short" ? "talis-adviser__photo--short" : ""}`}
           data-testid={`${testId}-photo`}
         >
           {media ?? (
@@ -89,7 +97,11 @@ export default function AdviserLayout({
             />
           )}
         </div>
-        <div className="flex min-w-0 flex-col justify-start px-5 pb-8 pt-4 sm:px-10 sm:pb-10 sm:pt-6 lg:justify-center lg:py-8">
+        <div
+          className={`flex min-w-0 flex-col justify-start px-5 pb-8 pt-4 sm:px-10 sm:pb-10 sm:pt-6 lg:py-8 ${
+            photoSize === "short" ? "lg:justify-start lg:overflow-y-auto" : "lg:justify-center"
+          }`}
+        >
           <div
             className={
               kickerClassName ??

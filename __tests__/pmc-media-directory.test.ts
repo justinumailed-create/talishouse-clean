@@ -44,9 +44,11 @@ describe("PMC Media Directory", () => {
     expect(de.pmc.media.activityLink).not.toBe(en.pmc.media.activityLink);
   });
 
-  it("activity view is PIN placements by FAST Code, not invented posts", () => {
-    expect(activitySrc).toContain("loadPinPlacementsByFastCode");
+  it("activity view asks for one FAST Code and shows only that account's PIN placements", () => {
+    expect(activitySrc).toContain("loadPinPlacementsForFastCode");
+    expect(activitySrc).toContain("pmc-media-activity-form");
     expect(activitySrc).toContain("t.activityHeading");
+    expect(activitySrc).not.toContain("loadPinPlacementsByFastCode");
     expect(activitySrc).not.toContain("not confirmed posts");
     expect(en.pmc.media.activityHeading).toBe("Recent PIN Placements by FAST Code");
     expect(de.pmc.media.activityHeading).toBe("Aktuelle PIN-Platzierungen nach FAST Code");
@@ -56,6 +58,7 @@ describe("PMC Media Directory", () => {
     const loader = readFileSync(path.resolve(__dirname, "../lib/talisu/pin-placement-activity.ts"), "utf8");
     expect(loader).toContain("assigned_fast_code");
     expect(loader).toContain("property_title");
+    expect(loader).toContain("loadPinPlacementsForFastCode");
     expect(loader).not.toContain("property_address");
     expect(loader).not.toMatch(/email|phone|agent_name/);
   });

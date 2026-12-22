@@ -82,7 +82,7 @@ describe("Ralf Dec 22 Tsplits change list", () => {
     ).toBe("rm22");
   });
 
-  it("keeps account write-up pricing off and PIN Details prices on", () => {
+  it("keeps account write-up pricing off and PIN left-side prices off", () => {
     const account = REGISTER_ACCOUNT_WRITEUP.flatMap((block) =>
       block.kind === "list" ? block.items : [block.text],
     ).join("\n");
@@ -92,7 +92,8 @@ describe("Ralf Dec 22 Tsplits change list", () => {
     expect(account).toContain("ACCOUNT POLICY");
     expect(account).not.toMatch(/\$\d/);
     expect(pin).toContain("PIN - Place Of Interest Nodes");
-    expect(pin).toContain("$7 per week, weekly commitment.");
+    expect(pin).toContain("DELIVERABLES");
+    expect(pin).not.toMatch(/\$\d/);
     expect(de.talisu.register.actions.checkouts.find((item) => item.id === "root")?.sidebar).toBeTruthy();
   });
 });

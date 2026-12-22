@@ -562,11 +562,12 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     const pin = flat(enCopy.find((item) => item.id === "pin")?.sidebar ?? []);
     expect(pin).toContain("PIN POLICIES");
     expect(pin).toContain("PIN - Place Of Interest Nodes");
-    expect(pin).toContain("$7 per week, weekly commitment.");
-    expect(pin).toContain("One time $200 charge for single PIN TVA upgrades.");
+    expect(pin).toContain("DELIVERABLES");
+    expect(pin).not.toMatch(/\$\d/);
     const teb = flat(enCopy.find((item) => item.id === "teb")?.sidebar ?? []);
     expect(teb).toContain("TEB POLICIES");
-    expect(teb).toContain("One time $50 charge for a single PIN TVA upgrade.");
+    expect(teb).toContain("DELIVERABLES");
+    expect(teb).not.toMatch(/\$\d/);
     expect(enCopy.find((item) => item.id === "pin")?.directoryLabel).toBe("Syndication Directory");
     expect(enCopy.filter((item) => item.id !== "pin").every((item) => item.directoryLabel === "")).toBe(true);
     for (const item of [...enCopy, ...deCopy]) {

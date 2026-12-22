@@ -6348,6 +6348,22 @@ p.guide-user {
     min-height: 100%;
   }
 }
+/* Media Directory: keep Aisha at the Register crop. The right column scrolls. */
+@media (min-width: 1024px) {
+  .talis-adviser--short {
+    height: calc(100dvh - 68px);
+    overflow: hidden;
+  }
+  .talis-adviser--short .talis-adviser__grid {
+    height: 100%;
+    min-height: 0;
+  }
+  .talis-adviser__photo--short {
+    height: 100%;
+    min-height: 0;
+    max-height: calc(100dvh - 68px);
+  }
+}
 /* Personal-home Mapsite: tall enough for the pin flag above the office pin. */
 .talis-adviser__photo--map {
   height: min(88dvh, 44rem);
