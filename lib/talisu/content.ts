@@ -1,3 +1,11 @@
+import {
+  REGISTER_ACCOUNT_WRITEUP,
+  REGISTER_PIN_WRITEUP,
+  REGISTER_TEB_WRITEUP,
+  REGISTER_TTV_WRITEUP,
+  REGISTER_TVA_WRITEUP,
+} from "@/lib/talisu/register-checkout-writeups";
+
 /** TalisU™ marketing content under /talisu. Sea-Can SKUs stay in source but are not routed. */
 
 export const TALISU_BASE_PATH = "/talisu";
@@ -255,9 +263,9 @@ export const TALISU_REGISTER = {
   /** Adviser landing (Oct 26): Aisha's photo + four structure tabs. */
   adviserKicker: "Registration options",
   adviserTitle:
-    "Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.",
+    "Register account, or place a PIN.\nAisha and her team will promote them globally.\nThe platform can make your in-house advertising revenue producing by setting up TVA and TTV options.",
   /** The phrase in adviserTitle that links to the Media Directory (new tab). */
-  adviserTitleLink: "promote it globally",
+  adviserTitleLink: "promote them globally",
   leaderLine: "Aisha C., GEB*",
   /** Subtle footnote under Aisha's register line, matching /home-market. */
   leaderFootnote: "* Global Exposure Bot",
@@ -316,122 +324,57 @@ export const TALISU_REGISTER = {
         label: "Root",
         listLabel: "Root",
         directoryLabel: "",
-        sidebar: [
-          { kind: "p", text: "You are a Broker or Team Leader, who has registered a Mapsite account annually and maintains it monthly." },
-          { kind: "p", text: "You open it to Real Estate Professionals trading in real estate under your umbrella, or for FSBO and Adpro advertisers you that prospectively save or make money." },
-          { kind: "p", text: "You place one Home PIN yourself, then license an unlimited number of Listing PINs for a monthly maintenance insertion fee, plus a small advertising participation fee." },
-          { kind: "p", text: "We share a percentage of monthly and PIN fees, which means you break even, if seven of your agents opt in and average 10 PINs per day, each." },
-        ],
+        sidebar: REGISTER_ACCOUNT_WRITEUP,
       },
       {
         id: "agent",
         label: "Derivative",
         listLabel: "Derivative",
         directoryLabel: "",
-        sidebar: [
-          { kind: "p", text: "You are a Real Estate Professional working as part of a brokerage or team." },
-          { kind: "p", text: "Your account is linked to a that Mapsite ID. You are entitled to place an unlimited number of Listing PINs for a small participation fee." },
-          { kind: "p", text: "Only PINs that meet the minimum real estate fees and term lengths as established by platform administration are placed." },
-          {
-            kind: "list",
-            items: [
-              "Specifically, you place Listings to apply service floors.",
-              "FSBO place PINs to set up Buyer\u2019s Agencies.",
-              "Adpro (favourite service providers, like mortgage brokers, lawyers, inspectors, etc.) place PINs to formalize referral or co-promotion networks.",
-            ],
-          },
-        ],
+        sidebar: REGISTER_ACCOUNT_WRITEUP,
       },
       {
         id: "fsbo",
         label: "FSBO",
         directoryLabel: "",
-        sidebar: [
-          { kind: "p", text: "You are a For-Sale-By-Owner placing one PIN on a \u2018single PIN Mapsite\u2019, which communicates with you directly." },
-          { kind: "p", text: "Optionally, you mirror that PIN to a Broker Account, where it communicates with an agent to set up \u2018Mere Posting\u2019 or \u2018Buyer\u2019s Agency\u2019 status transactions." },
-          { kind: "p", text: "Your objective, to save money and maintain greater control over alternative transaction structures, is achieved either way:" },
-          {
-            kind: "list",
-            items: [
-              "Mere Posting & Buyer\u2019s Agency - an Agent is involved.",
-              "Live: location visible, object identifiable.",
-              "Blind: location generalized, object NOT identifiable.",
-              "Lease-To-Own, Fractionalized or Tokenized.",
-            ],
-          },
-        ],
+        sidebar: REGISTER_ACCOUNT_WRITEUP,
       },
       {
         id: "adpro",
         label: "Adpro",
         directoryLabel: "",
-        sidebar: [
-          { kind: "p", text: "You are an advertiser on the Broker Mapsite. You are (broadly classified):" },
-          {
-            kind: "list",
-            items: [
-              "A Source Service Provider: a Broker, who has his/her own Mapsite. You cooperate with this Broker to establish a geographically larger shared virtual monopoly.",
-              "A Primary Service Provider: products and services you offer are usually necessary to close transactions.",
-              "A Secondary Service Provider: products and services you offer are advisable, but not necessary to close transactions.",
-              "An Ancillary Service Provider (ASP): products and services you offer often follow major purchases, like real estate.",
-            ],
-          },
-        ],
+        sidebar: REGISTER_ACCOUNT_WRITEUP,
       },
       {
         id: "pin",
         label: "PIN",
         directoryLabel: "Syndication Directory",
-        sidebar: [
-          { kind: "p", text: "PIN Placement is an important function as part of the Mapsite platform advertising process." },
-          { kind: "p", text: "PIN is $7/week. On the PIN checkout you can also add TVA and TTV." },
-          { kind: "p", text: "How often would you \u201cforget\u201d to delete a PIN, when the Listing sells? Yes, same here ;-)\u2026!" },
-          { kind: "p", text: "How often would you \u201cforget\u201d to cancel a subscription, when you do not need it any more? Again, same here ;-)\u2026!" },
-          { kind: "p", text: "A weekly subscription cycle almost guarantees that sold Listings will not be pinned for more than six days, once they are no longer available." },
-          { kind: "p", text: "Also, pinned Listing amounts help Admin. to syndicate your Listings globally. Select the button below to see our syndication directory." },
-        ],
+        sidebar: REGISTER_PIN_WRITEUP,
       },
       {
         id: "teb",
         label: "TEB",
         directoryLabel: "",
-        sidebar: [
-          { kind: "p", text: "TEB is your Talisbooks™ online bookshelf: digital lead magnets that attract prospects and differentiate in competitive markets." },
-          { kind: "p", text: "TEB is $7/week. On the TEB checkout you can also add TVA and TTV." },
-          { kind: "p", text: "We provide and manage your bookshelf to highlight qualifying listings by actively promoting pinned digital publications globally." },
-        ],
+        sidebar: REGISTER_TEB_WRITEUP,
       },
       {
         id: "tva",
         label: "TVA",
         directoryLabel: "",
-        sidebar: [
-          { kind: "p", text: "TVA is a remote showing: up to ten rooms or scenes with you narrating a virtual walk-through." },
-          { kind: "p", text: "$200 TVA promotion + $50/month." },
-          { kind: "p", text: "We analyze qualifying listings to establish suitability for investor classes that seek advanced transaction structures, including Lease-to-Own, Fractionalization and Tokenization." },
-        ],
+        sidebar: REGISTER_TVA_WRITEUP,
       },
       {
         id: "ttv",
         label: "TTV",
         directoryLabel: "",
-        sidebar: [
-          { kind: "p", text: "TTV is TalisTV™, your in-house online TV: infomercials and green screen technology, with you as the host or co-host." },
-          { kind: "p", text: "$500 TTV promotion + $100/month." },
-          { kind: "p", text: "We provide and manage an in-house online TV Station by giving it its digital home, and we assist in weekly channel programming." },
-        ],
+        sidebar: REGISTER_TTV_WRITEUP,
       },
       {
         id: "root",
         label: "Root",
         listLabel: "Root",
         directoryLabel: "",
-        sidebar: [
-          { kind: "p", text: "You are a Broker or Team Leader, who has registered a Mapsite account annually and maintains it monthly." },
-          { kind: "p", text: "You open it to Real Estate Professionals trading in real estate under your umbrella, or for FSBO and Adpro advertisers you that prospectively save or make money." },
-          { kind: "p", text: "You place one Home PIN yourself, then license an unlimited number of Listing PINs for a monthly maintenance insertion fee, plus a small advertising participation fee." },
-          { kind: "p", text: "We share a percentage of monthly and PIN fees, which means you break even, if seven of your agents opt in and average 10 PINs per day, each." },
-        ],
+        sidebar: REGISTER_ACCOUNT_WRITEUP,
       },
     ],
     consentBefore: "Registration means you agree to the",
@@ -461,7 +404,12 @@ export const TALISU_REGISTER = {
     existingNote: "Your PIN goes onto your existing account. No new FAST Code is created.",
     existingSubmit: "Continue to PIN",
     rootLabel: "Assign to a Root account",
-    levelHover: { broker: "Broker", agent: "Agent" },
+    levelHover: {
+      broker: "Broker or Team Leader; Business Owner",
+      agent: "Real Estate Professional, licensed or not; Associate",
+      fsbo: "For Sale By Owner; Private Seller or Representative",
+      adpro: "In-House Advertiser; Referral Partner or Co-Promoter",
+    },
     rootBlankHint: "Leave blank to register your own account.",
     rootDerivativeHint: "You register as a Derivative under this account. Your PINs appear on its Mapsite.",
     levelLabel: "What best describes you?",
@@ -474,7 +422,7 @@ export const TALISU_REGISTER = {
     lastName: "Last name",
     check: "Check FAST Code",
     checking: "Checking\u2026",
-    assigned: "Your FAST Code: {code}",
+    assigned: "Available. Your FAST Code: {code}",
     takenAssigned: "{requested} is taken. Your FAST Code: {code}",
     submit: "Register the Account",
     submitNote: "Next, you register your PIN.",

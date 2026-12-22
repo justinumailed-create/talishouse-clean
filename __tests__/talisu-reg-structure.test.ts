@@ -552,21 +552,20 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
         .flatMap((block) => (block.kind === "list" ? (block.items ?? []) : [block.text ?? ""]))
         .join("\n");
     const broker = flat(enCopy.find((item) => item.id === "broker")?.sidebar ?? []);
-    expect(broker).toContain(
-      "You are a Broker or Team Leader, who has registered a Mapsite account annually and maintains it monthly.",
-    );
-    expect(broker).toContain("you that prospectively save or make money.");
-    expect(broker).toContain("average 10 PINs per day, each.");
+    expect(broker).toContain("ACCOUNT POLICY");
+    expect(broker).toContain("Registration required:");
+    expect(broker).toContain("We charge no real estate or referral fees.");
+    expect(broker).not.toMatch(/\$\d/);
     const agent = enCopy.find((item) => item.id === "agent")?.sidebar ?? [];
-    const agentList = agent.find((block) => block.kind === "list");
-    expect(agentList && "items" in agentList ? agentList.items : []).toEqual([
-      "Specifically, you place Listings to apply service floors.",
-      "FSBO place PINs to set up Buyer\u2019s Agencies.",
-      "Adpro (favourite service providers, like mortgage brokers, lawyers, inspectors, etc.) place PINs to formalize referral or co-promotion networks.",
-    ]);
+    expect(flat(agent)).toBe(broker);
     const pin = flat(enCopy.find((item) => item.id === "pin")?.sidebar ?? []);
-    expect(pin).toContain("same here ;-)\u2026!");
-    expect(pin).toContain("Select the button below to see our syndication directory.");
+    expect(pin).toContain("PIN POLICIES");
+    expect(pin).toContain("PIN - Place Of Interest Nodes");
+    expect(pin).toContain("$7 per week, weekly commitment.");
+    expect(pin).toContain("One time $200 charge for single PIN TVA upgrades.");
+    const teb = flat(enCopy.find((item) => item.id === "teb")?.sidebar ?? []);
+    expect(teb).toContain("TEB POLICIES");
+    expect(teb).toContain("One time $50 charge for a single PIN TVA upgrade.");
     expect(enCopy.find((item) => item.id === "pin")?.directoryLabel).toBe("Syndication Directory");
     expect(enCopy.filter((item) => item.id !== "pin").every((item) => item.directoryLabel === "")).toBe(true);
     for (const item of [...enCopy, ...deCopy]) {
@@ -585,7 +584,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     }
     expect(deCopy.find((item) => item.id === "pin")?.directoryLabel).toBe("Syndizierungsverzeichnis");
     expect(en.talisu.register.adviserTitle).toBe(
-      "Place a PIN. Aisha and her team will promote it globally and the platform can be used to make your advertising revenue producing.",
+      "Register account, or place a PIN.\nAisha and her team will promote them globally.\nThe platform can make your in-house advertising revenue producing by setting up TVA and TTV options.",
     );
     expect(en.talisu.register.adviserKicker).toBe("Registration options");
     expect(en.talisu.register.actions.label).toBe("What would you like to register?");
@@ -593,7 +592,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
     expect(en.talisu.register.leaderFootnote).toBe("* Global Exposure Bot");
     expect(en.homeMarket).not.toHaveProperty("aishaFootnote");
     expect(en.talisu.register.actions.consentBefore).toBe("Registration means you agree to the");
-    expect(de.talisu.register.adviserTitle).toMatch(/^Setzen Sie einen PIN\./);
+    expect(de.talisu.register.adviserTitle).toMatch(/^Konto registrieren oder einen PIN setzen\./);
     expect(de.talisu.register.adviserTitle).not.toBe(en.talisu.register.adviserTitle);
     expect(de.talisu.register.leaderLine).toBe("Aisha C., GEB*");
     expect(de.talisu.register.leaderFootnote).toBe("* Bot für globale Sichtbarkeit");

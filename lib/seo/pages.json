@@ -148,14 +148,29 @@
    "noindex": false,
    "image": "/og/pages/talisu-media-directory",
    "en": {
-    "title": "Media Directory: Where Tsplits™ PINs Are Syndicated",
-    "description": "The Tsplits™ media directory: global property portals and classifieds where Mapsite PINs are auto-syndicated in 10-day cycles. Open any outlet in place.",
-    "alt": "Tsplits™ tree logo: Your PINs, syndicated worldwide"
+    "title": "Media Directory | Tsplits™",
+    "description": "The Tsplits™ Media Directory lists the countries covered. Open recent activity by FAST Code.",
+    "alt": "Tsplits™ tree logo: Media Directory"
    },
    "de": {
-    "title": "Mediendirektorium: Wohin Tsplits™-PINs syndiziert werden",
-    "description": "Das Tsplits™-Mediendirektorium: weltweite Immobilienportale, in die Mapsite-PINs in 10-Tage-Zyklen automatisch syndiziert werden. Portale direkt öffnen.",
-    "alt": "Tsplits™ Baumlogo: Ihre PINs, weltweit syndiziert"
+    "title": "Mediendirektorium | Tsplits™",
+    "description": "Das Tsplits™ Mediendirektorium listet die abgedeckten Länder. Öffnen Sie die aktuelle Aktivität nach FAST Code.",
+    "alt": "Tsplits™ Baumlogo: Mediendirektorium"
+   }
+  },
+  "/talisu/media-directory/activity": {
+   "kind": "public",
+   "noindex": false,
+   "image": "/og/pages/talisu-media-directory",
+   "en": {
+    "title": "Syndication Activity By FAST Code",
+    "description": "PIN placements grouped by FAST Code. These rows are not confirmed posts to outside sites.",
+    "alt": "Tsplits™ tree logo: Syndication Activity By FAST Code"
+   },
+   "de": {
+    "title": "Syndizierungsaktivität nach FAST Code",
+    "description": "PIN-Platzierungen nach FAST Code. Diese Zeilen sind keine bestätigten Beiträge auf externen Seiten.",
+    "alt": "Tsplits™ Baumlogo: Syndizierungsaktivität nach FAST Code"
    }
   },
   "/talisu/contract": {

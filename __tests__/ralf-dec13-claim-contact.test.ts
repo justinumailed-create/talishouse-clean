@@ -26,7 +26,7 @@ describe("Ralf Dec 13: Claim, Personalize, Register link, Contact Us", () => {
     for (const label of ["URL", "TEB™", "TVA™", "TTV™"]) expect(popup).toContain("label: \"" + label + "\"");
   });
 
-  it("Register: 'promote it globally' links to the Media Directory in a new tab (EN and DE)", () => {
+  it("Register: 'promote them globally' links to the Media Directory in a new tab (EN and DE)", () => {
     expect(TALISU_REGISTER.adviserTitle).toContain(TALISU_REGISTER.adviserTitleLink);
     expect(de.talisu.register.adviserTitle).toContain(de.talisu.register.adviserTitleLink);
     const layout = read("components/talisu/AdviserLayout.tsx");
@@ -106,7 +106,7 @@ describe("Arun Dec 13: Media Directory is standalone, outside the step flow", ()
     expect(page).not.toContain("PmcStepper");
     expect(page).not.toContain("PmcFooter");
     expect(page).not.toContain("t.media.kicker");
-    expect(page).toContain("t.media.title");
+    expect(page).toContain("t.media.pageHeading");
   });
 
   it("the step flow is Tsplits™, Contract, Register (EN and DE)", async () => {

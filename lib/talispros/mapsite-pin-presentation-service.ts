@@ -11,6 +11,7 @@ import {
   type PinPresentationFields,
   type PinPresentationRecord,
 } from "@/lib/talispros/mapsite-pin-presentation";
+import { pinInquiryOwnerFastCode } from "@/lib/talispros/pin-inquiry-owner";
 
 type MapsitePresentationRow = {
   id: string;
@@ -25,6 +26,7 @@ type MapsitePresentationRow = {
   main_pin_presentation?: unknown;
   agent_name?: string | null;
   email?: string | null;
+  account_type?: string | null;
 };
 
 type ExtraPinPresentationRow = {
@@ -35,6 +37,7 @@ type ExtraPinPresentationRow = {
   photo_url?: string | null;
   caption?: string | null;
   presentation?: unknown;
+  assigned_fast_code?: string | null;
 };
 
 export type LoadedPinPresentation = {
@@ -48,6 +51,7 @@ export type LoadedPinPresentation = {
   photoUrl: string | null;
   agentName: string | null;
   agentEmail: string | null;
+  inquiryFastCode: string;
   presentation: PinPresentationRecord;
 };
 
@@ -62,7 +66,7 @@ async function loadMapsiteRow(fastCode: string): Promise<MapsitePresentationRow 
   let { data, error } = await supabase
     .from("mapsites")
     .select(
-      "id, fast_code, property_title, property_address, mls_url, broker_url, website, pin_photo_url, pin_caption, main_pin_presentation, agent_name, email",
+      "id, fast_code, property_title, property_address, mls_url, broker_url, website, pin_photo_url, pin_caption, main_pin_presentation, agent_name, email, account_type",
     )
     .ilike("fast_code", code)
     .maybeSingle();
@@ -70,7 +74,7 @@ async function loadMapsiteRow(fastCode: string): Promise<MapsitePresentationRow 
     ({ data, error } = await supabase
       .from("mapsites")
       .select(
-        "id, fast_code, property_title, property_address, mls_url, broker_url, website, pin_photo_url, pin_caption, agent_name, email",
+        "id, fast_code, property_title, property_address, mls_url, broker_url, website, pin_photo_url, pin_caption, agent_name, email, account_type",
       )
       .ilike("fast_code", code)
       .maybeSingle());
@@ -87,20 +91,43 @@ async function loadExtraPinRow(
   if (!supabase) return null;
   let { data, error } = await supabase
     .from("mapsite_additional_pins")
-    .select("id, mapsite_id, label, listing_url, photo_url, caption, presentation")
+    .select("id, mapsite_id, label, listing_url, photo_url, caption, presentation, assigned_fast_code")
     .eq("id", pinId)
     .eq("mapsite_id", mapsiteId)
     .maybeSingle();
   if (error && isMissingPinPresentationColumn(error.message)) {
     ({ data, error } = await supabase
       .from("mapsite_additional_pins")
-      .select("id, mapsite_id, label, listing_url, photo_url, caption")
+      .select("id, mapsite_id, label, listing_url, photo_url, caption, assigned_fast_code")
       .eq("id", pinId)
       .eq("mapsite_id", mapsiteId)
       .maybeSingle());
   }
-  if (error || !data) return null;
+  if (error || !data) {
+    let fallback = await supabase
+      .from("mapsite_additional_pins")
+      .select("id, mapsite_id, label, listing_url, photo_url, caption, presentation, assigned_fast_code")
+      .eq("id", pinId)
+      .maybeSingle();
+    if (fallback.error || !fallback.data) return null;
+    return fallback.data as unknown as ExtraPinPresentationRow;
+  }
   return data as unknown as ExtraPinPresentationRow;
+}
+
+async function loadInquiryContact(fastCode: string): Promise<{
+  fastCode: string;
+  agentName: string | null;
+  agentEmail: string | null;
+  accountType: string | null;
+}> {
+  const row = await loadMapsiteRow(fastCode);
+  return {
+    fastCode: (row?.fast_code || fastCode).trim(),
+    agentName: row?.agent_name?.trim() || null,
+    agentEmail: row?.email?.trim() || null,
+    accountType: row?.account_type ?? null,
+  };
 }
 
 export async function loadPinPresentation(
@@ -125,6 +152,7 @@ export async function loadPinPresentation(
       photoUrl: platform.pin_photo_url?.trim() || null,
       agentName: platform.agent_name?.trim() || null,
       agentEmail: null,
+      inquiryFastCode: (platform.fast_code || fastCode).trim(),
       presentation: pinPresentationRecord({
         listingUrl: platform.mls_url,
         brokerUrl: platform.broker_url,
@@ -138,6 +166,13 @@ export async function loadPinPresentation(
 
   if (isMain) {
     const listingUrl = resolvePinListingUrl(mapsite.mls_url, mapsite.broker_url ?? mapsite.website ?? null);
+    const inquiryFastCode = pinInquiryOwnerFastCode({
+      pinOwnerFastCode: code,
+      pinOwnerAccountType: mapsite.account_type,
+    });
+    const inquiry = inquiryFastCode === code.toLowerCase()
+      ? { agentName: mapsite.agent_name?.trim() || null, agentEmail: mapsite.email?.trim() || null, fastCode: code }
+      : await loadInquiryContact(inquiryFastCode);
     return {
       mapsiteId: mapsite.id,
       fastCode: code,
@@ -147,8 +182,9 @@ export async function loadPinPresentation(
       address: mapsite.property_address?.trim() || "",
       caption: mapsite.pin_caption?.trim() || null,
       photoUrl: mapsite.pin_photo_url?.trim() || null,
-      agentName: mapsite.agent_name?.trim() || null,
-      agentEmail: mapsite.email?.trim() || null,
+      agentName: inquiry.agentName,
+      agentEmail: inquiry.agentEmail,
+      inquiryFastCode: inquiry.fastCode,
       presentation: pinPresentationRecord({
         listingUrl,
         presentation: mapsite.main_pin_presentation,
@@ -158,6 +194,16 @@ export async function loadPinPresentation(
 
   const pin = await loadExtraPinRow(mapsite.id, requested);
   if (!pin) return null;
+  const assigned = pin.assigned_fast_code?.trim().toLowerCase() || "";
+  if (pin.mapsite_id !== mapsite.id && assigned !== code.toLowerCase()) return null;
+  const ownerMapsite = pin.mapsite_id === mapsite.id ? mapsite : await loadMapsiteById(pin.mapsite_id);
+  const ownerCode = (ownerMapsite?.fast_code || code).trim();
+  const inquiryFastCode = pinInquiryOwnerFastCode({
+    pinOwnerFastCode: ownerCode,
+    pinOwnerAccountType: ownerMapsite?.account_type,
+    assignedFastCode: pin.assigned_fast_code,
+  });
+  const inquiry = await loadInquiryContact(inquiryFastCode);
   return {
     mapsiteId: mapsite.id,
     fastCode: code,
@@ -167,13 +213,28 @@ export async function loadPinPresentation(
     address: pin.label?.trim() || "",
     caption: pin.caption?.trim() || null,
     photoUrl: pin.photo_url?.trim() || null,
-    agentName: mapsite.agent_name?.trim() || null,
-    agentEmail: mapsite.email?.trim() || null,
+    agentName: inquiry.agentName,
+    agentEmail: inquiry.agentEmail,
+    inquiryFastCode: inquiry.fastCode,
     presentation: pinPresentationRecord({
       listingUrl: pin.listing_url ?? null,
       presentation: pin.presentation,
     }),
   };
+}
+
+async function loadMapsiteById(mapsiteId: string): Promise<MapsitePresentationRow | null> {
+  const supabase = reader();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("mapsites")
+    .select(
+      "id, fast_code, property_title, property_address, mls_url, broker_url, website, pin_photo_url, pin_caption, main_pin_presentation, agent_name, email, account_type",
+    )
+    .eq("id", mapsiteId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as unknown as MapsitePresentationRow;
 }
 
 export async function loadMainPinPresentationFields(

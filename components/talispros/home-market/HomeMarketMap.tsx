@@ -213,7 +213,12 @@ const ZOOM_BUTTON: CSSProperties = {
 };
 
 /** Always-visible + / − and "all of North America" buttons (Ralf, Nov 23). */
-export function HomeMarketZoomControls() {
+export function HomeMarketZoomControls({
+  resetCoordinates,
+}: {
+  /** When set, the reset button fits these points instead of North America. */
+  resetCoordinates?: ReadonlyArray<{ latitude: number; longitude: number }>;
+} = {}) {
   const t = useT().homeMarket;
   const { viewport, setViewport, fitToCoordinates, isReady } = useMapEngine();
   const zoom = viewport.zoom;
@@ -256,7 +261,12 @@ export function HomeMarketZoomControls() {
         title={t.zoomReset}
         data-testid="home-market-zoom-reset"
         disabled={!isReady}
-        onClick={() => fitToCoordinates([...HOME_MARKET_NORTH_AMERICA_FIT], FIT_PADDING)}
+        onClick={() =>
+          fitToCoordinates(
+            resetCoordinates?.length ? [...resetCoordinates] : [...HOME_MARKET_NORTH_AMERICA_FIT],
+            FIT_PADDING,
+          )
+        }
       >
         ⤢
       </button>

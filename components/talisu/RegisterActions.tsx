@@ -35,8 +35,8 @@ import {
   type RegisterAccountLevel,
 } from "@/lib/talisu/register-plan";
 
-/** Level buttons with a mouseover label: Root (Broker) and Derivative (Agent). */
-const LEVEL_HOVER_IDS: readonly string[] = ["broker", REGISTER_DERIVATIVE_LEVEL];
+/** Level buttons with a mouseover label (Ralf, Dec 22). */
+const LEVEL_HOVER_IDS: readonly string[] = ["broker", REGISTER_DERIVATIVE_LEVEL, "fsbo", "adpro"];
 
 export type RegisterActionLabels = {
   label: string;
@@ -501,7 +501,7 @@ export default function RegisterActions({
                       role="tooltip"
                       id={`${baseId}-level-${id}-tip`}
                       data-testid={`register-level-${id}-tip`}
-                      className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-950 px-2 py-1 text-[11px] font-semibold tracking-wide text-white shadow-lg group-hover/level:block"
+                      className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1 hidden w-max max-w-[16rem] -translate-x-1/2 rounded-md bg-neutral-950 px-2 py-1 text-center text-[11px] font-semibold tracking-wide text-white shadow-lg group-hover/level:block"
                     >
                       {hover}
                     </span>

@@ -97,7 +97,7 @@ export default function AdviserLayout({
             <h1
               className={
                 titleClassName ??
-                "mt-2 mb-0! text-[18px] font-semibold leading-[1.3] tracking-[-0.02em] text-neutral-950! sm:mt-3 sm:text-[28px] sm:leading-[1.25]"
+                "mt-2 mb-0! whitespace-pre-line text-[18px] font-semibold leading-[1.3] tracking-[-0.02em] text-neutral-950! sm:mt-3 sm:text-[28px] sm:leading-[1.25]"
               }
               data-testid={`${testId}-title`}
               style={{ textWrap: "pretty" }}

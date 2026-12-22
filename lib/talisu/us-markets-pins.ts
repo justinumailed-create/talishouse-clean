@@ -45,7 +45,7 @@ export const TALISU_US_MARKETS: readonly TalisUUsMarket[] = [
   { id: "m01", code: "M01", name: "Northern New England", population: 8500000, anchors: ["Portland", "Manchester", "Providence", "Hartford"], latitude: 43.6591, longitude: -70.2568, mapZoom: 7 },
   { id: "m02", code: "M02", name: "Boston & Coastal New England", population: 9200000, anchors: ["Boston", "Worcester", "Stamford", "Bridgeport"], latitude: 42.3601, longitude: -71.0589, mapZoom: 7 },
   { id: "m03", code: "M03", name: "New York City Metro", population: 12400000, anchors: ["Manhattan", "Brooklyn", "Queens", "Long Island"], latitude: 40.758, longitude: -73.9855, mapZoom: 7 },
-  { id: "m04", code: "M04", name: "Hudson Valley & Northern NJ", population: 9800000, anchors: ["Newark", "Jersey City", "Albany", "Yonkers"], latitude: 40.7357, longitude: -74.1724, mapZoom: 7 },
+  { id: "m04", code: "M04", name: "Hudson Valley & Northern NJ", population: 9800000, anchors: ["Newark", "Jersey City", "Albany", "Yonkers"], latitude: 41.331388, longitude: -74.709869, mapZoom: 7 },
   { id: "m05", code: "M05", name: "Delaware Valley & Garden State", population: 10100000, anchors: ["Philadelphia", "Wilmington", "Camden", "Trenton"], latitude: 39.9526, longitude: -75.1652, mapZoom: 7 },
   { id: "m06", code: "M06", name: "Chesapeake & Potomac Basin", population: 11200000, anchors: ["Baltimore", "Bethesda", "Arlington", "Washington D.C."], latitude: 39.2904, longitude: -76.6122, mapZoom: 7 },
   { id: "m07", code: "M07", name: "Laurentian & Great Lakes East", population: 9500000, anchors: ["Buffalo", "Rochester", "Syracuse", "Pittsburgh"], latitude: 42.8864, longitude: -78.8784, mapZoom: 7 },
@@ -70,7 +70,7 @@ export const TALISU_US_MARKETS: readonly TalisUUsMarket[] = [
   { id: "m26", code: "M26", name: "Desert Southwest & Colorado Basin", population: 9900000, anchors: ["Phoenix", "Tucson", "Albuquerque", "Las Vegas", "El Paso"], latitude: 33.4484, longitude: -112.074, mapZoom: 7 },
   { id: "m27", code: "M27", name: "Pacific Northwest & Alaska", population: 11800000, anchors: ["Seattle", "Tacoma", "Portland", "Eugene", "Anchorage"], latitude: 47.6062, longitude: -122.3321, mapZoom: 7 },
   { id: "m28", code: "M28", name: "Northern California & Sierras", population: 11500000, anchors: ["San Francisco", "San Jose", "Oakland", "Sacramento", "Reno"], latitude: 37.7749, longitude: -122.4194, mapZoom: 7 },
-  { id: "m29", code: "M29", name: "Angelenos & Central Coast", population: 12100000, anchors: ["Los Angeles", "Glendale", "Santa Barbara", "San Luis Obispo"], latitude: 34.0522, longitude: -118.2437, mapZoom: 7 },
+  { id: "m29", code: "M29", name: "Angelenos & Central Coast", population: 12100000, anchors: ["Los Angeles", "Glendale", "Santa Barbara", "San Luis Obispo"], latitude: 35.331338, longitude: -119.278969, mapZoom: 7 },
   { id: "m30", code: "M30", name: "Southern California & Hawaii", population: 13200000, anchors: ["Anaheim", "Santa Ana", "San Diego", "Riverside", "San Bernardino"], latitude: 33.8366, longitude: -117.9143, mapZoom: 7 },
 ] as const;
 

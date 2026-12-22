@@ -10,6 +10,13 @@ import {
   TALISU_ENGAGE,
   TALISU_REGISTER,
 } from "@/lib/talisu/content";
+import {
+  REGISTER_ACCOUNT_WRITEUP_DE,
+  REGISTER_PIN_WRITEUP_DE,
+  REGISTER_TEB_WRITEUP_DE,
+  REGISTER_TTV_WRITEUP_DE,
+  REGISTER_TVA_WRITEUP_DE,
+} from "@/lib/talisu/register-checkout-writeups";
 
 export const de: Dictionary = {
   langSwitch: {
@@ -396,8 +403,8 @@ export const de: Dictionary = {
       closingTitle: "Bereit, Ihren Markt auf die Karte zu bringen?",
       adviserKicker: "Registrierungsoptionen",
       adviserTitle:
-        "Setzen Sie einen PIN. Aisha und ihr Team bewerben ihn weltweit, und mit der Plattform können Sie Ihre Werbung umsatzwirksam machen.",
-      adviserTitleLink: "bewerben ihn weltweit",
+        "Konto registrieren oder einen PIN setzen.\nAisha und ihr Team bewerben sie weltweit.\nDie Plattform kann Ihre interne Werbung umsatzwirksam machen, indem TVA- und TTV-Optionen eingerichtet werden.",
+      adviserTitleLink: "bewerben sie weltweit",
       leaderLine: "Aisha C., GEB*",
       leaderFootnote: "* Bot für globale Sichtbarkeit",
       structuresLabel: "Wählen Sie Ihre Struktur",
@@ -451,122 +458,57 @@ export const de: Dictionary = {
             label: "Root",
             listLabel: "Root",
             directoryLabel: "",
-            sidebar: [
-              { kind: "p", text: "Sie sind Makler oder Teamleiter, haben ein Mapsite-Konto jährlich registriert und pflegen es monatlich." },
-              { kind: "p", text: "Sie öffnen es für Immobilienprofis, die unter Ihrem Dach mit Immobilien handeln, oder für FSBO- und Adpro-Werbekunden, bei denen Sie voraussichtlich Geld sparen oder verdienen." },
-              { kind: "p", text: "Sie setzen selbst einen Home-PIN und lizenzieren dann unbegrenzt viele Listing-PINs gegen eine monatliche Pflegegebühr für die Einstellung plus eine kleine Werbe-Teilnahmegebühr." },
-              { kind: "p", text: "Wir teilen einen Prozentsatz der monatlichen Gebühren und der PIN-Gebühren. So erreichen Sie die Gewinnschwelle, wenn sieben Ihrer Agenten mitmachen und im Schnitt je 10 PINs pro Tag setzen." },
-            ],
+            sidebar: REGISTER_ACCOUNT_WRITEUP_DE,
           },
           {
             id: "agent",
             label: "Derivative",
             listLabel: "Derivative",
             directoryLabel: "",
-            sidebar: [
-              { kind: "p", text: "Sie sind Immobilienprofi und arbeiten in einer Maklerfirma oder einem Team." },
-              { kind: "p", text: "Ihr Konto ist mit dieser Mapsite-ID verknüpft. Sie dürfen unbegrenzt viele Listing-PINs gegen eine kleine Teilnahmegebühr setzen." },
-              { kind: "p", text: "Gesetzt werden nur PINs, die die Mindest-Immobiliengebühren und Laufzeiten erfüllen, die die Plattformverwaltung festlegt." },
-              {
-                kind: "list",
-                items: [
-                  "Sie setzen Angebote, um Leistungsuntergrenzen anzuwenden.",
-                  "FSBO setzen PINs, um Käufervertretungen einzurichten.",
-                  "Adpro (bevorzugte Dienstleister wie Hypothekenmakler, Anwälte, Gutachter usw.) setzen PINs, um Empfehlungs- oder Co-Promotion-Netze festzulegen.",
-                ],
-              },
-            ],
+            sidebar: REGISTER_ACCOUNT_WRITEUP_DE,
           },
           {
             id: "fsbo",
             label: "FSBO",
             directoryLabel: "",
-            sidebar: [
-              { kind: "p", text: "Sie sind ein For-Sale-By-Owner und setzen einen PIN auf einer \u201esingle PIN Mapsite\u201c, die direkt mit Ihnen spricht." },
-              { kind: "p", text: "Optional spiegeln Sie diesen PIN auf ein Maklerkonto, wo er mit einem Agenten spricht, um Transaktionen mit dem Status \u201eMere Posting\u201c oder \u201eBuyer\u2019s Agency\u201c einzurichten." },
-              { kind: "p", text: "Ihr Ziel, Geld zu sparen und mehr Kontrolle über alternative Transaktionsstrukturen zu behalten, erreichen Sie so oder so:" },
-              {
-                kind: "list",
-                items: [
-                  "Mere Posting und Buyer\u2019s Agency: ein Agent ist beteiligt.",
-                  "Live: Standort sichtbar, Objekt erkennbar.",
-                  "Blind: Standort verallgemeinert, Objekt NICHT erkennbar.",
-                  "Mietkauf, fraktionalisiert oder tokenisiert.",
-                ],
-              },
-            ],
+            sidebar: REGISTER_ACCOUNT_WRITEUP_DE,
           },
           {
             id: "adpro",
             label: "Adpro",
             directoryLabel: "",
-            sidebar: [
-              { kind: "p", text: "Sie werben auf der Makler-Mapsite. Sie sind (grob eingeordnet):" },
-              {
-                kind: "list",
-                items: [
-                  "Ein Quell-Dienstleister: ein Makler mit eigener Mapsite. Sie arbeiten mit diesem Makler zusammen, um ein geografisch größeres gemeinsames virtuelles Monopol aufzubauen.",
-                  "Ein primärer Dienstleister: Produkte und Leistungen, die Sie anbieten, sind in der Regel nötig, um Transaktionen abzuschließen.",
-                  "Ein sekundärer Dienstleister: Produkte und Leistungen, die Sie anbieten, sind ratsam, aber nicht nötig, um Transaktionen abzuschließen.",
-                  "Ein ergänzender Dienstleister (ASP): Produkte und Leistungen, die Sie anbieten, folgen oft auf große Käufe, etwa Immobilien.",
-                ],
-              },
-            ],
+            sidebar: REGISTER_ACCOUNT_WRITEUP_DE,
           },
           {
             id: "pin",
             label: "PIN",
             directoryLabel: "Syndizierungsverzeichnis",
-            sidebar: [
-              { kind: "p", text: "Das Setzen von PINs ist eine wichtige Funktion im Werbeablauf der Mapsite-Plattform." },
-              { kind: "p", text: "PIN kostet 7 $ pro Woche. Im PIN-Checkout können Sie auch TVA und TTV hinzufügen." },
-              { kind: "p", text: "Wie oft würden Sie \u201evergessen\u201c, einen PIN zu löschen, wenn das Angebot verkauft ist? Ja, hier genauso ;-)\u2026!" },
-              { kind: "p", text: "Wie oft würden Sie \u201evergessen\u201c, ein Abonnement zu kündigen, wenn Sie es nicht mehr brauchen? Wieder genauso ;-)\u2026!" },
-              { kind: "p", text: "Ein wöchentlicher Abo-Zyklus sorgt fast dafür, dass verkaufte Angebote nicht länger als sechs Tage angepinnt bleiben, sobald sie nicht mehr verfügbar sind." },
-              { kind: "p", text: "Außerdem helfen die Beträge der angepinnten Angebote der Verwaltung, Ihre Angebote weltweit zu syndizieren. Wählen Sie die Schaltfläche unten, um unser Syndizierungsverzeichnis zu sehen." },
-            ],
+            sidebar: REGISTER_PIN_WRITEUP_DE,
           },
           {
             id: "teb",
             label: "TEB",
             directoryLabel: "",
-            sidebar: [
-              { kind: "p", text: "TEB ist Ihr Talisbooks™ Online-Bücherregal: digitale Lead-Magneten, die Interessenten anziehen und sich in umkämpften Märkten abheben." },
-              { kind: "p", text: "TEB kostet 7 $ pro Woche. Im TEB-Checkout können Sie auch TVA und TTV hinzufügen." },
-              { kind: "p", text: "Wir stellen Ihr Bücherregal bereit und verwalten es, um qualifizierte Angebote hervorzuheben, indem wir angeheftete digitale Publikationen weltweit aktiv bewerben." },
-            ],
+            sidebar: REGISTER_TEB_WRITEUP_DE,
           },
           {
             id: "tva",
             label: "TVA",
             directoryLabel: "",
-            sidebar: [
-              { kind: "p", text: "TVA ist eine Remote-Besichtigung: bis zu zehn Räume oder Szenen mit Ihnen als Erzähler des virtuellen Rundgangs." },
-              { kind: "p", text: "200 $ TVA-Aktion + 50 $ pro Monat." },
-              { kind: "p", text: "Wir analysieren qualifizierte Angebote, um ihre Eignung für Investorengruppen zu ermitteln, die fortgeschrittene Transaktionsstrukturen suchen, darunter Mietkauf, Fraktionalisierung und Tokenisierung." },
-            ],
+            sidebar: REGISTER_TVA_WRITEUP_DE,
           },
           {
             id: "ttv",
             label: "TTV",
             directoryLabel: "",
-            sidebar: [
-              { kind: "p", text: "TTV ist TalisTV™, Ihr hauseigener Online-TV-Sender: Infomercials und Green-Screen-Technologie, mit Ihnen als Host oder Co-Host." },
-              { kind: "p", text: "500 $ TTV-Aktion + 100 $ pro Monat." },
-              { kind: "p", text: "Wir stellen einen hauseigenen Online-TV-Sender bereit, verwalten ihn und geben ihm sein digitales Zuhause, und wir unterstützen Sie bei der wöchentlichen Programmgestaltung." },
-            ],
+            sidebar: REGISTER_TTV_WRITEUP_DE,
           },
           {
             id: "root",
             label: "Root",
             listLabel: "Root",
             directoryLabel: "",
-            sidebar: [
-              { kind: "p", text: "Sie sind Makler oder Teamleiter, haben ein Mapsite-Konto jährlich registriert und pflegen es monatlich." },
-              { kind: "p", text: "Sie öffnen es für Immobilienprofis, die unter Ihrem Dach mit Immobilien handeln, oder für FSBO- und Adpro-Werbekunden, bei denen Sie voraussichtlich Geld sparen oder verdienen." },
-              { kind: "p", text: "Sie setzen selbst einen Home-PIN und lizenzieren dann unbegrenzt viele Listing-PINs gegen eine monatliche Pflegegebühr für die Einstellung plus eine kleine Werbe-Teilnahmegebühr." },
-              { kind: "p", text: "Wir teilen einen Prozentsatz der monatlichen Gebühren und der PIN-Gebühren. So erreichen Sie die Gewinnschwelle, wenn sieben Ihrer Agenten mitmachen und im Schnitt je 10 PINs pro Tag setzen." },
-            ],
+            sidebar: REGISTER_ACCOUNT_WRITEUP_DE,
           },
         ],
         consentBefore: "Die Registrierung bedeutet, dass Sie den",
@@ -594,7 +536,12 @@ export const de: Dictionary = {
         existingNote: "Ihr PIN kommt auf Ihr bestehendes Konto: Es wird kein neuer FAST Code erstellt.",
         existingSubmit: "Weiter zum PIN",
         rootLabel: "Einem Root-Konto zuordnen",
-        levelHover: { broker: "Makler", agent: "Agent" },
+        levelHover: {
+          broker: "Makler oder Teamleiter; Geschäftsinhaber",
+          agent: "Immobilienprofi, lizenziert oder nicht; Associate",
+          fsbo: "Verkauf durch Eigentümer; Privatverkäufer oder Vertreter",
+          adpro: "Interner Werbetreibender; Empfehlungspartner oder Co-Promoter",
+        },
         rootBlankHint: "Leer lassen: Ihr eigenes Konto.",
         rootDerivativeHint: "Sie registrieren sich als Derivative unter diesem Konto: Ihre PINs erscheinen auf dessen Mapsite.",
         levelLabel: "Was beschreibt Sie am besten?",
@@ -607,7 +554,7 @@ export const de: Dictionary = {
         lastName: "Nachname",
         check: "FAST Code pr\u00fcfen",
         checking: "Wird gepr\u00fcft\u2026",
-        assigned: "Ihr FAST Code: {code}",
+        assigned: "Verfügbar. Ihr FAST Code: {code}",
         takenAssigned: "{requested} ist vergeben. Ihr FAST Code: {code}",
         submit: "Konto registrieren",
         submitNote: "Danach registrieren Sie Ihren PIN.",
@@ -803,7 +750,7 @@ export const de: Dictionary = {
     subtitle: "Kontakt aufnehmen – ohne vorherige Registrierung",
     openAria: "TalisBOT öffnen",
     closeAria: "TalisBOT schließen",
-    exploreTsplits: "Tsplits entdecken",
+    exploreTsplits: "TEB-Optionen vergleichen",
     getHelp: "Projektvision teilen",
     globalAdmin: "Globaler Admin",
     processesHeading: "Tsplits™-Prozesse",
@@ -1153,6 +1100,8 @@ export const de: Dictionary = {
       inquiryInvite:
         "Möchten Sie mehr erfahren? Fordern Sie weitere Fotos, Objektdetails oder Vermessungsunterlagen an oder vereinbaren Sie eine private Besichtigung.",
       inquire: "Zu dieser Immobilie anfragen",
+      vitalData: "Vital Data",
+      expressInterest: "Interesse bekunden",
     },
     pinActions: {
       url: "Ein Link zu einer externen Quelle für diesen PIN, etwa eine Website oder Angebotsseite.",
@@ -1413,7 +1362,14 @@ export const de: Dictionary = {
     media: {
       kicker: "Schritt 2 · Mediendirektorium",
       title: "Das Mediendirektorium",
-      search: "Portal oder Land suchen…",
+      pageHeading: "Mediendirektorium",
+      activityLink: "Aktuelle Syndizierungsaktivität nach FAST Code ansehen",
+      activityTitle: "Syndizierungsaktivität nach FAST Code",
+      activityNote: "Diese Zeilen sind PIN-Platzierungen nach FAST Code. Es sind keine bestätigten Beiträge auf externen Seiten.",
+      activityBack: "Mediendirektorium",
+      activityEmpty: "Noch keine PIN-Platzierungen erfasst.",
+      activityNoDate: "Datum nicht erfasst",
+      search: "Land suchen…",
       all: "Alle",
       outlet: "Medienportal",
       location: "Standort",
@@ -1430,7 +1386,7 @@ export const de: Dictionary = {
       ],
       syndicationNote:
         "PINs aus Tsplits™ Mapsites werden automatisch an die unten aufgeführten internationalen Portale syndiziert – in 10-Tage-Zyklen mit jeweils 3 Tagen Pause, damit die Inserate stets frisch bleiben.",
-      count: "{n} Portale",
+      count: "{n} Länder",
       modalNote: "Manche Anbieter blockieren das Einbetten. Bleibt die Seite leer, öffnen Sie sie in einem neuen Tab.",
       newTab: "In neuem Tab öffnen",
       close: "Schließen",

@@ -7,11 +7,14 @@ import { useMapEngine } from "./MapEngineProvider";
 interface MapEngineFitBoundsProps {
   coordinates: MapCoordinates[];
   padding?: MapFitPadding;
+  /** Skip the automatic fit, for a restored user zoom. */
+  skip?: boolean;
 }
 
 export default function MapEngineFitBounds({
   coordinates,
   padding = 72,
+  skip = false,
 }: MapEngineFitBoundsProps) {
   const { fitToCoordinates, isReady } = useMapEngine();
   const coordinateKey = coordinates
@@ -19,9 +22,9 @@ export default function MapEngineFitBounds({
     .join("|");
 
   useEffect(() => {
-    if (!isReady || coordinates.length === 0) return;
+    if (skip || !isReady || coordinates.length === 0) return;
     fitToCoordinates(coordinates, padding);
-  }, [coordinateKey, coordinates, fitToCoordinates, isReady, padding]);
+  }, [coordinateKey, coordinates, fitToCoordinates, isReady, padding, skip]);
 
   return null;
 }
