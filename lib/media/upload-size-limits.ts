@@ -27,7 +27,7 @@ export const CLIENT_UPLOAD_SKIP_BYTES = 1_500_000;
 
 /** Property / PDF page art — fullscreen + ebook quality. */
 export const PROPERTY_IMAGE_MAX_EDGE_PX = 2048;
-/** Agent headshot — cropped square, then capped. */
+/** Agent headshot / home-page photo long-edge cap. */
 export const AGENT_PHOTO_MAX_EDGE_PX = 1200;
 /** Logo long edge after background strip. */
 export const LOGO_MAX_EDGE_PX = 1200;

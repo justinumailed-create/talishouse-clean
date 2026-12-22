@@ -202,6 +202,71 @@ async function optimizePropertyImage(
   };
 }
 
+async function encodePhotoBuffer(
+  build: () => Sharp,
+): Promise<{
+  buffer: Buffer;
+  mimeType: OptimizedImageResult["mimeType"];
+}> {
+  let webp = await encodeWebp(build(), 88);
+  if (webp.byteLength > 900_000) {
+    webp = await encodeWebp(build(), 82);
+  }
+  const jpeg = await encodeJpeg(build(), 88);
+  const useWebp = webp.byteLength <= jpeg.byteLength * 1.08;
+  return {
+    buffer: useWebp ? webp : jpeg,
+    mimeType: useWebp ? "image/webp" : "image/jpeg",
+  };
+}
+
+/**
+ * Home-page / Mapsite card photos keep the owner's original proportions.
+ * Long edge is capped; the image is never cropped to a square.
+ */
+export async function optimizeHomePhoto(
+  input: Buffer,
+): Promise<OptimizedImageResult> {
+  const originalBytes = input.byteLength;
+  const meta = await sharp(input, { failOn: "none" }).rotate().metadata();
+  const srcW = meta.width ?? 0;
+  const srcH = meta.height ?? 0;
+  if (!srcW || !srcH) {
+    throw new Error("Unable to read home photo dimensions.");
+  }
+
+  const longEdge = Math.max(srcW, srcH);
+  const scale = Math.min(1, AGENT_PHOTO_MAX_EDGE_PX / longEdge);
+  const width = Math.max(1, Math.round(srcW * scale));
+  const height = Math.max(1, Math.round(srcH * scale));
+
+  const build = () => {
+    const pipeline = sharp(input, { failOn: "none", sequentialRead: true }).rotate();
+    if (scale < 1) {
+      return pipeline.resize({
+        width,
+        height,
+        fit: "inside",
+        withoutEnlargement: true,
+      });
+    }
+    return pipeline;
+  };
+
+  const encoded = await encodePhotoBuffer(build);
+  const outMeta = await sharp(encoded.buffer).metadata();
+
+  return {
+    buffer: encoded.buffer,
+    mimeType: encoded.mimeType,
+    width: outMeta.width ?? width,
+    height: outMeta.height ?? height,
+    bytes: encoded.buffer.byteLength,
+    originalBytes,
+    kind: "agent",
+  };
+}
+
 /** Center-square crop + resize for agent headshots. */
 async function optimizeAgentPhoto(input: Buffer): Promise<OptimizedImageResult> {
   const originalBytes = input.byteLength;
@@ -228,14 +293,9 @@ async function optimizeAgentPhoto(input: Buffer): Promise<OptimizedImageResult> 
         withoutEnlargement: true,
       });
 
-  let webp = await encodeWebp(build(), 88);
-  if (webp.byteLength > 900_000) {
-    webp = await encodeWebp(build(), 82);
-  }
-  const jpeg = await encodeJpeg(build(), 88);
-  const useWebp = webp.byteLength <= jpeg.byteLength * 1.08;
-  const buffer = useWebp ? webp : jpeg;
-  const mimeType = useWebp ? ("image/webp" as const) : ("image/jpeg" as const);
+  const encoded = await encodePhotoBuffer(build);
+  const buffer = encoded.buffer;
+  const mimeType = encoded.mimeType;
   const outMeta = await sharp(buffer).metadata();
 
   return {

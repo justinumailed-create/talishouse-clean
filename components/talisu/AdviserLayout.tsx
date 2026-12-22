@@ -21,6 +21,7 @@ export default function AdviserLayout({
   imageSrc,
   imageAlt,
   imagePosition = "center 22%",
+  imageFit = "cover",
   kicker,
   kickerClassName,
   title,
@@ -38,6 +39,8 @@ export default function AdviserLayout({
   imageAlt: string;
   /** CSS object-position for the portrait crop. */
   imagePosition?: string;
+  /** Cover fills the panel. Contain keeps a wide photo's sides visible. */
+  imageFit?: "cover" | "contain";
   kicker: ReactNode;
   /** Replaces the default small-caps kicker so the words keep their written case. */
   kickerClassName?: string;
@@ -82,7 +85,9 @@ export default function AdviserLayout({
         <div
           className={`talis-adviser__photo relative shrink-0 overflow-hidden bg-[#2a2a2a] ${
             media && mediaFit === "map" ? "talis-adviser__photo--map" : ""
-          } ${photoSize === "short" ? "talis-adviser__photo--short" : ""}`}
+          } ${photoSize === "short" ? "talis-adviser__photo--short" : ""} ${
+            imageFit === "contain" ? "talis-adviser__photo--wide" : ""
+          }`}
           data-testid={`${testId}-photo`}
         >
           {media ?? (
@@ -92,7 +97,7 @@ export default function AdviserLayout({
               fill
               priority
               sizes="(min-width: 1024px) 700px, 100vw"
-              className="object-cover"
+              className={imageFit === "contain" ? "object-contain" : "object-cover"}
               style={{ objectPosition: imagePosition }}
             />
           )}

@@ -363,13 +363,13 @@ export default function MapSiteMarketPartnerCard({
             />
           ) : null}
           <div className={paid ? "relative flex gap-3" : "contents"}>
-            <div className="mapsite-manager-strip__photo relative z-0 h-20 w-16 shrink-0 overflow-hidden rounded-xl bg-[#2a2a2a]">
+            <div className="mapsite-manager-strip__photo relative z-0 h-16 w-[7.1rem] shrink-0 overflow-hidden rounded-xl bg-[#2a2a2a]">
               <Image
                 src={partnerImage}
                 alt={partnerName}
                 fill
-                className="object-cover object-top"
-                sizes="64px"
+                className="object-contain object-center"
+                sizes="114px"
               />
             </div>
             <div className="min-w-0 flex-1">
@@ -424,12 +424,13 @@ export default function MapSiteMarketPartnerCard({
             </p>
           )}
 
-          <div className="mapsite-manager-photo-frame relative mx-auto mt-4 aspect-[3/2] w-full max-w-[600px] overflow-hidden rounded-xl bg-[#2a2a2a]">
+          <div className="mapsite-manager-photo-frame relative mx-auto mt-4 w-full max-w-[600px] overflow-hidden rounded-xl bg-[#2a2a2a]">
             <Image
               src={partnerImage}
               alt={partnerName}
-              fill
-              className="object-contain object-top"
+              width={1200}
+              height={675}
+              className="h-auto w-full object-contain object-center"
               sizes="(max-width: 640px) 92vw, 310px"
             />
           </div>

@@ -1,7 +1,7 @@
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import {
   extensionForOptimizedMime,
-  optimizeUploadImage,
+  optimizeHomePhoto,
 } from "@/lib/media/optimize-upload-image";
 import { VERCEL_FUNCTION_BODY_LIMIT_BYTES } from "@/lib/media/upload-size-limits";
 import {
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
       return Response.json({ ok: false, error: "photo" }, { status: 400 });
     }
 
-    const optimized = await optimizeUploadImage(source, "agent");
+    const optimized = await optimizeHomePhoto(source);
     const ext = extensionForOptimizedMime(optimized.mimeType);
     const path = `personal-home/${identity.id}/${crypto.randomUUID()}.${ext}`;
     const url = await uploadBuffer(path, optimized.buffer, optimized.mimeType);

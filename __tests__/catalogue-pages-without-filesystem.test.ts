@@ -65,7 +65,7 @@ describe("Catalogue page list without a readable public directory", () => {
       number: 0,
       sourcePage: PRODUCT_FLIPBOOK_PAGE_COUNT,
       role: "back",
-      src: "/talisu/webster-team-leader-v2.jpg",
+      src: "/talisu/thorsten-p-v3.jpg",
       face: "webster",
       hotspots: [],
     });

@@ -21,7 +21,7 @@ describe("unlisted Webster and Thorsten guide pages", () => {
     expect(ASSISTANT_PERSONAS.webster.agentId).toBe(WEBSTER_GUIDE_AGENT_ID);
     expect(ASSISTANT_PERSONAS.thorsten.agentId).toBe(THORSTEN_GUIDE_AGENT_ID);
     expect(ASSISTANT_PERSONAS.webster.portraitSrc).toBe("/talisu/webster-banker-v3.jpg");
-    expect(ASSISTANT_PERSONAS.thorsten.portraitSrc).toBe("/talisu/webster-team-leader-v2.jpg");
+    expect(ASSISTANT_PERSONAS.thorsten.portraitSrc).toBe("/talisu/thorsten-p-v3.jpg");
     expect(ASSISTANT_PERSONAS.aisha.agentId).toBe(AISHA_HOMEPAGE_AGENT_ID);
 
     const layout = read("components/talispros/GuideConversationPage.tsx");
@@ -37,6 +37,10 @@ describe("unlisted Webster and Thorsten guide pages", () => {
       const page = read(`app/${id}/page.tsx`);
       expect(page).toContain("<GuideConversationPage");
       expect(page).toContain(`ASSISTANT_PERSONAS.${id}`);
+      if (id === "thorsten") {
+        expect(page).toContain('imagePosition="center center"');
+        expect(page).not.toContain('imageFit="contain"');
+      }
       expect(page).toContain("guideDynamicVariables(query.code)");
       expect(page).toContain("noindex: true");
       expect(page).not.toContain("<AishaConvaiWidget");

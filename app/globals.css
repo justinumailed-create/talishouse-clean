@@ -5938,7 +5938,7 @@ body.mapsite-gallery-open [data-paypal-button] {
 
   .mapsite-manager-strip__photo {
     height: 3.5rem;
-    width: 3rem;
+    width: 6.2rem;
   }
 
   .mapsite-pay-card {
@@ -6346,6 +6346,13 @@ p.guide-user {
   .talis-adviser__photo {
     height: auto;
     min-height: 100%;
+  }
+}
+/* Wide portraits keep their sides: phones show the full 16:9 frame. */
+@media (max-width: 1023px) {
+  .talis-adviser__photo--wide {
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 }
 /* Media Directory: keep Aisha at the Register crop. The right column scrolls. */
