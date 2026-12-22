@@ -6,6 +6,7 @@ import { de } from "@/lib/i18n/dictionaries/de";
 import {
   parsePinPresentation,
   pinPresentationHasFields,
+  mapsitePinsPath,
   pinPresentationPath,
   pinUrlButtonIsFilled,
   serializePinPresentation,
@@ -24,6 +25,8 @@ describe("PIN Presentation Page", () => {
 
   it("builds a shared Presentation Page path for every FAST Code", () => {
     expect(pinPresentationPath("RM22", "pin-1")).toBe("/mapsite/rm22/pin/pin-1");
+    expect(mapsitePinsPath("RM22")).toBe("/map/rm22");
+    expect(mapsitePinsPath("DC06")).toBe("/map/dc06");
     const popup = read("components/talispros/mapsite/MapSitePropertyPopup.tsx");
     expect(popup).toContain("pinPresentationPath(code, pinId)");
     expect(popup).toContain("pinUrlButtonIsFilled");
@@ -35,10 +38,13 @@ describe("PIN Presentation Page", () => {
   it("renders only filled Presentation Page fields and keeps inquiry copy in EN and DE", () => {
     const page = read("components/mapsite/PinPresentationPage.tsx");
     expect(page).toContain("copy.backToMapsite");
+    expect(page).toContain("mapsitePinsPath");
     expect(page).toContain("pin-presentation-external-url");
     expect(page).toContain("copy.inquiryInvite");
     expect(page).toContain("copy.inquire");
     expect(page).toContain("MapSiteContactForm");
+    expect(page).toContain("pin-presentation-inquiry-form");
+    expect(page).not.toContain("setInquireOpen");
     expect(en.mapsite.presentation.backToMapsite).toBe("← Back to Mapsite");
     expect(de.mapsite.presentation.backToMapsite).toBe("← Zurück zur Mapsite");
     expect(en.mapsite.presentation.inquire).toBe("Inquire About This Property");

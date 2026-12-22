@@ -129,6 +129,11 @@ export function mapsitePublicPath(fastCode: string): string {
   return `/mapsite/${encodeURIComponent(fastCode.trim().toLowerCase())}`;
 }
 
+/** Pins page for a FAST Code Mapsite (`/map/{code}`), including a direct open. */
+export function mapsitePinsPath(fastCode: string): string {
+  return `/map/${encodeURIComponent(fastCode.trim().toLowerCase())}`;
+}
+
 export function isMissingPinPresentationColumn(message: string | null | undefined): boolean {
   return /main_pin_presentation|presentation/i.test(message || "") &&
     /column|schema cache|does not exist/i.test(message || "");

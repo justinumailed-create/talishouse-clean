@@ -25,10 +25,12 @@ export default function AdviserLayout({
   kickerClassName,
   title,
   titleLink,
+  titleAsList = false,
   titleClassName,
   media,
   mediaFit = "map",
   split = "half",
+  photoSize = "fill",
   children,
 }: {
   testId: string;
@@ -45,6 +47,11 @@ export default function AdviserLayout({
    * (Register: "promote it globally" opens the Media Directory).
    */
   titleLink?: { text: string; href: string };
+  /**
+   * Renders a plain-text title as a bullet list, one item per line.
+   * Used on /register so the three write-up lines read as pointers.
+   */
+  titleAsList?: boolean;
   /** Extra classes for the page title. An empty title is not rendered. */
   titleClassName?: string;
   /** Replaces the portrait. Used for the personal-home Mapsite. */
@@ -53,11 +60,18 @@ export default function AdviserLayout({
   mediaFit?: "map" | "cover";
   /** Home uses a 40/60 split. Other adviser pages stay half and half. */
   split?: "half" | "home";
+  /**
+   * Fill grows with the right column. Short keeps the Register-page crop
+   * and lets the right column scroll (Media Directory).
+   */
+  photoSize?: "fill" | "short";
   children?: ReactNode;
 }) {
   return (
     <div
-      className="talis-working-bg talis-adviser flex flex-col text-neutral-950 antialiased"
+      className={`talis-working-bg talis-adviser flex flex-col text-neutral-950 antialiased ${
+        photoSize === "short" ? "talis-adviser--short" : ""
+      }`}
       data-testid={testId}
     >
       <article
@@ -68,7 +82,7 @@ export default function AdviserLayout({
         <div
           className={`talis-adviser__photo relative shrink-0 overflow-hidden bg-[#2a2a2a] ${
             media && mediaFit === "map" ? "talis-adviser__photo--map" : ""
-          }`}
+          } ${photoSize === "short" ? "talis-adviser__photo--short" : ""}`}
           data-testid={`${testId}-photo`}
         >
           {media ?? (
@@ -83,7 +97,11 @@ export default function AdviserLayout({
             />
           )}
         </div>
-        <div className="flex min-w-0 flex-col justify-start px-5 pb-8 pt-4 sm:px-10 sm:pb-10 sm:pt-6 lg:justify-center lg:py-8">
+        <div
+          className={`flex min-w-0 flex-col justify-start px-5 pb-8 pt-4 sm:px-10 sm:pb-10 sm:pt-6 lg:py-8 ${
+            photoSize === "short" ? "lg:justify-start lg:overflow-y-auto" : "lg:justify-center"
+          }`}
+        >
           <div
             className={
               kickerClassName ??
@@ -97,25 +115,30 @@ export default function AdviserLayout({
             <h1
               className={
                 titleClassName ??
-                "mt-2 mb-0! whitespace-pre-line text-[18px] font-semibold leading-[1.3] tracking-[-0.02em] text-neutral-950! sm:mt-3 sm:text-[28px] sm:leading-[1.25]"
+                (titleAsList
+                  ? "mt-2 mb-0! text-[18px] font-semibold leading-[1.3] tracking-[-0.02em] text-neutral-950! sm:mt-3 sm:text-[28px] sm:leading-[1.25]"
+                  : "mt-2 mb-0! whitespace-pre-line text-[18px] font-semibold leading-[1.3] tracking-[-0.02em] text-neutral-950! sm:mt-3 sm:text-[28px] sm:leading-[1.25]")
               }
               data-testid={`${testId}-title`}
               style={{ textWrap: "pretty" }}
             >
-              {typeof title === "string" && titleLink && title.includes(titleLink.text) ? (
-                <>
-                  {title.slice(0, title.indexOf(titleLink.text))}
-                  <a
-                    href={titleLink.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-testid={testId + "-title-link"}
-                    className="text-[#046BD9] underline decoration-[#046BD9]/40 underline-offset-4 hover:decoration-[#046BD9]"
-                  >
-                    {titleLink.text}
-                  </a>
-                  {title.slice(title.indexOf(titleLink.text) + titleLink.text.length)}
-                </>
+              {titleAsList && typeof title === "string" ? (
+                <ul className="m-0 list-disc pl-[1.15em] font-semibold leading-[inherit] tracking-[inherit] text-inherit">
+                  {title
+                    .split("\n")
+                    .map((line) => line.trim())
+                    .filter(Boolean)
+                    .map((line) => (
+                      <li
+                        key={line}
+                        className="font-semibold leading-[inherit] tracking-[inherit] text-inherit"
+                      >
+                        {renderTitleText(line, titleLink, testId)}
+                      </li>
+                    ))}
+                </ul>
+              ) : typeof title === "string" ? (
+                renderTitleText(title, titleLink, testId)
               ) : (
                 title
               )}
@@ -126,4 +149,30 @@ export default function AdviserLayout({
       </article>
     </div>
   );
+}
+
+function renderTitleText(
+  title: string,
+  titleLink: { text: string; href: string } | undefined,
+  testId: string,
+) {
+  if (titleLink && title.includes(titleLink.text)) {
+    const at = title.indexOf(titleLink.text);
+    return (
+      <>
+        {title.slice(0, at)}
+        <a
+          href={titleLink.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid={testId + "-title-link"}
+          className="text-[#046BD9] underline decoration-[#046BD9]/40 underline-offset-4 hover:decoration-[#046BD9]"
+        >
+          {titleLink.text}
+        </a>
+        {title.slice(at + titleLink.text.length)}
+      </>
+    );
+  }
+  return title;
 }

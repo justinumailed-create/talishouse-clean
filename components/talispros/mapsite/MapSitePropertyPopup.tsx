@@ -35,6 +35,7 @@ import { loadMapSiteFlagAttachmentsAction } from "@/app/talispros/mapsite/flag-a
 import { greyFlagActionFor, type GreyFlagAction } from "@/lib/talispros/mapsite-flag-attachments";
 import {
   parsePinPresentation,
+  pinPresentationHasFields,
   pinPresentationPath,
   pinUrlButtonIsFilled,
 } from "@/lib/talispros/mapsite-pin-presentation";
@@ -314,6 +315,11 @@ export default function MapSitePropertyPopup({
   const standalonePinCaption = !useGenericCard ? pinCaption?.trim() || null : null;
   const popupHeroImage = useGenericCard ? genericHeroImage : standalonePinPhoto;
   const showPhotoBanner = useGenericCard || Boolean(standalonePinPhoto);
+  const pinVitalPresentation = parsePinPresentation(
+    extraPinId ? extraPinPresentation : mainPinPresentation,
+  );
+  const pinHasVitalData =
+    pinPresentationHasFields(pinVitalPresentation) || Boolean(standalonePinPhoto);
   // Claimed / live cards prefer the property address — never stay stuck on a demo title.
   const popupTitle = pinCard
     ? pinCard.title
@@ -516,7 +522,12 @@ export default function MapSitePropertyPopup({
                     <Link
                       href={pinPresentationPath(fastCode, extraPinId || mapsite.id)}
                       data-testid="pin-vital-data"
-                      className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-white px-1.5 text-center text-[11px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 hover:bg-sky-50 sm:min-h-10 sm:text-[12px]"
+                      className={`inline-flex min-h-9 w-full items-center justify-center rounded-full px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:text-[12px] ${
+                        pinHasVitalData
+                          ? "bg-[#046BD9] text-white hover:bg-[#035bb8]"
+                          : "bg-neutral-200 text-neutral-600 hover:bg-neutral-300"
+                      }`}
+                      data-vital={pinHasVitalData ? "filled" : "empty"}
                     >
                       {t.mapsite.presentation.vitalData}
                     </Link>

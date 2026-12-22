@@ -34,6 +34,7 @@ describe("Ralf Dec 13: Claim, Personalize, Register link, Contact Us", () => {
     expect(layout).toContain('rel="noopener noreferrer"');
     const page = read("app/register/page.tsx");
     expect(page.match(/titleLink=\{\{ text: TALISU_REGISTER\.adviserTitleLink, href: PMC_PATHS\.mediaDirectory \}\}/g)).toHaveLength(2);
+    expect(page.match(/titleAsList/g)).toHaveLength(2);
   });
 
   it("Media Directory is not in any navigation: Do More, mobile menu, header or footers (Arun, Dec 13)", () => {
