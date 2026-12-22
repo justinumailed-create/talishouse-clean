@@ -6348,6 +6348,13 @@ p.guide-user {
     min-height: 100%;
   }
 }
+/* Wide portraits keep their sides: phones show the full 16:9 frame. */
+@media (max-width: 1023px) {
+  .talis-adviser__photo--wide {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
 /* Personal-home Mapsite: tall enough for the pin flag above the office pin. */
 .talis-adviser__photo--map {
   height: min(88dvh, 44rem);

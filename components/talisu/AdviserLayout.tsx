@@ -71,7 +71,7 @@ export default function AdviserLayout({
         <div
           className={`talis-adviser__photo relative shrink-0 overflow-hidden bg-[#2a2a2a] ${
             media && mediaFit === "map" ? "talis-adviser__photo--map" : ""
-          }`}
+          } ${imageFit === "contain" ? "talis-adviser__photo--wide" : ""}`}
           data-testid={`${testId}-photo`}
         >
           {media ?? (
