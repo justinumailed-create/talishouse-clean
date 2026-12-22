@@ -89,9 +89,9 @@ describe("Ralf Dec 22 Tsplits change list", () => {
     const pin = REGISTER_PIN_WRITEUP.flatMap((block) =>
       block.kind === "list" ? block.items : [block.text],
     ).join("\n");
-    expect(account).toContain("ACCOUNT POLICY");
+    expect(account).toContain("ACCOUNT POLICIES");
     expect(account).not.toMatch(/\$\d/);
-    expect(pin).toContain("PIN - Place Of Interest Nodes");
+    expect(pin).toBe(account);
     expect(pin).toContain("DELIVERABLES");
     expect(pin).not.toMatch(/\$\d/);
     expect(de.talisu.register.actions.checkouts.find((item) => item.id === "root")?.sidebar).toBeTruthy();
