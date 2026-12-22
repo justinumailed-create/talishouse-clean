@@ -80,7 +80,7 @@ export default async function RegisterProductCheckout({
           className={`register-checkout-aside flex flex-col bg-[#f6f3ee] ${accountCheckout ? "lg:col-span-1 lg:sticky lg:top-[4.75rem] lg:h-[calc(100dvh-5.5rem)]" : "lg:col-span-1"}`}
           data-testid="register-checkout-aside"
         >
-          <div className={`relative shrink-0 ${accountCheckout ? "h-[200px] sm:h-[220px] lg:h-[210px]" : "h-[180px] sm:h-[200px] lg:h-[220px]"}`}>
+          <div className={`relative shrink-0 ${accountCheckout ? "h-[180px] sm:h-[200px] lg:h-[156px]" : "h-[180px] sm:h-[200px] lg:h-[220px]"}`}>
             <Image
               src={MAPSITE_MARKET_PARTNER_FALLBACK_IMAGE}
               alt={copy.leaderLine}
@@ -132,7 +132,7 @@ export default async function RegisterProductCheckout({
           ) : null}
           {sidebar.length ? (
             <div
-              className={`px-4 py-2 text-neutral-800 sm:px-5 ${accountCheckout ? "min-h-0 flex-1 space-y-1 text-[10.5px] leading-[1.22]" : "space-y-3 py-4 text-[15px] leading-[1.45] sm:py-5"}`}
+              className={`px-4 py-2 text-neutral-800 sm:px-5 ${accountCheckout ? "min-h-0 flex-1 space-y-0.5 text-[10px] leading-[1.18]" : "space-y-3 py-4 text-[15px] leading-[1.45] sm:py-5"}`}
               data-testid={`register-checkout-sidebar-${product}`}
             >
               {sidebar.map((block, index) =>
