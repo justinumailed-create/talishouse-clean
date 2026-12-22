@@ -132,18 +132,18 @@ export default async function RegisterProductCheckout({
           ) : null}
           {sidebar.length ? (
             <div
-              className={`px-4 py-2 text-neutral-800 sm:px-5 ${accountCheckout ? "min-h-0 flex-1 space-y-0.5 text-[12px] leading-[1.28] lg:space-y-0 lg:px-3.5 lg:py-1.5 lg:text-[10px] lg:leading-[1.18]" : "space-y-3 py-4 text-[15px] leading-[1.45] sm:py-5"}`}
+              className={`px-4 py-2 text-neutral-800 sm:px-5 ${accountCheckout ? "min-h-0 flex-1 space-y-0.5 text-[11px] leading-[1.25] lg:space-y-0 lg:px-3 lg:py-1.5 lg:text-[9px] lg:leading-[1.15]" : "space-y-3 py-4 text-[15px] leading-[1.45] sm:py-5"}`}
               data-testid={`register-checkout-sidebar-${product}`}
             >
               {sidebar.map((block, index) =>
                 "items" in block ? (
-                  <ul key={index} className={`m-0 list-disc pl-4 ${accountCheckout ? "space-y-0 lg:pl-4" : "space-y-1 pl-5"}`}>
+                  <ul key={index} className={`m-0 list-disc pl-4 ${accountCheckout ? "space-y-0 lg:pl-3.5" : "space-y-1 pl-5"}`}>
                     {block.items.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
                 ) : block.kind === "h" ? (
-                  <div key={index} className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "pt-1 text-[13px] lg:pt-0.5 lg:text-[11px]" : "text-[13px]"}`}>
+                  <div key={index} className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "pt-1 text-[12px] lg:pt-0.5 lg:text-[10px]" : "text-[13px]"}`}>
                     {block.text}
                   </div>
                 ) : (
