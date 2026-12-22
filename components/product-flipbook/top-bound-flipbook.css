@@ -663,7 +663,7 @@
 }
 
 .product-flipbook__closing .product-flipbook__partner-photo img {
-  object-fit: contain;
+  object-fit: cover;
   object-position: center center;
 }
 

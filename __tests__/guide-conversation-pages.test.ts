@@ -38,7 +38,8 @@ describe("unlisted Webster and Thorsten guide pages", () => {
       expect(page).toContain("<GuideConversationPage");
       expect(page).toContain(`ASSISTANT_PERSONAS.${id}`);
       if (id === "thorsten") {
-        expect(page).toContain('imageFit="contain"');
+        expect(page).toContain('imagePosition="center center"');
+        expect(page).not.toContain('imageFit="contain"');
       }
       expect(page).toContain("guideDynamicVariables(query.code)");
       expect(page).toContain("noindex: true");

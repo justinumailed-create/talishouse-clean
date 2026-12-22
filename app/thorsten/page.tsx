@@ -38,7 +38,6 @@ export default async function ThorstenGuidePage({ searchParams }: GuidePageProps
       dynamicVariables={dynamicVariables}
       testId="thorsten-guide"
       imagePosition="center center"
-      imageFit="contain"
     />
   );
 }

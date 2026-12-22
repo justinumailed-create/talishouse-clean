@@ -70,8 +70,7 @@ export default async function TalisUEngagePage({
         testId="talisu-engage-landing"
         imageSrc={TALISU_ENGAGE.partnerImage}
         imageAlt={TALISU_ENGAGE.partnerImageAlt}
-        imagePosition="center center"
-        imageFit="contain"
+        imagePosition="center top"
         kicker={TALISU_ENGAGE.adviserKicker}
         title={TALISU_ENGAGE.adviserTitle}
       >
