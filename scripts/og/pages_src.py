@@ -3,7 +3,7 @@
 lib/seo/pages.json and render public/og/pages/<slug>-<locale>.jpg."""
 
 AISHA = ("images/mapsites/aisha-c.webp", 0.5, {"en": "Aisha C. — Team Leader", "de": "Aisha C. – Teamleiterin"}, "Aisha C., Team Leader")
-WEBSTER = ("talisu/webster-team-leader-v2.jpg", 0.5, {"en": "Thorsten P — Fulfilment Options", "de": "Thorsten P – Fulfilment-Optionen"}, "Thorsten P, Team Leader")
+WEBSTER = ("talisu/thorsten-p-v3.jpg", 0.5, {"en": "Thorsten P — Fulfilment Options", "de": "Thorsten P – Fulfilment-Optionen"}, "Thorsten P, Team Leader")
 WEBSTER_BANKER = ("talisu/webster-banker-v3.jpg", 0.5, {"en": "Webster — Fulfilment Options", "de": "Webster – Fulfilment-Optionen"}, "Webster, Team Leader")
 WEBSTER_ADVISOR = ("talisu/webster-banker-v3.jpg", 0.5, {"en": "Webster, Fulfilment Advisor", "de": "Webster, Fulfilment-Berater"}, "Webster, Fulfilment Advisor")
 RAHUL = ("images/mapsites/lrg1-rahul.jpeg", 0.5, {"en": "Rahul — Marketing Admin", "de": "Rahul – Marketing-Admin"}, "Rahul, Marketing Admin")

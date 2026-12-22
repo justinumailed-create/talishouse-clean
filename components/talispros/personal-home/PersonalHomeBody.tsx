@@ -74,6 +74,7 @@ export default function PersonalHomeBody({
       imageSrc={imageSrc}
       imageAlt={imageAlt}
       imagePosition="center top"
+      imageFit="contain"
       kicker={shownKicker}
       title={shownHeadline}
       titleClassName={TITLE}

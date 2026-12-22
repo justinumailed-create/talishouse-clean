@@ -44,7 +44,7 @@ describe("TalisU Register → Product (Thorsten P) copy", () => {
   it("introduces Thorsten P as the customization partner", () => {
     expect(TALISU_ENGAGE.partnerHeading).toBe("Your Customization Partner");
     expect(TALISU_ENGAGE.partnerName).toBe("Thorsten P — Team Leader");
-    expect(TALISU_ENGAGE.partnerImage).toBe("/talisu/webster-team-leader-v2.jpg");
+    expect(TALISU_ENGAGE.partnerImage).toBe("/talisu/thorsten-p-v3.jpg");
     expect(TALISU_ENGAGE.partnerImageAlt).toBe("Thorsten P");
     expect(TALISU_ENGAGE.paragraphs).toEqual([
       'Modular container or dome structures unlock "hyper-mobility" with structural reliability, allowing traffic-reliant businesses to deploy physical locations exactly where they find their customers.',

@@ -3,6 +3,7 @@ import sharp from "sharp";
 import {
   AGENT_PHOTO_MAX_EDGE_PX,
   PROPERTY_IMAGE_MAX_EDGE_PX,
+  optimizeHomePhoto,
   optimizeUploadImage,
 } from "@/lib/media/optimize-upload-image";
 
@@ -50,6 +51,31 @@ describe("optimizeUploadImage", () => {
     expect(result.width).toBe(result.height);
     expect(result.width).toBeLessThanOrEqual(AGENT_PHOTO_MAX_EDGE_PX);
     expect(result.kind).toBe("agent");
+  });
+
+  it("keeps home-page photos at their original proportions", async () => {
+    const source = await makeJpeg({ width: 1600, height: 900 });
+    const result = await optimizeHomePhoto(source);
+    expect(result.width).toBe(1200);
+    expect(result.height).toBe(675);
+    expect(result.width / result.height).toBeCloseTo(16 / 9, 2);
+    expect(Math.max(result.width, result.height)).toBeLessThanOrEqual(
+      AGENT_PHOTO_MAX_EDGE_PX,
+    );
+  });
+
+  it("does not upscale a small 16:9 home-page photo", async () => {
+    const source = await makeJpeg({ width: 960, height: 540 });
+    const result = await optimizeHomePhoto(source);
+    expect(result.width).toBe(960);
+    expect(result.height).toBe(540);
+  });
+
+  it("keeps a square home-page photo square", async () => {
+    const source = await makeJpeg({ width: 756, height: 756 });
+    const result = await optimizeHomePhoto(source);
+    expect(result.width).toBe(756);
+    expect(result.height).toBe(756);
   });
 
   it("keeps logos as lossless png or webp", async () => {

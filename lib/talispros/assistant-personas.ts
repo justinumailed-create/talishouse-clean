@@ -30,7 +30,7 @@ export const ASSISTANT_PERSONAS: Record<AssistantPersonaId, AssistantPersona> = 
   thorsten: {
     id: "thorsten",
     agentId: THORSTEN_GUIDE_AGENT_ID,
-    portraitSrc: "/talisu/webster-team-leader-v2.jpg",
+    portraitSrc: "/talisu/thorsten-p-v3.jpg",
   },
 };
 

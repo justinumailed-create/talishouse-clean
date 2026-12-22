@@ -21,6 +21,7 @@ export default function AdviserLayout({
   imageSrc,
   imageAlt,
   imagePosition = "center 22%",
+  imageFit = "cover",
   kicker,
   kickerClassName,
   title,
@@ -36,6 +37,8 @@ export default function AdviserLayout({
   imageAlt: string;
   /** CSS object-position for the portrait crop. */
   imagePosition?: string;
+  /** Cover fills the panel. Contain keeps a wide photo's sides visible. */
+  imageFit?: "cover" | "contain";
   kicker: ReactNode;
   /** Replaces the default small-caps kicker so the words keep their written case. */
   kickerClassName?: string;
@@ -78,7 +81,7 @@ export default function AdviserLayout({
               fill
               priority
               sizes="(min-width: 1024px) 700px, 100vw"
-              className="object-cover"
+              className={imageFit === "contain" ? "object-contain" : "object-cover"}
               style={{ objectPosition: imagePosition }}
             />
           )}

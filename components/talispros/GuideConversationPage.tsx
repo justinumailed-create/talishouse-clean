@@ -17,6 +17,7 @@ export default function GuideConversationPage({
   dynamicVariables,
   testId,
   imagePosition = "center 18%",
+  imageFit = "cover",
   agentId,
   recordsPitch = false,
   intro,
@@ -29,6 +30,8 @@ export default function GuideConversationPage({
   dynamicVariables?: string;
   testId: string;
   imagePosition?: string;
+  /** Cover fills the desktop panel. Contain keeps a wide photo's sides visible. */
+  imageFit?: "cover" | "contain";
   /** Webster TWO uses its own agent. Other pages use the persona agent. */
   agentId?: string;
   /** A finished call on this page counts as the homepage pitch. */
@@ -58,7 +61,7 @@ export default function GuideConversationPage({
               priority
               sizes="96px"
               className="object-cover"
-              style={{ objectPosition: "center 16%" }}
+              style={{ objectPosition: "center 18%" }}
             />
           </div>
           {/* Desktop: the full photo panel on the left. */}
@@ -68,7 +71,7 @@ export default function GuideConversationPage({
               alt=""
               fill
               sizes="50vw"
-              className="object-cover"
+              className={imageFit === "contain" ? "object-contain" : "object-cover"}
               style={{ objectPosition: imagePosition }}
             />
           </div>

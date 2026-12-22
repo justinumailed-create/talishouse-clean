@@ -50,7 +50,7 @@ const SLOTS: Array<{
   field: MapSiteBrandingField;
   label: string;
   help: string;
-  kind: "logo" | "agent";
+  kind: "logo" | "property";
 }> = [
   {
     field: "logo",
@@ -61,8 +61,8 @@ const SLOTS: Array<{
   {
     field: "partnerImage",
     label: "Left-card image",
-    help: "Replaces the partner photo in the left write-up card. Portrait (3:4) works best.",
-    kind: "agent",
+    help: "Replaces the partner photo in the left write-up card. Wide photos keep their original proportions.",
+    kind: "property",
   },
 ];
 
@@ -122,7 +122,7 @@ export default function MapSiteLogoImageEditor({
 
   async function handleFile(
     field: MapSiteBrandingField,
-    kind: "logo" | "agent",
+    kind: "logo" | "property",
     file: File | null | undefined,
   ) {
     if (!file) return;
@@ -253,7 +253,7 @@ export default function MapSiteLogoImageEditor({
                 className={
                   slot.field === "logo"
                     ? "max-h-20 max-w-[12rem] object-contain"
-                    : "h-full w-auto object-cover object-top"
+                    : "h-full w-auto object-contain object-center"
                 }
               />
             </div>
