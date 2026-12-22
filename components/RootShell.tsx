@@ -109,7 +109,8 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     ) ||
     pathname === "/contact" ||
     pathname === "/contact-us" ||
-    pathname.startsWith("/contact/");
+    pathname.startsWith("/contact/") ||
+    pathname.startsWith("/register/");
   const showTsplitsTalisBot =
     (tsplitsPublicChrome || isEmbed) && !hideTalisBot && !hideTsplitsTalisBot;
   const tsplitsTalisBot = showTsplitsTalisBot ? (
