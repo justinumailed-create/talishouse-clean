@@ -258,7 +258,7 @@ export default function MapSiteAdminEditor({
               audience: mapsite.claimAudience || "listings",
             })}
             target="_blank"
-            className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1.5 text-[13px] font-medium text-orange-600 ring-1 ring-orange-200/80 transition hover:bg-orange-100"
+            className="inline-flex items-center gap-2 rounded-md bg-orange-50 px-3 py-1.5 text-[13px] font-medium text-orange-600 ring-1 ring-orange-200/80 transition hover:bg-orange-100 tsplits-btn"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-orange-500" aria-hidden="true" />
             Open claimed Mapsite
@@ -267,7 +267,7 @@ export default function MapSiteAdminEditor({
           <Link
             href={`/talispros/mapsites/${mapsite.fastCode}`}
             target="_blank"
-            className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-[13px] font-medium text-blue-600 ring-1 ring-blue-200/80 transition hover:bg-blue-100"
+            className="inline-flex items-center gap-2 rounded-md bg-blue-50 px-3 py-1.5 text-[13px] font-medium text-blue-600 ring-1 ring-blue-200/80 transition hover:bg-blue-100 tsplits-btn"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-blue-500" aria-hidden="true" />
             View published page

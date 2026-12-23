@@ -46,12 +46,12 @@ export default function CrmLeadsPage() {
                     <td className="py-3 px-4 font-medium text-neutral-900">{lead.name}</td>
                     <td className="py-3 px-4 text-neutral-500 hidden sm:table-cell">{lead.email || "—"}</td>
                     <td className="py-3 px-4 hidden md:table-cell">
-                      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
+                      <span className={`inline-flex px-2 py-0.5 rounded-md text-xs font-medium ${
                         lead.source === "talisbot" ? "bg-purple-100 text-purple-700" : "bg-blue-100 text-blue-700"
                       }`}>{lead.source}</span>
                     </td>
                     <td className="py-3 px-4">
-                      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${
+                      <span className={`inline-flex px-2 py-0.5 rounded-md text-xs font-medium ${
                         lead.status === "new" ? "bg-neutral-100 text-neutral-600" :
                         lead.status === "contacted" ? "bg-yellow-100 text-yellow-700" :
                         "bg-green-100 text-green-700"

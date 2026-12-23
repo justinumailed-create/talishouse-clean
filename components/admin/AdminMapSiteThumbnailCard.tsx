@@ -113,14 +113,14 @@ export default function AdminMapSiteThumbnailCard({
             <div className="absolute right-2.5 top-2.5 z-20 flex items-center gap-1">
               {mapsite.deleteControl === "lock" ? (
                 <span
-                  className="inline-flex items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white shadow-sm"
+                  className="inline-flex items-center gap-1 rounded-md bg-red-600 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white shadow-sm tsplits-btn tsplits-btn-red"
                   title="Paid Mapsite — delete protected"
                 >
                   <Lock className="h-3 w-3" aria-hidden="true" />
                   Paid
                 </span>
               ) : null}
-              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-neutral-500 backdrop-blur-sm">
+              <span className="rounded-md bg-white/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-neutral-500 backdrop-blur-sm tsplits-btn tsplits-btn-white">
                 {mapsite.status}
               </span>
             </div>

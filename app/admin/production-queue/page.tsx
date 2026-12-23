@@ -126,7 +126,7 @@ function Column({ id, label, description, items, onAssign }: { id: ColumnId; lab
       <div className="p-4 pb-2 border-b border-neutral-200">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-neutral-900">{label}</h3>
-          <span className="text-xs font-medium text-neutral-400 bg-neutral-200/60 px-2 py-0.5 rounded-full">
+          <span className="text-xs font-medium text-neutral-400 bg-neutral-200/60 px-2 py-0.5 rounded-md tsplits-btn tsplits-btn-grey">
             {items.length}
           </span>
         </div>

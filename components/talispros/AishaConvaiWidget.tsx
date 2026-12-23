@@ -434,7 +434,7 @@ export default function AishaConvaiWidget({
         {autoStart && needsTap ? (
           <button
             type="button"
-            className="absolute inset-x-6 bottom-8 z-10 mx-auto flex min-h-14 max-w-sm items-center justify-center rounded-full bg-black px-6 text-[16px] font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)]"
+            className="absolute inset-x-6 bottom-8 z-10 mx-auto flex min-h-14 max-w-sm items-center justify-center rounded-md bg-black px-6 text-[16px] font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)] tsplits-btn tsplits-btn-black"
             data-testid="aisha-tap-to-talk"
             onClick={() => {
               startedRef.current = true;

@@ -33,7 +33,7 @@ import {
 type Phase = "idle" | "sending" | "running" | "finishing" | "done";
 
 const NAV_BLUE_BUTTON =
-  "inline-flex items-center justify-center rounded-full bg-[var(--talis-nav-blue)] font-semibold text-white transition hover:bg-[var(--talis-nav-blue-hover)] disabled:opacity-60";
+  "inline-flex items-center justify-center rounded-md bg-[var(--talis-nav-blue)] font-semibold text-white transition hover:bg-[var(--talis-nav-blue-hover)] disabled:opacity-60 tsplits-btn tsplits-btn-blue";
 
 function CheckMark({ onBlue = false }: { onBlue?: boolean }) {
   return (
@@ -391,7 +391,7 @@ export default function AutoTebProcess() {
             autoComplete="organization"
             disabled={busy}
             data-testid="auto-teb-brokerage"
-            className="h-12 min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-4 text-[15px] text-neutral-950 outline-none focus:border-[var(--talis-nav-blue)]"
+            className="h-12 min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-4 text-[15px] text-neutral-950 outline-none focus:border-[var(--talis-nav-blue)] tsplits-btn tsplits-btn-blue"
           />
           <button
             type="submit"
@@ -415,7 +415,7 @@ export default function AutoTebProcess() {
                 aria-expanded={marketOpen}
                 data-testid="auto-teb-market-button"
                 onClick={() => setMarketOpen((open) => !open)}
-                className="flex h-12 w-full items-center justify-between rounded-full border border-neutral-300 bg-white px-4 text-left text-[15px] text-neutral-950"
+                className="flex h-12 w-full items-center justify-between rounded-md border border-neutral-300 bg-white px-4 text-left text-[15px] text-neutral-950 tsplits-btn tsplits-btn-white"
               >
                 <span>{selectedMarket ? `${selectedMarket.code} ${selectedMarket.name}` : t.marketPlaceholder}</span>
                 <span aria-hidden="true">▾</span>

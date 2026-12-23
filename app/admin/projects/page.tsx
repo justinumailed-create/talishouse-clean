@@ -138,7 +138,7 @@ export default function ProjectsPage() {
                             setEditingId(project.id);
                             setEditStatus(project.status);
                           }}
-                          className={`px-2 py-1 rounded-full text-xs font-medium hover:opacity-80 ${
+                          className={`px-2 py-1 rounded-md text-xs font-medium hover:opacity-80 ${
                             project.status === "new" ? "bg-blue-100 text-blue-700" :
                             project.status === "contacted" ? "bg-yellow-100 text-yellow-700" :
                             "bg-green-100 text-green-700"

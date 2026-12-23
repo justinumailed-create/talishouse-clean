@@ -97,7 +97,7 @@ export function AssignedMapsites({
                   </Link>
                 ) : null}
               </div>
-              <span className="rounded-full bg-[#1E4ED8]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1E4ED8]">
+              <span className="rounded-md bg-[#1E4ED8]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1E4ED8] tsplits-btn tsplits-btn-blue-deep">
                 {FAST_CODE_STAGE_LABELS[locale][item.stage]}
               </span>
             </div>

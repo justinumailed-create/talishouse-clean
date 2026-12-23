@@ -90,7 +90,7 @@ export default function MapShell({ pins, categories, ownerName, fastCode }: MapS
             <button
               type="button"
               onClick={() => setPanelOpen(!panelOpen)}
-              className="hidden lg:flex items-center gap-1.5 bg-white/90 backdrop-blur-sm rounded-full px-3 py-2 shadow-md border border-neutral-200 text-xs text-neutral-600 hover:text-neutral-900 transition-all"
+              className="hidden lg:flex items-center gap-1.5 bg-white/90 backdrop-blur-sm rounded-md px-3 py-2 shadow-md border border-neutral-200 text-xs text-neutral-600 hover:text-neutral-900 transition-all tsplits-btn tsplits-btn-white"
             >
               {panelOpen ? (
                 <PanelRightClose className="w-4 h-4" />
@@ -147,7 +147,7 @@ export default function MapShell({ pins, categories, ownerName, fastCode }: MapS
           <button
             type="button"
             onClick={() => setMobilePanelOpen(true)}
-            className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[600] bg-white rounded-full shadow-lg border border-neutral-200 px-5 py-2.5 flex items-center gap-2 text-sm text-neutral-700"
+            className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[600] bg-white rounded-md shadow-lg border border-neutral-200 px-5 py-2.5 flex items-center gap-2 text-sm text-neutral-700 tsplits-btn tsplits-btn-white"
           >
             <ChevronDown className="w-4 h-4 rotate-180" />
             {selectedPin ? selectedPin.name : `${filteredPins.length} pin${filteredPins.length !== 1 ? "s" : ""}`}
@@ -183,7 +183,7 @@ export default function MapShell({ pins, categories, ownerName, fastCode }: MapS
 
       {/* Search results indicator */}
       {searchQuery && (
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[450] bg-white/90 backdrop-blur-sm rounded-full px-4 py-2 shadow-md border border-neutral-200 text-xs text-neutral-600 flex items-center gap-2">
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[450] bg-white/90 backdrop-blur-sm rounded-md px-4 py-2 shadow-md border border-neutral-200 text-xs text-neutral-600 flex items-center gap-2 tsplits-btn tsplits-btn-white">
           <span>
             {filteredPins.length} result{filteredPins.length !== 1 ? "s" : ""} for &ldquo;{searchQuery}&rdquo;
           </span>

@@ -124,7 +124,7 @@ export default function MapSiteAdminEbookPanel({
             type="button"
             aria-pressed={editExisting}
             onClick={() => setEditExisting(true)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium ring-1 ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium ring-1 ${
               editExisting
                 ? "bg-neutral-950 text-white ring-neutral-950"
                 : "bg-white text-neutral-700 ring-neutral-200 hover:bg-neutral-50"
@@ -136,7 +136,7 @@ export default function MapSiteAdminEbookPanel({
             type="button"
             aria-pressed={!editExisting}
             onClick={() => setEditExisting(false)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium ring-1 ${
+            className={`rounded-md px-3 py-1.5 text-sm font-medium ring-1 ${
               !editExisting
                 ? "bg-neutral-950 text-white ring-neutral-950"
                 : "bg-white text-neutral-700 ring-neutral-200 hover:bg-neutral-50"

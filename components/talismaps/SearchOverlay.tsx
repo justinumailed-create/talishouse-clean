@@ -43,7 +43,7 @@ export default function SearchOverlay({ onSearch, onClear }: SearchOverlayProps)
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 bg-white rounded-full px-4 py-2.5 shadow-md border border-neutral-200 text-sm text-neutral-500 hover:text-neutral-700 hover:border-neutral-300 transition-all"
+        className="flex items-center gap-2 bg-white rounded-md px-4 py-2.5 shadow-md border border-neutral-200 text-sm text-neutral-500 hover:text-neutral-700 hover:border-neutral-300 transition-all tsplits-btn tsplits-btn-white"
       >
         <Search className="w-4 h-4" />
         <span>Search pins...</span>
@@ -69,7 +69,7 @@ export default function SearchOverlay({ onSearch, onClear }: SearchOverlayProps)
               )}
               <button
                 type="submit"
-                className="bg-neutral-900 text-white text-xs font-medium px-4 py-1.5 rounded-full hover:bg-neutral-800 transition-colors"
+                className="bg-neutral-900 text-white text-xs font-medium px-4 py-1.5 rounded-md hover:bg-neutral-800 transition-colors tsplits-btn tsplits-btn-black"
               >
                 Search
               </button>

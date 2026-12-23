@@ -102,7 +102,7 @@ function AgentCard({
         <Tap
           callHref={callHref}
           data-testid={`${testId}-call`}
-          className="inline-flex min-h-9 items-center justify-center rounded-full bg-[#046BD9] px-5 font-sans text-[14px] font-semibold text-white no-underline shadow-[0_4px_10px_rgba(4,107,217,0.25)] lg:min-h-8 lg:px-4 lg:text-[13px]"
+          className="inline-flex min-h-9 items-center justify-center rounded-md bg-[#046BD9] px-5 font-sans text-[14px] font-semibold text-white no-underline shadow-[0_4px_10px_rgba(4,107,217,0.25)] lg:min-h-8 lg:px-4 lg:text-[13px] tsplits-btn tsplits-btn-blue"
         >
           {call}
         </Tap>

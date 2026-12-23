@@ -116,7 +116,7 @@ export default function MarketingAdminDemosClient() {
                     <p className="text-sm font-medium text-neutral-900">
                       {row.propertyTitle}
                       {row.isPlatformSeed ? (
-                        <span className="ml-2 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-500">
+                        <span className="ml-2 rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-500 tsplits-btn tsplits-btn-grey">
                           Platform pin
                         </span>
                       ) : null}

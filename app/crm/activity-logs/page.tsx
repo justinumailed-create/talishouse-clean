@@ -48,7 +48,7 @@ export default function CrmActivityLogsPage() {
       completed: "bg-purple-100 text-purple-700",
     };
     return (
-      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium capitalize ${styles[action] || "bg-neutral-100 text-neutral-600"}`}>
+      <span className={`inline-flex px-2 py-0.5 rounded-md text-xs font-medium capitalize ${styles[action] || "bg-neutral-100 text-neutral-600 tsplits-btn tsplits-btn-amber"}`}>
         {action}
       </span>
     );

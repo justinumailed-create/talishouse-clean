@@ -39,7 +39,7 @@ const TEB_LABEL = "TEB™";
  * and shadow, sized to sit in the PIN card.
  */
 const PIN_ACTION_CLASS =
-  "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md bg-[#046BD9] bg-[linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)] px-1.5 text-center text-[11px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_6px_14px_rgba(4,107,217,0.3)] sm:min-h-10 sm:px-2 sm:text-[13px]";
+  "tsplits-btn tsplits-btn-blue inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md bg-[#046BD9] bg-[linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)] px-1.5 text-center text-[11px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_6px_14px_rgba(4,107,217,0.3)] sm:min-h-10 sm:px-2 sm:text-[13px]";
 
 export type DemoHeroMapPin = {
   id: string;
@@ -276,12 +276,12 @@ export default function DemoHeroMap({
               </div>
               <div className="mt-2 grid grid-cols-2 gap-1.5" data-testid={`${testId}-pin-interest-row`}>
                 <PinActionExplainer action="vital" uniform={explainerUniform}>
-                  <span className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-white px-1.5 text-center text-[11px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40">
+                  <span className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-white px-1.5 text-center text-[11px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 tsplits-btn tsplits-btn-white">
                     {t.mapsite.presentation.vitalData}
                   </span>
                 </PinActionExplainer>
                 <PinActionExplainer action="interest" uniform={explainerUniform}>
-                  <span className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white">
+                  <span className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white tsplits-btn tsplits-btn-black">
                     {t.mapsite.presentation.expressInterest}
                   </span>
                 </PinActionExplainer>

@@ -7,7 +7,7 @@ import { useT } from "@/lib/i18n/client";
 import { TALISU_MKTS_HEADER_BLUE } from "@/lib/talisu/markets-pins";
 
 const buttonClass =
-  "flex h-12 w-full items-center justify-center rounded-full px-5 text-[15px] font-medium transition disabled:opacity-40";
+  "flex h-12 w-full items-center justify-center rounded-md px-5 text-[15px] font-medium transition disabled:opacity-40 tsplits-btn";
 
 /**
  * After the PDF is built: attach this FAST Code to an existing account
@@ -159,7 +159,7 @@ export default function DemoFinishChoice({
                 setError(null);
                 setNotPaid(false);
               }}
-              className="inline-flex h-11 flex-1 items-center justify-center rounded-full border border-neutral-200 bg-white text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
+              className="inline-flex h-11 flex-1 items-center justify-center rounded-md border border-neutral-200 bg-white text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 tsplits-btn tsplits-btn-white"
             >
               {d.cancel}
             </button>
@@ -168,7 +168,7 @@ export default function DemoFinishChoice({
               data-testid="demo-finish-attach-submit"
               disabled={pending || !accountCode.trim()}
               onClick={attach}
-              className="inline-flex h-11 flex-1 items-center justify-center rounded-full text-sm font-medium text-white disabled:opacity-50"
+              className="inline-flex h-11 flex-1 items-center justify-center rounded-md text-sm font-medium text-white disabled:opacity-50 tsplits-btn"
               style={{ backgroundColor: TALISU_MKTS_HEADER_BLUE }}
             >
               {pending ? d.assigning : d.assignSubmit}

@@ -97,7 +97,7 @@ export default function TalisUKbUnlockForm({
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#0070ba] text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#005ea6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070ba]/40 focus-visible:ring-offset-2"
+        className="inline-flex h-11 w-full items-center justify-center rounded-md bg-[#0070ba] text-[15px] font-semibold text-white shadow-sm transition hover:bg-[#005ea6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070ba]/40 focus-visible:ring-offset-2 tsplits-btn tsplits-btn-blue-deep"
       >
         {pending ? k.checking : k.submit}
       </button>

@@ -83,7 +83,7 @@ export default function HomePagePreview({
           type="button"
           data-testid="home-market-update-picture"
           onClick={onUpdatePicture}
-          className="w-full rounded-full border border-neutral-200 bg-white px-2 py-1.5 text-center text-[11px] font-semibold text-[#046BD9] hover:bg-neutral-50 sm:text-[12px]"
+          className="w-full rounded-md border border-neutral-200 bg-white px-2 py-1.5 text-center text-[11px] font-semibold text-[#046BD9] hover:bg-neutral-50 sm:text-[12px] tsplits-btn tsplits-btn-white"
         >
           {t.updatePicture}
         </button>

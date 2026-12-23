@@ -115,7 +115,7 @@ export default async function AgentActivityPage({
                       ) : <span className="font-medium text-neutral-900">{maskKyptronixForAdmin(e.performedBy) || "—"}</span>}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-800">{activityLabel(e.action)}</span>
+                      <span className="rounded-md bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-800 tsplits-btn tsplits-btn-grey">{activityLabel(e.action)}</span>
                     </td>
                     <td className="px-4 py-3 text-neutral-600">{detailSummary(e.details) || <span className="text-neutral-400">—</span>}</td>
                   </tr>

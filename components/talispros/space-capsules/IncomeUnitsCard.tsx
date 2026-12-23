@@ -40,14 +40,14 @@ export default function IncomeUnitsCard() {
           <Link
             href={WEBSTER_BOOK_HREF}
             data-testid="home-market-webster-book"
-            className="flex h-12 w-full items-center justify-center rounded-full bg-neutral-950 text-[16px] font-semibold text-white transition hover:bg-neutral-800"
+            className="flex h-12 w-full items-center justify-center rounded-md bg-neutral-950 text-[16px] font-semibold text-white transition hover:bg-neutral-800 tsplits-btn tsplits-btn-black"
           >
             {t.websterOpen}
           </Link>
           <Link
             href="/catalogue"
             data-testid="home-market-catalogue"
-            className="flex h-11 w-full items-center justify-center rounded-full border border-neutral-300 bg-white text-[15px] font-semibold text-neutral-900 transition hover:bg-neutral-50"
+            className="flex h-11 w-full items-center justify-center rounded-md border border-neutral-300 bg-white text-[15px] font-semibold text-neutral-900 transition hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
           >
             {t.seeCatalogue}
           </Link>

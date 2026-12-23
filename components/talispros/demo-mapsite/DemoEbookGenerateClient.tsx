@@ -55,7 +55,7 @@ const UPLOAD_CONCURRENCY = 2;
 const UPLOAD_TIMEOUT_MS = 60_000;
 
 const primaryButtonClass =
-  "flex h-12 w-full items-center justify-center rounded-full text-[15px] font-medium text-white transition hover:brightness-95 disabled:opacity-40";
+  "flex h-12 w-full items-center justify-center rounded-md text-[15px] font-medium text-white transition hover:brightness-95 disabled:opacity-40 tsplits-btn";
 
 async function mapPool<T, R>(
   items: T[],
@@ -687,7 +687,7 @@ export default function DemoEbookGenerateClient({
               </>
             ) : (
               <div
-                className="flex h-12 w-full items-center gap-3 rounded-full px-4 text-[15px] font-medium text-white"
+                className="flex h-12 w-full items-center gap-3 rounded-md px-4 text-[15px] font-medium text-white tsplits-btn"
                 style={{ backgroundColor: TALISU_MKTS_HEADER_BLUE }}
                 role="status"
                 aria-live="polite"

@@ -80,7 +80,7 @@ export default function MapsitesWeekCalendar({
           type="button"
           onClick={() => go(prev)}
           disabled={!prev}
-          className="inline-flex h-10 min-w-10 items-center justify-center rounded-full text-[18px] font-semibold text-neutral-950 ring-1 ring-neutral-300 hover:bg-neutral-100 disabled:opacity-30"
+          className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-[18px] font-semibold text-neutral-950 ring-1 ring-neutral-300 hover:bg-neutral-100 disabled:opacity-30 tsplits-btn tsplits-btn-grey"
           aria-label={copy.prevWeek}
           data-testid="mapsites-week-prev"
         >
@@ -98,7 +98,7 @@ export default function MapsitesWeekCalendar({
           type="button"
           onClick={() => go(next)}
           disabled={!next}
-          className="inline-flex h-10 min-w-10 items-center justify-center rounded-full text-[18px] font-semibold text-neutral-950 ring-1 ring-neutral-300 hover:bg-neutral-100 disabled:opacity-30"
+          className="inline-flex h-10 min-w-10 items-center justify-center rounded-md text-[18px] font-semibold text-neutral-950 ring-1 ring-neutral-300 hover:bg-neutral-100 disabled:opacity-30 tsplits-btn tsplits-btn-grey"
           aria-label={copy.nextWeek}
           data-testid="mapsites-week-next"
         >

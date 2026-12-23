@@ -110,7 +110,7 @@ export default function ApplyClient() {
                 type="submit"
                 disabled={pending}
                 data-testid="propose-submit"
-                className="w-full rounded-full bg-[#0071e3] py-4 text-[17px] font-medium text-white transition hover:bg-[#0077ed] disabled:opacity-60"
+                className="w-full rounded-md bg-[#0071e3] py-4 text-[17px] font-medium text-white transition hover:bg-[#0077ed] disabled:opacity-60 tsplits-btn tsplits-btn-blue-deep"
               >
                 {pending ? t.sending : t.submit}
               </button>

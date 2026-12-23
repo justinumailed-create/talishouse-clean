@@ -53,14 +53,14 @@ export function IframeModal({
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-black/15 bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0069CF] hover:border-[#0069CF]"
+            className="rounded-md border border-black/15 bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0069CF] hover:border-[#0069CF] tsplits-btn tsplits-btn-white"
           >
             {t.newTab} ↗
           </a>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full bg-[#06182f] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-black"
+            className="rounded-md bg-[#06182f] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-black tsplits-btn tsplits-btn-black"
           >
             {t.close} ✕
           </button>

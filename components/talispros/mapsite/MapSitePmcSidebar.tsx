@@ -53,7 +53,7 @@ export default function MapSitePmcSidebar({
 
   return (
     <aside className="pointer-events-none absolute left-3 top-3 z-20 flex w-[min(94vw,21.5rem)] flex-col gap-3 sm:left-4 sm:top-4 sm:w-[min(92vw,20.5rem)]">
-      <div className="pointer-events-auto flex min-h-11 items-center gap-2 rounded-full bg-white px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.16)] ring-1 ring-black/5">
+      <div className="pointer-events-auto flex min-h-11 items-center gap-2 rounded-md bg-white px-3 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.16)] ring-1 ring-black/5 tsplits-btn tsplits-btn-white">
         <svg
           viewBox="0 0 24 24"
           className="h-4 w-4 shrink-0 text-neutral-500"

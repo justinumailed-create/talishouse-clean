@@ -85,7 +85,7 @@ const FIELD =
   "mt-1.5 block w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-[16px] text-neutral-950 outline-none focus:border-[#046BD9] focus:ring-2 focus:ring-[#046BD9]/20";
 const LABEL = "block text-[13px] font-semibold text-neutral-700";
 const PRIMARY =
-  "inline-flex min-h-12 items-center justify-center rounded-full bg-[#046BD9] px-6 py-2 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0358b3] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:shadow-none sm:text-[16px]";
+  "inline-flex min-h-12 items-center justify-center rounded-md bg-[#046BD9] px-6 py-2 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0358b3] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:shadow-none sm:text-[16px] tsplits-btn tsplits-btn-blue";
 
 /** Every button has its own checkout page: /register/<id>. */
 function actionHref(id: string): string | null {
@@ -572,7 +572,7 @@ export default function RegisterActions({
               data-testid="register-pin-check"
               disabled={checking || !firstName.trim() || !lastName.trim()}
               onClick={runCheck}
-              className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#046BD9] bg-white px-5 text-[15px] font-semibold text-[#046BD9] hover:bg-[#EAF3FF] disabled:cursor-not-allowed disabled:border-neutral-300 disabled:text-neutral-400"
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-[#046BD9] bg-white px-5 text-[15px] font-semibold text-[#046BD9] hover:bg-[#EAF3FF] disabled:cursor-not-allowed disabled:border-neutral-300 disabled:text-neutral-400 tsplits-btn tsplits-btn-white"
             >
               {checking ? form.checking : form.check}
             </button>

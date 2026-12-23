@@ -25,7 +25,7 @@ export default function WorkingPageCtaLink({
     <Link
       href={href}
       data-testid={testId}
-      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#046BD9]/40 bg-white py-1 pl-1 pr-4 text-[14px] font-semibold text-[#046BD9] shadow-sm transition hover:bg-[#046BD9] hover:text-white"
+      className="inline-flex shrink-0 items-center gap-2 rounded-md border border-[#046BD9]/40 bg-white py-1 pl-1 pr-4 text-[14px] font-semibold text-[#046BD9] shadow-sm transition hover:bg-[#046BD9] hover:text-white tsplits-btn tsplits-btn-blue"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -71,7 +71,7 @@ export function WorkingPageCtaButton({
       onClick={onClick}
       disabled={disabled}
       data-testid={testId}
-      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#046BD9]/40 bg-white py-1 pl-1 pr-4 text-[14px] font-semibold text-[#046BD9] shadow-sm transition hover:bg-[#046BD9] hover:text-white disabled:opacity-50"
+      className="inline-flex shrink-0 items-center gap-2 rounded-md border border-[#046BD9]/40 bg-white py-1 pl-1 pr-4 text-[14px] font-semibold text-[#046BD9] shadow-sm transition hover:bg-[#046BD9] hover:text-white disabled:opacity-50 tsplits-btn tsplits-btn-blue"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

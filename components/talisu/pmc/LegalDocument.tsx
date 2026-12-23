@@ -67,7 +67,7 @@ export default function LegalDocument({
             {s.n != null ? <span className="text-[#0069CF]">{s.n}.</span> : null}
             {s.title}
             {s.draft ? (
-              <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-900">
+              <span className="rounded-md bg-amber-200 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-900 tsplits-btn tsplits-btn-amber">
                 {s.draft}
               </span>
             ) : null}

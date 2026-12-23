@@ -66,7 +66,7 @@ export default function ProductList() {
             </div>
             <div className="p-4">
               {product.category && (
-                <span className="inline-block px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full mb-2">
+                <span className="inline-block px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-md mb-2 tsplits-btn tsplits-btn-grey">
                   {product.category}
                 </span>
               )}
@@ -92,7 +92,7 @@ export default function ProductList() {
       <div className="text-center">
         <Link
           href="/catalog"
-          className="inline-block px-6 py-2.5 rounded-full text-sm font-medium bg-black text-white hover:bg-gray-900 transition"
+          className="inline-block px-6 py-2.5 rounded-md text-sm font-medium bg-black text-white hover:bg-gray-900 transition tsplits-btn tsplits-btn-black"
         >
           View All
         </Link>

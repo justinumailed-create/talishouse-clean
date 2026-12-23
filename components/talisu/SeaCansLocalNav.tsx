@@ -20,7 +20,7 @@ export default function SeaCansLocalNav() {
           <Link
             key={item.href}
             href={item.href}
-            className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${
+            className={`rounded-md px-3.5 py-1.5 text-[13px] font-medium transition ${
               active
                 ? "bg-[#0069CF] text-white"
                 : "bg-white text-neutral-700 shadow-sm ring-1 ring-black/5 hover:bg-neutral-50"

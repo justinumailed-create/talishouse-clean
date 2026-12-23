@@ -502,12 +502,12 @@ export default function FastCodesPage() {
                       </td>
                       <td className="px-4 py-3 align-top">
                         {fc.paymentSuccessful ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#d6f6e3] px-2 py-[3px] text-xs font-medium text-[#0e6245]">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-[#d6f6e3] px-2 py-[3px] text-xs font-medium text-[#0e6245] tsplits-btn">
                             <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
                             Succeeded
                           </span>
                         ) : (
-                          <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-[3px] text-xs font-medium text-slate-500">
+                          <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-[3px] text-xs font-medium text-slate-500 tsplits-btn tsplits-btn-grey">
                             Incomplete
                           </span>
                         )}

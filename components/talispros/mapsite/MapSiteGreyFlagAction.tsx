@@ -181,7 +181,7 @@ export default function MapSiteGreyFlagAction({
               (!presentation.listingUrl.trim() && !pinPresentationHasFields(parsePinPresentation(presentation)))
             }
             data-testid="mapsite-grey-flag-url-save"
-            className="inline-flex min-h-9 items-center justify-center rounded-full bg-[#046BD9] px-4 text-[13px] font-semibold text-white hover:bg-[#0558b3] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center justify-center rounded-md bg-[#046BD9] px-4 text-[13px] font-semibold text-white hover:bg-[#0558b3] disabled:opacity-60 tsplits-btn tsplits-btn-blue"
           >
             {pending ? copy.saving : copy.urlSave}
           </button>
@@ -196,7 +196,7 @@ export default function MapSiteGreyFlagAction({
             accept={FLAG_ATTACHMENT_TYPES[action].accept}
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
             data-testid={`mapsite-grey-flag-file-${action}`}
-            className="block w-full text-[13px] text-neutral-800 file:mr-2 file:rounded-full file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-[13px] file:font-semibold"
+            className="block w-full text-[13px] text-neutral-800 file:mr-2 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-[13px] file:font-semibold tsplits-btn tsplits-btn-grey file:bg-[linear-gradient(180deg,#f5f5f5_0%,#e5e5e5_100%)]"
             aria-label={copy.choose}
           />
           <button
@@ -204,7 +204,7 @@ export default function MapSiteGreyFlagAction({
             onClick={() => upload(action)}
             disabled={pending || !file}
             data-testid={`mapsite-grey-flag-upload-${action}`}
-            className="inline-flex min-h-9 items-center justify-center rounded-full bg-[#046BD9] px-4 text-[13px] font-semibold text-white hover:bg-[#0558b3] disabled:opacity-60"
+            className="inline-flex min-h-9 items-center justify-center rounded-md bg-[#046BD9] px-4 text-[13px] font-semibold text-white hover:bg-[#0558b3] disabled:opacity-60 tsplits-btn tsplits-btn-blue"
           >
             {pending ? copy.uploading : copy.upload}
           </button>

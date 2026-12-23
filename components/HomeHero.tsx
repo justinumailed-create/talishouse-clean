@@ -79,7 +79,7 @@ export default function HomeHero({ title, subtitle }: HomeHeroProps) {
                       router.replace("/business-office/apply");
                       router.refresh();
                     }}
-                    className="inline-block bg-black text-white text-sm md:text-base px-6 py-3 rounded-full hover:bg-neutral-800 transition-colors cursor-pointer shadow-md hover:shadow-lg"
+                    className="inline-block bg-black text-white text-sm md:text-base px-6 py-3 rounded-md hover:bg-neutral-800 transition-colors cursor-pointer shadow-md hover:shadow-lg tsplits-btn tsplits-btn-black"
                   >
                     Propose a Project
                   </button>
@@ -145,7 +145,7 @@ export default function HomeHero({ title, subtitle }: HomeHeroProps) {
               className="
                 w-full
                 h-[48px]
-                rounded-full
+                rounded-md
                 bg-white
                 border border-[#e5e5e5]
                 text-gray-900
@@ -156,6 +156,7 @@ export default function HomeHero({ title, subtitle }: HomeHeroProps) {
                 duration-200
                 flex items-center justify-center
                 tracking-tight
+                tsplits-btn tsplits-btn-white
               "
             >
               Explore Mapsite

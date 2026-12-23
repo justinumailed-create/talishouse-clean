@@ -147,7 +147,7 @@ export default function MapSiteOwnerDashboard({
                   aria-selected={active}
                   data-testid={`mapsite-dashboard-tab-${item.id}`}
                   onClick={() => onSection(item.id)}
-                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition sm:text-[13px] ${
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-[12px] font-semibold transition sm:text-[13px] ${
                     active
                       ? `${MAPSITE_DASHBOARD_TAB_ACCENTS[item.id]} shadow-sm`
                       : "bg-neutral-100 text-neutral-800 hover:bg-neutral-200"
@@ -172,7 +172,7 @@ export default function MapSiteOwnerDashboard({
                 aria-selected={section === MAPSITE_UPGRADE_DASHBOARD_SECTION}
                 data-testid="mapsite-dashboard-tab-upgrade"
                 onClick={() => onSection(MAPSITE_UPGRADE_DASHBOARD_SECTION)}
-                className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition sm:text-[13px] ${
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-[12px] font-semibold transition sm:text-[13px] ${
                   section === MAPSITE_UPGRADE_DASHBOARD_SECTION
                     ? `${MAPSITE_DASHBOARD_TAB_ACCENTS.upgrade} shadow-sm`
                     : "bg-teal-50 text-teal-900 ring-1 ring-teal-200 hover:bg-teal-100"
@@ -207,7 +207,7 @@ export default function MapSiteOwnerDashboard({
                 type="button"
                 onClick={onBack}
                 data-testid="mapsite-dashboard-back"
-                className="inline-flex min-h-11 items-center rounded-full border border-neutral-300 bg-white px-6 text-[15px] font-semibold text-neutral-800 hover:bg-neutral-50"
+                className="inline-flex min-h-11 items-center rounded-md border border-neutral-300 bg-white px-6 text-[15px] font-semibold text-neutral-800 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
               >
                 {copy.back}
               </button>
@@ -215,7 +215,7 @@ export default function MapSiteOwnerDashboard({
                 type="button"
                 onClick={onClose}
                 data-testid="mapsite-dashboard-close"
-                className="inline-flex min-h-11 items-center rounded-full border border-neutral-300 bg-white px-6 text-[15px] font-semibold text-neutral-800 hover:bg-neutral-50"
+                className="inline-flex min-h-11 items-center rounded-md border border-neutral-300 bg-white px-6 text-[15px] font-semibold text-neutral-800 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
               >
                 {copy.close}
               </button>

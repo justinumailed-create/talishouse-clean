@@ -60,13 +60,13 @@ export default function MapSiteHero({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white">
+            <span className="inline-flex items-center rounded-md bg-white/10 px-3 py-1 text-xs font-medium text-white tsplits-btn tsplits-btn-white">
               {accountType}
             </span>
-            <span className="inline-flex items-center rounded-full bg-white px-3 py-1 text-xs font-mono font-medium text-neutral-900">
+            <span className="inline-flex items-center rounded-md bg-white px-3 py-1 text-xs font-mono font-medium text-neutral-900 tsplits-btn tsplits-btn-white">
               {fastCode}
             </span>
-            <span className="inline-flex items-center rounded-full border border-white/30 px-3 py-1 text-xs font-medium text-white capitalize">
+            <span className="inline-flex items-center rounded-md border border-white/30 px-3 py-1 text-xs font-medium text-white capitalize tsplits-btn tsplits-btn-white">
               {status}
             </span>
           </div>

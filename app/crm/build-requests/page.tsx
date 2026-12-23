@@ -64,7 +64,7 @@ export default function CrmBuildRequestsPage() {
       cancelled: "bg-red-100 text-red-700",
     };
     return (
-      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${styles[status] || "bg-neutral-100 text-neutral-600"}`}>
+      <span className={`inline-flex px-2 py-0.5 rounded-md text-xs font-medium ${styles[status] || "bg-neutral-100 text-neutral-600 tsplits-btn tsplits-btn-green"}`}>
         {status.replace(/_/g, " ")}
       </span>
     );

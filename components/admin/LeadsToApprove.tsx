@@ -275,7 +275,7 @@ export default function LeadsToApprove({
               role="tab"
               aria-selected={active}
               data-testid={testid}
-              className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
+              className={`rounded-md px-4 py-1.5 text-sm font-semibold ${
                 active ? "bg-[#1E4ED8] text-white" : "border border-neutral-300 bg-white text-neutral-800"
               }`}
             >
@@ -410,7 +410,7 @@ export default function LeadsToApprove({
                     {row.proposed_code ? row.proposed_code.toUpperCase() : t.codePending}
                   </td>
                   <td className="py-2 pr-2">
-                    <span className="rounded-full bg-neutral-100 px-2 py-0.5 font-semibold text-neutral-700">{t.statuses[status]}</span>
+                    <span className="rounded-md bg-neutral-100 px-2 py-0.5 font-semibold text-neutral-700 tsplits-btn tsplits-btn-grey">{t.statuses[status]}</span>
                   </td>
                   <td className="py-2 pr-2 text-neutral-600">{istDay(row.created_at)}</td>
                   <td className="py-2">

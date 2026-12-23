@@ -47,7 +47,7 @@ export default function MarketingPartnerInterestLinks({
             data-testid="mapsite-card-add-pin"
             aria-disabled="true"
             title={t.nav.dashboardLocked.title}
-            className="inline-flex min-h-8 cursor-not-allowed items-center justify-center gap-1.5 rounded-full bg-neutral-200 px-4 text-[12px] font-semibold text-neutral-500"
+            className="inline-flex min-h-8 cursor-not-allowed items-center justify-center gap-1.5 rounded-md bg-neutral-200 px-4 text-[12px] font-semibold text-neutral-500 tsplits-btn tsplits-btn-grey"
           >
             <MapPinPlus className="h-3.5 w-3.5" aria-hidden />
             {addPinLabel}
@@ -61,7 +61,7 @@ export default function MarketingPartnerInterestLinks({
               event.stopPropagation();
               onAddPin();
             }}
-            className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-4 text-[12px] font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-4 text-[12px] font-semibold text-white shadow-sm transition hover:bg-emerald-700 tsplits-btn tsplits-btn-green"
           >
             <MapPinPlus className="h-3.5 w-3.5" aria-hidden />
             {addPinLabel}
@@ -75,7 +75,7 @@ export default function MarketingPartnerInterestLinks({
           rel="noopener noreferrer"
           data-testid="mapsite-card-talk"
           aria-label={t.personalHome.navTalkAria}
-          className="inline-flex min-h-8 items-center justify-center rounded-full bg-[#046BD9] px-4 text-[12px] font-semibold text-white transition hover:bg-[#0358b3]"
+          className="inline-flex min-h-8 items-center justify-center rounded-md bg-[#046BD9] px-4 text-[12px] font-semibold text-white transition hover:bg-[#0358b3] tsplits-btn tsplits-btn-blue"
         >
           {t.personalHome.navTalk}
         </a>
@@ -84,7 +84,7 @@ export default function MarketingPartnerInterestLinks({
           data-testid="mapsite-card-talk"
           aria-disabled="true"
           aria-label={t.personalHome.navTalk}
-          className="inline-flex min-h-8 cursor-not-allowed items-center justify-center rounded-full bg-neutral-200 px-4 text-[12px] font-semibold text-neutral-500"
+          className="inline-flex min-h-8 cursor-not-allowed items-center justify-center rounded-md bg-neutral-200 px-4 text-[12px] font-semibold text-neutral-500 tsplits-btn tsplits-btn-grey"
         >
           {t.personalHome.navTalk}
         </span>

@@ -160,7 +160,7 @@ export default function AdminNotificationsPanel({
                         {item.title}
                       </p>
                       {unread ? (
-                        <span className="rounded-full bg-neutral-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                        <span className="rounded-md bg-neutral-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white tsplits-btn tsplits-btn-black">
                           New
                         </span>
                       ) : null}

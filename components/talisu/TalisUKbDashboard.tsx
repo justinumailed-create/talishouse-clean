@@ -24,7 +24,7 @@ function ItemCard({ item }: { item: TalisUKbItem }) {
       className={`${TALISU_CARD} flex flex-col gap-2 transition hover:ring-[#046BD9]/30 hover:shadow-[0_12px_28px_rgba(4,107,217,0.12)]`}
     >
       {item.kind ? (
-        <span className="inline-flex w-fit rounded-full bg-[#046BD9]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#046BD9]">
+        <span className="inline-flex w-fit rounded-md bg-[#046BD9]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#046BD9] tsplits-btn tsplits-btn-blue">
           {item.kind}
         </span>
       ) : null}

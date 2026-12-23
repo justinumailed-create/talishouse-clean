@@ -33,8 +33,8 @@ export default function DemoDownloadMenu({
 
   const buttonClass =
     variant === "secondary"
-      ? "inline-flex min-h-10 items-center justify-center rounded-full border border-neutral-300 bg-white px-4 text-left text-[13px] font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60 sm:text-[14px]"
-      : "inline-flex min-h-10 items-center justify-center rounded-full bg-neutral-950 px-4 text-left text-[13px] font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 sm:text-[14px]";
+      ? "inline-flex min-h-10 items-center justify-center rounded-md border border-neutral-300 bg-white px-4 text-left text-[13px] font-medium text-neutral-800 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60 sm:text-[14px] tsplits-btn tsplits-btn-black"
+      : "inline-flex min-h-10 items-center justify-center rounded-md bg-neutral-950 px-4 text-left text-[13px] font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 sm:text-[14px] tsplits-btn tsplits-btn-black";
 
   async function openTemplate(format: "pptx" | "key" | "slides") {
     setPrompt(false);

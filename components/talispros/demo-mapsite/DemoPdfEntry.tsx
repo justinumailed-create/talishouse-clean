@@ -94,7 +94,7 @@ export default function DemoPdfEntry() {
             data-testid="demo-pdf-upload-button"
             disabled={pending}
             onClick={() => inputRef.current?.click()}
-            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-full px-8 text-[16px] font-semibold text-white transition hover:brightness-95 disabled:opacity-50 sm:w-auto"
+            className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-md px-8 text-[16px] font-semibold text-white transition hover:brightness-95 disabled:opacity-50 sm:w-auto tsplits-btn"
             style={{ backgroundColor: TALISU_MKTS_HEADER_BLUE }}
           >
             {pending ? copy.starting : copy.button}

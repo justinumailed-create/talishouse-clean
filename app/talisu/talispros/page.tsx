@@ -56,11 +56,11 @@ export default async function TalisprosPitchPage({ searchParams }: Props) {
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-24 sm:pt-10">
           <PmcStepper current={1} labels={t.steps} fastCode={fastCode} tone="dark" />
           <div className="mt-10 flex flex-wrap items-center gap-2 text-[12px] font-semibold sm:mt-14">
-            <span className="rounded-full bg-white px-3 py-1 text-[#06182f]">🇨🇦 {t.regionCanada} · Tsplits™</span>
+            <span className="rounded-md bg-white px-3 py-1 text-[#06182f] tsplits-btn tsplits-btn-white">🇨🇦 {t.regionCanada} · Tsplits™</span>
             <IframeLink
               url={TALISWEBS_US_URL}
               title="Tsplits™ (United States)"
-              className="rounded-full border border-white/30 px-3 py-1 text-white/80 hover:bg-white/10"
+              className="rounded-md border border-white/30 px-3 py-1 text-white/80 hover:bg-white/10 tsplits-btn tsplits-btn-white"
             >
               🇺🇸 {t.regionUs} · Tsplits™ USA ↗
             </IframeLink>
@@ -77,7 +77,7 @@ export default async function TalisprosPitchPage({ searchParams }: Props) {
           <div className="mt-8 flex flex-wrap gap-3">
             <a
               href="#value"
-              className="rounded-full border border-white/35 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10"
+              className="rounded-md border border-white/35 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10 tsplits-btn tsplits-btn-white"
             >
               {t.pitch.ctaSecondary}
             </a>
@@ -107,7 +107,7 @@ export default async function TalisprosPitchPage({ searchParams }: Props) {
               {PMC_WINDSWEPT.motto.map((word, i) => (
                 <span
                   key={word}
-                  className="rounded-full bg-gradient-to-r from-[#0069CF] to-[#3d9bff] px-4 py-1.5 text-sm font-bold uppercase tracking-wider text-white"
+                  className="rounded-md bg-gradient-to-r from-[#0069CF] to-[#3d9bff] px-4 py-1.5 text-sm font-bold uppercase tracking-wider text-white tsplits-btn"
                   style={{ opacity: 1 - i * 0.12 }}
                 >
                   {word}

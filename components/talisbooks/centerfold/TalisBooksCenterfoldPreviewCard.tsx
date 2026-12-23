@@ -39,7 +39,7 @@ export default function TalisBooksCenterfoldPreviewCard({
           </p>
         </div>
         <span
-          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${
+          className={`rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${
             status === "approved"
               ? "bg-emerald-50 text-emerald-700"
               : status === "rejected"

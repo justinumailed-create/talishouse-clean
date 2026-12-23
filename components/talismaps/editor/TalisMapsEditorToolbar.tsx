@@ -19,7 +19,7 @@ export default function TalisMapsEditorToolbar() {
         </Link>
         <span className="text-neutral-300">/</span>
         <span className="truncate text-sm text-neutral-500">{map?.name ?? "Untitled Map"}</span>
-        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium capitalize text-neutral-600">
+        <span className="rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium capitalize text-neutral-600 tsplits-btn tsplits-btn-grey">
           {saveState}
         </span>
       </div>

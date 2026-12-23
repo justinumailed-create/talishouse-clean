@@ -151,7 +151,7 @@ export default function MapSitePaymentCard({
         type="button"
         onClick={handleActivate}
         disabled={processing || pendingConfirmation || summary.needsProvince}
-        className={`flex w-full items-center justify-center rounded-full bg-neutral-900 text-[15px] font-medium text-white transition hover:bg-neutral-800 disabled:cursor-wait disabled:opacity-50 ${
+        className={`flex w-full items-center justify-center rounded-md bg-neutral-900 text-[15px] font-medium text-white transition hover:bg-neutral-800 disabled:cursor-wait disabled:opacity-50 ${
           compact ? "mt-3 min-h-9 px-4 text-[13px]" : "mt-4 min-h-11 px-5"
         }`}
       >

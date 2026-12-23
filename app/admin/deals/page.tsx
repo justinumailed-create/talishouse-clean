@@ -166,7 +166,7 @@ export default function DealsPage() {
                     {formatCAD(deal.value || 0)}
                   </td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                    <span className={`px-2 py-1 rounded-md text-xs font-medium ${
                       deal.status === "won" ? "bg-[#e8f5e9] text-[#1b5e20]" :
                       deal.status === "new" ? "bg-[#f5f5f7] text-[#111]" :
                       "bg-[#fce4ec] text-[#c62828]"
@@ -180,7 +180,7 @@ export default function DealsPage() {
                   <td className="py-3 px-4">
                     <button
                       onClick={() => setEditDeal(deal)}
-                      className="text-xs px-3 py-1 bg-[#f5f5f7] text-[#111] rounded-full hover:opacity-80"
+                      className="text-xs px-3 py-1 bg-[#f5f5f7] text-[#111] rounded-md hover:opacity-80 tsplits-btn"
                     >
                       Edit
                     </button>

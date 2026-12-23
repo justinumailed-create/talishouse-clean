@@ -220,7 +220,7 @@ export default function RegistrationsPage() {
                     <td className="py-3 px-4 text-sm text-gray-700">${row.amount_paid.toFixed(2)}</td>
                     <td className="py-3 px-4 text-sm">
                       <span
-                        className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        className={`px-2 py-1 rounded-md text-xs font-medium ${
                           row.status === "completed" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
                         }`}
                       >

@@ -99,7 +99,7 @@ export default async function OwnerEbookCreatePage({
           </p>
           {!pin && tebIntent && rawBook ? (
             <p
-              className="mt-3 inline-flex rounded-full bg-[#046BD9]/10 px-3 py-1 text-[13px] font-semibold text-[#035bb8]"
+              className="mt-3 inline-flex rounded-md bg-[#046BD9]/10 px-3 py-1 text-[13px] font-semibold text-[#035bb8] tsplits-btn tsplits-btn-blue"
               data-testid="ebook-create-for-pin"
             >
               {fmt(copy.forPin, {
@@ -112,7 +112,7 @@ export default async function OwnerEbookCreatePage({
           ) : null}
           {pin ? (
             <p
-              className="mt-3 inline-flex rounded-full bg-[#046BD9]/10 px-3 py-1 text-[13px] font-semibold text-[#035bb8]"
+              className="mt-3 inline-flex rounded-md bg-[#046BD9]/10 px-3 py-1 text-[13px] font-semibold text-[#035bb8] tsplits-btn tsplits-btn-blue"
               data-testid="ebook-create-for-pin"
             >
               {fmt(copy.forPin, { pin: pin.label || copy.forPinUntitled })}

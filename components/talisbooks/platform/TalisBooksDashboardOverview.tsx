@@ -58,7 +58,7 @@ function ActivityList({
                 <p className="truncate text-xs text-neutral-500">{item.subtitle}</p>
               </div>
               {item.badge ? (
-                <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-600">
+                <span className="shrink-0 rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-600 tsplits-btn tsplits-btn-grey">
                   {item.badge}
                 </span>
               ) : null}

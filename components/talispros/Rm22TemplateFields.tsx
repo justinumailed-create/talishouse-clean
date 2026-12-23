@@ -69,7 +69,7 @@ function AddButton({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="inline-flex rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-950 ring-1 ring-black/[0.06] disabled:opacity-40"
+      className="inline-flex rounded-md bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-950 ring-1 ring-black/[0.06] disabled:opacity-40 tsplits-btn tsplits-btn-white"
     >
       {hasFile ? "Replace image" : "Add image"}
     </button>

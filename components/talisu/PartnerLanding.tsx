@@ -241,7 +241,7 @@ export default function PartnerLanding({
         <Link
           href={ctaHref}
           data-testid="partner-cta"
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#046BD9] px-8 text-[16px] font-semibold text-white shadow-[0_10px_26px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#046BD9]/30"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#046BD9] px-8 text-[16px] font-semibold text-white shadow-[0_10px_26px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#046BD9]/30 tsplits-btn tsplits-btn-blue"
         >
           {ctaLabel}
           <span aria-hidden className="text-lg leading-none">→</span>

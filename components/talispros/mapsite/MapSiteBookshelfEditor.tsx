@@ -224,7 +224,7 @@ export default function MapSiteBookshelfEditor({
             role="radio"
             aria-checked={mode === value}
             onClick={() => setMode(value)}
-            className={`rounded-full px-3 py-1 text-[11px] font-semibold ring-1 ${
+            className={`rounded-md px-3 py-1 text-[11px] font-semibold ring-1 ${
               mode === value
                 ? "bg-[#046BD9] text-white ring-[#046BD9]"
                 : "bg-white text-neutral-700 ring-neutral-200 hover:bg-neutral-50"

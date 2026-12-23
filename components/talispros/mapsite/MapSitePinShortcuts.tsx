@@ -46,7 +46,7 @@ export default function MapSitePinShortcuts({
           onClick={onShowAll}
           aria-label={t.leftCard.showAllAria}
           data-testid="mapsite-pin-shortcuts-show-all"
-          className="shrink-0 rounded-full bg-[#035bb8] px-3 py-1.5 text-[13px] font-semibold text-white ring-1 ring-[#035bb8] transition hover:bg-[#024a94]"
+          className="shrink-0 rounded-md bg-[#035bb8] px-3 py-1.5 text-[13px] font-semibold text-white ring-1 ring-[#035bb8] transition hover:bg-[#024a94] tsplits-btn tsplits-btn-blue-deep"
         >
           {t.leftCard.showAll}
         </button>
@@ -58,7 +58,7 @@ export default function MapSitePinShortcuts({
               type="button"
               onClick={() => onPick(pin.id)}
               data-testid="mapsite-pin-shortcut"
-              className="max-w-[14rem] truncate rounded-full bg-neutral-50 px-3 py-1.5 text-[13px] font-medium text-neutral-900 ring-1 ring-black/10 transition hover:bg-[#035bb8] hover:text-white"
+              className="max-w-[14rem] truncate rounded-md bg-neutral-50 px-3 py-1.5 text-[13px] font-medium text-neutral-900 ring-1 ring-black/10 transition hover:bg-[#035bb8] hover:text-white tsplits-btn tsplits-btn-blue-deep"
             >
               {pin.label?.trim() || fmt(copy.untitled, { n: String(index + 1) })}
             </button>
