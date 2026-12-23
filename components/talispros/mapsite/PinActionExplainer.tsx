@@ -17,6 +17,9 @@ import { useT } from "@/lib/i18n/client";
 export type PinActionExplainerId = "url" | "teb" | "tva" | "ttv" | "vital" | "interest" | "banner";
 
 const NAV_CLEAR_PX = 72;
+/** Button labels stay narrower than the PIN card so each one can sit on its own button. */
+const ABOVE_MAX_PX = 184;
+const BANNER_MAX_PX = 256;
 
 /** Same black hover label as the PIN form account levels under /register. */
 export const PIN_ACTION_EXPLAINER_CLASS =
@@ -43,6 +46,7 @@ export default function PinActionExplainer({
   copyOverride,
   uniform = false,
   placement = "above",
+  onOpenChange,
 }: {
   action: PinActionExplainerId;
   children: ReactElement;
@@ -54,6 +58,8 @@ export default function PinActionExplainer({
   uniform?: boolean;
   /** Buttons sit the label just above; the cover picture opens it to the right. */
   placement?: "above" | "right";
+  /** Lets the PIN card open a gap so a lower-row label can sit above its button. */
+  onOpenChange?: (open: boolean) => void;
 }) {
   const copy = useT().mapsite.pinActions;
   const reactId = useId();
@@ -62,6 +68,7 @@ export default function PinActionExplainer({
   const popRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<number | null>(null);
   const bridgeRef = useRef<HTMLDivElement>(null);
+  const onOpenChangeRef = useRef(onOpenChange);
   const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -70,7 +77,7 @@ export default function PinActionExplainer({
   );
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   /** Inline: globals.css sets `* { max-width: 100% }`, which beats the Tailwind max-width utility. */
-  const [maxWidthPx, setMaxWidthPx] = useState(256);
+  const [maxWidthPx, setMaxWidthPx] = useState(placement === "right" ? BANNER_MAX_PX : ABOVE_MAX_PX);
   /** Invisible strip joining the PIN card and the write-up, so the pointer can cross to its links. */
   const [bridge, setBridge] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
 
@@ -81,6 +88,16 @@ export default function PinActionExplainer({
       if (hideTimer.current) window.clearTimeout(hideTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  }, [onOpenChange]);
+
+  useEffect(() => {
+    if (!open) return;
+    onOpenChangeRef.current?.(true);
+    return () => onOpenChangeRef.current?.(false);
+  }, [open]);
 
   function cancelHide() {
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
@@ -95,22 +112,26 @@ export default function PinActionExplainer({
   useEffect(() => {
     if (!open) return;
     function place() {
-      const trigger = rootRef.current?.getBoundingClientRect();
-      const pop = popRef.current?.getBoundingClientRect();
+      const root = rootRef.current;
+      const control = (root?.firstElementChild as HTMLElement | null) ?? root;
+      const trigger = control?.getBoundingClientRect();
+      const popEl = popRef.current;
+      const pop = popEl?.getBoundingClientRect();
       if (!trigger) return;
       const margin = 8;
       const gap = 4;
-      let nextMax = 256;
+      let nextMax = placement === "right" ? BANNER_MAX_PX : ABOVE_MAX_PX;
       if (placement === "right") {
         const spaceRight = window.innerWidth - trigger.right - gap - margin;
         const spaceLeft = trigger.left - gap - margin;
-        nextMax = Math.max(144, Math.min(256, spaceRight >= 144 ? spaceRight : spaceLeft));
+        nextMax = Math.max(144, Math.min(BANNER_MAX_PX, spaceRight >= 144 ? spaceRight : spaceLeft));
       } else {
-        nextMax = Math.min(256, window.innerWidth - margin * 2);
+        nextMax = Math.min(ABOVE_MAX_PX, window.innerWidth - margin * 2);
       }
       if (nextMax !== maxWidthPx) setMaxWidthPx(nextMax);
-      const width = Math.min(pop?.width || nextMax, nextMax);
-      const height = pop?.height || (uniform ? 72 : 56);
+      // Use the laid-out box. A first pass can run before the label text wraps.
+      const width = Math.min(popEl?.offsetWidth || pop?.width || nextMax, nextMax);
+      const height = popEl?.offsetHeight || pop?.height || (uniform ? 72 : 56);
       const maxLeft = Math.max(margin, window.innerWidth - width - margin);
       const maxTop = Math.max(NAV_CLEAR_PX, window.innerHeight - height - margin);
       let top: number;
@@ -133,7 +154,7 @@ export default function PinActionExplainer({
         left = trigger.left + trigger.width / 2 - width / 2;
         left = Math.max(margin, Math.min(left, maxLeft));
       }
-      setPos({ top, left });
+      setPos((prev) => (prev && prev.top === top && prev.left === left ? prev : { top, left }));
       const popTop = top;
       const popBottom = top + height;
       const popRight = left + width;
@@ -174,11 +195,22 @@ export default function PinActionExplainer({
       }
     }
     place();
-    const frame = window.requestAnimationFrame(place);
+    let frame2 = 0;
+    const frame = window.requestAnimationFrame(() => {
+      place();
+      frame2 = window.requestAnimationFrame(place);
+    });
+    const settle = window.setTimeout(place, 40);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => place());
+    if (popRef.current) observer?.observe(popRef.current);
+    if (rootRef.current?.firstElementChild) observer?.observe(rootRef.current.firstElementChild);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     return () => {
       window.cancelAnimationFrame(frame);
+      window.cancelAnimationFrame(frame2);
+      window.clearTimeout(settle);
+      observer?.disconnect();
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };

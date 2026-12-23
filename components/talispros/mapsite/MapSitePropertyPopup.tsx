@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { MapSitePlatformRecord } from "@/lib/talispros/mapsite-platform";
@@ -256,6 +256,12 @@ export default function MapSitePropertyPopup({
   const t = useT();
   const p = t.mapsite.popup;
   const [greyAction, setGreyAction] = useState<GreyFlagAction | null>(null);
+  const [lowerExplainerOpen, setLowerExplainerOpen] = useState(false);
+  const lowerExplainerCount = useRef(0);
+  const onLowerExplainerOpen = (open: boolean) => {
+    lowerExplainerCount.current = Math.max(0, lowerExplainerCount.current + (open ? 1 : -1));
+    setLowerExplainerOpen(lowerExplainerCount.current > 0);
+  };
   const [attachments, setAttachments] = useState<{ teb: string | null; tva: string | null }>({
     teb: null,
     tva: null,
@@ -518,8 +524,11 @@ export default function MapSitePropertyPopup({
                   })}
                 </div>
                 {fastCode ? (
-                  <div className="grid grid-cols-2 gap-1.5" data-testid="pin-flag-interest-row">
-                    <PinActionExplainer action="vital">
+                  <div
+                    className={`${lowerExplainerOpen ? "mt-32" : ""} grid grid-cols-2 gap-1.5`}
+                    data-testid="pin-flag-interest-row"
+                  >
+                    <PinActionExplainer action="vital" onOpenChange={onLowerExplainerOpen}>
                       <Link
                         href={pinPresentationPath(fastCode, extraPinId || mapsite.id)}
                         data-testid="pin-vital-data"
@@ -533,7 +542,7 @@ export default function MapSitePropertyPopup({
                         {t.mapsite.presentation.vitalData}
                       </Link>
                     </PinActionExplainer>
-                    <PinActionExplainer action="interest">
+                    <PinActionExplainer action="interest" onOpenChange={onLowerExplainerOpen}>
                       <Link
                         href={pinPresentationPath(fastCode, extraPinId || mapsite.id, true)}
                         data-testid="pin-express-interest"

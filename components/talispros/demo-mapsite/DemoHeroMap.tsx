@@ -93,6 +93,12 @@ export default function DemoHeroMap({
   const cardRef = useRef<HTMLElement>(null);
   const [pinOffsetY, setPinOffsetY] = useState(0);
   const [mapFailed, setMapFailed] = useState(false);
+  const [lowerExplainerOpen, setLowerExplainerOpen] = useState(false);
+  const lowerExplainerCount = useRef(0);
+  const onLowerExplainerOpen = (open: boolean) => {
+    lowerExplainerCount.current = Math.max(0, lowerExplainerCount.current + (open ? 1 : -1));
+    setLowerExplainerOpen(lowerExplainerCount.current > 0);
+  };
 
   useEffect(() => {
     const root = rootRef.current;
@@ -301,13 +307,16 @@ export default function DemoHeroMap({
                   );
                 })}
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-1.5" data-testid={`${testId}-pin-interest-row`}>
-                <PinActionExplainer action="vital" uniform={explainerUniform}>
+              <div
+                className={`${lowerExplainerOpen ? "mt-32" : "mt-2"} grid grid-cols-2 gap-1.5`}
+                data-testid={`${testId}-pin-interest-row`}
+              >
+                <PinActionExplainer action="vital" uniform={explainerUniform} onOpenChange={onLowerExplainerOpen}>
                   <span className={PIN_VITAL_PREVIEW_CLASS}>
                     {t.mapsite.presentation.vitalData}
                   </span>
                 </PinActionExplainer>
-                <PinActionExplainer action="interest" uniform={explainerUniform}>
+                <PinActionExplainer action="interest" uniform={explainerUniform} onOpenChange={onLowerExplainerOpen}>
                   <span className="inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md bg-emerald-600 px-0 text-center text-[8px] font-semibold leading-none tracking-tight text-white sm:min-h-10 sm:px-0.5 sm:text-[10px] tsplits-btn tsplits-btn-green">
                     {t.mapsite.presentation.expressInterest}
                   </span>
