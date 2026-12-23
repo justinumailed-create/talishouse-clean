@@ -122,7 +122,7 @@ export default async function RegisterProductCheckout({
                   <Link
                     href={REGISTER_PIN_PATH}
                     data-testid="register-checkout-plan-pin"
-                    className="mt-2.5 inline-flex min-h-10 items-center justify-center rounded-full bg-[#046BD9] px-4 text-[14px] font-semibold text-white no-underline hover:bg-[#0358b3]"
+                    className="mt-2.5 inline-flex min-h-10 items-center justify-center rounded-md bg-[#046BD9] px-4 text-[14px] font-semibold text-white no-underline hover:bg-[#0358b3] tsplits-btn tsplits-btn-blue"
                   >
                     {planCopy.continuePin}
                   </Link>
@@ -142,6 +142,14 @@ export default async function RegisterProductCheckout({
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
+                ) : block.kind === "title" ? (
+                  <div
+                    key={index}
+                    className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "text-[30px] leading-tight" : "text-[26px] leading-tight"}`}
+                    data-testid="register-checkout-tos-summary"
+                  >
+                    {block.text}
+                  </div>
                 ) : block.kind === "h" ? (
                   <div key={index} className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "pt-1 text-[15px]" : "text-[13px]"}`}>
                     {block.text}
@@ -154,7 +162,7 @@ export default async function RegisterProductCheckout({
                 <Link
                   href={PMC_PATHS.mediaDirectory}
                   data-testid="register-checkout-directory"
-                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-neutral-950 px-4 text-[14px] font-semibold text-white no-underline hover:bg-neutral-800"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-950 px-4 text-[14px] font-semibold text-white no-underline hover:bg-neutral-800 tsplits-btn tsplits-btn-black"
                 >
                   {directoryLabel}
                 </Link>

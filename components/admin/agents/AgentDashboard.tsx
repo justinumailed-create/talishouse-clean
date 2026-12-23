@@ -118,14 +118,14 @@ export default async function AgentDashboard({
             <Link href="/chat" className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 px-3 py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-50">
               {ui.chat}
               {chatUnread > 0 ? (
-                <span className="rounded-full bg-[#1E4ED8] px-2 py-0.5 text-xs font-semibold text-white">
+                <span className="rounded-md bg-[#1E4ED8] px-2 py-0.5 text-xs font-semibold text-white tsplits-btn tsplits-btn-blue-deep">
                   {chatUnread} {ui.unread}
                 </span>
               ) : null}
             </Link>
           )}
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold ${
               active ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
             }`}
           >
@@ -253,7 +253,7 @@ export default async function AgentDashboard({
                 <span className="mt-0.5 block text-[13px] text-neutral-500">{item.text}</span>
               </span>
               {item.badge > 0 ? (
-                <span className="rounded-full bg-[#1E4ED8] px-2.5 py-0.5 text-xs font-semibold text-white">{item.badge} unread</span>
+                <span className="rounded-md bg-[#1E4ED8] px-2.5 py-0.5 text-xs font-semibold text-white tsplits-btn tsplits-btn-blue-deep">{item.badge} unread</span>
               ) : (
                 <span aria-hidden className="text-neutral-400">→</span>
               )}

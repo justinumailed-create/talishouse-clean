@@ -194,7 +194,7 @@ export default function MapSitePinPresentationEditor({
             event.target.value = "";
             if (file) void uploadPhoto(file);
           }}
-          className="mt-1 block w-full text-[13px] text-neutral-800 file:mr-2 file:rounded-full file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-[13px] file:font-semibold"
+          className="mt-1 block w-full text-[13px] text-neutral-800 file:mr-2 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-[13px] file:font-semibold tsplits-btn tsplits-btn-grey file:bg-[linear-gradient(180deg,#f5f5f5_0%,#e5e5e5_100%)]"
         />
         {value.photographs.length ? (
           <ul className="mt-2 grid grid-cols-3 gap-2">
@@ -205,7 +205,7 @@ export default function MapSitePinPresentationEditor({
                 <button
                   type="button"
                   onClick={() => patch({ photographs: value.photographs.filter((item) => item !== url) })}
-                  className="absolute right-1 top-1 rounded-full bg-white/90 px-1.5 text-[11px] font-semibold text-neutral-700"
+                  className="absolute right-1 top-1 rounded-md bg-white/90 px-1.5 text-[11px] font-semibold text-neutral-700 tsplits-btn tsplits-btn-white"
                 >
                   {copy.removePhoto}
                 </button>

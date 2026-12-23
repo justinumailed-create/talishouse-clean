@@ -22,7 +22,7 @@ export default function MapSiteUpgradeToRootPanel({ fastCode }: { fastCode: stri
       </ul>
       <a
         href={derivativeUpgradePath(fastCode)}
-        className="inline-flex min-h-11 items-center rounded-full bg-[#046BD9] px-6 text-[15px] font-semibold text-white no-underline hover:bg-[#0359b5] hover:text-white"
+        className="inline-flex min-h-11 items-center rounded-md bg-[#046BD9] px-6 text-[15px] font-semibold text-white no-underline hover:bg-[#0359b5] hover:text-white tsplits-btn tsplits-btn-blue"
         data-testid="mapsite-upgrade-to-root-open"
       >
         {copy.openUpgrade}

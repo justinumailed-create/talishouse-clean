@@ -22,7 +22,7 @@ export default function TalisMapsEditorInspector() {
             <h2 className="mt-1 text-sm font-semibold text-neutral-900">Pin Properties</h2>
             <p className="mt-1 text-xs text-neutral-500">Changes save automatically.</p>
           </div>
-          <span className="rounded-full bg-neutral-100 px-2 py-1 text-[10px] font-medium capitalize text-neutral-600">
+          <span className="rounded-md bg-neutral-100 px-2 py-1 text-[10px] font-medium capitalize text-neutral-600 tsplits-btn tsplits-btn-grey">
             {saveState}
           </span>
         </div>

@@ -77,14 +77,14 @@ export default function TalisMapsActivityPanel({
                     {formatRelativeTime(item.timestamp)}
                   </p>
                   {item.badge ? (
-                    <span className="mt-1 inline-flex rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-medium capitalize text-neutral-600">
+                    <span className="mt-1 inline-flex rounded-md bg-neutral-100 px-2 py-0.5 text-[10px] font-medium capitalize text-neutral-600 tsplits-btn tsplits-btn-grey">
                       {formatBadgeLabel(item.badge)}
                     </span>
                   ) : null}
                 </div>
               </div>
               {item.status ? (
-                <span className="mt-2 inline-flex rounded-full bg-neutral-900 px-2.5 py-0.5 text-[10px] font-medium capitalize text-white">
+                <span className="mt-2 inline-flex rounded-md bg-neutral-900 px-2.5 py-0.5 text-[10px] font-medium capitalize text-white tsplits-btn tsplits-btn-black">
                   {item.status}
                 </span>
               ) : null}

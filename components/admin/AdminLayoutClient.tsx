@@ -133,7 +133,7 @@ function AdminSidebar({
                         <span className="flex flex-1 items-center justify-between gap-2">
                           {item.label}
                           {item.href === "/chat" && chatUnread > 0 ? (
-                            <span className="rounded-full bg-[#1E4ED8] px-2 py-0.5 text-[11px] font-semibold text-white">{chatUnread}</span>
+                            <span className="rounded-md bg-[#1E4ED8] px-2 py-0.5 text-[11px] font-semibold text-white tsplits-btn tsplits-btn-blue-deep">{chatUnread}</span>
                           ) : null}
                         </span>
                       </Link>

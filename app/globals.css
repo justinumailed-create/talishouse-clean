@@ -409,10 +409,12 @@
   padding: 14px 32px;
   background: #000;
   color: #fff;
-  border-radius: 999px;
+  border-radius: 0.375rem;
   text-decoration: none;
   font-weight: 500;
   font-size: 16px;
+  background-image: linear-gradient(180deg, #3f3f46 0%, #171717 48%, #0a0a0a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
   transition: all 0.2s ease;
 }
 
@@ -432,10 +434,12 @@
   padding: 12px 20px;
   background: black;
   color: white;
-  border-radius: 999px;
+  border-radius: 0.375rem;
   text-decoration: none;
   font-weight: 500;
   font-size: 14px;
+  background-image: linear-gradient(180deg, #3f3f46 0%, #171717 48%, #0a0a0a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 * {
@@ -1784,10 +1788,11 @@ body.mapsite-gallery-open [data-paypal-button] {
   box-sizing: border-box;
   padding: 0.55rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 999px;
-  background: var(--talis-nav-blue);
+  border-radius: 0.375rem;
+  background-color: var(--talis-nav-blue);
+  background-image: linear-gradient(180deg, #3a93e4 0%, #046bd9 46%, #0357b0 100%);
   color: #ffffff;
-  box-shadow: 0 8px 22px rgba(4, 107, 217, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 22px rgba(4, 107, 217, 0.28);
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.2;
@@ -1894,8 +1899,10 @@ body.mapsite-gallery-open [data-paypal-button] {
     min-height: 2.35rem;
     padding: 0.4rem 0.75rem;
     border: 0;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
+    border-radius: 0.375rem;
+    background-color: rgba(255, 255, 255, 0.92);
+    background-image: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 14px rgba(28, 25, 23, 0.12);
     color: #1c1917;
     box-shadow: 0 4px 14px rgba(28, 25, 23, 0.12);
     font-size: 0.72rem;
@@ -5439,8 +5446,10 @@ body.mapsite-gallery-open [data-paypal-button] {
   align-items: center;
   gap: 0.28rem;
   border: none;
-  border-radius: 999px;
-  background: rgba(41, 37, 36, 0.78);
+  border-radius: 0.375rem;
+  background-color: rgba(41, 37, 36, 0.78);
+  background-image: linear-gradient(180deg, #52524e 0%, #292524 55%, #1c1917 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   padding: 0.32rem 0.7rem;
   font-size: 0.7rem;
   font-weight: 500;
@@ -5601,8 +5610,10 @@ body.mapsite-gallery-open [data-paypal-button] {
 
 .talisbooks-library__pager-actions button {
   border: none;
-  border-radius: 999px;
-  background: rgba(41, 37, 36, 0.7);
+  border-radius: 0.375rem;
+  background-color: rgba(41, 37, 36, 0.7);
+  background-image: linear-gradient(180deg, #52524e 0%, #292524 55%, #1c1917 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   color: #fafaf9;
   padding: 0.22rem 0.6rem;
   font-size: 0.65rem;
@@ -6504,6 +6515,24 @@ p.guide-user {
   padding-top: 0.5em;
 }
 
+/* Sample Brokerage Listings eBook: soft-cover fold like custom eBooks.
+   Hide the hard middle shading so listing photos that meet at the fold stay clear.
+   Custom eBooks keep the shared magazine gutter. */
+.talisbooks-viewer--auto-teb .talisbooks-viewer-book__gutter {
+  width: 0;
+  background: none;
+}
+
+.talisbooks-viewer--auto-teb .talisbooks-viewer-book__gutter::before,
+.talisbooks-viewer--auto-teb .talisbooks-viewer-book__gutter::after {
+  content: none;
+}
+
+.talisbooks-viewer--auto-teb .talisbooks-viewer-book__page--left,
+.talisbooks-viewer--auto-teb .talisbooks-viewer-book__page--right {
+  box-shadow: none;
+}
+
 /* Quarter Page, Classifieds, and photo gallery layouts (Auto TEB, Dec 13 2026).
    They share the listing page palette and footer, and size their type from
    the leaf height like the Full Page listing layout does. */
@@ -6743,4 +6772,168 @@ p.guide-user {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+@keyframes auto-teb-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auto-teb-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auto-teb-finish-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.auto-teb-step-current {
+  animation: auto-teb-step-in 420ms ease-out;
+}
+
+.auto-teb-check {
+  animation: auto-teb-check-pop 380ms ease-out;
+}
+
+.auto-teb-finish {
+  animation: auto-teb-finish-in 480ms ease-out;
+}
+
+.auto-teb-progress-fill {
+  transition: width 420ms ease;
+}
+
+.auto-teb-freeze {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+@keyframes auto-teb-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.auto-teb-drop {
+  animation: auto-teb-drop 280ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auto-teb-step-current,
+  .auto-teb-check,
+  .auto-teb-finish,
+  .auto-teb-drop {
+    animation: none;
+  }
+
+  .auto-teb-progress-fill {
+    transition: none;
+  }
+}
+
+/* Tsplits button family. Same squarish corners, top-to-bottom tint, and soft
+   top highlight as the URL, TEB, TVA and TTV pin buttons. */
+.tsplits-btn {
+  border-radius: 0.375rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.tsplits-btn-blue {
+  background-color: #046bd9;
+  background-image: linear-gradient(180deg, #3a93e4 0%, #046bd9 46%, #0357b0 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 6px 14px rgba(4, 107, 217, 0.3);
+  color: #fff;
+}
+
+.tsplits-btn-blue:hover {
+  background-color: #0358b3;
+  background-image: linear-gradient(180deg, #2f86d6 0%, #0358b3 50%, #024992 100%);
+}
+
+.tsplits-btn-blue-deep {
+  background-color: #0069cf;
+  background-image: linear-gradient(180deg, #2f8ee0 0%, #0069cf 46%, #0058ad 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 6px 14px rgba(0, 105, 207, 0.28);
+  color: #fff;
+}
+
+.tsplits-btn-blue-deep:hover {
+  background-image: linear-gradient(180deg, #2480d0 0%, #0058ad 50%, #004a94 100%);
+}
+
+.tsplits-btn-grey {
+  background-color: #d4d4d4;
+  background-image: linear-gradient(180deg, #ececec 0%, #d4d4d4 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.tsplits-btn-white {
+  background-color: #fff;
+  background-image: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.tsplits-btn-black {
+  background-color: #171717;
+  background-image: linear-gradient(180deg, #3f3f46 0%, #171717 48%, #0a0a0a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.tsplits-btn-black:hover {
+  background-image: linear-gradient(180deg, #333338 0%, #0a0a0a 55%, #000 100%);
+}
+
+.tsplits-btn-green {
+  background-color: #059669;
+  background-image: linear-gradient(180deg, #34d399 0%, #059669 48%, #047857 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.tsplits-btn-red {
+  background-color: #dc2626;
+  background-image: linear-gradient(180deg, #f87171 0%, #dc2626 48%, #b91c1c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.tsplits-btn-amber {
+  background-color: #f59e0b;
+  background-image: linear-gradient(180deg, #fcd34d 0%, #f59e0b 48%, #d97706 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }

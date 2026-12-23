@@ -132,7 +132,7 @@ export default function MapSitePublishedMapFrame({
       <MapSitePublishedMapOverlayPanel fastCode={fastCode} open={open} />
       {!hoverCapable && !open ? (
         // Top-left: the centred pin/address chip sits over the bottom-centre on phones.
-        <p className="pointer-events-none absolute left-3 top-3 z-[350] rounded-full bg-black/70 px-3 py-1.5 text-xs font-medium text-white shadow-sm">
+        <p className="pointer-events-none absolute left-3 top-3 z-[350] rounded-md bg-black/70 px-3 py-1.5 text-xs font-medium text-white shadow-sm tsplits-btn tsplits-btn-black">
           Tap map for options
         </p>
       ) : null}

@@ -191,13 +191,13 @@ function GateForm({
           placeholder={copy.gateLabel}
           aria-label={copy.gateLabel}
           wrapperClassName="relative min-w-0 flex-1"
-          className="h-10 w-full rounded-full border border-neutral-300 bg-white px-4 text-[14px] text-neutral-900 outline-none focus:border-[#046BD9]"
+          className="h-10 w-full rounded-md border border-neutral-300 bg-white px-4 text-[14px] text-neutral-900 outline-none focus:border-[#046BD9] tsplits-btn tsplits-btn-white"
           data-testid="fast-code-gate-input"
         />
         <button
           type="submit"
           disabled={pending || !password}
-          className="h-10 shrink-0 rounded-full bg-[#046BD9] px-5 text-[14px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] disabled:opacity-40"
+          className="h-10 shrink-0 rounded-md bg-[#046BD9] px-5 text-[14px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] disabled:opacity-40 tsplits-btn tsplits-btn-blue"
           data-testid="fast-code-gate-submit"
         >
           {pending ? copy.gateChecking : copy.gateOpen}
@@ -258,7 +258,7 @@ function OwnList({ initial, copy }: { initial: OwnSlotList; copy: SlotsCopy }) {
                 type="button"
                 disabled={pending}
                 onClick={() => run(() => removeFastCodeSlotAction({ slotId: entry.slotId }))}
-                className="shrink-0 rounded-full px-2.5 py-1.5 text-[12px] font-medium text-neutral-500 transition hover:bg-neutral-200 hover:text-neutral-900 disabled:opacity-40"
+                className="shrink-0 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-neutral-500 transition hover:bg-neutral-200 hover:text-neutral-900 disabled:opacity-40 tsplits-btn tsplits-btn-grey"
                 aria-label={`${copy.remove}: ${entry.fastCode}`}
                 data-testid="fast-code-slot-remove"
               >
@@ -294,13 +294,13 @@ function OwnList({ initial, copy }: { initial: OwnSlotList; copy: SlotsCopy }) {
             spellCheck={false}
             data-1p-ignore
             data-lpignore="true"
-            className="h-10 min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-4 text-[14px] uppercase tracking-wide text-neutral-900 outline-none focus:border-[#046BD9]"
+            className="h-10 min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-4 text-[14px] uppercase tracking-wide text-neutral-900 outline-none focus:border-[#046BD9] tsplits-btn tsplits-btn-white"
             data-testid="fast-code-slot-input"
           />
           <button
             type="submit"
             disabled={pending || !code.trim()}
-            className="h-10 shrink-0 rounded-full bg-[#046BD9] px-5 text-[14px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] disabled:opacity-40"
+            className="h-10 shrink-0 rounded-md bg-[#046BD9] px-5 text-[14px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] disabled:opacity-40 tsplits-btn tsplits-btn-blue"
             data-testid="fast-code-slot-add"
           >
             {pending ? copy.adding : copy.add}
@@ -461,7 +461,7 @@ export default function FastCodeSlotsPanel({
             <button
               type="submit"
               disabled={folderPending}
-              className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-full bg-[#046BD9] px-5 text-[16px] font-semibold text-white disabled:opacity-40 sm:w-auto"
+              className="mt-3 inline-flex h-11 w-full items-center justify-center rounded-md bg-[#046BD9] px-5 text-[16px] font-semibold text-white disabled:opacity-40 sm:w-auto tsplits-btn tsplits-btn-blue"
               data-testid="mapsites-folder-open"
             >
               {folderPending ? copy.folderChecking : copy.folderOpen}

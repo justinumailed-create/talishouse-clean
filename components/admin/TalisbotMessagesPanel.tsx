@@ -259,11 +259,11 @@ export default function TalisbotMessagesPanel({
                           <div className="flex flex-wrap items-center gap-2">
                             <p className="m-0 text-sm font-semibold text-neutral-900">{loc.title}</p>
                             {needs ? (
-                              <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                              <span className="rounded-md bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white tsplits-btn tsplits-btn-amber">
                                 {t.needsReview}
                               </span>
                             ) : null}
-                            <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-700">
+                            <span className="rounded-md bg-neutral-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-700 tsplits-btn tsplits-btn-amber">
                               {m.type}
                             </span>
                           </div>

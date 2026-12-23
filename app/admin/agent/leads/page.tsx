@@ -167,7 +167,7 @@ export default async function BrokerageLeadsPage({
                     <p className="font-semibold text-neutral-900">{lead.decisionMakerName}</p>
                     <p className="text-sm text-neutral-600">{positionLabel(copy, lead.position)} · {lead.brokerageName}</p>
                   </div>
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone(lead.status)}`}>{statusLabel(copy, lead.status)}</span>
+                  <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${statusTone(lead.status)} tsplits-btn`}>{statusLabel(copy, lead.status)}</span>
                 </div>
                 <p className="text-sm text-neutral-600">{countryLabel(copy, lead.country)}{lead.market ? ` · ${lead.market}` : ""}</p>
                 <p className="text-sm text-neutral-700">{lead.cellPhone || maskKyptronixForAdmin(lead.email) || "—"}</p>
@@ -206,7 +206,7 @@ export default async function BrokerageLeadsPage({
                         <p className="text-xs text-neutral-500">{maskKyptronixForAdmin(lead.email)}</p>
                       </td>
                       <td className="px-4 py-3 text-neutral-700">{countryLabel(copy, lead.country)}{lead.market ? ` · ${lead.market}` : ""}</td>
-                      <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${statusTone(lead.status)}`}>{statusLabel(copy, lead.status)}</span></td>
+                      <td className="px-4 py-3"><span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${statusTone(lead.status)} tsplits-btn`}>{statusLabel(copy, lead.status)}</span></td>
                       {filters.scope === "all" ? <td className="px-4 py-3 text-neutral-700">{lead.createdByName}</td> : null}
                       <td className="px-4 py-3">
                         <Link href={`/admin/agent/leads/${lead.id}`} className="font-semibold text-[#1E4ED8]">{editable ? copy.edit : copy.view}</Link>

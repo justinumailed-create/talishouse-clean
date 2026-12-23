@@ -103,7 +103,7 @@ export default async function TalisTvPage({ searchParams }: TalisTvPageProps) {
                           {badge ? (
                             <span
                               className={[
-                                "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                                "rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide tsplits-btn tsplits-btn-red",
                                 isLive
                                   ? "bg-red-500 text-white"
                                   : "bg-neutral-100 text-neutral-600",

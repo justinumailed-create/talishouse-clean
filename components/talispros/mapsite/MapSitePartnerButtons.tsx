@@ -31,7 +31,7 @@ export default function MapSitePartnerButtons({ partners }: { partners: MapSiteP
             data-relation={p.relation ?? "partner"}
             href={p.href}
             data-testid="mapsite-partner-button"
-            className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-full bg-white py-2 pl-2 pr-5 text-left shadow-[0_12px_32px_rgba(0,0,0,0.25)] ring-1 ring-black/10 transition hover:-translate-y-0.5"
+            className="pointer-events-auto inline-flex max-w-full items-center gap-3 rounded-md bg-white py-2 pl-2 pr-5 text-left shadow-[0_12px_32px_rgba(0,0,0,0.25)] ring-1 ring-black/10 transition hover:-translate-y-0.5 tsplits-btn tsplits-btn-blue"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#046BD9] text-white">
               <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

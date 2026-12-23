@@ -16,8 +16,8 @@ export const FLAG_MESSAGE_TEXT_CLASS =
 export const RALF_FLAG_MESSAGES = {
   url: "A link to an outside resource for this PIN, such as a website or listing page.",
   teb: "Digital lead magnets that attract prospects and differentiate in competitive markets.",
-  tva: "A remote showing: up to ten rooms/scenes with you narrating a virtual walk-through.",
-  ttv: "In-house online TV - Infomercials, green screen technology, you are the host or co-host.",
+  tva: "A Tsplits™ Value Added feature: we take your eBook and convert it into an (up to) 10-scene presentation narrated by you (requires establishing you as the avatar).",
+  ttv: "A Tsplits™ Television feature: we take your TVA presentation and turn it into an infomercial for scheduled broadcasting on your very own in-house online TV Channel (avatar and other account upgrades required at additional cost).",
 } as const;
 
 export function countWrappedLines(

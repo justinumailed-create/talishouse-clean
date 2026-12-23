@@ -47,7 +47,7 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     const full = book!.pages.filter((page) => page.layout === "listing");
     expect(full.length).toBe(6);
     for (const page of full) {
-      expect(page.pricingLine).toMatch(/^(NZD [\d,]+|Price by negotiation)$/);
+      expect(page.pricingLine).toMatch(/^(USD [\d,]+|Price by negotiation)$/);
       expect(page.signoff).toMatch(/bedrooms.*bathrooms.*sq m land/);
       expect(page.signoff!.match(/sq m land/g)?.length).toBe(1);
       expect(existsSync(resolve("public" + page.heroImageUrl))).toBe(true);
@@ -66,7 +66,7 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     const photos = tiles.map((tile) => tile.photoUrl!);
     expect(new Set(photos).size).toBe(photos.length);
     for (const tile of tiles) {
-      expect(tile.price).toMatch(/^(Asking (price )?NZD [\d,]+|(Enquiries over|Over) NZD [\d,]+|Price by negotiation|Auction|Deadline sale)$/);
+      expect(tile.price).toMatch(/^(Asking (price )?USD [\d,]+|(Enquiries over|Over) USD [\d,]+|Price by negotiation|Auction|Deadline sale)$/);
       expect(tile.place).toBeTruthy();
       expect(tile.line!.length).toBeGreaterThan(10);
       expect(tile.line!.length).toBeLessThanOrEqual(60);
@@ -100,11 +100,22 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     const text = book!.pages.map((page) => page.body || "").join(" ");
     expect(text).not.toMatch(/office/i);
     expect(book!.pages.find((page) => page.id === "system-about")!.body).toBe(
-      "Sample Brokerage is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
+      "Sample Brokerage is based in Los Angeles, California. Its Los Angeles market also takes in Pasadena, Santa Monica, Glendale, Venice, Los Feliz, Culver City, Malibu, and Manhattan Beach.",
     );
     expect(book!.pages.find((page) => page.id === "system-area")!.body).toBe(
-      "Auckland is home ground for Sample Brokerage. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
+      "Los Angeles is home ground for Sample Brokerage. Pasadena, Santa Monica, Glendale, Venice, Los Feliz, Culver City, Malibu, and Manhattan Beach are part of the same market, within about 80 km of central Los Angeles. The homes in this book are listed across these suburbs.",
     );
+    expect(book!.pages.find((page) => page.id === "system-market")!.title).toBe("Los Angeles");
+    expect(book!.pages.find((page) => page.id === "system-market")!.body).toBe(
+      "Los Angeles is the home market for Sample Brokerage. The map takes in about 80 km around Los Angeles.",
+    );
+    expect(book!.pages.find((page) => page.id === "system-classifieds-1")!.subtitle).toBe(
+      "Los Angeles homes at a glance",
+    );
+    const visible = JSON.stringify(book!.pages);
+    expect(visible).not.toMatch(/Auckland|New Zealand|NZD|Remuera|Orakei|Meadowbank|Mission Bay|Parnell|Ellerslie|St Heliers|Devonport|Epsom|Greenlane|Kohimarama|Mount Eden|Mt Eden|Hobson Bay|Eastern Bays/);
+    expect(book!.pages.find((page) => page.layout === "listing")!.subtitle).toBe("Pasadena");
+    expect(book!.pages.find((page) => page.layout === "listing")!.pricingLine).toBe("USD 5,400,000");
     expect(text).not.toMatch(/—|PLACEHOLDER|TODO|TBD|scrap/i);
   });
 

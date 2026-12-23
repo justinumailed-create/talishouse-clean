@@ -95,14 +95,14 @@
    "noindex": false,
    "image": "/og/pages/catalogue",
    "en": {
-    "title": "Talishouse™ Product Catalogue | Tsplits™",
-    "description": "Browse the Talishouse™ Product Catalogue. Every design is numbered (P01, P02…); tap one to register for that product.",
-    "alt": "Tsplits™ tree logo: Talishouse™ Product Catalogue"
+    "title": "Tsplits™ Space Capsule Product Catalogue | Tsplits™",
+    "description": "Browse the Tsplits™ Space Capsule Product Catalogue. Every design is numbered (P01, P02…); tap one to register for that product.",
+    "alt": "Tsplits™ tree logo: Tsplits™ Space Capsule Product Catalogue"
    },
    "de": {
-    "title": "Talishouse™ Produktkatalog | Tsplits™",
-    "description": "Entdecken Sie den Talishouse™ Produktkatalog. Jedes Design ist nummeriert (P01, P02…); tippen Sie eines an, um sich dafür zu registrieren.",
-    "alt": "Tsplits™ Baumlogo: Talishouse™ Produktkatalog"
+    "title": "Tsplits™ Space Capsule Produktkatalog | Tsplits™",
+    "description": "Entdecken Sie den Tsplits™ Space Capsule Produktkatalog. Jedes Design ist nummeriert (P01, P02…); tippen Sie eines an, um sich dafür zu registrieren.",
+    "alt": "Tsplits™ Baumlogo: Tsplits™ Space Capsule Produktkatalog"
    }
   },
   "/register": {
@@ -419,12 +419,12 @@
    "image": "/og/pages/income-units",
    "en": {
     "title": "Income Units, Proposal by Webster | Tsplits™",
-    "description": "Short-term rentals, in-law suites and home office units: Talishouse™ Glasshouse™ designs, from shipping only to turn key.",
+    "description": "Short-term rentals, in-law suites and home office units: Tsplits™ Space Capsule Glasshouse™ designs, from shipping only to turn key.",
     "alt": "Tsplits™ tree logo: Income Units Proposal by Webster"
    },
    "de": {
     "title": "Income Units, ein Angebot von Webster | Tsplits™",
-    "description": "Ferienvermietung, Einliegerwohnung oder Homeoffice: Talishouse™ Glasshouse™ Designs, vom reinen Versand bis schlüsselfertig.",
+    "description": "Ferienvermietung, Einliegerwohnung oder Homeoffice: Tsplits™ Space Capsule Glasshouse™ Designs, vom reinen Versand bis schlüsselfertig.",
     "alt": "Tsplits™ Baumlogo: Income Units ein Angebot von Webster"
    }
   },
@@ -456,6 +456,21 @@
     "title": "Mapsites | Tsplits™",
     "description": "Demo-Mapsites auf Tsplits™. Sehen Sie das Fähnchen des North Shore Nature Centre auf der Karte und öffnen Sie das Talisbook™.",
     "alt": "Tsplits™ Baumlogo: Zeigen Sie Ihren Markt auf der Karte"
+   }
+  },
+  "/mapsites/auto-teb": {
+   "kind": "public",
+   "noindex": false,
+   "image": "/og/pages/demo-mapsite",
+   "en": {
+    "title": "How an Auto TEB Is Made | Tsplits™",
+    "description": "See how Tsplits™ builds an Auto TEB Listings eBook, step by step, and open the Sample Brokerage example.",
+    "alt": "Tsplits™ tree logo: How an Auto TEB Listings eBook is made"
+   },
+   "de": {
+    "title": "So entsteht ein Auto TEB | Tsplits™",
+    "description": "Sehen Sie, wie Tsplits™ ein Auto TEB Listings eBook Schritt für Schritt erstellt, und öffnen Sie das Sample Brokerage Beispiel.",
+    "alt": "Tsplits™ Baumlogo: So entsteht ein Auto TEB Listings eBook"
    }
   },
   "/talispros/demo-mapsite": {

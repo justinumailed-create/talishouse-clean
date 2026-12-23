@@ -167,7 +167,7 @@ export default function DemoMapSiteBuilderClient({
                     onClick={handleContinue}
                     disabled={pending}
                     data-testid="demo-continue"
-                    className="flex h-11 flex-1 items-center justify-center rounded-full bg-neutral-950 px-7 text-[15px] font-medium text-white transition hover:bg-neutral-800 disabled:opacity-40 sm:flex-none"
+                    className="flex h-11 flex-1 items-center justify-center rounded-md bg-neutral-950 px-7 text-[15px] font-medium text-white transition hover:bg-neutral-800 disabled:opacity-40 sm:flex-none tsplits-btn tsplits-btn-black"
                   >
                     {pending ? d.continuing : d.continue}
                   </button>

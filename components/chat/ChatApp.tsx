@@ -143,10 +143,10 @@ export default function ChatApp({ viewer, conversationId, initialItems = null, i
         <div className="flex items-center gap-3">
           <Avatar id={viewer.memberId} name={viewer.name} size={36} />
           <div className="min-w-0 flex-1">
-            <div className="text-[20px] font-bold leading-tight tracking-tight">Chats{totalUnread ? <span className="ml-2 align-middle rounded-full bg-[#1E4ED8] px-2 py-0.5 text-[11px] font-semibold text-white">{totalUnread}</span> : null}</div>
+            <div className="text-[20px] font-bold leading-tight tracking-tight">Chats{totalUnread ? <span className="ml-2 align-middle rounded-md bg-[#1E4ED8] px-2 py-0.5 text-[11px] font-semibold text-white tsplits-btn tsplits-btn-blue-deep">{totalUnread}</span> : null}</div>
             <div className="truncate text-[12px] text-[#64748b]">{viewer.name}{viewer.kind === "admin" ? " · Admin" : ""}</div>
           </div>
-          <Link href={viewer.dashboardHref} className="inline-flex items-center gap-1.5 rounded-full border border-[#dbe3ef] px-3 py-1.5 text-[13px] font-semibold text-[#1E4ED8] hover:bg-[#f1f5ff]" data-testid="dashboard-link">
+          <Link href={viewer.dashboardHref} className="inline-flex items-center gap-1.5 rounded-md border border-[#dbe3ef] px-3 py-1.5 text-[13px] font-semibold text-[#1E4ED8] hover:bg-[#f1f5ff]" data-testid="dashboard-link tsplits-btn tsplits-btn-blue-deep">
             <IconGrid className="h-4 w-4" /> Dashboard
           </Link>
           <div className="relative">
@@ -219,7 +219,7 @@ function InboxRow({ item, active, onOpen }: { item: InboxItem; active: boolean; 
           <span className={`truncate text-[14px] ${item.unread ? "font-medium text-[#0f172a]" : "text-[#64748b]"}`}>
             {item.previewMine ? "You: " : ""}{item.preview || (item.kind === "dm" ? (online ? "Online" : presenceLabel(item.presence)) : "")}
           </span>
-          {item.unread ? <span className="min-w-[22px] shrink-0 rounded-full bg-[#1E4ED8] px-1.5 py-0.5 text-center text-[12px] font-bold text-white" data-testid="unread-badge">{item.unread}</span> : null}
+          {item.unread ? <span className="min-w-[22px] shrink-0 rounded-md bg-[#1E4ED8] px-1.5 py-0.5 text-center text-[12px] font-bold text-white" data-testid="unread-badge tsplits-btn tsplits-btn-blue-deep">{item.unread}</span> : null}
         </div>
       </div>
     </button>
@@ -369,7 +369,7 @@ function Thread({ viewer, conversationId, initial, onChanged }: { viewer: ChatVi
     return (
       <section className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
         <div className="text-[17px] font-semibold">Conversation not found</div>
-        <Link href="/chat" className="rounded-full bg-[#1E4ED8] px-4 py-2 text-[14px] font-semibold text-white">Back to chats</Link>
+        <Link href="/chat" className="rounded-md bg-[#1E4ED8] px-4 py-2 text-[14px] font-semibold text-white tsplits-btn tsplits-btn-blue-deep">Back to chats</Link>
       </section>
     );
   }
@@ -385,7 +385,7 @@ function Thread({ viewer, conversationId, initial, onChanged }: { viewer: ChatVi
           <div className={`truncate text-[12.5px] ${thread?.typing.length || online ? "text-[#16a34a]" : "text-[#64748b]"}`} data-testid="thread-status">{status}</div>
         </div>
         {pinned.length ? (
-          <button type="button" onClick={() => setPinsOpen(true)} className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[13px] font-semibold text-[#475569] hover:bg-[#f1f5f9]"><IconPin /> {pinned.length}</button>
+          <button type="button" onClick={() => setPinsOpen(true)} className="flex items-center gap-1 rounded-md px-2.5 py-1.5 text-[13px] font-semibold text-[#475569] hover:bg-[#f1f5f9] tsplits-btn tsplits-btn-white"><IconPin /> {pinned.length}</button>
         ) : null}
       </header>
       {pinned[0] ? (
@@ -410,7 +410,7 @@ function Thread({ viewer, conversationId, initial, onChanged }: { viewer: ChatVi
           const showName = thread.kind === "updates" && !m.mine && (!prev || prev.senderId !== m.senderId || showDay);
           return (
             <div key={m.id}>
-              {showDay ? <div className="my-3 text-center"><span className="rounded-full bg-white/90 px-3 py-1 text-[12px] font-medium text-[#64748b] shadow-sm">{dayLabel(m.createdAt)}</span></div> : null}
+              {showDay ? <div className="my-3 text-center"><span className="rounded-md bg-white/90 px-3 py-1 text-[12px] font-medium text-[#64748b] shadow-sm tsplits-btn tsplits-btn-white">{dayLabel(m.createdAt)}</span></div> : null}
               <Bubble m={m} showName={showName} updates={thread.kind === "updates"} highlight={highlight === m.id} onTap={() => setSelected(m)} onReact={(e) => act("react", m, { emoji: e })} onOpenEbook={(e) => setEbook(e)} />
             </div>
           );
@@ -581,7 +581,7 @@ function Bubble({ m, showName, updates, highlight, onTap, onReact, onOpenEbook }
         {m.reactions.length ? (
           <div className={`-mt-1 flex gap-1 ${m.mine ? "justify-end pr-2" : "pl-2"}`}>
             {m.reactions.map((r) => (
-              <button key={r.emoji} type="button" onClick={() => onReact(r.emoji)} className={`rounded-full border px-1.5 py-0.5 text-[13px] shadow-sm ${r.mine ? "border-[#1E4ED8] bg-[#eef3ff]" : "border-[#e5e9f0] bg-white"}`}>
+              <button key={r.emoji} type="button" onClick={() => onReact(r.emoji)} className={`rounded-md border px-1.5 py-0.5 text-[13px] shadow-sm ${r.mine ? "border-[#1E4ED8] bg-[#eef3ff]" : "border-[#e5e9f0] bg-white tsplits-btn tsplits-btn-white"}`}>
                 {r.emoji}{r.count > 1 ? <span className="ml-0.5 text-[11px] text-[#475569]">{r.count}</span> : null}
               </button>
             ))}

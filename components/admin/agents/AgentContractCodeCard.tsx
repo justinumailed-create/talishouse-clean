@@ -52,7 +52,7 @@ export default function AgentContractCodeCard({
             <button
               type="button"
               onClick={() => copy(code, "code")}
-              className="rounded-full border border-white/40 px-3 py-1.5 text-sm font-semibold hover:bg-white/10"
+              className="rounded-md border border-white/40 px-3 py-1.5 text-sm font-semibold hover:bg-white/10 tsplits-btn tsplits-btn-white"
             >
               {copied === "code" ? t.copied : t.copy}
             </button>
@@ -66,7 +66,7 @@ export default function AgentContractCodeCard({
             <button
               type="button"
               onClick={() => copy(shareUrl, "link")}
-              className="rounded-full border border-white/40 px-3 py-1 text-[12px] font-semibold hover:bg-white/10"
+              className="rounded-md border border-white/40 px-3 py-1 text-[12px] font-semibold hover:bg-white/10 tsplits-btn tsplits-btn-white"
             >
               {copied === "link" ? t.copied : t.copy}
             </button>

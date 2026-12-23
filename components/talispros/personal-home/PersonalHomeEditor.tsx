@@ -443,7 +443,7 @@ export default function PersonalHomeEditor({
         type="button"
         onClick={() => setOpen(true)}
         data-testid="personal-home-edit-open"
-        className="fixed bottom-56 left-4 z-40 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-black px-4 py-2 text-[15px] font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition hover:bg-neutral-800 sm:bottom-6 sm:left-6"
+        className="fixed bottom-56 left-4 z-40 inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-black px-4 py-2 text-[15px] font-semibold text-white shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition hover:bg-neutral-800 sm:bottom-6 sm:left-6 tsplits-btn tsplits-btn-black"
       >
         <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor">
           <path d="M13.6 2.6a2 2 0 0 1 2.8 2.8l-9.3 9.3-3.6.8.8-3.6 9.3-9.3Z" />
@@ -499,7 +499,7 @@ export default function PersonalHomeEditor({
                   type="button"
                   disabled={busy}
                   onClick={() => fileRef.current?.click()}
-                  className="inline-flex min-h-9 items-center rounded-full bg-[#046BD9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60"
+                  className="inline-flex min-h-9 items-center rounded-md bg-[#046BD9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60 tsplits-btn tsplits-btn-blue"
                 >
                   {uploading ? t.uploading : imageUrl ? t.replacePhoto : t.uploadPhoto}
                 </button>
@@ -542,7 +542,7 @@ export default function PersonalHomeEditor({
                     type="button"
                     disabled={busy}
                     onClick={() => logoRef.current?.click()}
-                    className="inline-flex min-h-9 items-center rounded-full bg-[#046BD9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60"
+                    className="inline-flex min-h-9 items-center rounded-md bg-[#046BD9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60 tsplits-btn tsplits-btn-blue"
                   >
                     {logoUploading ? t.uploading : t.replaceLogo}
                   </button>
@@ -583,7 +583,7 @@ export default function PersonalHomeEditor({
                     if (id !== sideKind) setSideUrl("");
                     setSideKind(id);
                   }}
-                  className={`rounded-full border px-3 py-1.5 text-[13px] font-semibold ${
+                  className={`rounded-md border px-3 py-1.5 text-[13px] font-semibold ${
                     sideKind === id
                       ? "border-[#046BD9] bg-[#046BD9] text-white"
                       : "border-neutral-300 bg-white text-neutral-800"
@@ -607,7 +607,7 @@ export default function PersonalHomeEditor({
                   type="button"
                   disabled={busy}
                   onClick={() => sideImageRef.current?.click()}
-                  className="inline-flex min-h-9 items-center rounded-full bg-[#046BD9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60"
+                  className="inline-flex min-h-9 items-center rounded-md bg-[#046BD9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60 tsplits-btn tsplits-btn-blue"
                 >
                   {uploading ? t.uploading : sideUrl ? t.replacePhoto : t.uploadPhoto}
                 </button>
@@ -627,7 +627,7 @@ export default function PersonalHomeEditor({
                   type="button"
                   disabled={busy}
                   onClick={() => sideVideoRef.current?.click()}
-                  className="inline-flex min-h-9 items-center rounded-full bg-[#046BD9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60"
+                  className="inline-flex min-h-9 items-center rounded-md bg-[#046BD9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60 tsplits-btn tsplits-btn-blue"
                 >
                   {uploading ? t.uploading : t.sideVideo}
                 </button>
@@ -880,7 +880,7 @@ export default function PersonalHomeEditor({
                     return [...rows, { pinId: next?.id || "" }];
                   })
                 }
-                className="inline-flex min-h-9 items-center rounded-full border border-neutral-300 px-4 text-[14px] font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-60"
+                className="inline-flex min-h-9 items-center rounded-md border border-neutral-300 px-4 text-[14px] font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-60 tsplits-btn tsplits-btn-white"
               >
                 {t.addPinShortcut}
               </button>
@@ -912,7 +912,7 @@ export default function PersonalHomeEditor({
                 disabled={busy}
                 onClick={handleSave}
                 data-testid="personal-home-save"
-                className="inline-flex min-h-11 items-center rounded-full bg-[#046BD9] px-6 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0358b3] disabled:opacity-60"
+                className="inline-flex min-h-11 items-center rounded-md bg-[#046BD9] px-6 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0358b3] disabled:opacity-60 tsplits-btn tsplits-btn-blue"
               >
                 {saving ? t.saving : t.save}
               </button>
@@ -920,7 +920,7 @@ export default function PersonalHomeEditor({
                 type="button"
                 onClick={handleClose}
                 data-testid="personal-home-close"
-                className="inline-flex min-h-11 items-center rounded-full border border-neutral-300 bg-white px-6 text-[15px] font-semibold text-neutral-800 hover:bg-neutral-50"
+                className="inline-flex min-h-11 items-center rounded-md border border-neutral-300 bg-white px-6 text-[15px] font-semibold text-neutral-800 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
               >
                 {t.close}
               </button>

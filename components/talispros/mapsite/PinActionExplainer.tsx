@@ -18,7 +18,7 @@ import {
   FLAG_MESSAGE_TEXT_CLASS,
 } from "@/lib/talispros/mapsite-flag-messages";
 
-export type PinActionExplainerId = "url" | "teb" | "tva" | "ttv";
+export type PinActionExplainerId = "url" | "teb" | "tva" | "ttv" | "vital" | "interest";
 
 const NAV_CLEAR_PX = 72;
 
@@ -184,7 +184,7 @@ export default function PinActionExplainer({
       data-testid={`pin-action-explainer-${action}`}
       className={`pointer-events-auto ${
         uniform
-          ? "h-[10.5rem] w-[min(22rem,calc(100vw-1rem))] overflow-hidden px-3 py-2.5 text-[13px] leading-snug"
+          ? "max-h-[min(18rem,calc(100vh-5rem))] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto px-3 py-2.5 text-[13px] leading-snug"
           : `${FLAG_MESSAGE_POPOVER_WIDTH_CLASS} px-4 py-3 text-[16px] leading-relaxed`
       } rounded-xl bg-white text-neutral-950 shadow-[0_12px_40px_rgba(0,0,0,0.28)] ring-1 ring-neutral-900/15`}
       style={{

@@ -89,6 +89,10 @@ describe("PIN action explainers", () => {
     expect(popup).toContain("PinActionExplainer");
     expect(popup).toContain("data-pin-flag");
     expect(popup).toContain('mls: "tva"');
+    expect(popup).toContain('action="vital"');
+    expect(popup).toContain('action="interest"');
+    expect(demo).toContain('action="vital"');
+    expect(demo).toContain('action="interest"');
     const explainer = read("components/talispros/mapsite/PinActionExplainer.tsx");
     expect(explainer).toContain("createPortal");
     expect(explainer).toContain('zIndex: 80');

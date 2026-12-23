@@ -110,7 +110,7 @@ export default function MapSiteListingLinksEditor({
         onClick={save}
         disabled={pending}
         data-testid="mapsite-listing-url-save"
-        className="inline-flex min-h-11 items-center rounded-full bg-[#046BD9] px-6 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0358b3] disabled:opacity-60"
+        className="inline-flex min-h-11 items-center rounded-md bg-[#046BD9] px-6 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0358b3] disabled:opacity-60 tsplits-btn tsplits-btn-blue"
       >
         {pending ? copy.saving : copy.saveLinks}
       </button>
@@ -126,7 +126,7 @@ export default function MapSiteListingLinksEditor({
         <button
           type="button"
           onClick={() => onOpenSection("ebooks")}
-          className="inline-flex min-h-10 items-center rounded-full border border-neutral-300 bg-white px-4 text-[14px] font-medium text-neutral-800 hover:bg-neutral-50"
+          className="inline-flex min-h-10 items-center rounded-md border border-neutral-300 bg-white px-4 text-[14px] font-medium text-neutral-800 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
         >
           {copy.openEbook}
         </button>
@@ -135,7 +135,7 @@ export default function MapSiteListingLinksEditor({
         <button
           type="button"
           onClick={() => onOpenSection("bookshelf")}
-          className="inline-flex min-h-10 items-center rounded-full border border-neutral-300 bg-white px-4 text-[14px] font-medium text-neutral-800 hover:bg-neutral-50"
+          className="inline-flex min-h-10 items-center rounded-md border border-neutral-300 bg-white px-4 text-[14px] font-medium text-neutral-800 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
         >
           {copy.openBookshelf}
         </button>

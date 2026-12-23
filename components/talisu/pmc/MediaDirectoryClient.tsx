@@ -30,7 +30,7 @@ export default function MediaDirectoryClient({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t.search}
-          className="w-full max-w-sm rounded-full border border-black/15 bg-white px-4 py-2.5 text-sm shadow-sm outline-none focus:border-[#0069CF] focus:ring-2 focus:ring-[#0069CF]/20"
+          className="w-full max-w-sm rounded-md border border-black/15 bg-white px-4 py-2.5 text-sm shadow-sm outline-none focus:border-[#0069CF] focus:ring-2 focus:ring-[#0069CF]/20 tsplits-btn tsplits-btn-white"
         />
         <span className="text-sm font-semibold text-neutral-500">
           {t.count.replace("{n}", String(countries.length))}

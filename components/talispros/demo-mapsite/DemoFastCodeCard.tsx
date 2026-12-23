@@ -96,12 +96,12 @@ export default function DemoFastCodeCard({ className = "" }: { className?: strin
             autoCapitalize="characters"
             placeholder={m.placeholder}
             aria-invalid={Boolean(error)}
-            className="h-12! min-h-12 min-w-0 flex-1 rounded-full border-0 bg-white px-5! font-mono text-[15px] uppercase tracking-[0.18em] text-neutral-900 shadow-sm placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-neutral-400 focus:outline-none focus:ring-4 focus:ring-white/40 disabled:opacity-60"
+            className="h-12! min-h-12 min-w-0 flex-1 rounded-md border-0 bg-white px-5! font-mono text-[15px] uppercase tracking-[0.18em] text-neutral-900 shadow-sm placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-neutral-400 focus:outline-none focus:ring-4 focus:ring-white/40 disabled:opacity-60 tsplits-btn tsplits-btn-white"
           />
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex h-12 items-center justify-center rounded-full bg-neutral-950 px-7 text-[15px] font-semibold text-white shadow-sm transition hover:bg-black disabled:opacity-60"
+            className="inline-flex h-12 items-center justify-center rounded-md bg-neutral-950 px-7 text-[15px] font-semibold text-white shadow-sm transition hover:bg-black disabled:opacity-60 tsplits-btn tsplits-btn-black"
           >
             {loading ? m.opening : m.submit}
           </button>

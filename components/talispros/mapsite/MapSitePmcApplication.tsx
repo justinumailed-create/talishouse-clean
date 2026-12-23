@@ -220,7 +220,7 @@ function MapSitePmcChrome({
       {canEdit ? (
         <Link
           href="/admin/pmc"
-          className="absolute right-3 top-3 z-30 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-sm font-medium text-neutral-900 shadow-[0_8px_24px_rgba(0,0,0,0.16)] ring-1 ring-black/5 transition hover:bg-neutral-50 sm:right-4 sm:top-4"
+          className="absolute right-3 top-3 z-30 inline-flex min-h-11 items-center gap-1.5 rounded-md bg-white px-4 py-2.5 text-sm font-medium text-neutral-900 shadow-[0_8px_24px_rgba(0,0,0,0.16)] ring-1 ring-black/5 transition hover:bg-neutral-50 sm:right-4 sm:top-4 tsplits-btn tsplits-btn-white"
         >
           <svg
             viewBox="0 0 24 24"

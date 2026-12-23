@@ -36,5 +36,5 @@ export function StatusPill({ tone, children }: { tone: "green" | "red" | "amber"
     neutral: "bg-neutral-100 text-neutral-700",
     blue: "bg-[#1E4ED8]/10 text-[#1E4ED8]",
   } as const;
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ${tones[tone]} tsplits-btn tsplits-btn-amber`}>{children}</span>;
 }

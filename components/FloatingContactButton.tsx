@@ -16,7 +16,7 @@ export default function FloatingContactButton() {
   return (
     <Link
       href="/"
-      className="fixed bottom-8 right-8 z-50 flex items-center gap-3 bg-black text-white px-6 py-4 rounded-full shadow-2xl hover:scale-105 transition-transform"
+      className="fixed bottom-8 right-8 z-50 flex items-center gap-3 bg-black text-white px-6 py-4 rounded-md shadow-2xl hover:scale-105 transition-transform tsplits-btn tsplits-btn-black"
     >
       <Image
         src="/logo.png"

@@ -295,7 +295,7 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
         data-testid="guide-call"
         onClick={() => (connected ? conversation.endSession() : begin())}
         disabled={connecting}
-        className={`mt-6 inline-flex min-h-14 min-w-[220px] items-center justify-center rounded-full px-8 text-[17px] font-semibold text-white shadow-[0_8px_20px_rgba(4,107,217,0.28)] transition disabled:opacity-70 ${
+        className={`mt-6 inline-flex min-h-14 min-w-[220px] items-center justify-center rounded-md px-8 text-[17px] font-semibold text-white shadow-[0_8px_20px_rgba(4,107,217,0.28)] transition disabled:opacity-70 ${
           connected ? "bg-neutral-950 hover:bg-neutral-800" : "bg-[#046BD9] hover:bg-[#0358b3]"
         }`}
       >
@@ -317,7 +317,7 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
           {[0.15, 0.35, 0.55, 0.75, 0.95].map((step) => (
             <span
               key={step}
-              className={`w-[4px] rounded-full transition-[height,background-color] duration-100 ${
+              className={`w-[4px] rounded-md transition-[height,background-color] duration-100 ${
                 micLevel >= step ? "bg-[#046BD9]" : "bg-neutral-300"
               }`}
               style={{ height: `${4 + step * 8}px` }}
@@ -367,12 +367,12 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
           onChange={(event) => setDraft(event.target.value)}
           disabled={!connected}
           placeholder={copy.placeholder}
-          className="min-h-12 min-w-0 flex-1 rounded-full border border-neutral-300 bg-white px-4 text-[15px] text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-[#046BD9] disabled:bg-neutral-100"
+          className="min-h-12 min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-4 text-[15px] text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-[#046BD9] disabled:bg-neutral-100 tsplits-btn tsplits-btn-grey"
         />
         <button
           type="submit"
           disabled={!connected || !draft.trim()}
-          className="inline-flex min-h-12 items-center justify-center rounded-full bg-neutral-950 px-4 text-[14px] font-semibold text-white disabled:opacity-40"
+          className="inline-flex min-h-12 items-center justify-center rounded-md bg-neutral-950 px-4 text-[14px] font-semibold text-white disabled:opacity-40 tsplits-btn tsplits-btn-black"
         >
           {copy.send}
         </button>

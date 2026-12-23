@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useT } from "@/lib/i18n/client";
 import type { EbookChoiceOption } from "@/lib/talispros/ebook-choice";
+import { AUTO_TEB_PROCESS_PATH } from "@/lib/talispros/auto-teb-process";
 import {
   buildRahulEbookContinueHref,
   buildSelfEbookContinueHref,
@@ -37,6 +40,7 @@ export default function EbookChoiceClient({
   requestId,
 }: EbookChoiceClientProps) {
   const router = useRouter();
+  const t = useT().autoTebProcess;
   const [pending, setPending] = useState<EbookChoiceOption | null>(null);
 
   function continueWith(choice: EbookChoiceOption) {
@@ -101,6 +105,16 @@ export default function EbookChoiceClient({
               : "Have Rahul Build It For Me"}
           </button>
         </div>
+
+        <p className="mt-8 text-sm text-neutral-600">
+          <Link
+            href={AUTO_TEB_PROCESS_PATH}
+            data-testid="ebook-choice-auto-teb-process"
+            className="font-medium text-neutral-900 underline-offset-2 hover:underline"
+          >
+            {t.seeProcess}
+          </Link>
+        </p>
       </div>
     </div>
   );

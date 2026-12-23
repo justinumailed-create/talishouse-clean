@@ -28,7 +28,7 @@ export default function SidePanel({ pins, selectedPin, onSelectPin, onClose }: S
             />
             <span className="text-xs font-medium text-neutral-500">{selectedPin.categoryName || "Uncategorized"}</span>
             {selectedPin.featured && (
-              <span className="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">Featured</span>
+              <span className="text-[10px] font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-md tsplits-btn tsplits-btn-red">Featured</span>
             )}
           </div>
 
@@ -113,7 +113,7 @@ export default function SidePanel({ pins, selectedPin, onSelectPin, onClose }: S
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-neutral-900 truncate">{pin.name}</span>
                       {pin.featured && (
-                        <span className="text-[10px] font-semibold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-full flex-shrink-0">
+                        <span className="text-[10px] font-semibold text-red-600 bg-red-50 px-1.5 py-0.5 rounded-md flex-shrink-0 tsplits-btn tsplits-btn-red">
                           Featured
                         </span>
                       )}

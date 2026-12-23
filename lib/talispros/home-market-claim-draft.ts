@@ -1,9 +1,10 @@
 /**
- * Claim-page draft kept in sessionStorage so Register, then Back, restores
+ * Claim-page draft kept in localStorage so Register, then Back, restores
  * the visitor's Personalize form and built Mapsite preview.
  *
  * Nothing is saved on the server. Keys are per market, plus a latest pointer
- * so `/home-market` can reopen the same Claim after Back.
+ * so `/home-market` can reopen the same Claim after Back. Drafts expire
+ * 24 hours after they were last saved, and stay after "Back to the map".
  */
 
 import {
@@ -16,8 +17,10 @@ import {
 export const HOME_MARKET_CLAIM_DRAFT_VERSION = 1;
 export const HOME_MARKET_CLAIM_DRAFT_PREFIX = "talispros.homeMarket.claimDraft.v1:";
 export const HOME_MARKET_CLAIM_DRAFT_LATEST_KEY = "talispros.homeMarket.claimDraft.v1.latest";
-/** Keep stored photos inside a typical sessionStorage quota. */
+/** Keep stored photos inside a typical localStorage quota. */
 export const HOME_MARKET_CLAIM_PHOTO_MAX_CHARS = 900_000;
+/** Claim drafts last at least this long in the same browser. */
+export const HOME_MARKET_CLAIM_DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
 
 export type HomeMarketClaimStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -50,6 +53,7 @@ export type HomeMarketClaimDraft = {
   photoUrl: string;
   pin: HomeMarketClaimPin;
   built: boolean;
+  savedAt: number;
 };
 
 export function homeMarketClaimDraftKey(marketId: string): string {
@@ -107,7 +111,19 @@ function parsePin(value: unknown): HomeMarketClaimPin | null {
   };
 }
 
-export function parseHomeMarketClaimDraft(raw: string | null | undefined): HomeMarketClaimDraft | null {
+function asSavedAt(value: unknown): number | null {
+  const savedAt = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(savedAt) && savedAt > 0 ? savedAt : null;
+}
+
+export function homeMarketClaimDraftExpired(savedAt: number, now = Date.now()): boolean {
+  return now - savedAt > HOME_MARKET_CLAIM_DRAFT_TTL_MS;
+}
+
+export function parseHomeMarketClaimDraft(
+  raw: string | null | undefined,
+  now = Date.now(),
+): HomeMarketClaimDraft | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as Record<string, unknown>;
@@ -116,6 +132,8 @@ export function parseHomeMarketClaimDraft(raw: string | null | undefined): HomeM
     if (!marketId) return null;
     const pin = parsePin(parsed.pin);
     if (!pin) return null;
+    const savedAt = asSavedAt(parsed.savedAt);
+    if (savedAt == null || homeMarketClaimDraftExpired(savedAt, now)) return null;
     const accountRaw = parsed.accountType;
     const accountType =
       accountRaw == null || accountRaw === ""
@@ -134,6 +152,7 @@ export function parseHomeMarketClaimDraft(raw: string | null | undefined): HomeM
       photoUrl: persistableHomeMarketPhotoUrl(asString(parsed.photoUrl, HOME_MARKET_CLAIM_PHOTO_MAX_CHARS + 1)),
       pin,
       built: asBoolean(parsed.built),
+      savedAt,
     };
   } catch {
     return null;
@@ -159,7 +178,7 @@ export function subscribeHomeMarketClaimDraft(listener: () => void): () => void 
 function readStorage(): HomeMarketClaimStorage | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.sessionStorage;
+    return window.localStorage;
   } catch {
     return null;
   }
@@ -223,8 +242,9 @@ export function readLatestHomeMarketClaimDraft(
 }
 
 export function writeHomeMarketClaimDraft(
-  draft: Omit<HomeMarketClaimDraft, "version">,
+  draft: Omit<HomeMarketClaimDraft, "version" | "savedAt">,
   storage: HomeMarketClaimStorage | null = readStorage(),
+  now = Date.now(),
 ): void {
   if (!storage || !draft.marketId.trim()) return;
   const payload: HomeMarketClaimDraft = {
@@ -237,18 +257,30 @@ export function writeHomeMarketClaimDraft(
     photoUrl: persistableHomeMarketPhotoUrl(draft.photoUrl),
     pin: draft.pin,
     built: draft.built,
+    savedAt: now,
   };
   try {
     const key = homeMarketClaimDraftKey(payload.marketId);
-    const json = JSON.stringify(payload);
-    if (storage.getItem(key) === json && storage.getItem(HOME_MARKET_CLAIM_DRAFT_LATEST_KEY) === payload.marketId) {
+    const previous = parseHomeMarketClaimDraft(storage.getItem(key), now);
+    if (
+      previous &&
+      previous.marketId === payload.marketId &&
+      previous.place === payload.place &&
+      previous.firstName === payload.firstName &&
+      previous.accountType === payload.accountType &&
+      previous.brokerage === payload.brokerage &&
+      previous.photoUrl === payload.photoUrl &&
+      previous.built === payload.built &&
+      JSON.stringify(previous.pin) === JSON.stringify(payload.pin) &&
+      storage.getItem(HOME_MARKET_CLAIM_DRAFT_LATEST_KEY) === payload.marketId
+    ) {
       return;
     }
-    storage.setItem(key, json);
+    storage.setItem(key, JSON.stringify(payload));
     storage.setItem(HOME_MARKET_CLAIM_DRAFT_LATEST_KEY, payload.marketId);
     emitHomeMarketClaimDraft();
   } catch {
-    // Session storage may be unavailable or full in strict privacy modes.
+    // Local storage may be unavailable or full in strict privacy modes.
   }
 }
 
@@ -264,6 +296,6 @@ export function clearHomeMarketClaimDraft(
     if (!marketId || latestId === id) storage.removeItem(HOME_MARKET_CLAIM_DRAFT_LATEST_KEY);
     emitHomeMarketClaimDraft();
   } catch {
-    // Session storage may be unavailable in strict privacy modes.
+    // Local storage may be unavailable in strict privacy modes.
   }
 }

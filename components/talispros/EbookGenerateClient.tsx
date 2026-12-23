@@ -1639,14 +1639,14 @@ export default function EbookGenerateClient({
               <button
                 type="button"
                 onClick={() => commitCaption(true)}
-                className="h-12 flex-1 rounded-full bg-[#e8e8ed] text-[15px] font-medium text-neutral-900"
+                className="h-12 flex-1 rounded-md bg-[#e8e8ed] text-[15px] font-medium text-neutral-900 tsplits-btn tsplits-btn-grey"
               >
                 Skip
               </button>
               <button
                 type="button"
                 onClick={() => commitCaption(false)}
-                className="h-12 flex-1 rounded-full bg-neutral-950 text-[15px] font-medium text-white"
+                className="h-12 flex-1 rounded-md bg-neutral-950 text-[15px] font-medium text-white tsplits-btn tsplits-btn-black"
               >
                 Save
               </button>
@@ -1761,7 +1761,7 @@ export default function EbookGenerateClient({
                               replaceInteriorIdRef.current = item.id;
                               replaceInteriorInputRef.current?.click();
                             }}
-                            className="mt-1 inline-flex rounded-full bg-[#e8e8ed] px-2.5 py-1 text-[11px] font-medium text-neutral-950 transition hover:bg-[#dcdce2] disabled:opacity-40"
+                            className="mt-1 inline-flex rounded-md bg-[#e8e8ed] px-2.5 py-1 text-[11px] font-medium text-neutral-950 transition hover:bg-[#dcdce2] disabled:opacity-40 tsplits-btn tsplits-btn-grey"
                           >
                             Replace
                           </button>
@@ -1793,7 +1793,7 @@ export default function EbookGenerateClient({
                       if (templateMode) return;
                       void loadRm22Template();
                     }}
-                    className={`flex h-12 w-full items-center justify-center rounded-full text-[15px] font-medium transition disabled:opacity-40 ${
+                    className={`flex h-12 w-full items-center justify-center rounded-md text-[15px] font-medium transition disabled:opacity-40 ${
                       showTemplateUi
                         ? "bg-[#e8e8ed] text-neutral-500"
                         : "bg-white text-black ring-1 ring-black/[0.08] hover:bg-[#fafafa]"
@@ -1972,7 +1972,7 @@ export default function EbookGenerateClient({
                       aria-checked={resolvedFlagIdentity === "address"}
                       disabled={saving || converting}
                       onClick={() => setFlagIdentity("address")}
-                      className={`h-11 rounded-full text-[14px] font-medium transition disabled:opacity-40 ${
+                      className={`h-11 rounded-md text-[14px] font-medium transition disabled:opacity-40 ${
                         resolvedFlagIdentity === "address"
                           ? "bg-neutral-950 text-white"
                           : "bg-[#e8e8ed] text-neutral-950 hover:bg-[#dcdce2]"
@@ -1986,7 +1986,7 @@ export default function EbookGenerateClient({
                       aria-checked={resolvedFlagIdentity === "name"}
                       disabled={saving || converting}
                       onClick={() => setFlagIdentity("name")}
-                      className={`h-11 rounded-full text-[14px] font-medium transition disabled:opacity-40 ${
+                      className={`h-11 rounded-md text-[14px] font-medium transition disabled:opacity-40 ${
                         resolvedFlagIdentity === "name"
                           ? "bg-neutral-950 text-white"
                           : "bg-[#e8e8ed] text-neutral-950 hover:bg-[#dcdce2]"
@@ -2080,7 +2080,7 @@ export default function EbookGenerateClient({
               <button
                 type="submit"
                 disabled={!canGenerate || saving || converting}
-                className="h-14 w-full rounded-full bg-neutral-950 text-[17px] font-medium tracking-tight text-white transition hover:bg-neutral-800 disabled:opacity-30"
+                className="h-14 w-full rounded-md bg-neutral-950 text-[17px] font-medium tracking-tight text-white transition hover:bg-neutral-800 disabled:opacity-30 tsplits-btn tsplits-btn-black"
               >
                 {saving
                   ? activeStage && activeStage !== "failed"

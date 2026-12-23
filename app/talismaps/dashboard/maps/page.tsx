@@ -33,7 +33,7 @@ export default async function TalisMapsMapsPage() {
                   <h2 className="font-semibold text-neutral-900">{map.name}</h2>
                   <p className="mt-1 text-sm text-neutral-500">{map.description || "No description"}</p>
                 </div>
-                <span className="shrink-0 rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium capitalize text-neutral-600">
+                <span className="shrink-0 rounded-md bg-neutral-100 px-3 py-1 text-xs font-medium capitalize text-neutral-600 tsplits-btn tsplits-btn-grey">
                   {map.status}
                 </span>
               </div>

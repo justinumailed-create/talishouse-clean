@@ -639,7 +639,7 @@ function AdoptModal({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-neutral-400"
+          className="rounded-md border border-black/15 px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-neutral-400 tsplits-btn tsplits-btn-white"
         >
           {s.cancel}
         </button>
@@ -656,7 +656,7 @@ function AdoptModal({
               iniImg: mode === "drawn" ? iniImg : null,
             })
           }
-          className="rounded-full bg-[#0069CF] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:opacity-50"
+          className="rounded-md bg-[#0069CF] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:opacity-50 tsplits-btn tsplits-btn-blue-deep"
         >
           {s.adoptButton}
         </button>
@@ -1316,7 +1316,7 @@ export function ContractSigner({
     return undefined;
   };
 
-  const barBtn = "rounded-full px-5 py-2 text-sm font-bold transition";
+  const barBtn = "rounded-md px-5 py-2 text-sm font-bold transition tsplits-btn";
 
   return (
     <div data-testid="pmc-contract-sign" className="bg-[#eef1f6] pb-10">
@@ -1477,7 +1477,7 @@ export function ContractSigner({
               type="button"
               onClick={() => setModal(null)}
               data-testid="pmc-exit-keep"
-              className="rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-neutral-400"
+              className="rounded-md border border-black/15 px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-neutral-400 tsplits-btn tsplits-btn-white"
             >
               {s.keepSigning}
             </button>
@@ -1488,7 +1488,7 @@ export function ContractSigner({
                 onExit();
               }}
               data-testid="pmc-exit-confirm"
-              className="rounded-full bg-red-600 px-6 py-2.5 text-sm font-bold text-white shadow hover:bg-red-700"
+              className="rounded-md bg-red-600 px-6 py-2.5 text-sm font-bold text-white shadow hover:bg-red-700 tsplits-btn tsplits-btn-red"
             >
               {s.exitConfirm}
             </button>
@@ -1530,7 +1530,7 @@ export function ContractSigner({
               type="button"
               disabled={pending || done}
               onClick={() => setModal(null)}
-              className="rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-neutral-400 disabled:opacity-50"
+              className="rounded-md border border-black/15 px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-neutral-400 disabled:opacity-50 tsplits-btn tsplits-btn-white"
             >
               {s.backToAgreement}
             </button>
@@ -1539,7 +1539,7 @@ export function ContractSigner({
               onClick={submit}
               disabled={pending || done}
               data-testid="pmc-contract-submit"
-              className="rounded-full bg-[#0069CF] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:opacity-60"
+              className="rounded-md bg-[#0069CF] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:opacity-60 tsplits-btn tsplits-btn-blue-deep"
             >
               {done ? t.signed : pending ? t.signing : t.submit + " →"}
             </button>

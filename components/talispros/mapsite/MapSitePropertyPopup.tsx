@@ -106,11 +106,11 @@ const RESOURCES: {
 function ResourceButton({ href, label }: { href: string | null; label: string }) {
   const t = useT();
   const base =
-    "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-full px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:px-2 sm:text-[13px]";
+    "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:px-2 sm:text-[13px]";
   if (!href) {
     return (
       <span
-        className={`${base} cursor-default select-none bg-neutral-300 text-neutral-500 shadow-none`}
+        className={`${base} tsplits-btn tsplits-btn-grey cursor-default select-none bg-neutral-300 bg-[linear-gradient(180deg,#ececec_0%,#d4d4d4_100%)] text-neutral-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]`}
         aria-label={fmt(t.mapsite.popup.resourceUnavailable, { label })}
         aria-disabled="true"
         data-pin-button-display="true"
@@ -120,7 +120,7 @@ function ResourceButton({ href, label }: { href: string | null; label: string })
       </span>
     );
   }
-  const live = `${base} bg-[#046BD9] text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3]`;
+  const live = `${base} tsplits-btn tsplits-btn-blue bg-[#046BD9] bg-[linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] hover:bg-[linear-gradient(180deg,#2f86d6_0%,#0358b3_50%,#024992_100%)]`;
   if (href === MAPSITE_URL_ADDITIONAL_PINS_SENTINEL) {
     return (
       <span className={live} aria-label={label} data-pin-button-display="true">
@@ -150,7 +150,7 @@ function ResourceButton({ href, label }: { href: string | null; label: string })
 }
 
 const PIN_WRITEUP_ACTION_CLASS =
-  "inline-flex min-h-8 items-center justify-center rounded-full bg-white px-3 text-[13px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 hover:bg-sky-50";
+  "inline-flex min-h-8 items-center justify-center rounded-md bg-white px-3 text-[13px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 hover:bg-sky-50 tsplits-btn tsplits-btn-white";
 
 interface MapSitePropertyPopupProps {
   mapsite: MapSitePlatformRecord;
@@ -519,25 +519,29 @@ export default function MapSitePropertyPopup({
                 </div>
                 {fastCode ? (
                   <div className="grid grid-cols-2 gap-1.5" data-testid="pin-flag-interest-row">
-                    <Link
-                      href={pinPresentationPath(fastCode, extraPinId || mapsite.id)}
-                      data-testid="pin-vital-data"
-                      className={`inline-flex min-h-9 w-full items-center justify-center rounded-full px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:text-[12px] ${
-                        pinHasVitalData
-                          ? "bg-[#046BD9] text-white hover:bg-[#035bb8]"
-                          : "bg-neutral-200 text-neutral-600 hover:bg-neutral-300"
-                      }`}
-                      data-vital={pinHasVitalData ? "filled" : "empty"}
-                    >
-                      {t.mapsite.presentation.vitalData}
-                    </Link>
-                    <Link
-                      href={pinPresentationPath(fastCode, extraPinId || mapsite.id, true)}
-                      data-testid="pin-express-interest"
-                      className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white hover:bg-neutral-800 sm:min-h-10 sm:text-[12px]"
-                    >
-                      {t.mapsite.presentation.expressInterest}
-                    </Link>
+                    <PinActionExplainer action="vital">
+                      <Link
+                        href={pinPresentationPath(fastCode, extraPinId || mapsite.id)}
+                        data-testid="pin-vital-data"
+                        className={`inline-flex min-h-9 w-full items-center justify-center rounded-md px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:text-[12px] ${
+                          pinHasVitalData
+                            ? "bg-[#046BD9] text-white hover:bg-[#035bb8] tsplits-btn tsplits-btn-blue"
+                            : "bg-neutral-200 text-neutral-600 hover:bg-neutral-300 tsplits-btn tsplits-btn-grey"
+                        }`}
+                        data-vital={pinHasVitalData ? "filled" : "empty"}
+                      >
+                        {t.mapsite.presentation.vitalData}
+                      </Link>
+                    </PinActionExplainer>
+                    <PinActionExplainer action="interest">
+                      <Link
+                        href={pinPresentationPath(fastCode, extraPinId || mapsite.id, true)}
+                        data-testid="pin-express-interest"
+                        className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-emerald-600 px-1.5 text-center text-[11px] font-semibold text-white hover:bg-emerald-700 sm:min-h-10 sm:text-[12px] tsplits-btn tsplits-btn-green"
+                      >
+                        {t.mapsite.presentation.expressInterest}
+                      </Link>
+                    </PinActionExplainer>
                   </div>
                 ) : null}
                 {greyAction && canManageFlags ? (

@@ -52,7 +52,7 @@ export default function WebsterBook() {
         <Link
           href={CATALOGUE_HREF}
           data-testid="webster-book-catalogue"
-          className="inline-flex h-10 items-center justify-center rounded-full bg-white px-5 text-[14px] font-semibold text-neutral-950 shadow-[0_6px_16px_rgba(0,0,0,0.35)] transition hover:bg-neutral-100"
+          className="inline-flex h-10 items-center justify-center rounded-md bg-white px-5 text-[14px] font-semibold text-neutral-950 shadow-[0_6px_16px_rgba(0,0,0,0.35)] transition hover:bg-neutral-100 tsplits-btn tsplits-btn-grey"
         >
           {t.seeCatalogue} →
         </Link>
@@ -160,7 +160,7 @@ export default function WebsterBook() {
           <Link
             href={WEBSTER_CALL_HREF}
             data-testid="webster-book-propose-end"
-            className="inline-flex h-12 items-center justify-center rounded-full bg-[#046BD9] px-8 text-[16px] font-semibold text-white shadow-[0_8px_20px_rgba(4,107,217,0.4)] transition hover:bg-[#0558b3]"
+            className="inline-flex h-12 items-center justify-center rounded-md bg-[#046BD9] px-8 text-[16px] font-semibold text-white shadow-[0_8px_20px_rgba(4,107,217,0.4)] transition hover:bg-[#0558b3] tsplits-btn tsplits-btn-blue"
           >
             {t.proposeProject}
           </Link>
@@ -178,7 +178,7 @@ function CallWebsterPanel() {
       className="absolute inset-y-[8%] left-[54%] right-[5%] flex flex-col items-center justify-center text-center text-neutral-900"
       data-testid="webster-book-call"
     >
-      <span className="relative h-[22%] min-h-12 w-auto overflow-hidden rounded-full ring-1 ring-black/10" style={{ aspectRatio: "1 / 1" }}>
+      <span className="relative h-[22%] min-h-12 w-auto overflow-hidden rounded-md ring-1 ring-black/10" style={{ aspectRatio: "1 / 1 tsplits-btn" }}>
         <Image
           src={ASSISTANT_PERSONAS.webster.portraitSrc}
           alt="Webster"
@@ -193,7 +193,7 @@ function CallWebsterPanel() {
       <Link
         href={WEBSTER_CALL_HREF}
         data-testid="webster-book-call-cta"
-        className="mt-[5%] inline-flex items-center justify-center rounded-full bg-neutral-950 px-[6%] py-[2.5%] text-[clamp(11px,1.4vw,17px)] font-semibold text-white transition hover:bg-neutral-800"
+        className="mt-[5%] inline-flex items-center justify-center rounded-md bg-neutral-950 px-[6%] py-[2.5%] text-[clamp(11px,1.4vw,17px)] font-semibold text-white transition hover:bg-neutral-800 tsplits-btn tsplits-btn-black"
       >
         {t.bookCallCta}
       </Link>

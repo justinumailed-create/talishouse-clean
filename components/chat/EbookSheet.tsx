@@ -81,7 +81,7 @@ export function EbookPicker({ onClose, onPick }: { onClose: () => void; onPick: 
         {noAccess ? <div className="rounded-xl bg-[#f8fafc] p-3 text-[14px] text-[#475569]">Your account doesn’t have the eBook privilege.</div> : null}
         {codes && codes.length > 1 ? (
           <div className="mb-3 flex flex-wrap gap-2">
-            {codes.map((c) => <button key={c} type="button" onClick={() => void load(c)} className={`rounded-full border px-3 py-1 text-[13px] font-semibold uppercase ${fastCode === c ? "border-[#1E4ED8] bg-[#eef3ff] text-[#1E4ED8]" : "border-[#dbe3ef]"}`}>{c}</button>)}
+            {codes.map((c) => <button key={c} type="button" onClick={() => void load(c)} className={`rounded-md border px-3 py-1 text-[13px] font-semibold uppercase ${fastCode === c ? "border-[#1E4ED8] bg-[#eef3ff] text-[#1E4ED8]" : "border-[#dbe3ef] tsplits-btn tsplits-btn-white"}`}>{c}</button>)}
           </div>
         ) : null}
         {any ? (

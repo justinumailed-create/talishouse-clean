@@ -678,11 +678,11 @@ export const de: Dictionary = {
       landingRole: "Projektanalyst · Fulfilment-Optionen",
       adviserKicker: "Produktkatalog",
       adviserTitle:
-        "Jedes Projekt beginnt mit Ihrer Vision. Wählen Sie ein Talishouse™-Design aus dem Katalog und beauftragen Sie Thorsten P und sein Fulfilment-Team, sie Wirklichkeit werden zu lassen.",
-      catalogueLabel: "Talishouse™ Produktkatalog",
+        "Jedes Projekt beginnt mit Ihrer Vision. Wählen Sie ein Tsplits™ Space Capsule Design aus dem Katalog und beauftragen Sie Thorsten P und sein Fulfilment-Team, sie Wirklichkeit werden zu lassen.",
+      catalogueLabel: "Tsplits™ Space Capsule Produktkatalog",
       catalogueHint:
         "Wählen Sie ein oder mehrere Designs aus und reservieren Sie sie mit Ihrer Anzahlung von 2.000 CAD.",
-      galleryDefaultName: "Talishouse™-Designvorschlag",
+      galleryDefaultName: "Tsplits™ Space Capsule Designvorschlag",
       gallerySelect: "Auswählen",
       gallerySelected: "Ausgewählt",
       selectedSummary: "Ausgewählt: {codes}",
@@ -693,7 +693,7 @@ export const de: Dictionary = {
         "Anzahlung von 2.000 CAD · vollständig auf Ihre Bestellung angerechnet · bis zu 12 Monate geschützt",
     },
     engageCustomizing: "Anpassung:",
-    engageCataloguePage: "Talishouse™ Produktkatalog, Seite {page}",
+    engageCataloguePage: "Tsplits™ Space Capsule Produktkatalog, Seite {page}",
     engageChange: "Ändern",
     engageWebster: "Thorsten P beauftragen",
     valueAdded: {
@@ -932,7 +932,7 @@ export const de: Dictionary = {
       "yt": "Yukon",
       "nt": "Nordwest-Territorien",
       "nu": "Nunavut",
-      "modular-spaces": "Talishouse™ Modular Spaces",
+      "modular-spaces": "Tsplits™ Space Capsules",
     },
     doMoreDescriptions: {
       "modular-spaces":
@@ -1100,8 +1100,10 @@ export const de: Dictionary = {
     pinActions: {
       url: "Ein Link zu einer externen Quelle für diesen PIN, etwa eine Website oder Angebotsseite.",
       teb: "Digitale Lead-Magneten, die Interessenten anziehen und sich in umkämpften Märkten abheben.",
-      tva: "Eine Remote-Besichtigung: bis zu zehn Räume/Szenen mit Ihnen als Erzähler des Rundgangs.",
-      ttv: "Hauseigenes Online-TV - Infomercials und Green-Screen-Technologie, Sie sind der Host oder Co-Host.",
+      tva: "Eine Tsplits™ Value Added Funktion: wir nehmen Ihr eBook und wandeln es in eine (bis zu) 10-Szenen-Präsentation um, die von Ihnen erzählt wird (dazu muss zuerst Ihr Avatar eingerichtet werden).",
+      ttv: "Eine Tsplits™ Television Funktion: wir nehmen Ihre TVA-Präsentation und machen daraus ein Infomercial für die geplante Ausstrahlung auf Ihrem eigenen hauseigenen Online-TV-Kanal (Avatar und weitere Kontoupgrades gegen Aufpreis erforderlich).",
+      vital: "Optional. Zusammenfassung wichtiger Angaben zu Ihren PINs, sofern nicht bereits als Link unter URL angegeben",
+      interest: "Kommunizieren Sie mit Ihren Interessenten über dieses Inserat.",
       learnMore: "Mehr erfahren",
       learnMoreHref: "/talisu?essay=tokenization",
     },
@@ -1647,7 +1649,7 @@ export const de: Dictionary = {
 
   catalogueUi: {
     headline:
-      "Jeder registrierte Markt erhält bevorzugten angebotsseitigen Zugang zu Talishouse™ Tiny Homes",
+      "Jeder registrierte Markt erhält bevorzugten angebotsseitigen Zugang zu Tsplits™ Space Capsules",
     planProject: "Ihr Projekt planen",
     mapsitesHeadline:
       "Jeder registrierte Markt hat eine semi-exklusive, geschützte Marktzone von 80 Kilometern um einen Home-PIN",
@@ -1718,6 +1720,7 @@ export const de: Dictionary = {
       listingsLabel: "Auto TEB",
       listingsOpen: "Inserate-TEB™ öffnen",
       weeklyNote: "Für Makler: Muster mit Ihren eigenen Inseraten, wie ein Wochenprospekt.",
+      seeProcess: "So entsteht ein Auto TEB",
     },
     pdfEntry: {
       title: "Laden Sie Ihr PDF hoch, um Ihre Mapsite zu erstellen",
@@ -2107,8 +2110,8 @@ export const de: Dictionary = {
     pinActions: {
       url: "Ein Link zu einer externen Quelle für diesen PIN, etwa eine Website oder Angebotsseite.",
       teb: "Ein Tsplits™ eBook, das Sie selbst erstellen, indem Sie ein PDF hochladen oder es in der App zusammenstellen. Full-Service, für Sie erstellt, ist eine kostenpflichtige Extraoption.",
-      tva: "Eine Tsplits™ Value Added Funktion: wir nehmen Ihr eBook und wandeln es in eine Präsentation mit 10 Szenen um, die Sie selbst erzählen.",
-      ttv: "Eine Tsplits™ Television Funktion: wir nehmen Ihre TVA-Präsentation und machen daraus ein Infomercial für die geplante Ausstrahlung auf Ihrem hauseigenen Online-TV-Kanal (einige Kontoupgrades gegen Aufpreis erforderlich).",
+      tva: "Eine Tsplits™ Value Added Funktion: wir nehmen Ihr eBook und wandeln es in eine (bis zu) 10-Szenen-Präsentation um, die von Ihnen erzählt wird (dazu muss zuerst Ihr Avatar eingerichtet werden).",
+      ttv: "Eine Tsplits™ Television Funktion: wir nehmen Ihre TVA-Präsentation und machen daraus ein Infomercial für die geplante Ausstrahlung auf Ihrem eigenen hauseigenen Online-TV-Kanal (Avatar und weitere Kontoupgrades gegen Aufpreis erforderlich).",
     },
     searchLabel: "Suchen Sie Ihre Adresse oder PLZ / Postleitzahl",
     searchPlaceholder: "Ihre Adresse oder PLZ / Postleitzahl",
@@ -2122,7 +2125,7 @@ export const de: Dictionary = {
     cardEmptyTitle: "Adresse eingeben",
     placedBody: "Ihr PIN ist die Mitte Ihres Heimatmarkts.",
     movePinHint: "Ziehen Sie den PIN oder tippen Sie auf die Karte, um ihn zu versetzen.",
-    websterKicker: "Talishouse™ Modular Spaces",
+    websterKicker: "Tsplits™ Space Capsules",
     websterTitle: "Income Units, ein Angebot von Webster",
     websterOpen: "Buch öffnen",
     seeCatalogue: "Zum Katalog",
@@ -2135,11 +2138,11 @@ export const de: Dictionary = {
     bookPrev: "Vorherige Seite",
     bookNext: "Nächste Seite",
     bookPageOf: "Seite {page} von {total}",
-    bookCallTitle: "Fragen zu Talishouse™ Einheiten?",
+    bookCallTitle: "Fragen zu Tsplits™ Space Capsules?",
     bookCallBody: "Sprechen Sie mit Webster über Ihr Grundstück, die Preise und die passende Ausbaustufe.",
     bookCallCta: "Mit Webster über ein Projekt sprechen",
     bookLossTitle: "Jede leere Nacht ist verlorenes Einkommen.",
-    bookLossBody: "Eine luxuriöse Talishouse™ Einheit auf Ihrem Grundstück könnte jede Nacht Einnahmen aus Kurzzeitvermietung bringen. Jeder Monat ohne sie ist Einkommen, das nie zurückkommt.",
+    bookLossBody: "Eine luxuriöse Tsplits™ Space Capsule auf Ihrem Grundstück könnte jede Nacht Einnahmen aus Kurzzeitvermietung bringen. Jeder Monat ohne sie ist Einkommen, das nie zurückkommt.",
   },
   meta: {
     personalHome: {
@@ -2159,9 +2162,9 @@ export const de: Dictionary = {
         "Setzen Sie einen Demonstrations-PIN und hängen Sie das angeheftete Tsplits™-eBook an. Es wird kein FAST Code vergeben.",
     },
     catalogue: {
-      title: "Katalog | Talishouse™ Produktkatalog",
+      title: "Katalog | Tsplits™ Space Capsule Produktkatalog",
       description:
-        "Designideen aus dem Talishouse™ Produktkatalog. Jedes Design ist nummeriert (P01, P02 …). Tippen Sie auf ein Design, um sich für dieses Produkt zu registrieren.",
+        "Designideen aus dem Tsplits™ Space Capsule Produktkatalog. Jedes Design ist nummeriert (P01, P02 …). Tippen Sie auf ein Design, um sich für dieses Produkt zu registrieren.",
     },
     talisuKb: {
       title: "Tsplits™ | Wissensdatenbank",
@@ -2213,10 +2216,81 @@ export const de: Dictionary = {
     talisuEngage: {
       title: "Thorsten P und sein Fulfilment-Team beauftragen | Tsplits™",
       description:
-        "Jedes Projekt beginnt mit Ihrer Vision. Wählen Sie ein Talishouse™-Design aus dem Katalog und beauftragen Sie Thorsten P und sein Fulfilment-Team. Ihre Anzahlung von 2.000 CAD wird vollständig angerechnet.",
+        "Jedes Projekt beginnt mit Ihrer Vision. Wählen Sie ein Tsplits™ Space Capsule Design aus dem Katalog und beauftragen Sie Thorsten P und sein Fulfilment-Team. Ihre Anzahlung von 2.000 CAD wird vollständig angerechnet.",
       ogImage: "/og/tsplits-windswept.jpg",
       ogImageAlt:
         "Thorsten P, Teamleiter für Fulfilment-Optionen, mit dem Tsplits™-Baumlogo: Beauftragen Sie Thorsten P und sein Fulfilment-Team für Ihre Projektvision",
     },
+  },
+
+  autoTebProcess: {
+    eyebrow: "Auto TEB",
+    title: "So entsteht ein Auto TEB",
+    intro:
+      "Ein Auto TEB ist ein Listings eBook, das Tsplits™ für ein Maklerbüro aus dessen eigener Website erstellt. Das Buch von Sample Brokerage zeigt das fertige Ergebnis.",
+    stepLabel: "Schritt {n}",
+    stepOf: "Schritt {n} von {total}",
+    stepWaiting: "Wartet",
+    stepRunning: "Läuft",
+    stepDone: "Erledigt",
+    stepLocked: "Gesperrt",
+    listingLines: "Übernommene Angebote",
+    finishTitle: "Alle fünf Schritte sind abgeschlossen",
+    finishBody: "Das Sample Brokerage Listings eBook ist das fertige Beispiel.",
+    listingsPlaced: "{n} von {total} Angeboten gesetzt",
+    layoutFull: "Ganze Seite",
+    layoutQuarter: "Viertelseite",
+    layoutClassifieds: "Kleinanzeigen",
+    buildHeading: "Angebote kommen ins Buch",
+    coverAlt: "Vorderseite des Sample Brokerage Listings eBook",
+    listingsAlt: "Sample Brokerage Viertelseiten mit Fotos, Stadtteilen und Preisen",
+    listingAlt: "Sample Brokerage Gebietsseite neben einem ganzseitigen Pasadena-Angebot",
+    mapAlt: "Sample Brokerage Marktkarte und Über-uns-Seite für Los Angeles",
+    classifiedsAlt: "Sample Brokerage Kleinanzeigenseite und Kontaktseite",
+    steps: [
+      {
+        title: "Maklerbüro wählen",
+        body: "Ein Maklerbüro wird ausgewählt, und die Angebote stammen von der eigenen Website dieses Büros.",
+      },
+      {
+        title: "Echte Angebote übernehmen",
+        body: "Jedes Angebot bringt Fotos, Lage, Preis, Schlafzimmer und Bäder mit. Fotos mit Wasserzeichen bleiben außen vor.",
+      },
+      {
+        title: "Buchtext vorbereiten",
+        body: "Was nicht ins Buch gehört, wird entfernt, und jede Beschreibung wird für das Listings eBook geschrieben.",
+      },
+      {
+        title: "Listings eBook setzen",
+        body: "Die Seiten folgen der üblichen Talisbook™ Reihenfolge: Vorderseite, Marktkarte mit der Über-uns-Seite, Gebietsseite, Angebote als ganze Seite, Viertelseite und Kleinanzeigen, Kontaktseite und Rückseite.",
+      },
+      {
+        title: "Prüfen und veröffentlichen",
+        body: "Das fertige Listings eBook wird kontrolliert und veröffentlicht. Es kann später erneut aktualisiert werden, wie ein Wochenprospekt.",
+      },
+    ],
+    promptTitle: "Ein Auto TEB anfragen",
+    promptBody:
+      "Geben Sie den Namen oder die Website eines Maklerbüros ein. Diese Seite zeigt dann die fünf Schritte der Reihe nach. Das fertige Beispiel ist das Sample Brokerage Listings eBook.",
+    fieldLabel: "Name oder Website des Maklerbüros",
+    fieldPlaceholder: "Name oder Website des Maklerbüros",
+    requestButton: "Auto TEB anfragen",
+    requesting: "Schritte werden gezeigt",
+    needBrokerage: "Geben Sie den Namen oder die Website eines Maklerbüros ein.",
+    needMarket: "Wählen Sie einen bevorzugten Markt.",
+    marketLabel: "Bevorzugter Markt",
+    marketPlaceholder: "Markt wählen",
+    marketMapCaption: "{market}. Die Karte umfasst etwa 80 km.",
+    requestFailed: "Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    runningNote: "Die Schritte laufen der Reihe nach.",
+    resultTitle: "Bitte nach 24 Stunden wiederkommen",
+    resultBody:
+      "Es gilt eine Wartezeit von 24 Stunden. Bitte schauen Sie nach 24 Stunden wieder vorbei. Das fertige Beispiel ist das Sample Brokerage Listings eBook.",
+    openExample: "Sample Brokerage Listings eBook öffnen",
+    readyTitle: "Ihr Listings eBook ist bereit",
+    readyBody: "Die Auto TEB Anfrage wurde freigegeben. Sie können das Listings eBook öffnen.",
+    openEbook: "Listings eBook öffnen",
+    backToOptions: "Zurück zu den TEB-Optionen",
+    seeProcess: "So entsteht ein Auto TEB",
   },
 };

@@ -261,7 +261,7 @@ export default function MetricsOverview({
                 </p>
                 {trend && trend.delta !== 0 ? (
                   <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium ${
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium ${
                       trend.delta > 0
                         ? "bg-emerald-100 text-emerald-700"
                         : "bg-red-100 text-red-700"
@@ -341,7 +341,7 @@ export default function MetricsOverview({
                 className={`relative inline-flex h-2.5 w-2.5 rounded-full ${PIPELINE_COLORS[pipelineStatus] ?? "bg-neutral-500"}`}
               />
             </span>
-            <span className="inline-flex items-center rounded-full bg-neutral-900 px-3 py-1 text-sm font-medium text-white">
+            <span className="inline-flex items-center rounded-md bg-neutral-900 px-3 py-1 text-sm font-medium text-white tsplits-btn tsplits-btn-black">
               {formatPipelineStatus(pipelineStatus)}
             </span>
           </div>

@@ -139,7 +139,7 @@ function PinFlowNav({
           type="button"
           onClick={onBack}
           data-testid="pin-flow-back"
-          className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-[13px] font-semibold text-neutral-700 hover:bg-neutral-50"
+          className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-[13px] font-semibold text-neutral-700 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
         >
           {backLabel}
         </button>
@@ -152,7 +152,7 @@ function PinFlowNav({
           onClick={onContinue}
           disabled={continueDisabled}
           data-testid="pin-flow-continue"
-          className="ml-auto rounded-full bg-[#046BD9] px-5 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#0358b3] disabled:cursor-not-allowed disabled:opacity-50"
+          className="ml-auto rounded-md bg-[#046BD9] px-5 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#0358b3] disabled:cursor-not-allowed disabled:opacity-50 tsplits-btn tsplits-btn-blue"
         >
           {continueLabel}
         </button>
@@ -807,7 +807,7 @@ export default function MapSitePinDashboard({
                 type="button"
                 onClick={buyPins}
                 disabled={pending}
-                className="rounded-full bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                className="rounded-md bg-neutral-900 px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60 tsplits-btn tsplits-btn-black"
               >
                 {pending
                   ? split.paid === 0
@@ -985,7 +985,7 @@ export default function MapSitePinDashboard({
               </div>
               <span
                 data-testid="pin-assign-badge"
-                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                className={`shrink-0 rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${
                   assignRule.required ? "bg-red-600 text-white" : "bg-white text-neutral-700 ring-1 ring-neutral-200"
                 }`}
               >
@@ -1063,7 +1063,7 @@ export default function MapSitePinDashboard({
               <button
                 type="button"
                 onClick={togglePaused}
-                className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700 ring-1 ring-neutral-200 hover:bg-neutral-50"
+                className="shrink-0 rounded-md bg-white px-2.5 py-0.5 text-[11px] font-semibold text-neutral-700 ring-1 ring-neutral-200 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
               >
                 {paused ? d.resumePlacing : d.stopPlacing}
               </button>
@@ -1249,7 +1249,7 @@ export default function MapSitePinDashboard({
               <label className="block text-xs text-neutral-600" data-testid="pin-edit-assign">
                 {d.step2Title}
                 <span
-                  className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`ml-2 rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                     assignRule.required ? "bg-red-600 text-white" : "bg-neutral-100 text-neutral-700"
                   }`}
                 >
@@ -1295,7 +1295,7 @@ export default function MapSitePinDashboard({
                   `/map/${encodeURIComponent(fastCode.trim().toLowerCase())}?dashboard=pins`,
                 )}
                 data-testid="pin-edit-upload-ebook"
-                className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-white px-3 text-[12px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 hover:bg-sky-50"
+                className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-white px-3 text-[12px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40 hover:bg-sky-50 tsplits-btn tsplits-btn-white"
               >
                 {t.mapsite.popup.uploadEbookPdf}
               </a>
@@ -1527,7 +1527,7 @@ export default function MapSitePinDashboard({
               type="button"
               onClick={() => setFlowScreen(3)}
               data-testid="pin-flow-back"
-              className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-[13px] font-semibold text-neutral-700 hover:bg-neutral-50"
+              className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-[13px] font-semibold text-neutral-700 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
             >
               {d.back}
             </button>
@@ -1535,7 +1535,7 @@ export default function MapSitePinDashboard({
               type="button"
               onClick={goAddAnotherPin}
               data-testid="pin-flow-add-another"
-              className="rounded-full bg-[#046BD9] px-5 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#0358b3]"
+              className="rounded-md bg-[#046BD9] px-5 py-2 text-[13px] font-semibold text-white shadow-sm hover:bg-[#0358b3] tsplits-btn tsplits-btn-blue"
             >
               {d.addAnotherPin}
             </button>

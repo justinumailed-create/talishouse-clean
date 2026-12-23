@@ -29,7 +29,7 @@ export default function AgentAuthShell({
             <Link href="/" className="rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E4ED8]/50">
               <Image src="/logo-mark.png" alt="Tsplits™" width={44} height={47} priority className="h-11 w-auto" />
             </Link>
-            <span className="rounded-full border border-[#1E4ED8]/15 bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E4ED8] shadow-sm">
+            <span className="rounded-md border border-[#1E4ED8]/15 bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E4ED8] shadow-sm tsplits-btn tsplits-btn-white">
               Associate Portal
             </span>
           </div>

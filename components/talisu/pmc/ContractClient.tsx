@@ -55,7 +55,7 @@ export function ContractUnlockForm({
       <button
         type="submit"
         disabled={pending || code.trim().length < 6}
-        className="mt-5 w-full rounded-full bg-[#0069CF] py-3 text-sm font-bold text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:opacity-50"
+        className="mt-5 w-full rounded-md bg-[#0069CF] py-3 text-sm font-bold text-white shadow-lg shadow-[#0069CF]/25 hover:bg-[#0058ad] disabled:opacity-50 tsplits-btn tsplits-btn-blue-deep"
       >
         {pending ? t.unlocking : t.unlock}
       </button>

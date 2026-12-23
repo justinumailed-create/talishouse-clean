@@ -206,7 +206,7 @@ export default function AdminDashboard() {
                     <td className="py-3 px-4 text-gray-600">{project.location}</td>
                     <td className="py-3 px-4 text-gray-600">{project.phone}</td>
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      <span className={`px-2 py-1 rounded-md text-xs font-medium ${
                         project.status === "new" ? "bg-blue-100 text-blue-700" :
                         project.status === "contacted" ? "bg-yellow-100 text-yellow-700" :
                         "bg-green-100 text-green-700"

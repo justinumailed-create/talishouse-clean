@@ -250,7 +250,7 @@ export const en = {
     register: TALISU_REGISTER,
     engage: TALISU_ENGAGE,
     engageCustomizing: "Customizing:",
-    engageCataloguePage: "Talishouse™ Product Catalogue page {page}",
+    engageCataloguePage: "Tsplits™ Space Capsule Product Catalogue page {page}",
     engageChange: "Change",
     engageWebster: "Engage Thorsten P",
     /** /talisu/value-added — Webster's Fulfilment Options page (TalisU "Value-Added"). */
@@ -450,7 +450,7 @@ export const en = {
       "yt": "Yukon Territory",
       "nt": "Northwest Territories",
       "nu": "Nunavut",
-      "modular-spaces": "Talishouse™ Modular Spaces",
+      "modular-spaces": "Tsplits™ Space Capsules",
     },
     /** Do More pin descriptions by id. */
     doMoreDescriptions: {
@@ -625,8 +625,10 @@ export const en = {
     pinActions: {
       url: "A link to an outside resource for this PIN, such as a website or listing page.",
       teb: "Digital lead magnets that attract prospects and differentiate in competitive markets.",
-      tva: "A remote showing: up to ten rooms/scenes with you narrating a virtual walk-through.",
-      ttv: "In-house online TV - Infomercials, green screen technology, you are the host or co-host.",
+      tva: "A Tsplits™ Value Added feature: we take your eBook and convert it into an (up to) 10-scene presentation narrated by you (requires establishing you as the avatar).",
+      ttv: "A Tsplits™ Television feature: we take your TVA presentation and turn it into an infomercial for scheduled broadcasting on your very own in-house online TV Channel (avatar and other account upgrades required at additional cost).",
+      vital: "Optional. Summary of vital information about your PINs, unless already provided as link under URL",
+      interest: "Communicate with your prospects about this Listing.",
       learnMore: "Learn more",
       learnMoreHref: "/talisu?essay=tokenization",
     },
@@ -1172,7 +1174,7 @@ export const en = {
   catalogueUi: {
     /** Headline above the /catalogue flipbook. */
     headline:
-      "Every registered Market comes with preferred Supply Side Access to Talishouse™ Tiny Homes",
+      "Every registered Market comes with preferred Supply Side Access to Tsplits™ Space Capsules",
     /** Catalogue headline action → /talisu/engage (Thorsten P). */
     planProject: "Plan your Project",
     /** Mapsites page (/talispros/demo-mapsite) top line (Ralf, Oct 18) + "Build Mapsite Demo" (Aisha). */
@@ -1252,6 +1254,7 @@ export const en = {
       listingsLabel: "Auto TEB",
       listingsOpen: "Open the listings TEB™",
       weeklyNote: "Brokers: a sample with your own listings, like a weekly circular.",
+      seeProcess: "See how an Auto TEB is made",
     },
     pdfEntry: {
       title: "Upload your PDF to build your Mapsite",
@@ -1641,8 +1644,8 @@ export const en = {
     pinActions: {
       url: "A link to an outside resource for this PIN, such as a website or listing page.",
       teb: "A Tsplits™ eBook you build yourself by uploading a PDF or in-app assembly. Full service 'built for you' is an extra cost option.",
-      tva: "A Tsplits™ Value Added feature: we take your eBook and convert it into a 10-scene walk-through presentation you literally narrate.",
-      ttv: "A Tsplits™ Television feature: we take your TVA presentation and turn it into an infomercial for scheduled broadcasting on your in-house online TV Channel (some account upgrades required at additional cost).",
+      tva: "A Tsplits™ Value Added feature: we take your eBook and convert it into an (up to) 10-scene presentation narrated by you (requires establishing you as the avatar).",
+      ttv: "A Tsplits™ Television feature: we take your TVA presentation and turn it into an infomercial for scheduled broadcasting on your very own in-house online TV Channel (avatar and other account upgrades required at additional cost).",
     },
     searchLabel: "Search your address or zip / postal code",
     searchPlaceholder: "Your address or zip / postal code",
@@ -1656,7 +1659,7 @@ export const en = {
     cardEmptyTitle: "Enter an address",
     placedBody: "Your PIN is the centre of your Home Market.",
     movePinHint: "Drag the PIN or tap the map to move it.",
-    websterKicker: "Talishouse™ Modular Spaces",
+    websterKicker: "Tsplits™ Space Capsules",
     websterTitle: "Income Units, Proposal by Webster",
     websterOpen: "Open the book",
     seeCatalogue: "See the Catalogue",
@@ -1669,11 +1672,11 @@ export const en = {
     bookPrev: "Previous page",
     bookNext: "Next page",
     bookPageOf: "Page {page} of {total}",
-    bookCallTitle: "Questions about Talishouse™ units?",
+    bookCallTitle: "Questions about Tsplits™ Space Capsules?",
     bookCallBody: "Talk to Webster about your property, pricing and the right level of finish.",
     bookCallCta: "Talk to Webster about a project",
     bookLossTitle: "Every empty night is income lost.",
-    bookLossBody: "A luxury Talishouse™ unit on your property could be earning short-term rental income every night. Each month without one is income you never get back.",
+    bookLossBody: "A luxury Tsplits™ Space Capsule on your property could be earning short-term rental income every night. Each month without one is income you never get back.",
   },
   meta: {
     personalHome: {
@@ -1693,9 +1696,9 @@ export const en = {
         "Place a demonstration pin and attach the pinned Tsplits™ eBook. No FAST Code is issued.",
     },
     catalogue: {
-      title: "Catalogue | Talishouse™ Product Catalogue",
+      title: "Catalogue | Tsplits™ Space Capsule Product Catalogue",
       description:
-        "Talishouse™ Product Catalogue design ideas. Every design is numbered (P01, P02…). Tap one to register for that product.",
+        "Tsplits™ Space Capsule Product Catalogue design ideas. Every design is numbered (P01, P02…). Tap one to register for that product.",
     },
     talisuKb: {
       title: "Tsplits™ | Knowledge Base",
@@ -1747,10 +1750,81 @@ export const en = {
     talisuEngage: {
       title: "Engage Thorsten P and His Fulfilment Team | Tsplits™",
       description:
-        "Every project starts with your vision. Choose a Talishouse™ design from the catalogue and engage Thorsten P and his Fulfilment Team. Your $2,000 CAD down payment is credited in full.",
+        "Every project starts with your vision. Choose a Tsplits™ Space Capsule design from the catalogue and engage Thorsten P and his Fulfilment Team. Your $2,000 CAD down payment is credited in full.",
       ogImage: "/og/tsplits-windswept.jpg",
       ogImageAlt:
         "Thorsten P, Team Leader for fulfilment options, with the Tsplits™ tree logo: Engage Thorsten P and his Fulfilment Team to bring your project vision to life",
     },
+  },
+
+  autoTebProcess: {
+    eyebrow: "Auto TEB",
+    title: "How an Auto TEB is made",
+    intro:
+      "An Auto TEB is a Listings eBook that Tsplits™ builds for a brokerage from that brokerage's own website. The Sample Brokerage book shows the finished result.",
+    stepLabel: "Step {n}",
+    stepOf: "Step {n} of {total}",
+    stepWaiting: "Waiting",
+    stepRunning: "In progress",
+    stepDone: "Done",
+    stepLocked: "Locked",
+    listingLines: "Listings collected",
+    finishTitle: "All five steps are complete",
+    finishBody: "The Sample Brokerage Listings eBook is the finished example.",
+    listingsPlaced: "{n} of {total} listings placed",
+    layoutFull: "Full Page",
+    layoutQuarter: "Quarter Page",
+    layoutClassifieds: "Classifieds",
+    buildHeading: "Listings going into the book",
+    coverAlt: "Sample Brokerage Listings eBook front cover",
+    listingsAlt: "Sample Brokerage Quarter Page listings with photos, suburbs, and prices",
+    listingAlt: "Sample Brokerage area page beside a Full Page Pasadena listing",
+    mapAlt: "Sample Brokerage market map and about page for Los Angeles",
+    classifiedsAlt: "Sample Brokerage Classifieds page and contact page",
+    steps: [
+      {
+        title: "Choose the brokerage",
+        body: "A brokerage is selected, and the listings come from that brokerage's own website.",
+      },
+      {
+        title: "Collect the real listings",
+        body: "Each listing brings its photos, area, price, beds, and baths. Any photo with a watermark is left out.",
+      },
+      {
+        title: "Prepare the book text",
+        body: "Material that should stay out of the book is removed, and each description is written for the Listings eBook.",
+      },
+      {
+        title: "Lay out the Listings eBook",
+        body: "The pages follow the standard Talisbook™ order: front cover, market map with the about page, area page, listings in Full Page, Quarter Page, and Classifieds sizes, contact page, and back cover.",
+      },
+      {
+        title: "Review and publish",
+        body: "The finished Listings eBook is checked and published. It can be updated again, like a weekly circular.",
+      },
+    ],
+    promptTitle: "Ask for an Auto TEB",
+    promptBody:
+      "Enter a brokerage name or website. This page then shows the five steps in order. The finished example is the Sample Brokerage Listings eBook.",
+    fieldLabel: "Brokerage name or website",
+    fieldPlaceholder: "Brokerage name or website",
+    requestButton: "Request an Auto TEB",
+    requesting: "Showing the steps",
+    needBrokerage: "Enter a brokerage name or website.",
+    needMarket: "Choose a preferred market.",
+    marketLabel: "Preferred market",
+    marketPlaceholder: "Choose a market",
+    marketMapCaption: "{market}. The map takes in about 80 km.",
+    requestFailed: "The request could not be sent. Please try again.",
+    runningNote: "The steps are running in order.",
+    resultTitle: "Please check back after 24 hours",
+    resultBody:
+      "There is a 24-hour cooling-off period. Please check back after 24 hours. The finished example is the Sample Brokerage Listings eBook.",
+    openExample: "Open the Sample Brokerage Listings eBook",
+    readyTitle: "Your Listings eBook is ready",
+    readyBody: "The Auto TEB request was approved. You can open the Listings eBook.",
+    openEbook: "Open the Listings eBook",
+    backToOptions: "Back to TEB Options",
+    seeProcess: "See how an Auto TEB is made",
   },
 } as const;

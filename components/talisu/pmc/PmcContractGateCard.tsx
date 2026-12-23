@@ -26,7 +26,7 @@ export default function PmcContractGateCard({
       <p className="mt-1.5 text-[14px] leading-relaxed text-neutral-600">{t.gate.body}</p>
       <Link
         href={pmcHref(PMC_PATHS.talispros, { fastCode })}
-        className="mt-4 inline-flex w-full justify-center rounded-full bg-[#0069CF] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0058ad]"
+        className="mt-4 inline-flex w-full justify-center rounded-md bg-[#0069CF] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0058ad] tsplits-btn tsplits-btn-blue-deep"
       >
         {t.gate.cta} →
       </Link>

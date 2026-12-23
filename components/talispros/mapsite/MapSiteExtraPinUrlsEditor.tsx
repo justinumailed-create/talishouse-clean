@@ -117,7 +117,7 @@ function ExtraPinUrlItem({
           onClick={() => submit(value, false)}
           disabled={pending}
           data-testid="mapsite-extra-pin-url-save"
-          className="inline-flex min-h-9 items-center rounded-full bg-[#046BD9] px-4 text-[13px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60"
+          className="inline-flex min-h-9 items-center rounded-md bg-[#046BD9] px-4 text-[13px] font-semibold text-white hover:bg-[#0358b3] disabled:opacity-60 tsplits-btn tsplits-btn-blue"
         >
           {pending ? copy.saving : copy.extraPinUrlSave}
         </button>
@@ -126,7 +126,7 @@ function ExtraPinUrlItem({
           onClick={() => submit(emptyPinPresentationEditorValue(""), true)}
           disabled={pending}
           data-testid="mapsite-extra-pin-url-clear"
-          className="inline-flex min-h-9 items-center rounded-full border border-neutral-300 bg-white px-4 text-[13px] font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-60"
+          className="inline-flex min-h-9 items-center rounded-md border border-neutral-300 bg-white px-4 text-[13px] font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-60 tsplits-btn tsplits-btn-white"
         >
           {copy.extraPinUrlClear}
         </button>

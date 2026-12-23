@@ -105,8 +105,8 @@ describe("/talisu/engage design gallery", () => {
     expect("structureSummary" in d).toBe(false);
     expect(e.lockNeedDesign).toBe("Select at least one design");
     expect(d.lockNeedDesign).toBe("Wählen Sie mindestens ein Design aus");
-    expect(e.galleryDefaultName).toBe("Talishouse™ design suggestion");
-    expect(d.galleryDefaultName).toBe("Talishouse™-Designvorschlag");
+    expect(e.galleryDefaultName).toBe("Tsplits™ Space Capsule design suggestion");
+    expect(d.galleryDefaultName).toBe("Tsplits™ Space Capsule Designvorschlag");
     for (const key of ["galleryOpen", "galleryDialog", "galleryClose", "galleryPrev", "galleryNext", "galleryCount", "galleryReserveNote", "galleryReserve"]) {
       expect(key in e).toBe(false);
       expect(key in d).toBe(false);

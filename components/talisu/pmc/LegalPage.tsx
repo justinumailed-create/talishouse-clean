@@ -38,7 +38,7 @@ export default async function LegalPage({
       <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <nav className="mb-8 flex flex-wrap gap-2 text-[13px]">
           {sections.map((s) => (
-            <a key={legalSectionId(s)} href={`#${legalSectionId(s)}`} className="rounded-full bg-white px-3 py-1 font-medium text-neutral-600 ring-1 ring-black/10 hover:text-[#0069CF]">
+            <a key={legalSectionId(s)} href={`#${legalSectionId(s)}`} className="rounded-md bg-white px-3 py-1 font-medium text-neutral-600 ring-1 ring-black/10 hover:text-[#0069CF] tsplits-btn tsplits-btn-white">
               {s.n != null ? `${s.n}. ` : ""}{s.title}
             </a>
           ))}

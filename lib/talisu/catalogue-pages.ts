@@ -65,7 +65,7 @@ export function loadCataloguePages(directory?: string): ProductFlipbookPage[] {
 
   const withHotspots = (page: ProductFlipbookPage): ProductFlipbookPage => ({
     ...page,
-    alt: `Talishouse™ Product Catalogue page ${page.number}`,
+    alt: `Tsplits™ Space Capsule Product Catalogue page ${page.number}`,
     hotspots: catalogueProductsForSourcePage(page.sourcePage).map((product) => ({
       code: product.code,
       href: catalogueProductRegisterHref(product.code),
@@ -78,7 +78,7 @@ export function loadCataloguePages(directory?: string): ProductFlipbookPage[] {
     ...frontRaster,
     number: 0,
     role: "front",
-    alt: "Talishouse™ Product Catalogue front cover",
+    alt: "Tsplits™ Space Capsule Product Catalogue front cover",
     hotspots: [],
   };
 
@@ -87,7 +87,7 @@ export function loadCataloguePages(directory?: string): ProductFlipbookPage[] {
     number: index + 1,
     sourcePage: 0,
     src: spec.photo,
-    alt: `Talishouse™ ${spec.name} — Product Catalogue page ${index + 1}`,
+    alt: `Tsplits™ Space Capsule ${spec.name} Product Catalogue page ${index + 1}`,
     role: "content",
     face: "spec",
     specId: spec.id,
@@ -114,7 +114,7 @@ export function loadCataloguePages(directory?: string): ProductFlipbookPage[] {
     number: 0,
     role: "back",
     src: CATALOGUE_CLOSING_PHOTO_SRC,
-    alt: "Talishouse™ Product Catalogue back cover — Thorsten P",
+    alt: "Tsplits™ Space Capsule Product Catalogue back cover, Thorsten P",
     face: "webster",
     hotspots: [],
   };

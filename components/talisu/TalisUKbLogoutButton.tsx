@@ -28,7 +28,7 @@ export default function TalisUKbLogoutButton({
       }}
       className={
         className ||
-        "rounded-full bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-800 shadow-sm ring-1 ring-black/10 transition hover:bg-neutral-50"
+        "rounded-md bg-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-neutral-800 shadow-sm ring-1 ring-black/10 transition hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
       }
       aria-label={h.kbLogoutAria}
     >

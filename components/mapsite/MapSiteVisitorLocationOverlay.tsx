@@ -24,7 +24,7 @@ export default function MapSiteVisitorLocationOverlay({
     <>
       {hasVisitorLocation ? (
         <div className="pointer-events-none absolute left-4 top-4 z-[500]">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/95 px-3 py-1.5 text-xs font-medium text-blue-700 shadow-sm backdrop-blur">
+          <div className="inline-flex items-center gap-2 rounded-md border border-blue-200 bg-white/95 px-3 py-1.5 text-xs font-medium text-blue-700 shadow-sm backdrop-blur tsplits-btn tsplits-btn-white">
             <Navigation className="h-3.5 w-3.5" aria-hidden />
             Your Location
           </div>

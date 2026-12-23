@@ -94,7 +94,7 @@ export default function PaymentsPage() {
                     <td className="py-3 px-4 text-gray-600">{payment.user_name}</td>
                     <td className="py-3 px-4 font-bold">{formatCAD(payment.amount)}</td>
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      <span className={`px-2 py-1 rounded-md text-xs font-medium ${
                         payment.status === "completed" ? "bg-green-100 text-green-700" :
                         payment.status === "pending" ? "bg-yellow-100 text-yellow-700" :
                         "bg-red-100 text-red-700"

@@ -262,7 +262,7 @@ function PreviewRow({
       </td>
       <td className="px-3 py-3 text-neutral-700">{brokerage}</td>
       <td className="px-3 py-3 text-neutral-700">{country}</td>
-      <td className="px-3 py-3"><span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${tone}`}>{badge}</span></td>
+      <td className="px-3 py-3"><span className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${tone} tsplits-btn`}>{badge}</span></td>
     </tr>
   );
 }
@@ -296,7 +296,7 @@ function PreviewBody({
         <span className="font-normal text-neutral-500">{row.lead?.brokerageName || row.displayBrokerage}</span>
       </p>
       <p className="text-neutral-600">{row.lead ? `${row.lead.country} · ${row.lead.market ?? ""}` : null}</p>
-      <p className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${tone}`}>{badge}</p>
+      <p className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${tone} tsplits-btn`}>{badge}</p>
       {row.errors.length > 0 ? <p className="text-xs text-red-700">{row.errors.map((issue) => issueText(copy, issue)).join(" · ")}</p> : null}
       {row.duplicate ? <p className="text-xs text-amber-800">{duplicateText(copy, row)}</p> : null}
     </div>

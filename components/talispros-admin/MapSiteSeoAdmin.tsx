@@ -59,7 +59,7 @@ function WhatsAppIphonePreview({
     >
       <div className="relative h-[640px] w-[312px] shrink-0 rounded-[46px] bg-neutral-950 p-[9px] shadow-[0_24px_60px_rgba(0,0,0,0.28)] ring-1 ring-black/40">
         <div className="relative h-full w-full overflow-hidden rounded-[37px] bg-[#efeae2]">
-          <div className="absolute left-1/2 top-[10px] z-30 h-[26px] w-[96px] -translate-x-1/2 rounded-full bg-neutral-950" />
+          <div className="absolute left-1/2 top-[10px] z-30 h-[26px] w-[96px] -translate-x-1/2 rounded-md bg-neutral-950 tsplits-btn tsplits-btn-black" />
 
           <div className="relative z-20 flex items-end justify-between bg-[#008069] px-5 pb-2.5 pt-11 text-white">
             <div className="flex items-center gap-2.5">
@@ -100,7 +100,7 @@ function WhatsAppIphonePreview({
 
           <div className="absolute inset-x-0 top-[76px] bottom-0 bg-[linear-gradient(180deg,#e5ddd5_0%,#d7cfc7_100%)]">
             <div className="flex h-full flex-col px-3 pb-6 pt-4">
-              <p className="mx-auto mb-3 rounded-full bg-white/80 px-2.5 py-0.5 text-[10px] font-medium text-neutral-500">
+              <p className="mx-auto mb-3 rounded-md bg-white/80 px-2.5 py-0.5 text-[10px] font-medium text-neutral-500 tsplits-btn tsplits-btn-white">
                 Today
               </p>
 
@@ -141,7 +141,7 @@ function WhatsAppIphonePreview({
                 </p>
               </div>
 
-              <div className="mt-auto flex items-center gap-2 rounded-full bg-white px-3 py-2 text-[12px] text-neutral-400">
+              <div className="mt-auto flex items-center gap-2 rounded-md bg-white px-3 py-2 text-[12px] text-neutral-400 tsplits-btn tsplits-btn-white">
                 <span className="flex-1">Message</span>
               </div>
             </div>
@@ -231,7 +231,7 @@ function MapSiteSeoCard({ mapsite }: { mapsite: MapSiteSeoListItem }) {
             </div>
             <Link
               href={`/admin/mapsites/${mapsite.fastCode}`}
-              className="inline-flex h-9 items-center rounded-full border border-neutral-200 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+              className="inline-flex h-9 items-center rounded-md border border-neutral-200 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
             >
               Open Mapsite
             </Link>

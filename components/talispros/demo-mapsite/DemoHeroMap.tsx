@@ -35,11 +35,15 @@ const MapEngineCanvas = dynamic(
 const TEB_LABEL = "TEB™";
 
 /**
- * Blue pill from Aisha's register page (`RegisterStructureTabs`): same radius,
- * colour, weight and shadow, sized to sit in the PIN card.
+ * Blue PIN action button: squarish corners, a light blue tint, same weight
+ * and shadow, sized to sit in the PIN card.
  */
 const PIN_ACTION_CLASS =
-  "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-full bg-[#046BD9] px-1.5 text-center text-[11px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] sm:min-h-10 sm:px-2 sm:text-[13px]";
+  "tsplits-btn tsplits-btn-blue inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md bg-[#046BD9] bg-[linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)] px-1.5 text-center text-[11px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_6px_14px_rgba(4,107,217,0.3)] sm:min-h-10 sm:px-2 sm:text-[13px]";
+
+/** Claim preview Vital Data: white fill, blue label, blue outline, light tint. */
+const PIN_VITAL_PREVIEW_CLASS =
+  "tsplits-btn tsplits-btn-white inline-flex min-h-9 w-full items-center justify-center rounded-md border border-[#046BD9]/40 bg-white bg-[linear-gradient(180deg,#ffffff_0%,#f4f4f5_100%)] px-1.5 text-center text-[11px] font-semibold text-[#035bb8] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]";
 
 export type DemoHeroMapPin = {
   id: string;
@@ -257,7 +261,7 @@ export default function DemoHeroMap({
                           aria-label={card.openEbook}
                           data-testid={`${testId}-pin-action`}
                           data-action="teb"
-                          className={`${PIN_ACTION_CLASS} transition hover:bg-[#0558b3]`}
+                          className={`${PIN_ACTION_CLASS} transition hover:bg-[#0558b3] hover:bg-[linear-gradient(180deg,#2f86d6_0%,#0358b3_50%,#024992_100%)]`}
                         >
                           {label}
                         </Link>
@@ -275,12 +279,16 @@ export default function DemoHeroMap({
                 })}
               </div>
               <div className="mt-2 grid grid-cols-2 gap-1.5" data-testid={`${testId}-pin-interest-row`}>
-                <span className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-white px-1.5 text-center text-[11px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40">
-                  {t.mapsite.presentation.vitalData}
-                </span>
-                <span className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white">
-                  {t.mapsite.presentation.expressInterest}
-                </span>
+                <PinActionExplainer action="vital" uniform={explainerUniform}>
+                  <span className={PIN_VITAL_PREVIEW_CLASS}>
+                    {t.mapsite.presentation.vitalData}
+                  </span>
+                </PinActionExplainer>
+                <PinActionExplainer action="interest" uniform={explainerUniform}>
+                  <span className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-emerald-600 px-1.5 text-center text-[11px] font-semibold text-white tsplits-btn tsplits-btn-green">
+                    {t.mapsite.presentation.expressInterest}
+                  </span>
+                </PinActionExplainer>
               </div>
             </div>
           </div>

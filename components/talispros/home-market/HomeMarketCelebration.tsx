@@ -109,7 +109,7 @@ export default function HomeMarketCelebration({
           type="button"
           onClick={onDone}
           data-testid="home-market-celebration-continue"
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-[#046BD9] px-7 text-[16px] font-semibold text-white shadow-[0_8px_18px_rgba(4,107,217,0.35)] transition hover:bg-[#0558b3]"
+          className="mt-6 inline-flex h-12 items-center justify-center rounded-md bg-[#046BD9] px-7 text-[16px] font-semibold text-white shadow-[0_8px_18px_rgba(4,107,217,0.35)] transition hover:bg-[#0558b3] tsplits-btn tsplits-btn-blue"
         >
           {t.congratsContinue}
         </button>

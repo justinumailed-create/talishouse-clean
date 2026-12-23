@@ -75,7 +75,7 @@ export default function TalisBooksCoverTemplateGallery({
             </h2>
             <p className="mt-1 text-sm text-neutral-500">{selected.description}</p>
           </div>
-          <span className="rounded-full bg-neutral-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-600">
+          <span className="rounded-md bg-neutral-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-600 tsplits-btn tsplits-btn-grey">
             Selected
           </span>
         </div>

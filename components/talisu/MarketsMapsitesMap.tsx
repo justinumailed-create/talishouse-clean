@@ -188,7 +188,7 @@ function PinCard({ pin, onClose }: { pin: MarketsMapsitePin; onClose: () => void
         <Link
           href={pin.accountHref}
           data-testid="markets-mapsites-account"
-          className="flex h-10 items-center justify-center rounded-full bg-[#046BD9] text-[14px] font-semibold text-white hover:bg-[#0558b3]"
+          className="flex h-10 items-center justify-center rounded-md bg-[#046BD9] text-[14px] font-semibold text-white hover:bg-[#0558b3] tsplits-btn tsplits-btn-blue"
         >
           {t.openAccount}
         </Link>
@@ -196,7 +196,7 @@ function PinCard({ pin, onClose }: { pin: MarketsMapsitePin; onClose: () => void
           href={pin.crmHref}
           data-testid="markets-mapsites-crm"
           data-matched={pin.crmMatched ? "true" : "false"}
-          className="flex h-10 items-center justify-center rounded-full border border-neutral-300 text-[14px] font-semibold text-neutral-900 hover:bg-neutral-50"
+          className="flex h-10 items-center justify-center rounded-md border border-neutral-300 text-[14px] font-semibold text-neutral-900 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
         >
           {pin.crmMatched ? t.openCrm : t.findInCrm}
         </Link>

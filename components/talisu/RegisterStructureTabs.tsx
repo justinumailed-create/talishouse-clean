@@ -139,7 +139,7 @@ export default function RegisterStructureTabs({
   const selectedName = tabs.find((tab) => tab.id === selected)?.label ?? "";
 
   const ctaClass =
-    "inline-flex min-h-12 shrink-0 flex-wrap items-center justify-center gap-x-2 rounded-full px-6 py-2 text-center text-[15px] font-semibold transition sm:text-[16px]";
+    "inline-flex min-h-12 shrink-0 flex-wrap items-center justify-center gap-x-2 rounded-md px-6 py-2 text-center text-[15px] font-semibold transition sm:text-[16px] tsplits-btn";
 
   return (
     <div className="mt-4 sm:mt-6" data-testid={testId} data-selected-structure={selected ?? ""}>

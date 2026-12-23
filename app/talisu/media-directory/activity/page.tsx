@@ -69,13 +69,13 @@ export default async function MediaDirectoryActivityPage({
               autoComplete="off"
               spellCheck={false}
               data-testid="pmc-media-activity-code"
-              className="mt-1.5 block w-full rounded-full border border-black/15 bg-white px-4 py-2.5 font-mono text-[15px] uppercase tracking-wide text-neutral-950 shadow-sm outline-none focus:border-[#0069CF] focus:ring-2 focus:ring-[#0069CF]/20"
+              className="mt-1.5 block w-full rounded-md border border-black/15 bg-white px-4 py-2.5 font-mono text-[15px] uppercase tracking-wide text-neutral-950 shadow-sm outline-none focus:border-[#0069CF] focus:ring-2 focus:ring-[#0069CF]/20 tsplits-btn tsplits-btn-white"
             />
           </label>
           <button
             type="submit"
             data-testid="pmc-media-activity-submit"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-neutral-950 px-4 text-[14px] font-semibold text-white hover:bg-neutral-800"
+            className="inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-950 px-4 text-[14px] font-semibold text-white hover:bg-neutral-800 tsplits-btn tsplits-btn-black"
           >
             {t.activitySubmit}
           </button>

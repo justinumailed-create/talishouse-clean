@@ -17,7 +17,7 @@ function Arrow({ label }: { label: string }) {
   return (
     <div className="flex flex-col items-center py-1.5 text-[12px] font-medium text-[#046BD9]">
       <span aria-hidden className="h-3 w-px bg-[#046BD9]/40" />
-      <span className="rounded-full bg-[#046BD9]/10 px-2.5 py-0.5">{label}</span>
+      <span className="rounded-md bg-[#046BD9]/10 px-2.5 py-0.5 tsplits-btn tsplits-btn-blue">{label}</span>
       <span aria-hidden className="leading-none">▼</span>
     </div>
   );

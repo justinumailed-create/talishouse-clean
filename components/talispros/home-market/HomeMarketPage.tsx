@@ -4,7 +4,6 @@ import { useEffect, useState, useSyncExternalStore, type KeyboardEvent } from "r
 import GoogleAddressInput from "@/components/build-mapsite/GoogleAddressInput";
 import { useT } from "@/lib/i18n/client";
 import {
-  clearHomeMarketClaimDraft,
   getLatestHomeMarketClaimDraftSnapshot,
   subscribeHomeMarketClaimDraft,
 } from "@/lib/talispros/home-market-claim-draft";
@@ -32,13 +31,15 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
     isPlacedHomeMarket(initialMarket) ? initialMarket : null,
   );
   const [pinHost, setPinHost] = useState<HTMLDivElement | null>(null);
+  /** After "Back to the map", keep the draft but show the map until they open Claim again. */
+  const [mapOnly, setMapOnly] = useState(false);
   const latestDraft = useSyncExternalStore(
     subscribeHomeMarketClaimDraft,
     getLatestHomeMarketClaimDraftSnapshot,
     () => null,
   );
   const restoredMarket =
-    !market && latestDraft ? homeMarketFromParams(latestDraft.marketId, latestDraft.place) : null;
+    !market && !mapOnly && latestDraft ? homeMarketFromParams(latestDraft.marketId, latestDraft.place) : null;
   const activeMarket = market ?? restoredMarket;
   const activePlaced = placed ?? (isPlacedHomeMarket(activeMarket) ? activeMarket : null);
 
@@ -62,7 +63,7 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
         market={activeMarket}
         onBack={() => {
           if (isPlacedHomeMarket(activeMarket)) setPlaced(activeMarket);
-          clearHomeMarketClaimDraft(activeMarket.id);
+          setMapOnly(true);
           setMarket(null);
         }}
       />
@@ -90,7 +91,15 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
           {t.title}
         </h1>
         <div className="relative h-[70dvh] min-h-[24rem] lg:h-auto lg:min-h-0 lg:flex-1">
-          <HomeMarketMap placed={activePlaced} onPlace={setPlaced} onPersonalize={setMarket} pinHost={pinHost} />
+          <HomeMarketMap
+            placed={activePlaced}
+            onPlace={setPlaced}
+            onPersonalize={(next) => {
+              setMapOnly(false);
+              setMarket(next);
+            }}
+            pinHost={pinHost}
+          />
         </div>
       </section>
     </div>

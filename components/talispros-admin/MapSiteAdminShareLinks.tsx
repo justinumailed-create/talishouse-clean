@@ -61,7 +61,7 @@ function ShareLinkRow({
       ) : null}
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <p
-          className={`m-0 min-w-0 flex-1 truncate rounded-full bg-white px-3.5 py-2 text-[12px] tracking-tight text-neutral-500 ring-1 ring-black/[0.04] ${
+          className={`m-0 min-w-0 flex-1 truncate rounded-md bg-white px-3.5 py-2 text-[12px] tracking-tight text-neutral-500 ring-1 ring-black/[0.04] ${
             disabled ? "line-through" : ""
           }`}
           title={absolute}
@@ -73,7 +73,7 @@ function ShareLinkRow({
             type="button"
             onClick={copy}
             disabled={disabled}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-neutral-900 px-4 text-[13px] font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-white"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-neutral-900 px-4 text-[13px] font-medium text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-white tsplits-btn tsplits-btn-black"
           >
             {copied ? (
               <Check className="h-3.5 w-3.5" />
@@ -83,7 +83,7 @@ function ShareLinkRow({
             {copied ? "Copied" : "Copy"}
           </button>
           {disabled ? (
-            <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-medium text-neutral-400 ring-1 ring-black/[0.06]">
+            <span className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white px-4 text-[13px] font-medium text-neutral-400 ring-1 ring-black/[0.06] tsplits-btn tsplits-btn-white">
               Open
               <ExternalLink className="h-3.5 w-3.5" />
             </span>
@@ -92,7 +92,7 @@ function ShareLinkRow({
               href={path}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-medium text-neutral-900 ring-1 ring-black/[0.06] transition hover:bg-neutral-50"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-white px-4 text-[13px] font-medium text-neutral-900 ring-1 ring-black/[0.06] transition hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
             >
               Open
               <ExternalLink className="h-3.5 w-3.5" />

@@ -31,7 +31,7 @@ function AudioCard({
         isActive ? "ring-2 ring-[#046BD9]/40" : ""
       }`}
     >
-      <span className="inline-flex w-fit rounded-full bg-[#046BD9]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#046BD9]">
+      <span className="inline-flex w-fit rounded-md bg-[#046BD9]/10 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#046BD9] tsplits-btn tsplits-btn-blue">
         {item.kind}
       </span>
       <h3 className="text-base font-semibold text-neutral-950">{item.title}</h3>

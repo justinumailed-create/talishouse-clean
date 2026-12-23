@@ -14,7 +14,7 @@ export default function CategoryFilter({ categories, selected, onSelect }: Categ
       <button
         type="button"
         onClick={() => onSelect(null)}
-        className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+        className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-all ${
           selected === null
             ? "bg-neutral-900 text-white border-neutral-900"
             : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-300"
@@ -27,7 +27,7 @@ export default function CategoryFilter({ categories, selected, onSelect }: Categ
           key={cat.slug}
           type="button"
           onClick={() => onSelect(cat.slug === selected ? null : cat.slug)}
-          className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-all flex items-center gap-1.5 ${
             selected === cat.slug
               ? "text-white border-transparent"
               : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-300"

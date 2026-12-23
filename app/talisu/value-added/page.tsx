@@ -41,7 +41,7 @@ export default async function TalisUValueAddedPage() {
         <Link
           href={talisuHref(TALISU_DISCUSS_PATH)}
           data-testid="talisu-value-added-propose-link"
-          className="inline-flex rounded-full bg-[#0071e3] px-6 py-2.5 text-[15px] font-medium text-white hover:bg-[#0077ed]"
+          className="inline-flex rounded-md bg-[#0071e3] px-6 py-2.5 text-[15px] font-medium text-white hover:bg-[#0077ed] tsplits-btn tsplits-btn-blue-deep"
         >
           {t.proposeCta} ›
         </Link>

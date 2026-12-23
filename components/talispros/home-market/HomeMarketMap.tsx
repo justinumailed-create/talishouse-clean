@@ -343,7 +343,7 @@ export function PlacedCard({
           onClick={inactive ? undefined : onPersonalize}
           disabled={inactive}
           data-testid="home-market-personalize"
-          className="flex h-11 w-full items-center justify-center rounded-full bg-[#046BD9] text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500 disabled:shadow-none disabled:hover:bg-neutral-300"
+          className="flex h-11 w-full items-center justify-center rounded-md bg-[#046BD9] text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:text-neutral-500 disabled:shadow-none disabled:hover:bg-neutral-300 tsplits-btn tsplits-btn-blue"
         >
           {t.personalize}
         </button>

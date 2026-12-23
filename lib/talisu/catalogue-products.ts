@@ -123,7 +123,7 @@ export function normalizeCatalogueProductCode(
 }
 
 /** Name used for a block that has no `title` of its own. */
-export const CATALOGUE_DEFAULT_PRODUCT_TITLE = "Talishouse™ design suggestion";
+export const CATALOGUE_DEFAULT_PRODUCT_TITLE = "Tsplits™ Space Capsule design suggestion";
 
 export function buildCatalogueProducts(
   pages: CatalogueDesignPage[] = CATALOGUE_DESIGN_PAGES,

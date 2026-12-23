@@ -23,7 +23,7 @@ export default function PmcFooter({
         {back ? (
           <Link
             href={back.href}
-            className="rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-[#0069CF] hover:text-[#0069CF]"
+            className="rounded-md border border-black/15 bg-white px-5 py-2.5 text-sm font-semibold text-neutral-700 hover:border-[#0069CF] hover:text-[#0069CF] tsplits-btn tsplits-btn-white"
           >
             ← {labels.back}
           </Link>
@@ -34,7 +34,7 @@ export default function PmcFooter({
           <Link
             href={next.href}
             data-testid="pmc-next"
-            className="group inline-flex items-center gap-2 rounded-full bg-[#0069CF] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#0069CF]/25 transition hover:bg-[#0058ad]"
+            className="group inline-flex items-center gap-2 rounded-md bg-[#0069CF] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#0069CF]/25 transition hover:bg-[#0058ad] tsplits-btn tsplits-btn-blue-deep"
           >
             {next.label}
             <span className="transition group-hover:translate-x-0.5">→</span>

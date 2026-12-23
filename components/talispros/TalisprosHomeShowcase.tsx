@@ -59,7 +59,7 @@ export default function TalisprosHomeShowcase() {
         <button
           type="button"
           onClick={close}
-          className="shrink-0 rounded-full px-2 py-0.5 text-sm font-medium text-neutral-500 transition hover:bg-neutral-200/70 hover:text-neutral-800"
+          className="shrink-0 rounded-md px-2 py-0.5 text-sm font-medium text-neutral-500 transition hover:bg-neutral-200/70 hover:text-neutral-800 tsplits-btn tsplits-btn-grey"
           aria-label={fmt(t.home.closeDetails, { title: section.title })}
         >
           ✕

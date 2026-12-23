@@ -1,6 +1,6 @@
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 
-export type AdminNotificationType = "mapsite_url_gate_code";
+export type AdminNotificationType = "mapsite_url_gate_code" | "auto_teb_request";
 
 export type AdminNotificationRecord = {
   id: string;
@@ -102,6 +102,49 @@ export async function listAdminNotifications(limit = 50): Promise<{
   return {
     notifications: (data ?? []).map(mapRow),
   };
+}
+
+export async function getAdminNotification(
+  id: string,
+): Promise<
+  | { ok: true; notification: AdminNotificationRecord | null }
+  | { ok: false; error: string }
+> {
+  if (!isSupabaseAdminConfigured()) {
+    return { ok: false, error: STORAGE_ERROR };
+  }
+  if (!id.trim()) return { ok: true, notification: null };
+
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("admin_notifications")
+    .select("id, type, title, body, metadata, read_at, created_at")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) return { ok: false, error: error.message || STORAGE_ERROR };
+  return { ok: true, notification: data ? mapRow(data) : null };
+}
+
+export async function updateAdminNotificationMetadata(
+  id: string,
+  metadata: Record<string, unknown>,
+): Promise<{ success: boolean; error?: string }> {
+  if (!isSupabaseAdminConfigured()) {
+    return { success: false, error: STORAGE_ERROR };
+  }
+
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase
+    .from("admin_notifications")
+    .update({ metadata })
+    .eq("id", id);
+
+  if (error) {
+    return { success: false, error: error.message || STORAGE_ERROR };
+  }
+
+  return { success: true };
 }
 
 export async function markAdminNotificationRead(

@@ -30,13 +30,13 @@ export default function MapSiteHeader({
           </Link>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className="inline-flex items-center rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
+            <span className="inline-flex items-center rounded-md bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700 tsplits-btn tsplits-btn-black">
               {accountType}
             </span>
-            <span className="inline-flex items-center rounded-full bg-neutral-900 px-3 py-1 text-xs font-mono font-medium text-white">
+            <span className="inline-flex items-center rounded-md bg-neutral-900 px-3 py-1 text-xs font-mono font-medium text-white tsplits-btn tsplits-btn-black">
               {fastCode}
             </span>
-            <span className="inline-flex items-center rounded-full border border-neutral-200 px-3 py-1 text-xs font-medium text-neutral-600 capitalize">
+            <span className="inline-flex items-center rounded-md border border-neutral-200 px-3 py-1 text-xs font-medium text-neutral-600 capitalize tsplits-btn tsplits-btn-black">
               {status}
             </span>
           </div>

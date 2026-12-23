@@ -160,7 +160,7 @@ export default function UsersPage() {
                     <td className="py-3 px-4 text-gray-600">{maskKyptronixForAdmin(user.email) || "-"}</td>
                     <td className="py-3 px-4 text-gray-600">{user.phone || "-"}</td>
                     <td className="py-3 px-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      <span className={`px-2 py-1 rounded-md text-xs font-medium ${
                         user.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"
                       }`}>
                         {user.active ? "Active" : "Inactive"}

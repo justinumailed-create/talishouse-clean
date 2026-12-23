@@ -73,7 +73,7 @@ export default function DerivativeUpgradeForm({ view, backHref }: Props) {
         </p>
         <a
           href={done.checkoutHref}
-          className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#046BD9] px-6 text-[15px] font-semibold text-white no-underline hover:bg-[#0359b5] hover:text-white"
+          className="mt-4 inline-flex min-h-11 items-center rounded-md bg-[#046BD9] px-6 text-[15px] font-semibold text-white no-underline hover:bg-[#0359b5] hover:text-white tsplits-btn tsplits-btn-blue"
           data-testid="derivative-upgrade-checkout"
         >
           {copy.checkout}
@@ -232,7 +232,7 @@ export default function DerivativeUpgradeForm({ view, backHref }: Props) {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex min-h-11 items-center rounded-full bg-[#046BD9] px-6 text-[15px] font-semibold text-white hover:bg-[#0359b5] disabled:opacity-60"
+          className="inline-flex min-h-11 items-center rounded-md bg-[#046BD9] px-6 text-[15px] font-semibold text-white hover:bg-[#0359b5] disabled:opacity-60 tsplits-btn tsplits-btn-blue"
           data-testid="derivative-upgrade-submit"
         >
           {pending ? copy.working : copy.submit}

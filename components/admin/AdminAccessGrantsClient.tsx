@@ -143,7 +143,7 @@ function GrantRow({ grant }: { grant: AdminAccessGrant }) {
             <span className="text-xs text-neutral-500">No sections (dashboard only)</span>
           ) : (
             grant.permissions.map((p) => (
-              <span key={p} className="rounded-full bg-[#1E4ED8]/10 px-2.5 py-1 text-xs font-medium text-[#1E4ED8]">
+              <span key={p} className="rounded-md bg-[#1E4ED8]/10 px-2.5 py-1 text-xs font-medium text-[#1E4ED8] tsplits-btn tsplits-btn-blue-deep">
                 {ADMIN_GRANT_PERMISSION_LABELS[p]}
               </span>
             ))

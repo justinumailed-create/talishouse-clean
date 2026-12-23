@@ -114,7 +114,7 @@ export default function UserProfilePage() {
             <h1 className="text-2xl font-bold">{user.name}</h1>
             <p className="text-gray-500 mt-1">FAST Code: <span className="font-mono bg-gray-100 px-2 py-0.5 rounded">{user.code}</span></p>
           </div>
-          <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
+          <span className="px-3 py-1 bg-green-100 text-green-700 rounded-md text-sm font-medium tsplits-btn tsplits-btn-green">
             Active
           </span>
         </div>
@@ -165,7 +165,7 @@ export default function UserProfilePage() {
                     <p className="font-medium text-sm">{lead.name}</p>
                     <p className="text-xs text-gray-500">{lead.location}</p>
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-xs ${
+                  <span className={`px-2 py-1 rounded-md text-xs ${
                     lead.status === "new" ? "bg-blue-100 text-blue-700" :
                     lead.status === "contacted" ? "bg-yellow-100 text-yellow-700" :
                     "bg-green-100 text-green-700"
@@ -190,7 +190,7 @@ export default function UserProfilePage() {
                     <p className="font-medium text-sm">{deal.name}</p>
                     <p className="text-xs text-gray-500">{deal.location}</p>
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-xs ${
+                  <span className={`px-2 py-1 rounded-md text-xs ${
                     deal.status === "new" ? "bg-blue-100 text-blue-700" :
                     deal.status === "contacted" ? "bg-yellow-100 text-yellow-700" :
                     "bg-green-100 text-green-700"

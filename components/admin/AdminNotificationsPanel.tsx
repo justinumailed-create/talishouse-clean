@@ -4,8 +4,12 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import type { AdminNotificationRecord } from "@/lib/talispros/admin-notifications";
 import { urlGateCodeFromNotification } from "@/lib/talispros/admin-notifications";
-import { markNotificationReadAction } from "@/app/admin/notifications/actions";
+import {
+  approveAutoTebRequestAction,
+  markNotificationReadAction,
+} from "@/app/admin/notifications/actions";
 import { buildClaimedMapSitePath } from "@/lib/talispros/mapsite-state";
+import { autoTebRequestStatus } from "@/lib/talispros/auto-teb-request";
 
 function formatWhen(iso: string): string {
   try {
@@ -47,6 +51,29 @@ export default function AdminNotificationsPanel({
     });
   }
 
+  function approve(id: string) {
+    setPendingId(id);
+    startTransition(async () => {
+      const result = await approveAutoTebRequestAction(id);
+      setPendingId(null);
+      if (!result.success) return;
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                metadata: {
+                  ...item.metadata,
+                  status: "approved",
+                  approvedAt: result.approvedAt || new Date().toISOString(),
+                },
+              }
+            : item,
+        ),
+      );
+    });
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -55,9 +82,10 @@ export default function AdminNotificationsPanel({
             Notifications
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Secure codes generated from Mapsite URL clicks land here so you can
-            dictate them over phone or WhatsApp. Codes are single-use and expire
-            after 30 minutes.
+            Secure codes from Mapsite URL clicks, and Auto TEB requests, land
+            here. Codes are single-use and expire after 30 minutes. Auto TEB
+            requests show the brokerage, preferred market, request time, and
+            status. Approve a request to make the Listings eBook available.
           </p>
         </div>
         <p className="text-sm text-neutral-600">
@@ -73,8 +101,8 @@ export default function AdminNotificationsPanel({
 
       {items.length === 0 ? (
         <div className="rounded-xl border border-neutral-200 bg-white p-6 text-sm text-neutral-500">
-          No notifications yet. When a visitor taps URL on a published Mapsite
-          and generates a secure code, it will appear here.
+          No notifications yet. Mapsite URL codes and Auto TEB requests appear
+          here.
         </div>
       ) : (
         <ul className="space-y-3">
@@ -97,6 +125,26 @@ export default function AdminNotificationsPanel({
                 ? item.metadata.source
                 : null;
             const unread = !item.readAt;
+            const isAutoTeb = item.type === "auto_teb_request";
+            const brokerage =
+              typeof item.metadata.brokerage === "string"
+                ? item.metadata.brokerage
+                : null;
+            const marketName =
+              typeof item.metadata.marketName === "string"
+                ? item.metadata.marketName
+                : null;
+            const marketCode =
+              typeof item.metadata.marketCode === "string"
+                ? item.metadata.marketCode
+                : null;
+            const requestedAt =
+              typeof item.metadata.requestedAt === "string"
+                ? item.metadata.requestedAt
+                : item.createdAt;
+            const autoTebStatus = isAutoTeb
+              ? autoTebRequestStatus(item.metadata)
+              : null;
 
             return (
               <li
@@ -112,7 +160,7 @@ export default function AdminNotificationsPanel({
                         {item.title}
                       </p>
                       {unread ? (
-                        <span className="rounded-full bg-neutral-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                        <span className="rounded-md bg-neutral-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white tsplits-btn tsplits-btn-black">
                           New
                         </span>
                       ) : null}
@@ -125,16 +173,33 @@ export default function AdminNotificationsPanel({
                     {propertyTitle ? (
                       <p className="m-0 text-xs text-neutral-600">{propertyTitle}</p>
                     ) : null}
+                    {isAutoTeb ? (
+                      <div className="mt-2 space-y-1 text-sm text-neutral-700">
+                        {brokerage ? <p className="m-0">Brokerage: {brokerage}</p> : null}
+                        {marketName || marketCode ? (
+                          <p className="m-0">
+                            Preferred market: {marketCode ? `${marketCode} ` : ""}
+                            {marketName ?? ""}
+                          </p>
+                        ) : null}
+                        <p className="m-0">Request time: {formatWhen(requestedAt)}</p>
+                        <p className="m-0">
+                          Status: {autoTebStatus === "approved" ? "Approved" : "Pending"}
+                        </p>
+                      </div>
+                    ) : null}
                     {code ? (
-                      <p className="mt-2 inline-flex rounded-lg bg-neutral-100 px-3 py-2 font-mono text-xl tracking-[0.35em] text-neutral-900">
-                        {code}
-                      </p>
+                      <>
+                        <p className="mt-2 inline-flex rounded-lg bg-neutral-100 px-3 py-2 font-mono text-xl tracking-[0.35em] text-neutral-900">
+                          {code}
+                        </p>
+                        <p className="m-0 text-xs leading-relaxed text-neutral-500">
+                          {item.body}
+                        </p>
+                      </>
                     ) : (
                       <p className="m-0 text-sm text-neutral-700">{item.body}</p>
                     )}
-                    <p className="m-0 text-xs leading-relaxed text-neutral-500">
-                      {item.body}
-                    </p>
                   </div>
                   <div className="flex shrink-0 flex-col items-stretch gap-2">
                     {fastCode ? (
@@ -144,6 +209,17 @@ export default function AdminNotificationsPanel({
                       >
                         Open Mapsite
                       </Link>
+                    ) : null}
+                    {isAutoTeb && autoTebStatus !== "approved" ? (
+                      <button
+                        type="button"
+                        data-testid={`auto-teb-approve-${item.id}`}
+                        disabled={pending && pendingId === item.id}
+                        onClick={() => approve(item.id)}
+                        className="inline-flex h-9 items-center justify-center rounded-lg bg-[var(--talis-nav-blue)] px-3 text-xs font-medium text-white hover:bg-[var(--talis-nav-blue-hover)] disabled:opacity-50"
+                      >
+                        Approve
+                      </button>
                     ) : null}
                     {unread ? (
                       <button

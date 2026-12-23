@@ -47,7 +47,7 @@ export default function CrmLayout({ children }: { children: React.ReactNode }) {
             </button>
           </div>
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-400 bg-neutral-100 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-400 bg-neutral-100 px-2 py-0.5 rounded-md tsplits-btn tsplits-btn-grey">
               {role}
             </span>
           </div>

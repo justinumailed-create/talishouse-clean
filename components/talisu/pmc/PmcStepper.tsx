@@ -28,7 +28,7 @@ export default function PmcStepper({
           const done = n < current;
           const active = n === current;
           const base =
-            "flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-semibold transition sm:text-[13px]";
+            "flex items-center gap-2 rounded-md px-3 py-1.5 text-[12px] font-semibold transition sm:text-[13px] tsplits-btn tsplits-btn-blue-deep";
           const style = active
             ? dark
               ? "bg-white text-[#0b2545]"

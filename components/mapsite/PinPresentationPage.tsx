@@ -66,7 +66,7 @@ export default function PinPresentationPage({
                 target="_blank"
                 rel="noreferrer"
                 data-testid="pin-presentation-external-url"
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#046BD9] px-5 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0558b3] sm:w-auto"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-[#046BD9] px-5 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0558b3] sm:w-auto tsplits-btn tsplits-btn-blue"
               >
                 {copy.openExternal}
               </a>
@@ -101,12 +101,12 @@ export default function PinPresentationPage({
                 <p className="m-0 text-[20px] font-semibold text-neutral-950">{presentation.askingPrice}</p>
               ) : null}
               {presentation.availability ? (
-                <span className="inline-flex rounded-full bg-[#EAF3FF] px-3 py-1 text-[12px] font-semibold text-[#0358b3]">
+                <span className="inline-flex rounded-md bg-[#EAF3FF] px-3 py-1 text-[12px] font-semibold text-[#0358b3] tsplits-btn">
                   {presentation.availability}
                 </span>
               ) : null}
               {presentation.propertyType ? (
-                <span className="inline-flex rounded-full bg-neutral-100 px-3 py-1 text-[12px] font-semibold text-neutral-700">
+                <span className="inline-flex rounded-md bg-neutral-100 px-3 py-1 text-[12px] font-semibold text-neutral-700 tsplits-btn tsplits-btn-grey">
                   {presentation.propertyType}
                 </span>
               ) : null}
@@ -151,7 +151,7 @@ export default function PinPresentationPage({
           <button
             type="button"
             data-testid="pin-presentation-inquire"
-            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-neutral-950 px-5 text-[15px] font-semibold text-white hover:bg-neutral-800"
+            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-950 px-5 text-[15px] font-semibold text-white hover:bg-neutral-800 tsplits-btn tsplits-btn-black"
           >
             {copy.inquire}
           </button>

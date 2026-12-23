@@ -21,7 +21,7 @@ export default function CatalogueSpecPage({ specId }: { specId: string }) {
     <article className="catalogue-spec" data-testid={`catalogue-spec-${spec.id}`}>
       <div className="catalogue-spec__photo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={spec.photo} alt={`Talishouse™ ${spec.name}`} draggable={false} decoding="async" />
+        <img src={spec.photo} alt={`Tsplits™ Space Capsule ${spec.name}`} draggable={false} decoding="async" />
       </div>
       <div className="catalogue-spec__panel">
         <h2 className="catalogue-spec__title">{spec.name} Specs.</h2>

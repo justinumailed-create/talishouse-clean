@@ -81,7 +81,7 @@ export default function RequestContactForm({
           <button
             type="button"
             onClick={onClose}
-            className="mt-3 inline-flex min-h-9 items-center rounded-full bg-[#046BD9] px-5 text-[14px] font-semibold text-white"
+            className="mt-3 inline-flex min-h-9 items-center rounded-md bg-[#046BD9] px-5 text-[14px] font-semibold text-white tsplits-btn tsplits-btn-blue"
           >
             {c.close}
           </button>
@@ -156,7 +156,7 @@ export default function RequestContactForm({
       <button
         type="submit"
         disabled={status === "sending"}
-        className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#046BD9] px-5 text-[14px] font-semibold text-white disabled:opacity-60"
+        className="inline-flex min-h-10 items-center justify-center rounded-md bg-[#046BD9] px-5 text-[14px] font-semibold text-white disabled:opacity-60 tsplits-btn tsplits-btn-blue"
       >
         {status === "sending" ? c.sending : submitLabel}
       </button>

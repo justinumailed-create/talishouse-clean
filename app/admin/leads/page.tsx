@@ -309,7 +309,7 @@ export default function LeadsPage() {
                     <td className="py-3 px-4 font-medium text-gray-900">{lead.name}</td>
                     <td className="py-3 px-4 text-gray-500">{lead.phone}</td>
                     <td className="py-3 px-4">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium ${
                         lead.source === "talisbot" ? "bg-purple-100 text-purple-700" :
                         "bg-blue-100 text-blue-700"
                       }`}>
@@ -333,7 +333,7 @@ export default function LeadsPage() {
                       {lead.project_value ? formatCAD(lead.project_value) : "—"}
                     </td>
                     <td className="py-3 px-4">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium ${
                         lead.status === "new" ? "bg-gray-100 text-gray-700" :
                         lead.status === "contacted" ? "bg-yellow-100 text-yellow-800" :
                         "bg-green-100 text-green-700"

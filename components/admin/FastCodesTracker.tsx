@@ -327,7 +327,7 @@ export default async function FastCodesTracker({
                 </td>
                 <td className="py-2 pr-3 text-neutral-700">{r.agentName ?? "—"}</td>
                 <td className="py-2 pr-3">
-                  <span className="rounded-full bg-[#1E4ED8]/10 px-2 py-0.5 text-xs font-semibold text-[#1E4ED8]">
+                  <span className="rounded-md bg-[#1E4ED8]/10 px-2 py-0.5 text-xs font-semibold text-[#1E4ED8] tsplits-btn tsplits-btn-blue-deep">
                     {FAST_CODE_STAGE_LABELS[locale][r.stageThen]}
                   </span>
                 </td>

@@ -66,7 +66,7 @@ export default function MarketsAdminGate() {
           type="submit"
           disabled={pending || password.trim().length === 0}
           data-testid="markets-admin-submit"
-          className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#046BD9] px-6 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0358b3] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:shadow-none"
+          className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-[#046BD9] px-6 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0358b3] disabled:cursor-not-allowed disabled:bg-neutral-300 disabled:shadow-none tsplits-btn tsplits-btn-blue"
         >
           {pending ? t.checking : t.submit}
         </button>

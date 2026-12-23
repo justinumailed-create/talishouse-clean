@@ -67,7 +67,7 @@ export default function TalisUEssayRail({ initialSlug, switcherLabel }: TalisUEs
         <p className="m-0 text-[17px] leading-relaxed text-neutral-950">{t.talisu.valueAdded.proposeLead}</p>
         <Link
           href={talisuHref(TALISU_DISCUSS_PATH)}
-          className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#046BD9] px-5 text-[16px] font-semibold text-white"
+          className="mt-3 inline-flex min-h-11 items-center rounded-md bg-[#046BD9] px-5 text-[16px] font-semibold text-white tsplits-btn tsplits-btn-blue"
           data-testid="talisu-suggest-project-link"
         >
           {t.talisu.valueAdded.proposeCta}
@@ -115,7 +115,7 @@ export default function TalisUEssayRail({ initialSlug, switcherLabel }: TalisUEs
                         <button
                           type="button"
                           onClick={() => printEssay(essay.slug)}
-                          className="talisu-essay-print-btn inline-flex min-h-10 items-center rounded-full px-4 text-[16px] font-semibold text-[#0356b0] ring-1 ring-[#0356b0]"
+                          className="talisu-essay-print-btn inline-flex min-h-10 items-center rounded-md px-4 text-[16px] font-semibold text-[#0356b0] ring-1 ring-[#0356b0] tsplits-btn"
                           data-testid={`talisu-essay-print-${essay.slug}`}
                         >
                           {t.talisu.printEssay}

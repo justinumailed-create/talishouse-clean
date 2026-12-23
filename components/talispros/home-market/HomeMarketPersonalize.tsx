@@ -24,7 +24,6 @@ import {
   HOME_MARKET_REQUIRED_STEPS,
   homeMarketAishaDynamicVariables,
   homeMarketAishaFirstMessage,
-  homeMarketGoodJob,
   homeMarketRegisterHref,
   homeMarketStage,
   homeMarketStepsDone,
@@ -225,7 +224,7 @@ export default function HomeMarketPersonalize({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col lg:block" data-testid="home-market-personalize-flow" data-stage={stage}>
       {/* Desktop: the Mapsite fills the area behind the form. Phones: below it. */}
-      <div ref={previewRef} className="order-2 h-[34rem] lg:absolute lg:inset-0 lg:h-auto lg:pl-[min(34rem,42vw)]">
+      <div ref={previewRef} className="order-2 h-[38rem] lg:absolute lg:inset-0 lg:h-auto lg:pl-[min(34rem,42vw)]">
         <HomePagePreview
           market={market}
           draft={draft}
@@ -276,10 +275,9 @@ export default function HomeMarketPersonalize({
                   />
                 </span>
                 <div className="relative rounded-2xl rounded-tl-sm bg-[#f4f6f8] px-4 py-3 text-[15px] leading-relaxed text-neutral-900">
-                  <p className="m-0" data-testid="home-market-good-job-text">
-                    {homeMarketGoodJob(firstName, h.goodJob)}
+                  <p className="m-0 text-[14px] text-neutral-700" data-testid="home-market-good-job-text">
+                    {h.registerHint}
                   </p>
-                  <p className="m-0 mt-2 text-[14px] text-neutral-700">{h.registerHint}</p>
                 </div>
               </div>
               {aishaLive ? (
@@ -386,7 +384,7 @@ export default function HomeMarketPersonalize({
                     handlePhotoFile(event.target.files?.[0]);
                     event.target.value = "";
                   }}
-                  className="mt-1.5 block w-full text-[13px] text-neutral-700 file:mr-3 file:rounded-full file:border-0 file:bg-[#046BD9] file:px-4 file:py-2 file:text-[13px] file:font-semibold file:text-white hover:file:bg-[#0558b3]"
+                  className="mt-1.5 block w-full text-[13px] text-neutral-700 file:mr-3 file:rounded-md file:border-0 file:bg-[#046BD9] file:px-4 file:py-2 file:text-[13px] file:font-semibold file:text-white hover:file:bg-[#0558b3] tsplits-btn tsplits-btn-blue file:bg-[linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)]"
                 />
               </div>
 
@@ -430,7 +428,7 @@ export default function HomeMarketPersonalize({
             onClick={handleAction}
             data-testid="home-market-action"
             data-stage={stage}
-            className={`mt-5 flex h-12 w-full items-center justify-center rounded-full text-[16px] font-semibold text-white transition ${
+            className={`mt-5 flex h-12 w-full items-center justify-center rounded-md text-[16px] font-semibold text-white transition ${
               stage === "personalize"
                 ? "bg-neutral-400 hover:bg-neutral-500"
                 : "bg-[#046BD9] shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0558b3]"

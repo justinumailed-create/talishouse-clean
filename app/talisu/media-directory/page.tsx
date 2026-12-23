@@ -37,7 +37,7 @@ export default async function MediaDirectoryPage() {
           <Link
             href={`${PMC_PATHS.mediaDirectory}/activity`}
             data-testid="pmc-media-activity-link"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-neutral-950 px-4 text-[14px] font-semibold text-white no-underline hover:bg-neutral-800"
+            className="inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-950 px-4 text-[14px] font-semibold text-white no-underline hover:bg-neutral-800 tsplits-btn tsplits-btn-black"
           >
             {t.media.activityLink}
           </Link>

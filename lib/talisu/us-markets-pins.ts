@@ -100,7 +100,7 @@ export const TALISU_US_MKTS_PINS: readonly TalisUUsMktsPin[] = [
   {
     id: "modular-spaces",
     kind: "do-more" as const,
-    label: "Talishouse™ Modular Spaces",
+    label: "Tsplits™ Space Capsules",
     latitude: 52.1,
     longitude: -99.95,
     mapZoom: 5,

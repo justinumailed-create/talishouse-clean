@@ -108,7 +108,7 @@ function ClientAppForm() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-1 flex h-12 items-center justify-center rounded-full bg-[#046BD9] text-[16px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] disabled:opacity-70"
+          className="mt-1 flex h-12 items-center justify-center rounded-md bg-[#046BD9] text-[16px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] disabled:opacity-70 tsplits-btn tsplits-btn-blue"
         >
           {loading ? t.opening : remembered && value.trim().toUpperCase() === remembered.toUpperCase() ? t.rememberedCta : t.submit}
         </button>

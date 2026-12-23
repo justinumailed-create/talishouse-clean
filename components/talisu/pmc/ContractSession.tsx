@@ -99,7 +99,7 @@ export function ContractSession({
           </p>
           <Link
             href={pmcHref(PMC_PATHS.register, { fastCode: signed.fastCode })}
-            className="mt-3 inline-flex rounded-full bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-700"
+            className="mt-3 inline-flex rounded-md bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-700 tsplits-btn tsplits-btn-green"
           >
             {t.continue} →
           </Link>
