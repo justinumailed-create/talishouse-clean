@@ -12,12 +12,12 @@ export const FLAG_MESSAGE_POPOVER_WIDTH_CLASS =
 export const FLAG_MESSAGE_TEXT_CLASS =
   "m-0 min-h-[3lh] text-[16px] leading-relaxed";
 
-/** Ralf's Flag message copy (26 Nov 2026), used across all account levels. */
+/** Short PIN card Flag write-ups (Ralf, Dec 24: about 3 lines). */
 export const RALF_FLAG_MESSAGES = {
-  url: "A link to an outside resource for this PIN, such as a website or listing page.",
-  teb: "Digital lead magnets that attract prospects and differentiate in competitive markets.",
-  tva: "A Tsplits™ Value Added feature: we take your eBook and convert it into an (up to) 10-scene presentation narrated by you (requires establishing you as the avatar).",
-  ttv: "A Tsplits™ Television feature: we take your TVA presentation and turn it into an infomercial for scheduled broadcasting on your very own in-house online TV Channel (avatar and other account upgrades required at additional cost).",
+  url: "An outside link for this PIN, such as a website or listing.",
+  teb: "Digital lead magnets that attract prospects in competitive markets.",
+  tva: "Tsplits™ Value Added: up to 10 eBook scenes you narrate. Avatar required.",
+  ttv: "Tsplits™ Television: TVA infomercial on your own TV Channel. Extra cost.",
 } as const;
 
 export function countWrappedLines(

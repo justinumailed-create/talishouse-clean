@@ -741,8 +741,8 @@ describe("Ralf, Dec 21: Claim Market, account levels, preview flag and GEB label
     );
     expect(en.homeMarket.pinActions.url).toBe(en.mapsite.pinActions.url);
     expect(en.homeMarket.pinActions.teb).toContain("Tsplits™ eBook");
-    expect(en.homeMarket.pinActions.tva).toContain("(up to) 10-scene presentation narrated by you");
-    expect(en.homeMarket.pinActions.ttv).toContain("your very own in-house online TV Channel");
+    expect(en.homeMarket.pinActions.tva).toContain("up to 10 eBook scenes you narrate");
+    expect(en.homeMarket.pinActions.ttv).toContain("your own TV Channel");
     expect(en.homeMarket.pinActions.teb).not.toMatch(/Mapsite™/);
     const explainer = read("components/talispros/mapsite/PinActionExplainer.tsx");
     expect(explainer).toContain("uniform");

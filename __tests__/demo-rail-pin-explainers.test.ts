@@ -79,6 +79,12 @@ describe("PIN action explainers", () => {
     expect(en.mapsite.pinActions.ttv).not.toMatch(/month|TBD|TODO|token value/i);
     expect(de.mapsite.pinActions.ttv).not.toMatch(/Monat|TBD|TODO/i);
     expect(en.mapsite.pinActions.url).not.toMatch(/Mapsite™|TODO|TBD/);
+    expect(en.mapsite.pinActions.banner).toBe(
+      "Update your cover image that best describes your PIN",
+    );
+    expect(de.mapsite.pinActions.banner).toBe(
+      "Aktualisieren Sie Ihr Titelbild, das Ihren PIN am besten beschreibt",
+    );
   });
 
   it("is on the demo PIN card and on Mapsite PIN cards", () => {
