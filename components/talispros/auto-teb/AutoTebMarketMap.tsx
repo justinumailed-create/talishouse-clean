@@ -76,7 +76,7 @@ export default function AutoTebMarketMap({
 
   return (
     <div data-testid="auto-teb-market-map">
-      <p className="m-0 text-[13px] font-semibold text-neutral-800">{caption}</p>
+      <p className="m-0 text-[13px] font-semibold !text-neutral-800">{caption}</p>
       <div ref={containerRef} className="mt-2 h-52 overflow-hidden rounded-xl bg-neutral-200 sm:h-64" />
     </div>
   );

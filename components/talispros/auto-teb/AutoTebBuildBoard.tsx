@@ -62,7 +62,7 @@ export default function AutoTebBuildBoard({
     >
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 className="m-0 text-[18px] font-semibold tracking-tight text-neutral-950">{labels.buildHeading}</h2>
-        <p className="m-0 text-[14px] font-semibold text-neutral-800" data-testid="auto-teb-listings-placed">
+        <p className="m-0 text-[14px] font-semibold !text-neutral-800" data-testid="auto-teb-listings-placed">
           {counter}
         </p>
       </div>
@@ -70,7 +70,7 @@ export default function AutoTebBuildBoard({
       {current ? (
         <article
           key={current.id}
-          className="auto-teb-drop mt-4 grid gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 sm:grid-cols-[7.5rem_minmax(0,1fr)]"
+          className="mt-4 grid gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 sm:grid-cols-[7.5rem_minmax(0,1fr)]"
           data-testid="auto-teb-incoming-listing"
         >
           <div className="overflow-hidden rounded-lg bg-neutral-200">
@@ -81,10 +81,10 @@ export default function AutoTebBuildBoard({
             />
           </div>
           <div className="min-w-0">
-            <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.12em] text-neutral-500">{current.place}</p>
-            <p className="mt-1 text-[16px] font-semibold text-neutral-950">{current.name}</p>
-            <p className="mt-1 text-[14px] text-neutral-700">{current.price}</p>
-            <p className="mt-1 text-[13px] text-neutral-600">{current.facts}</p>
+            <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.12em] !text-neutral-500">{current.place}</p>
+            <p className="mt-1 text-[16px] font-semibold !text-neutral-950">{current.name}</p>
+            <p className="mt-1 text-[14px] !text-neutral-700">{current.price}</p>
+            <p className="mt-1 text-[13px] !text-neutral-600">{current.facts}</p>
           </div>
         </article>
       ) : null}
@@ -111,7 +111,7 @@ export default function AutoTebBuildBoard({
               className="rounded-xl border border-neutral-200 bg-[#f7f7f8] p-3"
               data-testid={`auto-teb-layout-${layout}`}
             >
-              <p className="m-0 text-[13px] font-semibold text-neutral-800">{title}</p>
+              <p className="m-0 text-[13px] font-semibold !text-neutral-800">{title}</p>
               <div
                 className={`mt-2 grid gap-2 ${
                   layout === "full" ? "grid-cols-2" : layout === "quarter" ? "grid-cols-4" : "grid-cols-6"
@@ -127,7 +127,7 @@ export default function AutoTebBuildBoard({
                       <ListingPhoto src={listing.photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
                     </div>
                     {layout !== "classified" ? (
-                      <p className="m-0 truncate px-1 py-1 text-[10px] font-medium text-neutral-700">{listing.place}</p>
+                      <p className="m-0 truncate px-1 py-1 text-[10px] font-medium !text-neutral-700">{listing.place}</p>
                     ) : null}
                   </div>
                 ))}
@@ -138,7 +138,7 @@ export default function AutoTebBuildBoard({
       </div>
 
       <div className="mt-4" data-testid="auto-teb-listing-lines">
-        <p className="m-0 text-[13px] font-semibold text-neutral-800">{labels.listingLines}</p>
+        <p className="m-0 text-[13px] font-semibold !text-neutral-800">{labels.listingLines}</p>
         <ul className="mt-2 max-h-56 list-none space-y-2 overflow-auto p-0">
           {visible.map((listing) => (
             <li
