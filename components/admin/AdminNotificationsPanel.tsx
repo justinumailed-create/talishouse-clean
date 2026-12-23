@@ -55,9 +55,9 @@ export default function AdminNotificationsPanel({
             Notifications
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Secure codes generated from Mapsite URL clicks land here so you can
-            dictate them over phone or WhatsApp. Codes are single-use and expire
-            after 30 minutes.
+            Secure codes from Mapsite URL clicks, and Auto TEB requests, land
+            here. Codes are single-use and expire after 30 minutes. Auto TEB
+            requests include the brokerage and the time of the request.
           </p>
         </div>
         <p className="text-sm text-neutral-600">
@@ -73,8 +73,8 @@ export default function AdminNotificationsPanel({
 
       {items.length === 0 ? (
         <div className="rounded-xl border border-neutral-200 bg-white p-6 text-sm text-neutral-500">
-          No notifications yet. When a visitor taps URL on a published Mapsite
-          and generates a secure code, it will appear here.
+          No notifications yet. Mapsite URL codes and Auto TEB requests appear
+          here.
         </div>
       ) : (
         <ul className="space-y-3">
@@ -126,15 +126,17 @@ export default function AdminNotificationsPanel({
                       <p className="m-0 text-xs text-neutral-600">{propertyTitle}</p>
                     ) : null}
                     {code ? (
-                      <p className="mt-2 inline-flex rounded-lg bg-neutral-100 px-3 py-2 font-mono text-xl tracking-[0.35em] text-neutral-900">
-                        {code}
-                      </p>
+                      <>
+                        <p className="mt-2 inline-flex rounded-lg bg-neutral-100 px-3 py-2 font-mono text-xl tracking-[0.35em] text-neutral-900">
+                          {code}
+                        </p>
+                        <p className="m-0 text-xs leading-relaxed text-neutral-500">
+                          {item.body}
+                        </p>
+                      </>
                     ) : (
                       <p className="m-0 text-sm text-neutral-700">{item.body}</p>
                     )}
-                    <p className="m-0 text-xs leading-relaxed text-neutral-500">
-                      {item.body}
-                    </p>
                   </div>
                   <div className="flex shrink-0 flex-col items-stretch gap-2">
                     {fastCode ? (

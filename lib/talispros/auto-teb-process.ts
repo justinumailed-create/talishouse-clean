@@ -46,4 +46,5 @@ export const AUTO_TEB_PROCESS_STEPS = [
   },
 ] as const;
 
-export const AUTO_TEB_STEP_MS = 1100;
+export const AUTO_TEB_STEP_MS = 1500;
+export const AUTO_TEB_FINISH_MS = 1400;

@@ -1,6 +1,6 @@
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 
-export type AdminNotificationType = "mapsite_url_gate_code";
+export type AdminNotificationType = "mapsite_url_gate_code" | "auto_teb_request";
 
 export type AdminNotificationRecord = {
   id: string;

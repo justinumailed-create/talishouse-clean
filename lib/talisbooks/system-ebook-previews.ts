@@ -396,6 +396,9 @@ function autoTebSampleBook(): TalisBooksViewerBook {
   return { ...base, pages: placed, id: "sample-auto-teb", slug: AUTO_TEB_SAMPLE_SLUG };
 }
 
+/** Full Page homes already published in the Sample Brokerage Auto TEB. */
+export const AUTO_TEB_FULL_PAGE_LISTINGS = AUTO_TEB_SAMPLE.listings ?? [];
+
 /** Slug of the Auto TEB™ sample on the marketing page. A code book, not a published row. */
 export const AUTO_TEB_SAMPLE_SLUG = "auto-teb-tidestone-residential";
 
