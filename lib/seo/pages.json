@@ -458,6 +458,21 @@
     "alt": "Tsplits™ Baumlogo: Zeigen Sie Ihren Markt auf der Karte"
    }
   },
+  "/mapsites/auto-teb": {
+   "kind": "public",
+   "noindex": false,
+   "image": "/og/pages/demo-mapsite",
+   "en": {
+    "title": "How an Auto TEB Is Made | Tsplits™",
+    "description": "See how Tsplits™ builds an Auto TEB Listings eBook, step by step, and open the Sample Brokerage example.",
+    "alt": "Tsplits™ tree logo: How an Auto TEB Listings eBook is made"
+   },
+   "de": {
+    "title": "So entsteht ein Auto TEB | Tsplits™",
+    "description": "Sehen Sie, wie Tsplits™ ein Auto TEB Listings eBook Schritt für Schritt erstellt, und öffnen Sie das Sample Brokerage Beispiel.",
+    "alt": "Tsplits™ Baumlogo: So entsteht ein Auto TEB Listings eBook"
+   }
+  },
   "/talispros/demo-mapsite": {
    "kind": "public",
    "noindex": false,

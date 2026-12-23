@@ -104,6 +104,15 @@ export default function DemoMapsitesPanel() {
             >
               {m.weeklyNote}
             </p>
+            <p className="mt-1 px-5 text-center">
+              <Link
+                href="/mapsites/auto-teb"
+                data-testid="marketing-auto-teb-process"
+                className="text-[14px] font-semibold text-neutral-950 underline-offset-2 hover:underline sm:text-[15px]"
+              >
+                {m.seeProcess}
+              </Link>
+            </p>
           </div>
         </div>
       </section>

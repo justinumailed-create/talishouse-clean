@@ -226,6 +226,13 @@ add("/mapsites", "demo-mapsite", "public", NSNC_SHARE,
     ("Mapsites | Tsplits™",
      "Demo-Mapsites auf Tsplits™. Sehen Sie das Fähnchen des North Shore Nature Centre auf der Karte und öffnen Sie das Talisbook™.",
      "TSPLITS™  ·  DEMO", ["Zeigen Sie", "Ihren Markt", "auf der Karte"], ["North Shore", "Fähnchen", "Talisbook™"]))
+add("/mapsites/auto-teb", "demo-mapsite", "public", NSNC_SHARE,
+    ("How an Auto TEB Is Made | Tsplits™",
+     "See how Tsplits™ builds an Auto TEB Listings eBook, step by step, and open the Sample Brokerage example.",
+     "TSPLITS™  ·  AUTO TEB", ["How an Auto TEB", "Listings eBook", "is made"], ["Sample Brokerage", "Listings eBook", "Tsplits™"]),
+    ("So entsteht ein Auto TEB | Tsplits™",
+     "Sehen Sie, wie Tsplits™ ein Auto TEB Listings eBook Schritt für Schritt erstellt, und öffnen Sie das Sample Brokerage Beispiel.",
+     "TSPLITS™  ·  AUTO TEB", ["So entsteht ein", "Auto TEB", "Listings eBook"], ["Sample Brokerage", "Listings eBook", "Tsplits™"]))
 add("/talispros/demo-mapsite", "demo-mapsite", "public", NSNC_SHARE,
     ("Demo Mapsites | Tsplits™",
      "Demo Mapsites on Tsplits™. See the North Shore Nature Centre flag on the map and open the pinned Talisbook™.",

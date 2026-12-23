@@ -1720,6 +1720,7 @@ export const de: Dictionary = {
       listingsLabel: "Auto TEB",
       listingsOpen: "Inserate-TEB™ öffnen",
       weeklyNote: "Für Makler: Muster mit Ihren eigenen Inseraten, wie ein Wochenprospekt.",
+      seeProcess: "So entsteht ein Auto TEB",
     },
     pdfEntry: {
       title: "Laden Sie Ihr PDF hoch, um Ihre Mapsite zu erstellen",
@@ -2220,5 +2221,58 @@ export const de: Dictionary = {
       ogImageAlt:
         "Thorsten P, Teamleiter für Fulfilment-Optionen, mit dem Tsplits™-Baumlogo: Beauftragen Sie Thorsten P und sein Fulfilment-Team für Ihre Projektvision",
     },
+  },
+
+  autoTebProcess: {
+    eyebrow: "Auto TEB",
+    title: "So entsteht ein Auto TEB",
+    intro:
+      "Ein Auto TEB ist ein Listings eBook, das Tsplits™ für ein Maklerbüro aus dessen eigener Website erstellt. Das Buch von Sample Brokerage zeigt das fertige Ergebnis.",
+    stepLabel: "Schritt {n}",
+    stepWaiting: "Wartet",
+    stepRunning: "Läuft",
+    stepDone: "Erledigt",
+    coverAlt: "Vorderseite des Sample Brokerage Listings eBook",
+    listingsAlt: "Sample Brokerage Viertelseiten mit Fotos, Stadtteilen und Preisen",
+    listingAlt: "Sample Brokerage Gebietsseite neben einem ganzseitigen Pasadena-Angebot",
+    mapAlt: "Sample Brokerage Marktkarte und Über-uns-Seite für Los Angeles",
+    classifiedsAlt: "Sample Brokerage Kleinanzeigenseite und Kontaktseite",
+    steps: [
+      {
+        title: "Maklerbüro wählen",
+        body: "Ein Maklerbüro wird ausgewählt, und die Angebote stammen von der eigenen Website dieses Büros.",
+      },
+      {
+        title: "Echte Angebote übernehmen",
+        body: "Jedes Angebot bringt Fotos, Lage, Preis, Schlafzimmer und Bäder mit. Fotos mit Wasserzeichen bleiben außen vor.",
+      },
+      {
+        title: "Buchtext vorbereiten",
+        body: "Was nicht ins Buch gehört, wird entfernt, und jede Beschreibung wird für das Listings eBook geschrieben.",
+      },
+      {
+        title: "Listings eBook setzen",
+        body: "Die Seiten folgen der üblichen Talisbook™ Reihenfolge: Vorderseite, Marktkarte mit der Über-uns-Seite, Gebietsseite, Angebote als ganze Seite, Viertelseite und Kleinanzeigen, Kontaktseite und Rückseite.",
+      },
+      {
+        title: "Prüfen und veröffentlichen",
+        body: "Das fertige Listings eBook wird kontrolliert und veröffentlicht. Es kann später erneut aktualisiert werden, wie ein Wochenprospekt.",
+      },
+    ],
+    promptTitle: "Ein Auto TEB anfragen",
+    promptBody:
+      "Geben Sie den Namen oder die Website eines Maklerbüros ein. Diese Seite zeigt dann die fünf Schritte der Reihe nach. Das fertige Beispiel ist das Sample Brokerage Listings eBook.",
+    fieldLabel: "Name oder Website des Maklerbüros",
+    fieldPlaceholder: "Name oder Website des Maklerbüros",
+    requestButton: "Auto TEB anfragen",
+    requesting: "Schritte werden gezeigt",
+    needBrokerage: "Geben Sie den Namen oder die Website eines Maklerbüros ein.",
+    runningNote: "Die Schritte laufen der Reihe nach.",
+    resultTitle: "Beispielergebnis",
+    resultBody:
+      "Sie haben nach {brokerage} gefragt. Diese Vorführung erstellt kein neues Buch für dieses Maklerbüro. Das fertige Beispiel ist das Sample Brokerage Listings eBook.",
+    openExample: "Sample Brokerage Listings eBook öffnen",
+    backToOptions: "Zurück zu den TEB-Optionen",
+    seeProcess: "So entsteht ein Auto TEB",
   },
 };

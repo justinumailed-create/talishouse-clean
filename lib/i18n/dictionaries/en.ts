@@ -1254,6 +1254,7 @@ export const en = {
       listingsLabel: "Auto TEB",
       listingsOpen: "Open the listings TEB™",
       weeklyNote: "Brokers: a sample with your own listings, like a weekly circular.",
+      seeProcess: "See how an Auto TEB is made",
     },
     pdfEntry: {
       title: "Upload your PDF to build your Mapsite",
@@ -1754,5 +1755,58 @@ export const en = {
       ogImageAlt:
         "Thorsten P, Team Leader for fulfilment options, with the Tsplits™ tree logo: Engage Thorsten P and his Fulfilment Team to bring your project vision to life",
     },
+  },
+
+  autoTebProcess: {
+    eyebrow: "Auto TEB",
+    title: "How an Auto TEB is made",
+    intro:
+      "An Auto TEB is a Listings eBook that Tsplits™ builds for a brokerage from that brokerage's own website. The Sample Brokerage book shows the finished result.",
+    stepLabel: "Step {n}",
+    stepWaiting: "Waiting",
+    stepRunning: "In progress",
+    stepDone: "Done",
+    coverAlt: "Sample Brokerage Listings eBook front cover",
+    listingsAlt: "Sample Brokerage Quarter Page listings with photos, suburbs, and prices",
+    listingAlt: "Sample Brokerage area page beside a Full Page Pasadena listing",
+    mapAlt: "Sample Brokerage market map and about page for Los Angeles",
+    classifiedsAlt: "Sample Brokerage Classifieds page and contact page",
+    steps: [
+      {
+        title: "Choose the brokerage",
+        body: "A brokerage is selected, and the listings come from that brokerage's own website.",
+      },
+      {
+        title: "Collect the real listings",
+        body: "Each listing brings its photos, area, price, beds, and baths. Any photo with a watermark is left out.",
+      },
+      {
+        title: "Prepare the book text",
+        body: "Material that should stay out of the book is removed, and each description is written for the Listings eBook.",
+      },
+      {
+        title: "Lay out the Listings eBook",
+        body: "The pages follow the standard Talisbook™ order: front cover, market map with the about page, area page, listings in Full Page, Quarter Page, and Classifieds sizes, contact page, and back cover.",
+      },
+      {
+        title: "Review and publish",
+        body: "The finished Listings eBook is checked and published. It can be updated again, like a weekly circular.",
+      },
+    ],
+    promptTitle: "Ask for an Auto TEB",
+    promptBody:
+      "Enter a brokerage name or website. This page then shows the five steps in order. The finished example is the Sample Brokerage Listings eBook.",
+    fieldLabel: "Brokerage name or website",
+    fieldPlaceholder: "Brokerage name or website",
+    requestButton: "Request an Auto TEB",
+    requesting: "Showing the steps",
+    needBrokerage: "Enter a brokerage name or website.",
+    runningNote: "The steps are running in order.",
+    resultTitle: "Example result",
+    resultBody:
+      "You asked about {brokerage}. This demonstration does not build a new book for that brokerage. The finished example is the Sample Brokerage Listings eBook.",
+    openExample: "Open the Sample Brokerage Listings eBook",
+    backToOptions: "Back to TEB Options",
+    seeProcess: "See how an Auto TEB is made",
   },
 } as const;
