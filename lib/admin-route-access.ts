@@ -28,6 +28,7 @@ const ADMIN_ROUTE_SCOPES: ReadonlyArray<{ prefix: string; scope: AdminScope | nu
   { prefix: "/admin/bookshelves", scope: "talisbooks" },
   { prefix: "/admin/products", scope: "platform-content" },
   { prefix: "/admin/notifications", scope: "dashboard" },
+  { prefix: "/admin/auto-teb-requests", scope: "dashboard" },
   { prefix: "/admin/dashboard", scope: "dashboard" },
   // Tsplits™ call flow (ElevenLabs calls): admin consoles only, not Agent Admins.
   { prefix: "/admin/meetings", scope: "dashboard" },

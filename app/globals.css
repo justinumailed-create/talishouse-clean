@@ -6852,11 +6852,43 @@ p.guide-user {
   animation: auto-teb-drop 280ms ease-out;
 }
 
+@keyframes auto-teb-continue-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes auto-teb-continue-arrow {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+.auto-teb-continue {
+  animation: auto-teb-continue-pulse 1.4s ease-in-out infinite;
+}
+
+.auto-teb-continue-arrow {
+  display: inline-block;
+  margin-left: 0.45rem;
+  animation: auto-teb-continue-arrow 1.1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auto-teb-step-current,
   .auto-teb-check,
   .auto-teb-finish,
-  .auto-teb-drop {
+  .auto-teb-drop,
+  .auto-teb-continue,
+  .auto-teb-continue-arrow {
     animation: none;
   }
 

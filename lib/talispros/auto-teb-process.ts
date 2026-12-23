@@ -46,5 +46,13 @@ export const AUTO_TEB_PROCESS_STEPS = [
   },
 ] as const;
 
-export const AUTO_TEB_STEP_MS = 1500;
+/** Comfortable pause between listings while a step animation plays. */
+export const AUTO_TEB_LISTING_MS = 180;
 export const AUTO_TEB_FINISH_MS = 1400;
+
+/** How many listings should be placed by the end of this step. */
+export function autoTebPlacedTarget(stepIndex: number, stepCount: number, listingCount: number): number {
+  if (listingCount <= 0 || stepCount <= 0) return 0;
+  if (stepIndex >= stepCount - 1) return listingCount;
+  return Math.min(listingCount, Math.ceil(((stepIndex + 1) * listingCount) / stepCount));
+}

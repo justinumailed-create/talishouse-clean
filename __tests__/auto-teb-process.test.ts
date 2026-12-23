@@ -7,6 +7,7 @@ import {
   AUTO_TEB_EXAMPLE_HREF,
   AUTO_TEB_PROCESS_PATH,
   AUTO_TEB_PROCESS_STEPS,
+  autoTebPlacedTarget,
 } from "../lib/talispros/auto-teb-process";
 import {
   autoTebRequestNotification,
@@ -78,14 +79,24 @@ describe("Auto TEB process page", () => {
     expect(page).toContain("AUTO_TEB_REQUEST_PATH");
     expect(page).toContain('data-testid="auto-teb-progress"');
     expect(page).toContain('data-testid="auto-teb-finish"');
+    expect(page).toContain('data-testid="auto-teb-continue"');
+    expect(page).toContain("auto-teb-continue-cue");
+    expect(page).toContain("awaitingContinue");
+    expect(page).toContain("onContinue");
     expect(page).toContain("prefers-reduced-motion");
     expect(page).toContain("AUTO_TEB_EXAMPLE_HREF");
     expect(page).toContain("auto-teb-freeze");
+    expect(page).toContain("auto-teb-freeze-back");
+    expect(page).toContain('href="/mapsites"');
     expect(page).toContain("bg-[var(--talis-nav-blue)]");
     expect(page).toContain("bg-emerald-600");
     expect(page).toContain("bg-amber-400");
     expect(page).toContain("stepLocked");
     expect(page).toContain("AutoTebBuildBoard");
+    expect(page).not.toContain('data-testid="auto-teb-steps"');
+    expect(page).not.toContain("AUTO_TEB_STEP_MS");
+    expect(autoTebPlacedTarget(0, 5, 46)).toBe(10);
+    expect(autoTebPlacedTarget(4, 5, 46)).toBe(46);
     const board = read("components/talispros/auto-teb/AutoTebBuildBoard.tsx");
     expect(board).toContain('data-testid="auto-teb-listing-lines"');
     expect(board).toContain("embedded");
@@ -98,6 +109,10 @@ describe("Auto TEB process page", () => {
     expect(de.autoTebProcess.steps).toHaveLength(5);
     expect(en.autoTebProcess.stepOf).toBe("Step {n} of {total}");
     expect(de.autoTebProcess.stepOf).toBe("Schritt {n} von {total}");
+    expect(en.autoTebProcess.continueButton).toBe("Continue");
+    expect(de.autoTebProcess.continueButton).toBe("Weiter");
+    expect(en.autoTebProcess.backToSamples).toBe("Back to TEB Samples");
+    expect(de.autoTebProcess.backToSamples).toBe("Zurück zu den TEB-Mustern");
     expect(en.demo.marketing.seeProcess).toBe("See how an Auto TEB is made");
     expect(de.demo.marketing.seeProcess).toBe("So entsteht ein Auto TEB");
     const copy = [
@@ -179,7 +194,16 @@ describe("Auto TEB process page", () => {
     expect(panel).toContain("Pending");
     expect(panel).toContain("Approved");
     expect(panel).not.toContain("claimHash");
-    expect(panel).not.toMatch(/Kyptronix/);
+    expect(panel).toContain("maskKyptronixForAdmin");
+    expect(panel).not.toMatch(/Kyptronix Realty|@kyptronix/i);
+    const autoTebAdmin = read("app/admin/auto-teb-requests/page.tsx");
+    expect(autoTebAdmin).toContain("listAdminNotifications");
+    expect(autoTebAdmin).toContain("autoTebOnly");
+    expect(autoTebAdmin).toContain('requireAdminScopePage("dashboard")');
+    expect(autoTebAdmin).not.toMatch(/Kyptronix/);
+    const nav = read("lib/admin-nav.ts");
+    expect(nav).toContain("/admin/auto-teb-requests");
+    expect(nav).toContain("Auto TEB requests");
   });
 
   it("returns only the visitor's own request status and waits for admin approval", async () => {
@@ -322,6 +346,6 @@ describe("Auto TEB process page", () => {
     const page = read("components/talispros/auto-teb/AutoTebProcess.tsx");
     expect(page).toContain("auto-teb-market");
     expect(page).toContain("localizeAutoTebListings");
-    expect(page).toContain("current && selectedMarket && buildOrder.length > 0");
+    expect(page).toContain("selectedMarket && buildOrder.length > 0");
   });
 });

@@ -10,6 +10,7 @@ import {
 } from "@/app/admin/notifications/actions";
 import { buildClaimedMapSitePath } from "@/lib/talispros/mapsite-state";
 import { autoTebRequestStatus } from "@/lib/talispros/auto-teb-request";
+import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 function formatWhen(iso: string): string {
   try {
@@ -22,11 +23,17 @@ function formatWhen(iso: string): string {
 export default function AdminNotificationsPanel({
   initialNotifications,
   loadError,
+  autoTebOnly = false,
 }: {
   initialNotifications: AdminNotificationRecord[];
   loadError?: string | null;
+  autoTebOnly?: boolean;
 }) {
-  const [items, setItems] = useState(initialNotifications);
+  const [items, setItems] = useState(
+    autoTebOnly
+      ? initialNotifications.filter((item) => item.type === "auto_teb_request")
+      : initialNotifications,
+  );
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -79,13 +86,12 @@ export default function AdminNotificationsPanel({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-neutral-900">
-            Notifications
+            {autoTebOnly ? "Auto TEB requests" : "Notifications"}
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Secure codes from Mapsite URL clicks, and Auto TEB requests, land
-            here. Codes are single-use and expire after 30 minutes. Auto TEB
-            requests show the brokerage, preferred market, request time, and
-            status. Approve a request to make the Listings eBook available.
+            {autoTebOnly
+              ? "Brokerages that asked for an Auto TEB Listings eBook. Each request shows the brokerage, preferred market, request time, and Pending or Approved status. Approve a request to lift the 24-hour wait and make the Listings eBook available."
+              : "Secure codes from Mapsite URL clicks, and Auto TEB requests, land here. Codes are single-use and expire after 30 minutes. Auto TEB requests show the brokerage, preferred market, request time, and status. Approve a request to make the Listings eBook available."}
           </p>
         </div>
         <p className="text-sm text-neutral-600">
@@ -101,8 +107,9 @@ export default function AdminNotificationsPanel({
 
       {items.length === 0 ? (
         <div className="rounded-xl border border-neutral-200 bg-white p-6 text-sm text-neutral-500">
-          No notifications yet. Mapsite URL codes and Auto TEB requests appear
-          here.
+          {autoTebOnly
+            ? "No Auto TEB requests yet. New requests appear here with Pending status until they are approved."
+            : "No notifications yet. Mapsite URL codes and Auto TEB requests appear here."}
         </div>
       ) : (
         <ul className="space-y-3">
@@ -128,11 +135,11 @@ export default function AdminNotificationsPanel({
             const isAutoTeb = item.type === "auto_teb_request";
             const brokerage =
               typeof item.metadata.brokerage === "string"
-                ? item.metadata.brokerage
+                ? maskKyptronixForAdmin(item.metadata.brokerage)
                 : null;
             const marketName =
               typeof item.metadata.marketName === "string"
-                ? item.metadata.marketName
+                ? maskKyptronixForAdmin(item.metadata.marketName)
                 : null;
             const marketCode =
               typeof item.metadata.marketCode === "string"
@@ -157,7 +164,7 @@ export default function AdminNotificationsPanel({
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="m-0 text-sm font-semibold text-neutral-900">
-                        {item.title}
+                        {maskKyptronixForAdmin(item.title)}
                       </p>
                       {unread ? (
                         <span className="rounded-md bg-neutral-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white tsplits-btn tsplits-btn-black">
@@ -194,11 +201,11 @@ export default function AdminNotificationsPanel({
                           {code}
                         </p>
                         <p className="m-0 text-xs leading-relaxed text-neutral-500">
-                          {item.body}
+                          {maskKyptronixForAdmin(item.body)}
                         </p>
                       </>
                     ) : (
-                      <p className="m-0 text-sm text-neutral-700">{item.body}</p>
+                      <p className="m-0 text-sm text-neutral-700">{maskKyptronixForAdmin(item.body)}</p>
                     )}
                   </div>
                   <div className="flex shrink-0 flex-col items-stretch gap-2">

@@ -1,15 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n/client";
 import {
   AUTO_TEB_EXAMPLE_HREF,
   AUTO_TEB_FINISH_MS,
+  AUTO_TEB_LISTING_MS,
   AUTO_TEB_PROCESS_STEPS,
-  AUTO_TEB_STEP_MS,
+  autoTebPlacedTarget,
 } from "@/lib/talispros/auto-teb-process";
 import {
   AUTO_TEB_REQUEST_PATH,
@@ -56,11 +56,12 @@ function CheckMark({ onBlue = false }: { onBlue?: boolean }) {
   );
 }
 
-function LockMark() {
+function LockMark({ label }: { label: string }) {
   return (
     <span
       className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-neutral-500"
-      aria-hidden="true"
+      aria-label={label}
+      title={label}
     >
       <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none">
         <rect x="3.2" y="7.2" width="9.6" height="6.2" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
@@ -74,6 +75,20 @@ function storeRequest(request: AutoTebStoredRequest) {
   window.localStorage.setItem(AUTO_TEB_REQUEST_STORAGE_KEY, JSON.stringify(request));
 }
 
+function subscribeNoop() {
+  return () => {};
+}
+
+function subscribeReducedMotion(onStoreChange: () => void) {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+}
+
+function reducedMotionSnapshot() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export default function AutoTebProcess() {
   const t = useT().autoTebProcess;
   const [brokerage, setBrokerage] = useState("");
@@ -82,19 +97,20 @@ export default function AutoTebProcess() {
   const [error, setError] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
   const [activeStep, setActiveStep] = useState(-1);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const [awaitingContinue, setAwaitingContinue] = useState(false);
+  const reduceMotion = useSyncExternalStore(subscribeReducedMotion, reducedMotionSnapshot, () => false);
   const [buildOrder, setBuildOrder] = useState<AutoTebBuildListing[]>([]);
   const [placed, setPlaced] = useState(0);
   const [pendingRequest, setPendingRequest] = useState<AutoTebStoredRequest | null>(null);
   const [frozen, setFrozen] = useState(false);
   const [ebookReady, setEbookReady] = useState(false);
   const [ebookHref, setEbookHref] = useState(AUTO_TEB_EXAMPLE_HREF);
-  const [mounted, setMounted] = useState(false);
-  const timers = useRef<number[]>([]);
-  const placeTimer = useRef<number | null>(null);
-  const stepRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const currentStepRef = useRef<HTMLElement | null>(null);
+  const continueRef = useRef<HTMLButtonElement | null>(null);
   const finishRef = useRef<HTMLDivElement | null>(null);
   const freezeRef = useRef<HTMLDivElement | null>(null);
+  const freezeBackRef = useRef<HTMLAnchorElement | null>(null);
   const ebookReadyRef = useRef(false);
   const collection = autoTebBuildCollection();
   const selectedMarket = autoTebMarketByCode(marketCode);
@@ -108,32 +124,20 @@ export default function AutoTebProcess() {
       : phase === "finishing" || phase === "done"
         ? t.stepOf.replace("{n}", String(total)).replace("{total}", String(total))
         : t.stepOf.replace("{n}", "0").replace("{total}", String(total));
+  const currentCopy = activeStep >= 0 ? t.steps[activeStep] : null;
 
   useEffect(() => {
-    setMounted(true);
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduceMotion(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      for (const id of timers.current) window.clearTimeout(id);
-      if (placeTimer.current) window.clearInterval(placeTimer.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    const stored = readAutoTebStoredRequest(window.localStorage.getItem(AUTO_TEB_REQUEST_STORAGE_KEY));
-    if (!stored) return;
-    setPendingRequest(stored);
-    setBrokerage(stored.brokerage);
-    setMarketCode(stored.marketCode);
-    setPhase("done");
-    setActiveStep(AUTO_TEB_PROCESS_STEPS.length - 1);
-    setFrozen(true);
+    const id = window.setTimeout(() => {
+      const stored = readAutoTebStoredRequest(window.localStorage.getItem(AUTO_TEB_REQUEST_STORAGE_KEY));
+      if (!stored) return;
+      setPendingRequest(stored);
+      setBrokerage(stored.brokerage);
+      setMarketCode(stored.marketCode);
+      setPhase("done");
+      setActiveStep(AUTO_TEB_PROCESS_STEPS.length - 1);
+      setFrozen(true);
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   useEffect(() => {
@@ -195,22 +199,39 @@ export default function AutoTebProcess() {
     const previousBody = body.style.overflow;
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
-    freezeRef.current?.focus();
+    freezeBackRef.current?.focus();
 
-    const block = (event: Event) => {
+    const fromDialog = (event: Event) => {
+      const target = event.target;
+      return target instanceof Node && Boolean(freezeRef.current?.contains(target));
+    };
+    const blockScroll = (event: Event) => {
+      if (fromDialog(event) && event.type !== "wheel") return;
       event.preventDefault();
     };
     const blockKeys = (event: KeyboardEvent) => {
-      if (event.key === "Tab" || event.key === "Escape") event.preventDefault();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        return;
+      }
+      if (event.key === "Tab") {
+        event.preventDefault();
+        freezeBackRef.current?.focus();
+        return;
+      }
+      if (event.key === "Enter" || event.key === " ") {
+        if (document.activeElement === freezeBackRef.current) return;
+        event.preventDefault();
+      }
     };
-    window.addEventListener("wheel", block, { passive: false });
-    window.addEventListener("touchmove", block, { passive: false });
+    window.addEventListener("wheel", blockScroll, { passive: false });
+    window.addEventListener("touchmove", blockScroll, { passive: false });
     window.addEventListener("keydown", blockKeys);
     return () => {
       html.style.overflow = previousHtml;
       body.style.overflow = previousBody;
-      window.removeEventListener("wheel", block);
-      window.removeEventListener("touchmove", block);
+      window.removeEventListener("wheel", blockScroll);
+      window.removeEventListener("touchmove", blockScroll);
       window.removeEventListener("keydown", blockKeys);
     };
   }, [frozen]);
@@ -218,21 +239,47 @@ export default function AutoTebProcess() {
   useEffect(() => {
     const behavior: ScrollBehavior = reduceMotion ? "auto" : "smooth";
     if (phase === "running" && activeStep >= 0) {
-      stepRefs.current[activeStep]?.scrollIntoView({ behavior, block: "start" });
+      currentStepRef.current?.scrollIntoView({ behavior, block: "start" });
     }
     if (phase === "finishing") {
       finishRef.current?.scrollIntoView({ behavior, block: "center" });
     }
   }, [phase, activeStep, reduceMotion]);
 
-  function clearTimers() {
-    for (const id of timers.current) window.clearTimeout(id);
-    timers.current = [];
-    if (placeTimer.current) {
-      window.clearInterval(placeTimer.current);
-      placeTimer.current = null;
-    }
-  }
+  useEffect(() => {
+    if (phase !== "running" || activeStep < 0 || awaitingContinue || reduceMotion || buildOrder.length === 0) return;
+    const target = autoTebPlacedTarget(activeStep, total, buildOrder.length);
+    const id = window.setInterval(() => {
+      setPlaced((count) => {
+        if (count >= target) {
+          window.clearInterval(id);
+          setAwaitingContinue(true);
+          return count;
+        }
+        const next = count + 1;
+        if (next >= target) {
+          window.clearInterval(id);
+          setAwaitingContinue(true);
+        }
+        return next;
+      });
+    }, AUTO_TEB_LISTING_MS);
+    return () => window.clearInterval(id);
+  }, [phase, activeStep, awaitingContinue, buildOrder, reduceMotion, total]);
+
+  useEffect(() => {
+    if (!awaitingContinue) return;
+    continueRef.current?.focus();
+  }, [awaitingContinue]);
+
+  useEffect(() => {
+    if (phase !== "finishing") return;
+    const id = window.setTimeout(() => {
+      setPhase("done");
+      if (!ebookReadyRef.current) setFrozen(true);
+    }, AUTO_TEB_FINISH_MS);
+    return () => window.clearTimeout(id);
+  }, [phase]);
 
   function startSteps() {
     const market = autoTebMarketByCode(marketCode);
@@ -243,40 +290,33 @@ export default function AutoTebProcess() {
       photo.src = listing.photo;
     }
     setBuildOrder(order);
-    setPlaced(0);
     setPhase("running");
     setActiveStep(0);
-    const interval = Math.max(80, Math.floor((AUTO_TEB_STEP_MS * total) / order.length));
-    placeTimer.current = window.setInterval(() => {
-      setPlaced((count) => {
-        if (count >= order.length) {
-          if (placeTimer.current) window.clearInterval(placeTimer.current);
-          placeTimer.current = null;
-          return count;
-        }
-        return count + 1;
-      });
-    }, interval);
-    AUTO_TEB_PROCESS_STEPS.forEach((_, index) => {
-      if (index === 0) return;
-      const id = window.setTimeout(() => setActiveStep(index), AUTO_TEB_STEP_MS * index);
-      timers.current.push(id);
-    });
-    const finishId = window.setTimeout(() => {
-      setActiveStep(total - 1);
-      setPlaced(order.length);
-      if (placeTimer.current) {
-        window.clearInterval(placeTimer.current);
-        placeTimer.current = null;
-      }
+    if (reduceMotion || order.length === 0) {
+      setPlaced(autoTebPlacedTarget(0, total, order.length));
+      setAwaitingContinue(true);
+      return;
+    }
+    setPlaced(0);
+    setAwaitingContinue(false);
+  }
+
+  function onContinue() {
+    if (phase !== "running" || !awaitingContinue) return;
+    if (activeStep >= total - 1) {
+      setPlaced(buildOrder.length);
+      setAwaitingContinue(false);
       setPhase("finishing");
-    }, AUTO_TEB_STEP_MS * total);
-    timers.current.push(finishId);
-    const doneId = window.setTimeout(() => {
-      setPhase("done");
-      if (!ebookReadyRef.current) setFrozen(true);
-    }, AUTO_TEB_STEP_MS * total + AUTO_TEB_FINISH_MS);
-    timers.current.push(doneId);
+      return;
+    }
+    const nextStep = activeStep + 1;
+    setActiveStep(nextStep);
+    if (reduceMotion) {
+      setPlaced(autoTebPlacedTarget(nextStep, total, buildOrder.length));
+      setAwaitingContinue(true);
+      return;
+    }
+    setAwaitingContinue(false);
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -293,7 +333,7 @@ export default function AutoTebProcess() {
       return;
     }
     setError("");
-    clearTimers();
+    setAwaitingContinue(false);
     setPhase("sending");
     try {
       const response = await fetch(AUTO_TEB_REQUEST_PATH, {
@@ -349,6 +389,14 @@ export default function AutoTebProcess() {
                 {t.resultTitle}
               </p>
               <p className="mt-3 text-[15px] leading-relaxed text-neutral-700">{t.resultBody}</p>
+              <Link
+                ref={freezeBackRef}
+                href="/mapsites"
+                data-testid="auto-teb-freeze-back"
+                className={`${NAV_BLUE_BUTTON} mt-5 h-11 px-5 text-[14px]`}
+              >
+                {t.backToSamples}
+              </Link>
             </div>
           </div>,
           document.body,
@@ -454,7 +502,7 @@ export default function AutoTebProcess() {
             {error}
           </p>
         ) : null}
-        {phase === "running" || phase === "finishing" ? (
+        {phase === "running" && !awaitingContinue ? (
           <p className="mt-3 text-[14px] font-medium text-neutral-700" data-testid="auto-teb-running">
             {t.runningNote}
           </p>
@@ -501,7 +549,7 @@ export default function AutoTebProcess() {
                       {index + 1}
                     </span>
                   ) : locked ? (
-                    <LockMark />
+                    <LockMark label={t.stepLocked} />
                   ) : (
                     <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-neutral-200 text-[12px] font-semibold text-neutral-600">
                       {index + 1}
@@ -514,108 +562,57 @@ export default function AutoTebProcess() {
         </div>
       ) : null}
 
-      <ol className="mt-6 grid list-none gap-4 p-0" data-testid="auto-teb-steps">
-        {AUTO_TEB_PROCESS_STEPS.map((step, index) => {
-          const copy = t.steps[index]!;
-          const done = playing && (index < completedCount || phase === "finishing" || phase === "done");
-          const current = phase === "running" && index === activeStep;
-          const locked = playing && !done && !current;
-          const expanded = !playing || current;
-          return (
-            <li
-              key={step.id}
-              ref={(node) => {
-                stepRefs.current[index] = node;
+      {phase === "running" && currentCopy ? (
+        <article
+          ref={currentStepRef}
+          data-testid={`auto-teb-step-${activeStep + 1}`}
+          data-state={awaitingContinue ? "waiting" : "current"}
+          className="auto-teb-step-current mt-6 rounded-2xl border border-amber-400 bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,0.06)] sm:p-5"
+        >
+          <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
+            {t.stepLabel.replace("{n}", String(activeStep + 1))}
+          </p>
+          <h2 className="mt-1 text-[20px] font-semibold tracking-tight text-neutral-950">{currentCopy.title}</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{currentCopy.body}</p>
+          {selectedMarket && buildOrder.length > 0 ? (
+            <AutoTebBuildBoard
+              embedded
+              listings={buildOrder}
+              placed={placed}
+              market={selectedMarket}
+              labels={{
+                buildHeading: t.buildHeading,
+                listingsPlaced: t.listingsPlaced,
+                layoutFull: t.layoutFull,
+                layoutQuarter: t.layoutQuarter,
+                layoutClassifieds: t.layoutClassifieds,
+                marketMapCaption: t.marketMapCaption,
+                listingLines: t.listingLines,
               }}
-              data-testid={`auto-teb-step-${index + 1}`}
-              data-state={current ? "current" : done ? "done" : locked ? "locked" : "waiting"}
-              className={`rounded-2xl border bg-white shadow-[0_8px_24px_rgba(0,0,0,0.06)] ${
-                current
-                  ? "auto-teb-step-current border-amber-400"
-                  : done
-                    ? "border-emerald-600"
-                    : "border-neutral-200"
-              } ${locked ? "opacity-55" : ""} ${expanded ? "p-4 sm:p-5" : "p-3 sm:p-4"}`}
-            >
-              {expanded ? (
-                <div className={playing ? "" : "grid gap-4 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]"}>
-                  {playing ? null : (
-                    <div className="overflow-hidden rounded-xl bg-neutral-100">
-                      <Image
-                        src={step.image}
-                        alt={t[step.imageAltKey]}
-                        width={step.width}
-                        height={step.height}
-                        className={
-                          step.id === "brokerage"
-                            ? "mx-auto block h-auto max-h-[420px] w-auto max-w-full"
-                            : "block h-auto w-full"
-                        }
-                        sizes="(min-width: 640px) 520px, 100vw"
-                        priority={index === 0}
-                      />
-                    </div>
-                  )}
-                  <div className="flex flex-col justify-center">
-                    <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
-                      {t.stepLabel.replace("{n}", String(index + 1))}
-                    </p>
-                    <h2 className="mt-1 text-[20px] font-semibold tracking-tight text-neutral-950">{copy.title}</h2>
-                    <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{copy.body}</p>
-                    {current && selectedMarket && buildOrder.length > 0 ? (
-                      <AutoTebBuildBoard
-                        embedded
-                        listings={buildOrder}
-                        placed={placed}
-                        market={selectedMarket}
-                        labels={{
-                          buildHeading: t.buildHeading,
-                          listingsPlaced: t.listingsPlaced,
-                          layoutFull: t.layoutFull,
-                          layoutQuarter: t.layoutQuarter,
-                          layoutClassifieds: t.layoutClassifieds,
-                          marketMapCaption: t.marketMapCaption,
-                          listingLines: t.listingLines,
-                        }}
-                      />
-                    ) : null}
-                    {playing ? (
-                      <p
-                        className={`mt-3 text-[13px] font-medium ${
-                          current ? "text-amber-700" : done ? "text-emerald-700" : "text-neutral-500"
-                        }`}
-                      >
-                        {current ? t.stepRunning : done ? t.stepDone : locked ? t.stepLocked : t.stepWaiting}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              ) : (
-                <div className="flex items-center gap-3">
-                  {done ? <CheckMark /> : locked ? <LockMark /> : (
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-[12px] font-semibold text-neutral-600">
-                      {index + 1}
-                    </span>
-                  )}
-                  <div className="min-w-0">
-                    <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
-                      {t.stepLabel.replace("{n}", String(index + 1))}
-                    </p>
-                    <p className="m-0 truncate text-[15px] font-semibold text-neutral-950">{copy.title}</p>
-                  </div>
-                  <p
-                    className={`ml-auto shrink-0 text-[13px] font-medium ${
-                      done ? "text-emerald-700" : "text-neutral-500"
-                    }`}
-                  >
-                    {done ? t.stepDone : locked ? t.stepLocked : t.stepWaiting}
-                  </p>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+            />
+          ) : null}
+          <p className="mt-3 text-[13px] font-medium text-amber-700">
+            {awaitingContinue ? t.stepDone : t.stepRunning}
+          </p>
+          {awaitingContinue ? (
+            <div className="mt-5 flex flex-col items-start gap-2" data-testid="auto-teb-continue-cue">
+              <p className="m-0 text-[14px] font-medium text-neutral-800">{t.continueHint}</p>
+              <button
+                ref={continueRef}
+                type="button"
+                data-testid="auto-teb-continue"
+                onClick={onContinue}
+                className={`${NAV_BLUE_BUTTON} auto-teb-continue h-12 px-5 text-[15px]`}
+              >
+                {t.continueButton}
+                <span className="auto-teb-continue-arrow" aria-hidden="true">
+                  →
+                </span>
+              </button>
+            </div>
+          ) : null}
+        </article>
+      ) : null}
 
       {phase === "finishing" || phase === "done" ? (
         <div

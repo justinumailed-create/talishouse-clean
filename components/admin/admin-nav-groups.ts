@@ -3,6 +3,7 @@ import type { AdminNavItem } from "@/lib/admin-nav";
 /** Visual grouping for the admin sidebar. Items still come from getAdminNavItems (permissions unchanged). */
 const GROUP_OF: Record<string, string> = {
   "/admin/dashboard": "Overview",
+  "/admin/auto-teb-requests": "Overview",
   "/admin/meetings/aisha": "Meetings",
   "/admin/meetings/webster": "Meetings",
   "/admin/follow-ups": "Follow up",
@@ -44,6 +45,7 @@ export function groupAdminNav(items: readonly AdminNavItem[]): Array<{ title: st
 export const NAV_ICON: Record<string, string> = {
   "/admin/dashboard": "M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z",
   "/admin/notifications": "M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0",
+  "/admin/auto-teb-requests": "M5 4h10l4 4v12H5V4Zm10 0v4h4M8 12h8M8 16h5",
   "/admin/agent": "M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z",
   "/admin/agent/notes": "M7 3h7l5 5v13H7V3Zm7 0v5h5M10 13h6M10 17h6",
   "/admin/agent/transcripts": "M5 4h10l4 4v14H5V4Zm10 0v4h4M8 13h8M8 17h5",
