@@ -20,6 +20,8 @@ const NAV_CLEAR_PX = 72;
 /** Button labels stay narrower than the PIN card so each one can sit on its own button. */
 const ABOVE_MAX_PX = 184;
 const BANNER_MAX_PX = 256;
+/** Keep a button label inside the PIN card, with a small inset from each edge. */
+const CARD_INSET_PX = 4;
 
 /** Same black hover label as the PIN form account levels under /register. */
 export const PIN_ACTION_EXPLAINER_CLASS =
@@ -46,7 +48,6 @@ export default function PinActionExplainer({
   copyOverride,
   uniform = false,
   placement = "above",
-  onOpenChange,
 }: {
   action: PinActionExplainerId;
   children: ReactElement;
@@ -58,8 +59,6 @@ export default function PinActionExplainer({
   uniform?: boolean;
   /** Buttons sit the label just above; the cover picture opens it to the right. */
   placement?: "above" | "right";
-  /** Lets the PIN card open a gap so a lower-row label can sit above its button. */
-  onOpenChange?: (open: boolean) => void;
 }) {
   const copy = useT().mapsite.pinActions;
   const reactId = useId();
@@ -68,7 +67,8 @@ export default function PinActionExplainer({
   const popRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<number | null>(null);
   const bridgeRef = useRef<HTMLDivElement>(null);
-  const onOpenChangeRef = useRef(onOpenChange);
+  /** First coarse tap opens the label. The next tap follows the control. */
+  const coarseTapArmed = useRef(false);
   const [open, setOpen] = useState(false);
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -90,13 +90,7 @@ export default function PinActionExplainer({
   }, []);
 
   useEffect(() => {
-    onOpenChangeRef.current = onOpenChange;
-  }, [onOpenChange]);
-
-  useEffect(() => {
-    if (!open) return;
-    onOpenChangeRef.current?.(true);
-    return () => onOpenChangeRef.current?.(false);
+    if (!open) coarseTapArmed.current = false;
   }, [open]);
 
   function cancelHide() {
@@ -120,6 +114,8 @@ export default function PinActionExplainer({
       if (!trigger) return;
       const margin = 8;
       const gap = 4;
+      const card = root?.closest("[data-pin-flag]");
+      const cardRect = card?.getBoundingClientRect();
       let nextMax = placement === "right" ? BANNER_MAX_PX : ABOVE_MAX_PX;
       if (placement === "right") {
         const spaceRight = window.innerWidth - trigger.right - gap - margin;
@@ -127,6 +123,9 @@ export default function PinActionExplainer({
         nextMax = Math.max(144, Math.min(BANNER_MAX_PX, spaceRight >= 144 ? spaceRight : spaceLeft));
       } else {
         nextMax = Math.min(ABOVE_MAX_PX, window.innerWidth - margin * 2);
+        if (cardRect && cardRect.width > CARD_INSET_PX * 2) {
+          nextMax = Math.min(nextMax, cardRect.width - CARD_INSET_PX * 2);
+        }
       }
       if (nextMax !== maxWidthPx) setMaxWidthPx(nextMax);
       // Use the laid-out box. A first pass can run before the label text wraps.
@@ -153,6 +152,11 @@ export default function PinActionExplainer({
         top = Math.max(NAV_CLEAR_PX, Math.min(top, maxTop));
         left = trigger.left + trigger.width / 2 - width / 2;
         left = Math.max(margin, Math.min(left, maxLeft));
+        if (cardRect) {
+          const minCardLeft = cardRect.left + CARD_INSET_PX;
+          const maxCardLeft = cardRect.right - CARD_INSET_PX - width;
+          left = Math.max(minCardLeft, Math.min(left, Math.max(minCardLeft, maxCardLeft)));
+        }
       }
       setPos((prev) => (prev && prev.top === top && prev.left === left ? prev : { top, left }));
       const popTop = top;
@@ -248,10 +252,15 @@ export default function PinActionExplainer({
   }
 
   function onClickCapture(event: MouseEvent<HTMLSpanElement>) {
-    if (!coarsePointer() || open) return;
+    if (!coarsePointer()) return;
+    if (coarseTapArmed.current && open) {
+      coarseTapArmed.current = false;
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     show();
+    coarseTapArmed.current = true;
   }
 
   const popover = open ? (

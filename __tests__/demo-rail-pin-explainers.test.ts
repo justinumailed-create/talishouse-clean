@@ -104,5 +104,11 @@ describe("PIN action explainers", () => {
     expect(explainer).not.toContain("bg-white text-neutral-950");
     expect(explainer).not.toContain("learn-more");
     expect(explainer).not.toContain("copy.learnMore");
+    expect(explainer).toContain("[data-pin-flag]");
+    expect(explainer).toContain("CARD_INSET_PX");
+    expect(demo).not.toContain("mt-32");
+    expect(popup).not.toContain("mt-32");
+    expect(demo).not.toContain("onOpenChange");
+    expect(popup).not.toContain("onOpenChange");
   });
 });
