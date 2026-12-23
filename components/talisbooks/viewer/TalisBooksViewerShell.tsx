@@ -387,16 +387,20 @@ export default function TalisBooksViewerShell({
               <>
                 <div className="talisbooks-viewer__ebook-btn-row">
                   {ownerActions}
+                  {platformLinksUnlocked ? (
+                    <EbookPlatformLinks
+                      unlocked={platformLinksUnlocked}
+                      variant="viewer"
+                      buttonsOnly
+                    />
+                  ) : null}
+                </div>
+                {platformLinksUnlocked ? (
                   <EbookPlatformLinks
                     unlocked={platformLinksUnlocked}
                     variant="viewer"
-                    buttonsOnly
                   />
-                </div>
-                <EbookPlatformLinks
-                  unlocked={platformLinksUnlocked}
-                  variant="viewer"
-                />
+                ) : null}
               </>
             )}
             {isPinnedShowcase ? (

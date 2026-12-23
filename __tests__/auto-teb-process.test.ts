@@ -63,6 +63,8 @@ describe("Auto TEB process page", () => {
     expect(panel).toContain("MARKETING_LISTINGS.href");
     expect(panel).toContain('href="/mapsites/auto-teb"');
     expect(panel).toContain('data-testid="marketing-auto-teb-process"');
+    expect(panel).toContain('href="/mapsites/auto-teb/fast-code"');
+    expect(panel).toContain('data-testid="marketing-auto-teb-assign-fast-code"');
     expect(panel).toContain('testId="marketing-listings"');
     expect(panel).toContain("href={MARKETING_LISTINGS.href}");
     expect(AUTO_TEB_PROCESS_PATH).toBe("/mapsites/auto-teb");
@@ -129,6 +131,11 @@ describe("Auto TEB process page", () => {
     expect(de.autoTebProcess.backToSamples).toBe("Zurück zu den TEB-Mustern");
     expect(en.demo.marketing.seeProcess).toBe("See how an Auto TEB is made");
     expect(de.demo.marketing.seeProcess).toBe("So entsteht ein Auto TEB");
+    expect(en.demo.marketing.assignFastCode).toBe("Assign your FAST Code");
+    expect(de.demo.marketing.assignFastCode).toBe("FAST Code zuweisen");
+    expect(en.autoTebProcess.assignFastCode).toBe("Assign your FAST Code");
+    expect(page).toContain("AUTO_TEB_ASSIGN_FAST_CODE_PATH");
+    expect(page).toContain('data-testid="auto-teb-assign-fast-code"');
     const copy = [
       ...Object.values(en.autoTebProcess).flatMap((value) => (Array.isArray(value) ? value.flatMap((step) => [step.title, step.body]) : [value])),
       ...Object.values(de.autoTebProcess).flatMap((value) => (Array.isArray(value) ? value.flatMap((step) => [step.title, step.body]) : [value])),
@@ -257,7 +264,13 @@ describe("Auto TEB process page", () => {
       }),
     );
     expect(pending.status).toBe(200);
-    expect(await pending.json()).toEqual({ ok: true, status: "pending", ebookHref: null });
+    expect(await pending.json()).toEqual({
+      ok: true,
+      status: "pending",
+      ebookHref: null,
+      bookshelfHref: null,
+      fastCode: null,
+    });
 
     const wrong = await POST(
       new Request("http://localhost/api/auto-teb-request/status", {

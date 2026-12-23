@@ -3,6 +3,7 @@ import { getAdminNotification } from "@/lib/talispros/admin-notifications";
 import { autoTebClaimTokenMatches } from "@/lib/talispros/auto-teb-claim";
 import { autoTebRequestStatus } from "@/lib/talispros/auto-teb-request";
 import { LISTINGS_EBOOK_HREF } from "@/lib/talispros/marketing-ebooks";
+import { autoTebBookshelfPath } from "@/lib/talispros/auto-teb-fast-code";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,9 +38,17 @@ export async function POST(request: Request) {
   }
 
   const status = autoTebRequestStatus(notification.metadata);
+  const fastCode =
+    typeof notification.metadata.fastCode === "string"
+      ? notification.metadata.fastCode.trim().toLowerCase()
+      : "";
+  const bookshelfHref = fastCode ? autoTebBookshelfPath(fastCode) : null;
   return NextResponse.json({
     ok: true,
     status,
-    ebookHref: status === "approved" ? LISTINGS_EBOOK_HREF : null,
+    ebookHref:
+      status === "approved" ? bookshelfHref || LISTINGS_EBOOK_HREF : bookshelfHref,
+    bookshelfHref,
+    fastCode: fastCode || null,
   });
 }

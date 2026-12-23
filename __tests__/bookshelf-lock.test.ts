@@ -27,6 +27,9 @@ vi.mock("@/lib/mapsite-edit-auth", () => ({
   establishPaidMapSiteBrowserSession: mocks.paidSession,
   setMapSiteOwnerSession: mocks.ownerSession,
 }));
+vi.mock("@/lib/talispros/auto-teb-fast-code-server", () => ({
+  canOpenAutoTebBookshelfWithoutMapsite: async () => false,
+}));
 
 const read = (p: string) => readFileSync(resolve(p), "utf8");
 

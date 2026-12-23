@@ -9,10 +9,12 @@ const env = vi.hoisted(() => ({
   entry: false,
   codes: [] as string[],
   rootRows: [] as Array<{ id: string }>,
+  reservedFastCode: null as null | { code: string; type: string; mapsite_id: string | null },
   tables: [] as string[],
   writes: 0,
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/talisu/register-entry", () => ({
   hasRegisterEntry: async () => env.entry,
   hasCheckoutAccess: async () => env.entry,
@@ -44,6 +46,12 @@ vi.mock("@/lib/supabaseAdmin", () => {
         return {
           select: () => ({
             or: () => ({ limit: async () => ({ data: env.rootRows, error: null }) }),
+            ilike: () => ({
+              maybeSingle: async () => ({
+                data: table === "fast_codes" ? env.reservedFastCode : null,
+                error: null,
+              }),
+            }),
           }),
           insert: write,
           update: write,
@@ -88,6 +96,7 @@ beforeEach(() => {
   env.entry = false;
   env.codes = [];
   env.rootRows = [];
+  env.reservedFastCode = null;
   env.tables = [];
   env.writes = 0;
 });
@@ -190,7 +199,10 @@ describe("Register existing FAST Code (read-only lookup)", () => {
     env.rootRows = [{ id: "m1" }];
     expect(await checkExistingFastCodeAction({ fastCode: " NS01 " })).toEqual({ ok: true, fastCode: "ns01" });
     expect(await checkExistingFastCodeAction({ fastCode: "tsplits.com/ns01" })).toEqual({ ok: true, fastCode: "ns01" });
-    expect(env.tables.every((t) => t === "mapsites")).toBe(true);
+    env.rootRows = [];
+    env.reservedFastCode = { code: "ns01", type: "auto_teb", mapsite_id: null };
+    expect(await checkExistingFastCodeAction({ fastCode: "NS01" })).toEqual({ ok: true, fastCode: "ns01" });
+    expect(env.tables.every((t) => t === "mapsites" || t === "fast_codes")).toBe(true);
     expect(env.writes).toBe(0);
   });
 });

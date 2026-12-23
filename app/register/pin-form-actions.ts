@@ -103,8 +103,13 @@ export async function checkExistingFastCodeAction(input: {
   if (!/^[a-z]{2,3}\d{2}$/.test(fastCode)) return { ok: false, error: "fastCode" };
   if (!isSupabaseAdminConfigured()) return { ok: false, error: "unavailable" };
   try {
-    if (!(await rootAccountExists(fastCode))) return { ok: false, error: "fastCodeNotFound" };
-    return { ok: true, fastCode };
+    if (await rootAccountExists(fastCode)) return { ok: true, fastCode };
+    const { lookupReservedAutoTebFastCode } = await import(
+      "@/lib/talispros/auto-teb-fast-code-server"
+    );
+    const reserved = await lookupReservedAutoTebFastCode(fastCode);
+    if (!reserved) return { ok: false, error: "fastCodeNotFound" };
+    return { ok: true, fastCode: reserved.code };
   } catch (error) {
     console.error("[register/pin-form] Existing FAST Code check failed:", error);
     return { ok: false, error: "failed" };

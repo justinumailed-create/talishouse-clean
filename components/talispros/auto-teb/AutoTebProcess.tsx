@@ -31,6 +31,12 @@ import {
   autoTebMarketByCode,
   localizeAutoTebListings,
 } from "@/lib/talispros/auto-teb-markets";
+import {
+  AUTO_TEB_ASSIGN_FAST_CODE_PATH,
+  AUTO_TEB_FAST_CODE_STORAGE_KEY,
+  autoTebBookshelfPath,
+  readAutoTebStoredFastCode,
+} from "@/lib/talispros/auto-teb-fast-code";
 
 type Phase = "idle" | "sending" | "running" | "finishing" | "done";
 
@@ -108,6 +114,7 @@ export default function AutoTebProcess() {
   const [frozen, setFrozen] = useState(false);
   const [ebookReady, setEbookReady] = useState(false);
   const [ebookHref, setEbookHref] = useState(AUTO_TEB_EXAMPLE_HREF);
+  const [assignedFastCode, setAssignedFastCode] = useState("");
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const currentStepRef = useRef<HTMLElement | null>(null);
   const continueRef = useRef<HTMLButtonElement | null>(null);
@@ -142,6 +149,13 @@ export default function AutoTebProcess() {
       setFrozen(true);
     }, 0);
     return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    const stored = readAutoTebStoredFastCode(
+      window.localStorage.getItem(AUTO_TEB_FAST_CODE_STORAGE_KEY),
+    );
+    if (stored) setAssignedFastCode(stored);
   }, []);
 
   useEffect(() => {
@@ -406,14 +420,23 @@ export default function AutoTebProcess() {
                 {t.resultTitle}
               </p>
               <p className="mt-3 text-[15px] leading-relaxed text-neutral-700">{t.resultBody}</p>
-              <Link
-                ref={freezeBackRef}
-                href="/mapsites"
-                data-testid="auto-teb-freeze-back"
-                className={`${NAV_BLUE_BUTTON} mt-5 h-11 px-5 text-[14px]`}
-              >
-                {t.backToSamples}
-              </Link>
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href={AUTO_TEB_ASSIGN_FAST_CODE_PATH}
+                  data-testid="auto-teb-assign-fast-code"
+                  className={`${NAV_BLUE_BUTTON} h-11 px-5 text-[14px]`}
+                >
+                  {t.assignFastCode}
+                </Link>
+                <Link
+                  ref={freezeBackRef}
+                  href="/mapsites"
+                  data-testid="auto-teb-freeze-back"
+                  className="inline-flex h-11 items-center justify-center rounded-md border border-neutral-300 bg-white px-5 text-[14px] font-semibold text-neutral-900 tsplits-btn tsplits-btn-white"
+                >
+                  {t.backToSamples}
+                </Link>
+              </div>
             </div>
           </div>,
           document.body,
@@ -670,12 +693,35 @@ export default function AutoTebProcess() {
         >
           <p className="m-0 text-[16px] font-semibold text-neutral-950">{t.readyTitle}</p>
           <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{t.readyBody}</p>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href={assignedFastCode ? autoTebBookshelfPath(assignedFastCode) : ebookHref}
+              data-testid="auto-teb-open-example"
+              className={`${NAV_BLUE_BUTTON} h-11 px-5 text-[14px]`}
+            >
+              {assignedFastCode ? t.assignOpenBookshelf : t.openEbook}
+            </Link>
+            {!assignedFastCode ? (
+              <Link
+                href={AUTO_TEB_ASSIGN_FAST_CODE_PATH}
+                data-testid="auto-teb-assign-fast-code"
+                className={`${NAV_BLUE_BUTTON} h-11 px-5 text-[14px]`}
+              >
+                {t.assignFastCode}
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {phase === "done" && !showReady ? (
+        <div className="mt-4" data-testid="auto-teb-assign-next">
           <Link
-            href={ebookHref}
-            data-testid="auto-teb-open-example"
-            className={`${NAV_BLUE_BUTTON} mt-4 h-11 px-5 text-[14px]`}
+            href={AUTO_TEB_ASSIGN_FAST_CODE_PATH}
+            data-testid="auto-teb-assign-fast-code"
+            className={`${NAV_BLUE_BUTTON} h-11 px-5 text-[14px]`}
           >
-            {t.openEbook}
+            {t.assignFastCode}
           </Link>
         </div>
       ) : null}

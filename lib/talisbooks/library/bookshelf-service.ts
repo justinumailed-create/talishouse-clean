@@ -145,6 +145,19 @@ async function applyOwnerShelfOrder(
   return { books: applyBookshelfOrder(books, order), ownerOrdered: true };
 }
 
+async function withAutoTebSampleIfNeeded(
+  fastCode: string,
+  books: TalisBooksLibraryBook[],
+): Promise<TalisBooksLibraryBook[]> {
+  if (books.length > 0) return books;
+  const { canOpenAutoTebBookshelfWithoutMapsite } = await import(
+    "@/lib/talispros/auto-teb-fast-code-server"
+  );
+  if (!(await canOpenAutoTebBookshelfWithoutMapsite(fastCode))) return books;
+  const { autoTebSampleLibraryBook } = await import("@/lib/talispros/auto-teb-fast-code");
+  return [autoTebSampleLibraryBook(fastCode)];
+}
+
 function emptyPersonalBookshelf(
   options: TalisBooksBookshelfOptions,
   accountType: "root" | "derivative",
@@ -280,6 +293,7 @@ export async function getTalisBooksBookshelf(
     ]);
     if (!context) {
       const { buildClaimedMapSitePath } = await import("@/lib/talispros/mapsite-state");
+      const books = await withAutoTebSampleIfNeeded(fastCode, []);
       return {
         accountId: null,
         accountType,
@@ -294,12 +308,15 @@ export async function getTalisBooksBookshelf(
         }),
         entitlements,
         primaryEbook: null,
-        books: [],
+        books,
       };
     }
     const ordered = await applyOwnerShelfOrder(
       fastCode,
-      applyBookshelfCatalogPolicy(context.books, catalogOptions, context.mapsiteId),
+      await withAutoTebSampleIfNeeded(
+        fastCode,
+        applyBookshelfCatalogPolicy(context.books, catalogOptions, context.mapsiteId),
+      ),
     );
     return {
       accountId: null,
@@ -424,7 +441,7 @@ export async function getPublicTalisBooksBookshelf(options?: {
         context?.mapsiteId ?? null,
       ),
     );
-    const books = ordered.books;
+    const books = await withAutoTebSampleIfNeeded(fastCode, ordered.books);
 
     return {
       accountId: null,
