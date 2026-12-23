@@ -537,7 +537,7 @@ export default function MapSitePropertyPopup({
                       <Link
                         href={pinPresentationPath(fastCode, extraPinId || mapsite.id, true)}
                         data-testid="pin-express-interest"
-                        className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-emerald-600 px-1.5 text-center text-[11px] font-semibold text-white hover:bg-emerald-700 sm:min-h-10 sm:text-[12px] tsplits-btn tsplits-btn-green"
+                        className="inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md bg-emerald-600 px-0.5 text-center text-[10px] font-semibold leading-none tracking-tight text-white hover:bg-emerald-700 sm:min-h-10 sm:px-1 sm:text-[11px] tsplits-btn tsplits-btn-green"
                       >
                         {t.mapsite.presentation.expressInterest}
                       </Link>

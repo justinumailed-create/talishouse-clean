@@ -125,7 +125,7 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
     // eBook (Ralf, Nov 22); the other actions stay display only.
     expect(map).toContain("data-testid={`${testId}-pin-link`}");
     expect(map).toContain("calc(50% + ${pinOffsetY}px)");
-    expect(map.match(/href={CENTREFOLD_BOOK_HREF}/g)).toHaveLength(3);
+    expect(map.match(/href={CENTREFOLD_BOOK_HREF}/g)).toHaveLength(4);
     expect(map).toContain("pinImageSrc = CENTREFOLD_PIN_IMAGE");
     expect(map).toContain("src={pinImageSrc}");
     expect(map).not.toContain("img-11-1280x720");

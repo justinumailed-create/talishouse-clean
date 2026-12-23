@@ -17,5 +17,9 @@ describe("Home Market Personalize radius map", () => {
     expect(picker).toContain("scrollZoom={scrollZoom}");
     expect(picker).toContain('data-circular-map={props.circular ? "true" : undefined}');
     expect(picker).toContain("home-market-radius-ring");
+    expect(picker).toContain("pin-picker-zoom-controls");
+    expect(picker).toContain("pin-picker-zoom-in");
+    expect(picker).toContain("pin-picker-zoom-out");
+    expect(picker).toContain("bottom-[11%]");
   });
 });
