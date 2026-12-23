@@ -5107,6 +5107,18 @@ body.mapsite-gallery-open [data-paypal-button] {
   max-width: min(100%, 28rem);
 }
 
+@media (max-width: 640px) {
+  .talisbooks-library__topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .talisbooks-library__header-actions {
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+}
+
 .talisbooks-library__back {
   display: inline-flex;
   flex-shrink: 0;
