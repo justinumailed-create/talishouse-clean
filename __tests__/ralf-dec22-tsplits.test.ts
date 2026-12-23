@@ -52,7 +52,12 @@ describe("Ralf Dec 22 Tsplits change list", () => {
     expect(popup).toContain("grid-cols-4");
     expect(popup).toContain("pin-vital-data");
     expect(popup).toContain("pin-express-interest");
+    expect(popup).toContain("bg-emerald-600");
+    expect(popup).toContain("tsplits-btn-green");
     expect(popup.indexOf("pin-vital-data")).toBeLessThan(popup.indexOf("pin-express-interest"));
+    const claimCard = read("components/talispros/demo-mapsite/DemoHeroMap.tsx");
+    expect(claimCard).toContain("bg-emerald-600");
+    expect(claimCard).toContain("tsplits-btn-green");
     expect(en.mapsite.presentation.vitalData).toBe("Vital Data");
     expect(en.mapsite.presentation.expressInterest).toBe("Express an Interest");
     expect(pinPresentationPath("RM22", "pin-1", true)).toBe("/mapsite/rm22/pin/pin-1?inquire=1");

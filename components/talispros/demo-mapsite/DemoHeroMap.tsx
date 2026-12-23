@@ -285,7 +285,7 @@ export default function DemoHeroMap({
                   </span>
                 </PinActionExplainer>
                 <PinActionExplainer action="interest" uniform={explainerUniform}>
-                  <span className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white tsplits-btn tsplits-btn-black">
+                  <span className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-emerald-600 px-1.5 text-center text-[11px] font-semibold text-white tsplits-btn tsplits-btn-green">
                     {t.mapsite.presentation.expressInterest}
                   </span>
                 </PinActionExplainer>
