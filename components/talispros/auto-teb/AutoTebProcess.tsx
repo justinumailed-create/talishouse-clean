@@ -19,8 +19,10 @@ import {
   type AutoTebStoredRequest,
 } from "@/lib/talispros/auto-teb-request";
 import {
+  applyAutoTebPlacements,
   autoTebBuildCollection,
   shuffleAutoTebListings,
+  type AutoTebBuildLayout,
   type AutoTebBuildListing,
 } from "@/lib/talispros/auto-teb-collection";
 import AutoTebBuildBoard from "@/components/talispros/auto-teb/AutoTebBuildBoard";
@@ -100,6 +102,7 @@ export default function AutoTebProcess() {
   const [awaitingContinue, setAwaitingContinue] = useState(false);
   const reduceMotion = useSyncExternalStore(subscribeReducedMotion, reducedMotionSnapshot, () => false);
   const [buildOrder, setBuildOrder] = useState<AutoTebBuildListing[]>([]);
+  const [placements, setPlacements] = useState<Record<string, AutoTebBuildLayout>>({});
   const [placed, setPlaced] = useState(0);
   const [pendingRequest, setPendingRequest] = useState<AutoTebStoredRequest | null>(null);
   const [frozen, setFrozen] = useState(false);
@@ -113,6 +116,7 @@ export default function AutoTebProcess() {
   const freezeBackRef = useRef<HTMLAnchorElement | null>(null);
   const ebookReadyRef = useRef(false);
   const collection = autoTebBuildCollection();
+  const placedListings = applyAutoTebPlacements(buildOrder, placements);
   const selectedMarket = autoTebMarketByCode(marketCode);
   const total = AUTO_TEB_PROCESS_STEPS.length;
   const playing = phase === "running" || phase === "finishing" || phase === "done";
@@ -290,6 +294,7 @@ export default function AutoTebProcess() {
       photo.src = listing.photo;
     }
     setBuildOrder(order);
+    setPlacements({});
     setPhase("running");
     setActiveStep(0);
     if (reduceMotion || order.length === 0) {
@@ -299,6 +304,18 @@ export default function AutoTebProcess() {
     }
     setPlaced(0);
     setAwaitingContinue(false);
+  }
+
+  function onBack() {
+    if (phase !== "running" || !awaitingContinue || activeStep <= 0) return;
+    const prevStep = activeStep - 1;
+    setActiveStep(prevStep);
+    setPlaced(autoTebPlacedTarget(prevStep, total, buildOrder.length));
+    setAwaitingContinue(true);
+  }
+
+  function onChangePlacement(listingId: string, layout: AutoTebBuildLayout) {
+    setPlacements((current) => ({ ...current, [listingId]: layout }));
   }
 
   function onContinue() {
@@ -574,12 +591,14 @@ export default function AutoTebProcess() {
           </p>
           <h2 className="mt-1 text-[20px] font-semibold tracking-tight text-neutral-950">{currentCopy.title}</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{currentCopy.body}</p>
-          {selectedMarket && buildOrder.length > 0 ? (
+          {selectedMarket && placedListings.length > 0 ? (
             <AutoTebBuildBoard
               embedded
-              listings={buildOrder}
+              listings={placedListings}
               placed={placed}
               market={selectedMarket}
+              canEditPlacement={awaitingContinue}
+              onChangePlacement={onChangePlacement}
               labels={{
                 buildHeading: t.buildHeading,
                 listingsPlaced: t.listingsPlaced,
@@ -588,6 +607,9 @@ export default function AutoTebProcess() {
                 layoutClassifieds: t.layoutClassifieds,
                 marketMapCaption: t.marketMapCaption,
                 listingLines: t.listingLines,
+                placementLabel: t.placementLabel,
+                placementHint: t.placementHint,
+                changePlacement: t.changePlacement,
               }}
             />
           ) : null}
@@ -597,18 +619,29 @@ export default function AutoTebProcess() {
           {awaitingContinue ? (
             <div className="mt-5 flex flex-col items-start gap-2" data-testid="auto-teb-continue-cue">
               <p className="m-0 text-[14px] font-medium text-neutral-800">{t.continueHint}</p>
-              <button
-                ref={continueRef}
-                type="button"
-                data-testid="auto-teb-continue"
-                onClick={onContinue}
-                className={`${NAV_BLUE_BUTTON} auto-teb-continue h-12 px-5 text-[15px]`}
-              >
-                {t.continueButton}
-                <span className="auto-teb-continue-arrow" aria-hidden="true">
-                  →
-                </span>
-              </button>
+              <div className="flex flex-row items-center gap-3" data-testid="auto-teb-step-nav">
+                <button
+                  type="button"
+                  data-testid="auto-teb-back"
+                  onClick={onBack}
+                  disabled={activeStep <= 0}
+                  className="inline-flex h-12 items-center justify-center rounded-md border border-neutral-300 bg-white px-5 text-[15px] font-semibold text-neutral-800 transition hover:bg-neutral-50 disabled:opacity-50 tsplits-btn tsplits-btn-white"
+                >
+                  {t.backButton}
+                </button>
+                <button
+                  ref={continueRef}
+                  type="button"
+                  data-testid="auto-teb-continue"
+                  onClick={onContinue}
+                  className={`${NAV_BLUE_BUTTON} auto-teb-continue h-12 px-5 text-[15px]`}
+                >
+                  {t.continueButton}
+                  <span className="auto-teb-continue-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </button>
+              </div>
             </div>
           ) : null}
         </article>

@@ -2348,9 +2348,14 @@ export const de: Dictionary = {
     runningNote: "Jeder Schritt wartet auf Sie. Fahren Sie fort, wenn Sie bereit sind.",
     continueButton: "Weiter",
     continueHint: "Dieser Schritt ist fertig. Fahren Sie fort, wenn Sie weitermachen möchten.",
-    resultTitle: "Bitte nach 24 Stunden wiederkommen",
+    backButton: "Zurück",
+    placementLabel: "Platzierung",
+    placementHint:
+      "Jedes Angebot wird als ganze Seite, als Viertelseite oder unter Kleinanzeigen gesetzt. Ändern Sie die Platzierung, um zu sehen, wohin das Angebot kommt.",
+    changePlacement: "Platzierung ändern",
+    resultTitle: "Ihr Listings eBook steht in der Reihe",
     resultBody:
-      "Es gilt eine Wartezeit von 24 Stunden. Bitte schauen Sie nach 24 Stunden wieder vorbei. Das fertige Beispiel ist das Sample Brokerage Listings eBook.",
+      "Listings eBooks werden nacheinander erstellt. Ihres wird gebaut, sobald es an der Reihe ist.",
     openExample: "Sample Brokerage Listings eBook öffnen",
     readyTitle: "Ihr Listings eBook ist bereit",
     readyBody: "Die Auto TEB Anfrage wurde freigegeben. Sie können das Listings eBook öffnen.",
