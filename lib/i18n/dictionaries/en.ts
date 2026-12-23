@@ -1624,6 +1624,7 @@ export const en = {
     photoLabel: "Photo (optional)",
     photoHint: "You can add this later. It is not required to register.",
     photoChooseFile: "Choose File",
+    photoReplaceFile: "Replace",
     photoNoFileSelected: "no file selected",
     photoSelectedAlt: "Selected photo",
     updatePicture: "Update your picture",

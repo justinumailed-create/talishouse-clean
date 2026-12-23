@@ -268,7 +268,9 @@ describe("Personalize flow", () => {
     expect(flow).toContain('data-testid="home-market-photo-thumb"');
     expect(flow).toContain('data-testid="home-market-photo-choose"');
     expect(flow).toContain("h.photoChooseFile");
+    expect(flow).toContain("h.photoReplaceFile");
     expect(flow).toContain("h.photoNoFileSelected");
+    expect(flow).toContain("photoUrl ? h.photoReplaceFile : h.photoChooseFile");
     expect(flow).toContain("photoUrl ?");
     expect(flow).toContain("onUpdatePicture");
     expect(homeMarketStepsDone({ ...EMPTY_HOME_MARKET_DRAFT, photoUrl: "/tmp/photo.jpg" })).toBe(0);
@@ -276,8 +278,10 @@ describe("Personalize flow", () => {
     expect(en.homeMarket.photoLabel.toLowerCase()).toContain("optional");
     expect(de.homeMarket.photoLabel.toLowerCase()).toContain("optional");
     expect(en.homeMarket.photoChooseFile).toBe("Choose File");
+    expect(en.homeMarket.photoReplaceFile).toBe("Replace");
     expect(en.homeMarket.photoNoFileSelected).toBe("no file selected");
     expect(de.homeMarket.photoChooseFile).toBe("Datei auswählen");
+    expect(de.homeMarket.photoReplaceFile).toBe("Ersetzen");
     expect(de.homeMarket.photoNoFileSelected).toBe("Keine Datei ausgewählt");
     expect(en.homeMarket.photoSelectedAlt).toBe("Selected photo");
     expect(de.homeMarket.photoSelectedAlt).toBe("Ausgewähltes Foto");

@@ -2090,6 +2090,7 @@ export const de: Dictionary = {
     photoLabel: "Foto (optional)",
     photoHint: "Sie können das später hinzufügen. Es ist nicht nötig, um sich zu registrieren.",
     photoChooseFile: "Datei auswählen",
+    photoReplaceFile: "Ersetzen",
     photoNoFileSelected: "Keine Datei ausgewählt",
     photoSelectedAlt: "Ausgewähltes Foto",
     updatePicture: "Bild aktualisieren",

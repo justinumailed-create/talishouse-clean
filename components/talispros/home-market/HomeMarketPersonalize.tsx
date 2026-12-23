@@ -397,7 +397,7 @@ export default function HomeMarketPersonalize({
                     onClick={() => photoInputRef.current?.click()}
                     className="shrink-0 rounded-md bg-[#046BD9] bg-[linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0558b3] tsplits-btn tsplits-btn-blue"
                   >
-                    {h.photoChooseFile}
+                    {photoUrl ? h.photoReplaceFile : h.photoChooseFile}
                   </button>
                   {photoUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
