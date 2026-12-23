@@ -10,8 +10,15 @@ import {
 } from "../lib/talispros/auto-teb-process";
 import {
   autoTebRequestNotification,
+  autoTebRequestStatus,
   normalizeAutoTebBrokerage,
+  readAutoTebStoredRequest,
 } from "../lib/talispros/auto-teb-request";
+import {
+  autoTebClaimTokenMatches,
+  createAutoTebClaimToken,
+  hashAutoTebClaimToken,
+} from "../lib/talispros/auto-teb-claim";
 import { autoTebBuildCollection, shuffleAutoTebListings } from "../lib/talispros/auto-teb-collection";
 import {
   AUTO_TEB_MARKETS,
@@ -21,9 +28,18 @@ import {
 import { LISTINGS_EBOOK_HREF } from "../lib/talispros/marketing-ebooks";
 
 const createAdminNotification = vi.fn();
+const getAdminNotification = vi.fn();
+const updateAdminNotificationMetadata = vi.fn();
+const requireAdminPage = vi.fn();
 
 vi.mock("@/lib/talispros/admin-notifications", () => ({
   createAdminNotification: (...args: unknown[]) => createAdminNotification(...args),
+  getAdminNotification: (...args: unknown[]) => getAdminNotification(...args),
+  updateAdminNotificationMetadata: (...args: unknown[]) => updateAdminNotificationMetadata(...args),
+}));
+
+vi.mock("@/lib/admin-auth", () => ({
+  requireAdminPage: (...args: unknown[]) => requireAdminPage(...args),
 }));
 
 const read = (path: string) => readFileSync(resolve(path), "utf8");
@@ -31,6 +47,10 @@ const read = (path: string) => readFileSync(resolve(path), "utf8");
 describe("Auto TEB process page", () => {
   beforeEach(() => {
     createAdminNotification.mockReset();
+    getAdminNotification.mockReset();
+    updateAdminNotificationMetadata.mockReset();
+    requireAdminPage.mockReset();
+    requireAdminPage.mockResolvedValue(undefined);
   });
 
   it("is linked from TEB Options without replacing the Auto TEB cover link", () => {
@@ -60,6 +80,10 @@ describe("Auto TEB process page", () => {
     expect(page).toContain('data-testid="auto-teb-finish"');
     expect(page).toContain("prefers-reduced-motion");
     expect(page).toContain("AUTO_TEB_EXAMPLE_HREF");
+    expect(page).toContain("auto-teb-freeze");
+    expect(page).toContain("bg-[var(--talis-nav-blue)]");
+    expect(page).toContain("AUTO_TEB_REQUEST_STORAGE_KEY");
+    expect(page).not.toContain("bg-neutral-950");
     expect(page).not.toMatch(/sendEmail|supabase/i);
     expect(en.autoTebProcess.steps).toHaveLength(5);
     expect(de.autoTebProcess.steps).toHaveLength(5);
@@ -85,18 +109,27 @@ describe("Auto TEB process page", () => {
 
   it("records the brokerage and request time for the Global Admin notification", async () => {
     expect(normalizeAutoTebBrokerage("  Harbour Realty  ")).toBe("Harbour Realty");
+    const claimToken = createAutoTebClaimToken();
+    const claimHash = hashAutoTebClaimToken(claimToken);
     const note = autoTebRequestNotification({
       brokerage: "Harbour Realty",
       requestedAt: "2026-12-23T12:00:00.000Z",
       marketCode: "M29",
       marketName: "Angelenos & Central Coast",
+      claimHash,
     });
     expect(note.type).toBe("auto_teb_request");
     expect(note.body).toContain("Harbour Realty");
     expect(note.body).toContain("M29");
     expect(note.body).toContain("2026-12-23T12:00:00.000Z");
     expect(note.metadata.coolingOffHours).toBe(24);
+    expect(note.metadata.status).toBe("pending");
+    expect(note.metadata.claimHash).toBe(claimHash);
     expect(note.body).not.toMatch(/—|Kyptronix|scrap/i);
+    expect(autoTebClaimTokenMatches(claimToken, claimHash)).toBe(true);
+    expect(autoTebClaimTokenMatches("other-token", claimHash)).toBe(false);
+    expect(autoTebRequestStatus(note.metadata)).toBe("pending");
+    expect(autoTebRequestStatus({ status: "approved" })).toBe("approved");
 
     createAdminNotification.mockResolvedValue({ success: true, id: "note-1" });
     const { POST } = await import("../app/api/auto-teb-request/route");
@@ -108,14 +141,24 @@ describe("Auto TEB process page", () => {
       }),
     );
     expect(response.status).toBe(200);
+    const payload = (await response.json()) as {
+      ok: boolean;
+      requestId: string;
+      claimToken: string;
+    };
+    expect(payload.ok).toBe(true);
+    expect(payload.requestId).toBe("note-1");
+    expect(payload.claimToken).toMatch(/^[a-f0-9]{64}$/);
     expect(createAdminNotification).toHaveBeenCalledTimes(1);
     const saved = createAdminNotification.mock.calls[0]?.[0] as {
       type: string;
-      metadata: { brokerage: string; requestedAt: string; marketCode: string };
+      metadata: { brokerage: string; requestedAt: string; marketCode: string; status: string; claimHash: string };
     };
     expect(saved.type).toBe("auto_teb_request");
     expect(saved.metadata.brokerage).toBe("Harbour Realty");
     expect(saved.metadata.marketCode).toBe("M29");
+    expect(saved.metadata.status).toBe("pending");
+    expect(saved.metadata.claimHash).toBe(hashAutoTebClaimToken(payload.claimToken));
     expect(saved.metadata.requestedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
 
     const route = read("app/api/auto-teb-request/route.ts");
@@ -123,6 +166,118 @@ describe("Auto TEB process page", () => {
     expect(route).not.toMatch(/from\("leads"\)|sendOwnership|resend/i);
     const panel = read("components/admin/AdminNotificationsPanel.tsx");
     expect(panel).toContain("Auto TEB requests");
+    expect(panel).toContain("Approve");
+    expect(panel).toContain("Pending");
+    expect(panel).toContain("Approved");
+    expect(panel).not.toContain("claimHash");
+    expect(panel).not.toMatch(/Kyptronix/);
+  });
+
+  it("returns only the visitor's own request status and waits for admin approval", async () => {
+    const claimToken = createAutoTebClaimToken();
+    const claimHash = hashAutoTebClaimToken(claimToken);
+    getAdminNotification.mockResolvedValue({
+      ok: true,
+      notification: {
+        id: "note-1",
+        type: "auto_teb_request",
+        title: "Auto TEB request",
+        body: "Harbour Realty",
+        metadata: {
+          brokerage: "Harbour Realty",
+          marketCode: "M02",
+          status: "pending",
+          claimHash,
+        },
+        readAt: null,
+        createdAt: "2026-12-23T12:00:00.000Z",
+      },
+    });
+
+    const { POST } = await import("../app/api/auto-teb-request/status/route");
+    const pending = await POST(
+      new Request("http://localhost/api/auto-teb-request/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId: "note-1", claimToken }),
+      }),
+    );
+    expect(pending.status).toBe(200);
+    expect(await pending.json()).toEqual({ ok: true, status: "pending", ebookHref: null });
+
+    const wrong = await POST(
+      new Request("http://localhost/api/auto-teb-request/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId: "note-1", claimToken: "nope" }),
+      }),
+    );
+    expect(wrong.status).toBe(404);
+    expect(await wrong.json()).toEqual({ ok: false, error: "Request not found." });
+
+    getAdminNotification.mockResolvedValue({
+      ok: true,
+      notification: {
+        id: "note-1",
+        type: "auto_teb_request",
+        title: "Auto TEB request",
+        body: "Harbour Realty",
+        metadata: { status: "approved", claimHash },
+        readAt: null,
+        createdAt: "2026-12-23T12:00:00.000Z",
+      },
+    });
+    const approved = await POST(
+      new Request("http://localhost/api/auto-teb-request/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId: "note-1", claimToken }),
+      }),
+    );
+    const approvedBody = (await approved.json()) as { status: string; ebookHref: string };
+    expect(approvedBody.status).toBe("approved");
+    expect(approvedBody.ebookHref).toBe(LISTINGS_EBOOK_HREF);
+
+    updateAdminNotificationMetadata.mockResolvedValue({ success: true });
+    getAdminNotification.mockResolvedValue({
+      ok: true,
+      notification: {
+        id: "note-1",
+        type: "auto_teb_request",
+        title: "Auto TEB request",
+        body: "Harbour Realty",
+        metadata: { status: "pending", claimHash, brokerage: "Harbour Realty" },
+        readAt: null,
+        createdAt: "2026-12-23T12:00:00.000Z",
+      },
+    });
+    const { approveAutoTebRequestAction } = await import("../app/admin/notifications/actions");
+    const result = await approveAutoTebRequestAction("note-1");
+    expect(requireAdminPage).toHaveBeenCalled();
+    expect(result.success).toBe(true);
+    expect(updateAdminNotificationMetadata).toHaveBeenCalledTimes(1);
+    const updated = updateAdminNotificationMetadata.mock.calls[0]?.[1] as { status: string; claimHash: string };
+    expect(updated.status).toBe("approved");
+    expect(updated.claimHash).toBe(claimHash);
+
+    expect(
+      readAutoTebStoredRequest(
+        JSON.stringify({
+          requestId: "note-1",
+          claimToken,
+          brokerage: "Harbour Realty",
+          marketCode: "M02",
+          requestedAt: "2026-12-23T12:00:00.000Z",
+        }),
+      )?.marketCode,
+    ).toBe("M02");
+
+    const statusRoute = read("app/api/auto-teb-request/status/route.ts");
+    expect(statusRoute).toContain("autoTebClaimTokenMatches");
+    expect(statusRoute).not.toContain("listAdminNotifications");
+    const actions = read("app/admin/notifications/actions.ts");
+    expect(actions).toContain("requireAdminPage");
+    expect(actions).toContain("approveAutoTebRequestAction");
   });
 
   it("builds from the real Sample Brokerage listings and localizes them to the chosen market", () => {

@@ -1819,6 +1819,9 @@ export const en = {
     resultBody:
       "There is a 24-hour cooling-off period. Please check back after 24 hours. The finished example is the Sample Brokerage Listings eBook.",
     openExample: "Open the Sample Brokerage Listings eBook",
+    readyTitle: "Your Listings eBook is ready",
+    readyBody: "The Auto TEB request was approved. You can open the Listings eBook.",
+    openEbook: "Open the Listings eBook",
     backToOptions: "Back to TEB Options",
     seeProcess: "See how an Auto TEB is made",
   },

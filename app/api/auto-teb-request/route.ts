@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createAdminNotification } from "@/lib/talispros/admin-notifications";
 import {
+  createAutoTebClaimToken,
+  hashAutoTebClaimToken,
+} from "@/lib/talispros/auto-teb-claim";
+import {
   autoTebRequestNotification,
   normalizeAutoTebBrokerage,
 } from "@/lib/talispros/auto-teb-request";
@@ -33,11 +37,13 @@ export async function POST(request: Request) {
   }
 
   const requestedAt = new Date().toISOString();
+  const claimToken = createAutoTebClaimToken();
   const notification = autoTebRequestNotification({
     brokerage,
     requestedAt,
     marketCode: market.code,
     marketName: market.name,
+    claimHash: hashAutoTebClaimToken(claimToken),
   });
   const saved = await createAdminNotification(notification);
   if (!saved.success) {
@@ -48,5 +54,10 @@ export async function POST(request: Request) {
     );
   }
 
-  return NextResponse.json({ ok: true, requestedAt });
+  return NextResponse.json({
+    ok: true,
+    requestedAt,
+    requestId: saved.id,
+    claimToken,
+  });
 }

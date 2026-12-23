@@ -1,12 +1,25 @@
 export const AUTO_TEB_REQUEST_PATH = "/api/auto-teb-request";
+export const AUTO_TEB_REQUEST_STATUS_PATH = "/api/auto-teb-request/status";
+export const AUTO_TEB_REQUEST_STORAGE_KEY = "talis-auto-teb-request";
 export const AUTO_TEB_REQUEST_MAX = 200;
 export const AUTO_TEB_COOLING_OFF_HOURS = 24;
+
+export type AutoTebRequestStatus = "pending" | "approved";
 
 export type AutoTebRequestInput = {
   brokerage: string;
   requestedAt: string;
   marketCode: string;
   marketName: string;
+  claimHash: string;
+};
+
+export type AutoTebStoredRequest = {
+  requestId: string;
+  claimToken: string;
+  brokerage: string;
+  marketCode: string;
+  requestedAt: string;
 };
 
 export function normalizeAutoTebBrokerage(value: unknown): string {
@@ -15,6 +28,28 @@ export function normalizeAutoTebBrokerage(value: unknown): string {
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, AUTO_TEB_REQUEST_MAX);
+}
+
+export function autoTebRequestStatus(
+  metadata: Record<string, unknown> | null | undefined,
+): AutoTebRequestStatus {
+  return metadata?.status === "approved" ? "approved" : "pending";
+}
+
+export function readAutoTebStoredRequest(raw: string | null): AutoTebStoredRequest | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Partial<AutoTebStoredRequest>;
+    const requestId = String(value.requestId ?? "").trim();
+    const claimToken = String(value.claimToken ?? "").trim();
+    const brokerage = normalizeAutoTebBrokerage(value.brokerage);
+    const marketCode = String(value.marketCode ?? "").trim().toUpperCase();
+    const requestedAt = String(value.requestedAt ?? "").trim();
+    if (!requestId || !claimToken || !brokerage || !marketCode || !requestedAt) return null;
+    return { requestId, claimToken, brokerage, marketCode, requestedAt };
+  } catch {
+    return null;
+  }
 }
 
 /** Admin notification shown to the Global Admin on /admin/notifications. */
@@ -29,12 +64,14 @@ export function autoTebRequestNotification(input: AutoTebRequestInput): {
     marketName: string;
     coolingOffHours: number;
     source: "Auto TEB";
+    status: "pending";
+    claimHash: string;
   };
 } {
   return {
     type: "auto_teb_request",
     title: "Auto TEB request",
-    body: `${input.brokerage} asked for an Auto TEB for ${input.marketName} (${input.marketCode}) at ${input.requestedAt}. There is a 24-hour cooling-off period. Ask them to check back after 24 hours.`,
+    body: `${input.brokerage} asked for an Auto TEB for ${input.marketName} (${input.marketCode}) at ${input.requestedAt}. There is a 24-hour cooling-off period. Ask them to check back after 24 hours. This request waits for admin approval.`,
     metadata: {
       brokerage: input.brokerage,
       requestedAt: input.requestedAt,
@@ -42,6 +79,8 @@ export function autoTebRequestNotification(input: AutoTebRequestInput): {
       marketName: input.marketName,
       coolingOffHours: AUTO_TEB_COOLING_OFF_HOURS,
       source: "Auto TEB",
+      status: "pending",
+      claimHash: input.claimHash,
     },
   };
 }

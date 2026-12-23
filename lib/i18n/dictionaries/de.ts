@@ -2285,6 +2285,9 @@ export const de: Dictionary = {
     resultBody:
       "Es gilt eine Wartezeit von 24 Stunden. Bitte schauen Sie nach 24 Stunden wieder vorbei. Das fertige Beispiel ist das Sample Brokerage Listings eBook.",
     openExample: "Sample Brokerage Listings eBook öffnen",
+    readyTitle: "Ihr Listings eBook ist bereit",
+    readyBody: "Die Auto TEB Anfrage wurde freigegeben. Sie können das Listings eBook öffnen.",
+    openEbook: "Listings eBook öffnen",
     backToOptions: "Zurück zu den TEB-Optionen",
     seeProcess: "So entsteht ein Auto TEB",
   },

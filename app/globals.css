@@ -6815,6 +6815,17 @@ p.guide-user {
   transition: width 420ms ease;
 }
 
+.auto-teb-freeze {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.96);
+}
+
 @keyframes auto-teb-drop {
   from {
     opacity: 0;
