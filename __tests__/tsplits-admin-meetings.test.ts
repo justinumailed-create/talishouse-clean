@@ -171,15 +171,15 @@ describe("follow ups, to-dos and counts", () => {
 });
 
 describe("admin nav follows the call flow", () => {
-  const FLOW = ["/admin/dashboard", "/admin/meetings/aisha", "/admin/meetings/webster", "/admin/follow-ups", "/admin/todos"];
+  const FLOW = ["/admin/dashboard", "/admin/auto-teb-requests", "/admin/meetings/aisha", "/admin/meetings/webster", "/admin/follow-ups", "/admin/todos"];
 
-  it("shows the Global Admin only the five flow items, in order", () => {
+  it("shows the Global Admin the flow items, including Auto TEB requests, in order", () => {
     const items = getAdminNavItems(getAdminAccountByFastCode("ARUN"));
     expect(items.map((i) => i.href)).toEqual(FLOW);
-    expect(items.map((i) => i.label)).toEqual(["Dashboard", "Meetings by Aisha", "Meetings by Webster", "Follow Ups", "To-dos"]);
+    expect(items.map((i) => i.label)).toEqual(["Dashboard", "Auto TEB requests", "Meetings by Aisha", "Meetings by Webster", "Follow Ups", "To-dos"]);
   });
 
-  it("shows granted admins the same five and keeps hidden routes reachable by scope", () => {
+  it("shows granted admins the same flow items and keeps hidden routes reachable by scope", () => {
     const seoOnly = grantToAdminAccount({ fastCode: "AB12", displayName: null, permissions: ["seo"] });
     expect(getAdminNavItems(seoOnly).map((i) => i.href)).toEqual(FLOW);
     expect(accountCanAccessAdminPath(seoOnly, "/admin/seo")).toBe(true);

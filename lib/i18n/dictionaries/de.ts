@@ -2281,7 +2281,7 @@ export const de: Dictionary = {
     ],
     promptTitle: "Ein Auto TEB anfragen",
     promptBody:
-      "Geben Sie den Namen oder die Website eines Maklerbüros ein. Diese Seite zeigt dann die fünf Schritte der Reihe nach. Das fertige Beispiel ist das Sample Brokerage Listings eBook.",
+      "Geben Sie den Namen oder die Website eines Maklerbüros ein. Diese Seite zeigt dann die fünf Schritte nacheinander. Das fertige Beispiel ist das Sample Brokerage Listings eBook.",
     fieldLabel: "Name oder Website des Maklerbüros",
     fieldPlaceholder: "Name oder Website des Maklerbüros",
     requestButton: "Auto TEB anfragen",
@@ -2292,7 +2292,9 @@ export const de: Dictionary = {
     marketPlaceholder: "Markt wählen",
     marketMapCaption: "{market}. Die Karte umfasst etwa 80 km.",
     requestFailed: "Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
-    runningNote: "Die Schritte laufen der Reihe nach.",
+    runningNote: "Jeder Schritt wartet auf Sie. Fahren Sie fort, wenn Sie bereit sind.",
+    continueButton: "Weiter",
+    continueHint: "Dieser Schritt ist fertig. Fahren Sie fort, wenn Sie weitermachen möchten.",
     resultTitle: "Bitte nach 24 Stunden wiederkommen",
     resultBody:
       "Es gilt eine Wartezeit von 24 Stunden. Bitte schauen Sie nach 24 Stunden wieder vorbei. Das fertige Beispiel ist das Sample Brokerage Listings eBook.",
@@ -2301,6 +2303,7 @@ export const de: Dictionary = {
     readyBody: "Die Auto TEB Anfrage wurde freigegeben. Sie können das Listings eBook öffnen.",
     openEbook: "Listings eBook öffnen",
     backToOptions: "Zurück zu den TEB-Optionen",
+    backToSamples: "Zurück zu den TEB-Mustern",
     seeProcess: "So entsteht ein Auto TEB",
   },
 };

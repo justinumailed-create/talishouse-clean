@@ -14,6 +14,7 @@ export type AdminNavItem = {
 export const ADMIN_SCOPED_NAV: ReadonlyArray<AdminNavItem & { scope: AdminScope }> = [
   { href: "/admin/dashboard", label: "Dashboard", scope: "dashboard" },
   { href: "/admin/notifications", label: "Notifications", scope: "dashboard" },
+  { href: "/admin/auto-teb-requests", label: "Auto TEB requests", scope: "dashboard" },
   { href: "/admin/build-requests", label: "Build requests", scope: "build-requests" },
   { href: "/admin/registrations", label: "Registrations", scope: "registrations" },
   { href: "/admin/marketing", label: "Marketing", scope: "marketing" },
@@ -80,6 +81,7 @@ export function getFullAdminNavItems(account: AdminAccount | null | undefined): 
  */
 export const ADMIN_FLOW_NAV: ReadonlyArray<AdminNavItem & { scope: AdminScope }> = [
   { href: "/admin/dashboard", label: "Dashboard", scope: "dashboard" },
+  { href: "/admin/auto-teb-requests", label: "Auto TEB requests", scope: "dashboard" },
   { href: "/admin/meetings/aisha", label: "Meetings by Aisha", scope: "dashboard" },
   { href: "/admin/meetings/webster", label: "Meetings by Webster", scope: "dashboard" },
   { href: "/admin/follow-ups", label: "Follow Ups", scope: "dashboard" },
@@ -130,6 +132,10 @@ export function isAdminNavItemActive(href: string, pathname: string): boolean {
   }
 
   if (href === "/admin/notifications" && pathname.startsWith("/admin/notifications")) {
+    return true;
+  }
+
+  if (href === "/admin/auto-teb-requests" && pathname.startsWith("/admin/auto-teb-requests")) {
     return true;
   }
 

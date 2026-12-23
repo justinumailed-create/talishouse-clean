@@ -93,7 +93,7 @@ describe("admin nav + routes follow scopes", () => {
     expect(hrefs).not.toContain("/admin/access");
     expect(hrefs).not.toContain("/admin/payments");
     const seoOnly = grantToAdminAccount({ fastCode: "AB12", displayName: null, permissions: ["seo"] });
-    expect(getAdminNavItems(seoOnly).map((i) => i.href)).toEqual(["/admin/dashboard", "/admin/notifications", "/admin/seo", "/chat"]);
+    expect(getAdminNavItems(seoOnly).map((i) => i.href)).toEqual(["/admin/dashboard", "/admin/notifications", "/admin/auto-teb-requests", "/admin/seo", "/chat"]);
     expect(accountCanAccessAdminPath(seoOnly, "/admin/mapsites")).toBe(false);
     expect(accountCanAccessAdminPath(seoOnly, "/admin/seo")).toBe(true);
   });

@@ -30,6 +30,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "/admin/follow-ups": "Callers who left a real phone number or email.",
   "/admin/todos": "Callbacks, negotiation requests and Agent Codes.",
   "/admin/notifications": "Alerts and recent platform events.",
+  "/admin/auto-teb-requests": "Auto TEB requests waiting for approval.",
   "/admin/build-requests": "Incoming Mapsite build requests.",
   "/admin/mapsites": "Edit Mapsites, content and media.",
   "/admin/seo": "Titles, descriptions and share cards.",

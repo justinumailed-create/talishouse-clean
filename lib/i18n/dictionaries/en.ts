@@ -1815,7 +1815,7 @@ export const en = {
     ],
     promptTitle: "Ask for an Auto TEB",
     promptBody:
-      "Enter a brokerage name or website. This page then shows the five steps in order. The finished example is the Sample Brokerage Listings eBook.",
+      "Enter a brokerage name or website. This page then shows the five steps one at a time. The finished example is the Sample Brokerage Listings eBook.",
     fieldLabel: "Brokerage name or website",
     fieldPlaceholder: "Brokerage name or website",
     requestButton: "Request an Auto TEB",
@@ -1826,7 +1826,9 @@ export const en = {
     marketPlaceholder: "Choose a market",
     marketMapCaption: "{market}. The map takes in about 80 km.",
     requestFailed: "The request could not be sent. Please try again.",
-    runningNote: "The steps are running in order.",
+    runningNote: "Each step waits for you. Continue when you are ready.",
+    continueButton: "Continue",
+    continueHint: "This step is ready. Continue when you want to go on.",
     resultTitle: "Please check back after 24 hours",
     resultBody:
       "There is a 24-hour cooling-off period. Please check back after 24 hours. The finished example is the Sample Brokerage Listings eBook.",
@@ -1835,6 +1837,7 @@ export const en = {
     readyBody: "The Auto TEB request was approved. You can open the Listings eBook.",
     openEbook: "Open the Listings eBook",
     backToOptions: "Back to TEB Options",
+    backToSamples: "Back to TEB Samples",
     seeProcess: "See how an Auto TEB is made",
   },
 } as const;
