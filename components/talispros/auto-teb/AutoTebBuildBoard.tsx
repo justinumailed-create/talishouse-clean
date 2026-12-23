@@ -49,11 +49,17 @@ export default function AutoTebBuildBoard({
       {current ? (
         <article
           key={current.id}
-          className="auto-teb-drop mt-4 grid gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 sm:grid-cols-[7.5rem_minmax(0,1fr)]"
+          className="mt-4 grid gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 sm:grid-cols-[7.5rem_minmax(0,1fr)]"
           data-testid="auto-teb-incoming-listing"
         >
-          <div className="relative h-24 overflow-hidden rounded-lg bg-neutral-200 sm:h-full">
-            <Image src={current.photo} alt={current.name} fill className="object-cover" sizes="120px" />
+          <div className="overflow-hidden rounded-lg bg-neutral-200">
+            <Image
+              src={current.photo}
+              alt={current.name}
+              width={240}
+              height={180}
+              className="block h-24 w-full object-cover sm:h-full"
+            />
           </div>
           <div className="min-w-0">
             <p className="m-0 text-[12px] font-semibold uppercase tracking-[0.12em] text-neutral-500">{current.place}</p>
