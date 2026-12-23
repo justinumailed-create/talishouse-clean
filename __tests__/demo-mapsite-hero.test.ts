@@ -133,6 +133,12 @@ describe("Mapsites page hero + hidden builder card (Ralf, Oct 26)", () => {
     expect(map).toContain("bg-[#046BD9]");
     expect(map).toContain("rounded-full");
     expect(map).toContain("shadow-[0_6px_14px_rgba(4,107,217,0.3)]");
+    const pinActionClass = map.slice(
+      map.indexOf("const PIN_ACTION_CLASS"),
+      map.indexOf("export type DemoHeroMapPin"),
+    );
+    expect(pinActionClass).toContain("rounded-md");
+    expect(pinActionClass).not.toContain("rounded-full");
     expect(DEMO_PIN_CARD_ACTIONS).toEqual(["URL", "TEB™", "TVA™", "TTV™"]);
     expect(map.match(/data-testid=\{\`\$\{testId\}-pin-action\`\}/g)).toHaveLength(2);
     // Bay St. Lawrence, Nova Scotia B0C 1R0 (near the North Shore Nature Centre).

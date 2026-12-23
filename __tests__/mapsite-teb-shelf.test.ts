@@ -85,6 +85,12 @@ describe("Mapsite pin resource buttons", () => {
     expect(popup).not.toContain("realtor.ca/map");
     expect(popup).toContain("bg-[#046BD9]");
     expect(popup).toContain("bg-neutral-300");
+    const resourceButton = popup.slice(
+      popup.indexOf("function ResourceButton("),
+      popup.indexOf("const PIN_WRITEUP_ACTION_CLASS"),
+    );
+    expect(resourceButton).toContain("rounded-md");
+    expect(resourceButton).not.toContain("rounded-full");
     expect(popup).not.toContain('variant: "gold"');
     expect(popup).not.toContain("#ffc439");
     expect(popup).not.toContain("mapsiteScheduleHref");

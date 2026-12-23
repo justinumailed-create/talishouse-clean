@@ -35,11 +35,11 @@ const MapEngineCanvas = dynamic(
 const TEB_LABEL = "TEB™";
 
 /**
- * Blue pill from Aisha's register page (`RegisterStructureTabs`): same radius,
- * colour, weight and shadow, sized to sit in the PIN card.
+ * Blue PIN action button: squarish corners, same colour, weight and shadow,
+ * sized to sit in the PIN card.
  */
 const PIN_ACTION_CLASS =
-  "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-full bg-[#046BD9] px-1.5 text-center text-[11px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] sm:min-h-10 sm:px-2 sm:text-[13px]";
+  "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md bg-[#046BD9] px-1.5 text-center text-[11px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] sm:min-h-10 sm:px-2 sm:text-[13px]";
 
 export type DemoHeroMapPin = {
   id: string;

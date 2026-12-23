@@ -106,7 +106,7 @@ const RESOURCES: {
 function ResourceButton({ href, label }: { href: string | null; label: string }) {
   const t = useT();
   const base =
-    "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-full px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:px-2 sm:text-[13px]";
+    "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:px-2 sm:text-[13px]";
   if (!href) {
     return (
       <span
