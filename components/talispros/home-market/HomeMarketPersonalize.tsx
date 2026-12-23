@@ -374,18 +374,45 @@ export default function HomeMarketPersonalize({
                   {h.photoLabel}
                 </label>
                 <p className="mt-0.5 text-[12px] leading-snug text-neutral-500">{h.photoHint}</p>
-                <input
-                  id={`${ids}-photo`}
-                  ref={photoInputRef}
-                  type="file"
-                  accept="image/*"
-                  data-testid="home-market-photo"
-                  onChange={(event) => {
-                    handlePhotoFile(event.target.files?.[0]);
-                    event.target.value = "";
-                  }}
-                  className="mt-1.5 block w-full text-[13px] text-neutral-700 file:mr-3 file:rounded-md file:border-0 file:bg-[#046BD9] file:px-4 file:py-2 file:text-[13px] file:font-semibold file:text-white hover:file:bg-[#0558b3] tsplits-btn tsplits-btn-blue file:bg-[linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)]"
-                />
+                <div
+                  className="mt-1.5 flex min-h-11 w-full items-center gap-3 rounded-md border border-neutral-200 bg-neutral-50 px-2 py-1.5"
+                  data-testid="home-market-photo-control"
+                >
+                  <input
+                    id={`${ids}-photo`}
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*"
+                    tabIndex={-1}
+                    data-testid="home-market-photo"
+                    onChange={(event) => {
+                      handlePhotoFile(event.target.files?.[0]);
+                      event.target.value = "";
+                    }}
+                    className="sr-only"
+                  />
+                  <button
+                    type="button"
+                    data-testid="home-market-photo-choose"
+                    onClick={() => photoInputRef.current?.click()}
+                    className="shrink-0 rounded-md bg-[#046BD9] bg-[linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#0558b3] tsplits-btn tsplits-btn-blue"
+                  >
+                    {h.photoChooseFile}
+                  </button>
+                  {photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={photoUrl}
+                      alt={h.photoSelectedAlt}
+                      data-testid="home-market-photo-thumb"
+                      className="h-9 w-9 shrink-0 rounded-md object-cover ring-1 ring-black/10"
+                    />
+                  ) : (
+                    <span className="text-[13px] text-neutral-700" data-testid="home-market-photo-empty">
+                      {h.photoNoFileSelected}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div data-testid="home-market-home-pin">
