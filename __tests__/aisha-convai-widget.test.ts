@@ -4,7 +4,10 @@ import { describe, expect, it } from "vitest";
 import { en } from "../lib/i18n/dictionaries/en";
 import { de } from "../lib/i18n/dictionaries/de";
 import { ASSISTANT_PERSONAS } from "../lib/talispros/assistant-personas";
-import { isPoweredByBanner } from "../lib/talispros/hide-elevenlabs-banner";
+import {
+  isPoweredByBanner,
+  TSPLITS_TERMS_BUTTON_STYLE,
+} from "../lib/talispros/hide-elevenlabs-banner";
 
 const read = (path: string) => readFileSync(resolve(path), "utf8");
 
@@ -67,6 +70,23 @@ describe("Aisha Convai widget on the homepage", () => {
     expect(isPoweredByBanner("  Powered by   ElevenAgents ")).toBe(true);
     expect(isPoweredByBanner("By clicking Agree, I consent to the ElevenLabs terms.")).toBe(false);
     expect(isPoweredByBanner("Start a call")).toBe(false);
+  });
+
+  it("squares the Accept and Cancel terms buttons and tints them", () => {
+    const banner = read("lib/talispros/hide-elevenlabs-banner.ts");
+    expect(banner).toContain("markAishaTermsButtons");
+    expect(banner).toContain("TSPLITS_TERMS_BUTTON_STYLE");
+    expect(banner).toContain('terms?.nextElementSibling');
+    expect(TSPLITS_TERMS_BUTTON_STYLE).toContain("border-radius: 0.375rem");
+    expect(TSPLITS_TERMS_BUTTON_STYLE).toContain("button.tsplits-terms-accept");
+    expect(TSPLITS_TERMS_BUTTON_STYLE).toContain("button.tsplits-terms-cancel");
+    expect(TSPLITS_TERMS_BUTTON_STYLE).toContain(".terms + div > button:last-child");
+    expect(TSPLITS_TERMS_BUTTON_STYLE).toContain(".terms + div > button:first-child");
+    expect(TSPLITS_TERMS_BUTTON_STYLE).toContain("linear-gradient(180deg, #3f3f46 0%, #171717 48%, #0a0a0a 100%)");
+    expect(TSPLITS_TERMS_BUTTON_STYLE).toContain("linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%)");
+    expect(TSPLITS_TERMS_BUTTON_STYLE).not.toContain("980px");
+    expect(TSPLITS_TERMS_BUTTON_STYLE).not.toContain("9999px");
+    expect(banner).toContain("hidePoweredByBanner(root, inline)");
   });
 
   it("uses the exact greeting in English and German", () => {

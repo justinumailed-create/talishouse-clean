@@ -1,6 +1,56 @@
 const STYLE_ID = "aisha-hide-powered-by";
 
 /**
+ * Accept and Cancel on the Aisha terms sheet live in the embed shadow root.
+ * Page CSS cannot reach them, so the shared squarish tint is injected here.
+ * English labels are Accept and Cancel. German labels stay on the same pair.
+ */
+export const TSPLITS_TERMS_BUTTON_STYLE = `
+button.tsplits-terms-accept,
+button.tsplits-terms-cancel,
+.terms + div > button {
+  border-radius: 0.375rem !important;
+  min-height: 36px !important;
+  padding: 6px 16px !important;
+  font-weight: 600 !important;
+}
+button.tsplits-terms-accept,
+.terms + div > button:last-child {
+  background-color: #171717 !important;
+  background-image: linear-gradient(180deg, #3f3f46 0%, #171717 48%, #0a0a0a 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+button.tsplits-terms-accept span,
+.terms + div > button:last-child span {
+  color: #fff !important;
+}
+button.tsplits-terms-accept:hover,
+.terms + div > button:last-child:hover {
+  background-color: #0a0a0a !important;
+  background-image: linear-gradient(180deg, #333338 0%, #0a0a0a 55%, #000 100%) !important;
+}
+button.tsplits-terms-cancel,
+.terms + div > button:first-child {
+  background-color: #fff !important;
+  background-image: linear-gradient(180deg, #ffffff 0%, #f4f4f5 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  color: #171717 !important;
+  border: 1px solid #d4d4d4 !important;
+}
+button.tsplits-terms-cancel span,
+.terms + div > button:first-child span {
+  color: #171717 !important;
+}
+button.tsplits-terms-cancel:hover,
+.terms + div > button:first-child:hover {
+  background-color: #f4f4f5 !important;
+  background-image: linear-gradient(180deg, #ffffff 0%, #ececee 100%) !important;
+}
+`;
+
+/**
  * The public embed paints "Powered by ElevenAgents" inside an open shadow root.
  * override-config replaces the whole widget config and skips the agent fetch,
  * so the line is hidden here instead. Agent settings are left alone.
@@ -192,8 +242,25 @@ export function markAishaCallPill(root: ShadowRoot) {
   }
 }
 
+/**
+ * The terms copy sits in `.terms`. Accept and Cancel sit in the next row,
+ * Cancel first and Accept last, in English and German.
+ */
+export function markAishaTermsButtons(root: ShadowRoot) {
+  const terms = root.querySelector(".terms");
+  const row = terms?.nextElementSibling;
+  if (!(row instanceof HTMLElement)) return;
+  const buttons = [...row.querySelectorAll("button")];
+  if (buttons.length < 2) return;
+  for (const button of buttons) {
+    button.classList.remove("tsplits-terms-accept", "tsplits-terms-cancel");
+  }
+  buttons[0]?.classList.add("tsplits-terms-cancel");
+  buttons[buttons.length - 1]?.classList.add("tsplits-terms-accept");
+}
+
 export function hidePoweredByBanner(root: ShadowRoot, inline = false) {
-  const css = inline ? POWERED_BY_INLINE_STYLE : POWERED_BY_BANNER_STYLE;
+  const css = `${inline ? POWERED_BY_INLINE_STYLE : POWERED_BY_BANNER_STYLE}\n${TSPLITS_TERMS_BUTTON_STYLE}`;
   let style = root.getElementById(STYLE_ID);
   if (!style) {
     style = document.createElement("style");
@@ -208,6 +275,7 @@ export function hidePoweredByBanner(root: ShadowRoot, inline = false) {
     node.style.setProperty("display", "none", "important");
   }
   markAishaCallPill(root);
+  markAishaTermsButtons(root);
 }
 
 /** Re-apply after the embed script builds or rewrites its shadow tree. */
