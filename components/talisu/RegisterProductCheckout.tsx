@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import RegisterCheckoutAlign from "@/components/talisu/RegisterCheckoutAlign";
+import RegisterTestingOfferPanel from "@/components/talisu/RegisterTestingOfferPanel";
 import SamCartWebCheckout from "@/components/talisu/SamCartWebCheckout";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { fmt } from "@/lib/i18n/format";
@@ -27,6 +28,7 @@ import {
   REGISTER_PIN_PATH,
   REGISTER_PLAN_COOKIE,
 } from "@/lib/talisu/register-plan";
+import { registerTestingOfferWindow } from "@/lib/talisu/register-testing-offer";
 
 /**
  * Product checkout: Aisha's portrait at about 25%, SamCart at about 75%.
@@ -65,6 +67,8 @@ export default async function RegisterProductCheckout({
     ? (copy.actions.checkouts.find((item) => item.id === plan.level)?.label ?? plan.level)
     : "";
   const planIsPinStep = product === "pin";
+  const testingOffer = product === "root" ? registerTestingOfferWindow() : null;
+  const testingOfferNow = Date.now();
 
   return (
     <div
@@ -72,6 +76,15 @@ export default async function RegisterProductCheckout({
       data-testid={`register-checkout-${product}`}
     >
       <RegisterCheckoutAlign />
+      {testingOffer?.active ? (
+        <div className="mx-auto w-full max-w-[1600px] px-3 pt-4 sm:px-5 lg:pt-6">
+          <RegisterTestingOfferPanel
+            copy={copy.testingOffer}
+            endsAt={testingOffer.endsAt}
+            serverNow={testingOfferNow}
+          />
+        </div>
+      ) : null}
       <div
         className="register-checkout-grid mx-auto grid w-full max-w-[1600px] grid-cols-1 bg-[#f6f3ee] lg:grid-cols-4 lg:items-start"
         data-testid="register-checkout-grid"
