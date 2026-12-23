@@ -44,6 +44,41 @@ describe("PMC Media Directory", () => {
     expect(de.pmc.media.activityLink).not.toBe(en.pmc.media.activityLink);
   });
 
+  it("each country opens a panel with real FAST Code PINs and no invented circulation", () => {
+    expect(clientSrc).toContain("pmc-media-country-panel");
+    expect(clientSrc).toContain("pmc-media-country");
+    expect(clientSrc).toContain("t.countryNoLog");
+    expect(clientSrc).toContain("t.countryPinsLead");
+    expect(pageSrc).toContain("loadPinPlacementsForFastCode");
+    expect(pageSrc).toContain("resolveVisitorFastCode");
+    expect(pageSrc).not.toContain("pmcMediaRows");
+    expect(clientSrc).not.toMatch(/7 days on|3 days off|TODO|PLACEHOLDER|scraped|Kyptronix/);
+    expect(en.pmc.media.countryNoLog).toContain("does not yet record");
+    expect(en.pmc.media.countryNoLog).not.toMatch(/\d/);
+    expect(de.pmc.media.countryNoLog).not.toMatch(/\d/);
+    expect(en.pmc.media.countryListed).toContain("Tsplits™");
+    expect(de.pmc.media.countryListed).toContain("Tsplits™");
+    for (const value of [
+      en.pmc.media.countryHint,
+      en.pmc.media.countryListed,
+      en.pmc.media.countryNoLog,
+      en.pmc.media.countryNeedCode,
+      en.pmc.media.countryPinsLead,
+      en.pmc.media.countryPinsHint,
+      en.pmc.media.countryPlacedOn,
+      de.pmc.media.countryHint,
+      de.pmc.media.countryListed,
+      de.pmc.media.countryNoLog,
+      de.pmc.media.countryNeedCode,
+      de.pmc.media.countryPinsLead,
+      de.pmc.media.countryPinsHint,
+      de.pmc.media.countryPlacedOn,
+    ]) {
+      expect(value).not.toMatch(/\u2014|\u2013/);
+      expect(value).not.toMatch(/TODO|PLACEHOLDER|scraped|Kyptronix/i);
+    }
+  });
+
   it("activity view asks for one FAST Code and shows only that account's PIN placements", () => {
     expect(activitySrc).toContain("loadPinPlacementsForFastCode");
     expect(activitySrc).toContain("pmc-media-activity-form");
