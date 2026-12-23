@@ -250,7 +250,7 @@ export const en = {
     register: TALISU_REGISTER,
     engage: TALISU_ENGAGE,
     engageCustomizing: "Customizing:",
-    engageCataloguePage: "Talishouse™ Product Catalogue page {page}",
+    engageCataloguePage: "Tsplits™ Space Capsule Product Catalogue page {page}",
     engageChange: "Change",
     engageWebster: "Engage Thorsten P",
     /** /talisu/value-added — Webster's Fulfilment Options page (TalisU "Value-Added"). */
@@ -450,7 +450,7 @@ export const en = {
       "yt": "Yukon Territory",
       "nt": "Northwest Territories",
       "nu": "Nunavut",
-      "modular-spaces": "Talishouse™ Modular Spaces",
+      "modular-spaces": "Tsplits™ Space Capsules",
     },
     /** Do More pin descriptions by id. */
     doMoreDescriptions: {
@@ -1174,7 +1174,7 @@ export const en = {
   catalogueUi: {
     /** Headline above the /catalogue flipbook. */
     headline:
-      "Every registered Market comes with preferred Supply Side Access to Talishouse™ Tiny Homes",
+      "Every registered Market comes with preferred Supply Side Access to Tsplits™ Space Capsules",
     /** Catalogue headline action → /talisu/engage (Thorsten P). */
     planProject: "Plan your Project",
     /** Mapsites page (/talispros/demo-mapsite) top line (Ralf, Oct 18) + "Build Mapsite Demo" (Aisha). */
@@ -1658,7 +1658,7 @@ export const en = {
     cardEmptyTitle: "Enter an address",
     placedBody: "Your PIN is the centre of your Home Market.",
     movePinHint: "Drag the PIN or tap the map to move it.",
-    websterKicker: "Talishouse™ Modular Spaces",
+    websterKicker: "Tsplits™ Space Capsules",
     websterTitle: "Income Units, Proposal by Webster",
     websterOpen: "Open the book",
     seeCatalogue: "See the Catalogue",
@@ -1671,11 +1671,11 @@ export const en = {
     bookPrev: "Previous page",
     bookNext: "Next page",
     bookPageOf: "Page {page} of {total}",
-    bookCallTitle: "Questions about Talishouse™ units?",
+    bookCallTitle: "Questions about Tsplits™ Space Capsules?",
     bookCallBody: "Talk to Webster about your property, pricing and the right level of finish.",
     bookCallCta: "Talk to Webster about a project",
     bookLossTitle: "Every empty night is income lost.",
-    bookLossBody: "A luxury Talishouse™ unit on your property could be earning short-term rental income every night. Each month without one is income you never get back.",
+    bookLossBody: "A luxury Tsplits™ Space Capsule on your property could be earning short-term rental income every night. Each month without one is income you never get back.",
   },
   meta: {
     personalHome: {
@@ -1695,9 +1695,9 @@ export const en = {
         "Place a demonstration pin and attach the pinned Tsplits™ eBook. No FAST Code is issued.",
     },
     catalogue: {
-      title: "Catalogue | Talishouse™ Product Catalogue",
+      title: "Catalogue | Tsplits™ Space Capsule Product Catalogue",
       description:
-        "Talishouse™ Product Catalogue design ideas. Every design is numbered (P01, P02…). Tap one to register for that product.",
+        "Tsplits™ Space Capsule Product Catalogue design ideas. Every design is numbered (P01, P02…). Tap one to register for that product.",
     },
     talisuKb: {
       title: "Tsplits™ | Knowledge Base",
@@ -1749,7 +1749,7 @@ export const en = {
     talisuEngage: {
       title: "Engage Thorsten P and His Fulfilment Team | Tsplits™",
       description:
-        "Every project starts with your vision. Choose a Talishouse™ design from the catalogue and engage Thorsten P and his Fulfilment Team. Your $2,000 CAD down payment is credited in full.",
+        "Every project starts with your vision. Choose a Tsplits™ Space Capsule design from the catalogue and engage Thorsten P and his Fulfilment Team. Your $2,000 CAD down payment is credited in full.",
       ogImage: "/og/tsplits-windswept.jpg",
       ogImageAlt:
         "Thorsten P, Team Leader for fulfilment options, with the Tsplits™ tree logo: Engage Thorsten P and his Fulfilment Team to bring your project vision to life",

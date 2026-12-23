@@ -678,11 +678,11 @@ export const de: Dictionary = {
       landingRole: "Projektanalyst · Fulfilment-Optionen",
       adviserKicker: "Produktkatalog",
       adviserTitle:
-        "Jedes Projekt beginnt mit Ihrer Vision. Wählen Sie ein Talishouse™-Design aus dem Katalog und beauftragen Sie Thorsten P und sein Fulfilment-Team, sie Wirklichkeit werden zu lassen.",
-      catalogueLabel: "Talishouse™ Produktkatalog",
+        "Jedes Projekt beginnt mit Ihrer Vision. Wählen Sie ein Tsplits™ Space Capsule Design aus dem Katalog und beauftragen Sie Thorsten P und sein Fulfilment-Team, sie Wirklichkeit werden zu lassen.",
+      catalogueLabel: "Tsplits™ Space Capsule Produktkatalog",
       catalogueHint:
         "Wählen Sie ein oder mehrere Designs aus und reservieren Sie sie mit Ihrer Anzahlung von 2.000 CAD.",
-      galleryDefaultName: "Talishouse™-Designvorschlag",
+      galleryDefaultName: "Tsplits™ Space Capsule Designvorschlag",
       gallerySelect: "Auswählen",
       gallerySelected: "Ausgewählt",
       selectedSummary: "Ausgewählt: {codes}",
@@ -693,7 +693,7 @@ export const de: Dictionary = {
         "Anzahlung von 2.000 CAD · vollständig auf Ihre Bestellung angerechnet · bis zu 12 Monate geschützt",
     },
     engageCustomizing: "Anpassung:",
-    engageCataloguePage: "Talishouse™ Produktkatalog, Seite {page}",
+    engageCataloguePage: "Tsplits™ Space Capsule Produktkatalog, Seite {page}",
     engageChange: "Ändern",
     engageWebster: "Thorsten P beauftragen",
     valueAdded: {
@@ -932,7 +932,7 @@ export const de: Dictionary = {
       "yt": "Yukon",
       "nt": "Nordwest-Territorien",
       "nu": "Nunavut",
-      "modular-spaces": "Talishouse™ Modular Spaces",
+      "modular-spaces": "Tsplits™ Space Capsules",
     },
     doMoreDescriptions: {
       "modular-spaces":
@@ -1649,7 +1649,7 @@ export const de: Dictionary = {
 
   catalogueUi: {
     headline:
-      "Jeder registrierte Markt erhält bevorzugten angebotsseitigen Zugang zu Talishouse™ Tiny Homes",
+      "Jeder registrierte Markt erhält bevorzugten angebotsseitigen Zugang zu Tsplits™ Space Capsules",
     planProject: "Ihr Projekt planen",
     mapsitesHeadline:
       "Jeder registrierte Markt hat eine semi-exklusive, geschützte Marktzone von 80 Kilometern um einen Home-PIN",
@@ -2124,7 +2124,7 @@ export const de: Dictionary = {
     cardEmptyTitle: "Adresse eingeben",
     placedBody: "Ihr PIN ist die Mitte Ihres Heimatmarkts.",
     movePinHint: "Ziehen Sie den PIN oder tippen Sie auf die Karte, um ihn zu versetzen.",
-    websterKicker: "Talishouse™ Modular Spaces",
+    websterKicker: "Tsplits™ Space Capsules",
     websterTitle: "Income Units, ein Angebot von Webster",
     websterOpen: "Buch öffnen",
     seeCatalogue: "Zum Katalog",
@@ -2137,11 +2137,11 @@ export const de: Dictionary = {
     bookPrev: "Vorherige Seite",
     bookNext: "Nächste Seite",
     bookPageOf: "Seite {page} von {total}",
-    bookCallTitle: "Fragen zu Talishouse™ Einheiten?",
+    bookCallTitle: "Fragen zu Tsplits™ Space Capsules?",
     bookCallBody: "Sprechen Sie mit Webster über Ihr Grundstück, die Preise und die passende Ausbaustufe.",
     bookCallCta: "Mit Webster über ein Projekt sprechen",
     bookLossTitle: "Jede leere Nacht ist verlorenes Einkommen.",
-    bookLossBody: "Eine luxuriöse Talishouse™ Einheit auf Ihrem Grundstück könnte jede Nacht Einnahmen aus Kurzzeitvermietung bringen. Jeder Monat ohne sie ist Einkommen, das nie zurückkommt.",
+    bookLossBody: "Eine luxuriöse Tsplits™ Space Capsule auf Ihrem Grundstück könnte jede Nacht Einnahmen aus Kurzzeitvermietung bringen. Jeder Monat ohne sie ist Einkommen, das nie zurückkommt.",
   },
   meta: {
     personalHome: {
@@ -2161,9 +2161,9 @@ export const de: Dictionary = {
         "Setzen Sie einen Demonstrations-PIN und hängen Sie das angeheftete Tsplits™-eBook an. Es wird kein FAST Code vergeben.",
     },
     catalogue: {
-      title: "Katalog | Talishouse™ Produktkatalog",
+      title: "Katalog | Tsplits™ Space Capsule Produktkatalog",
       description:
-        "Designideen aus dem Talishouse™ Produktkatalog. Jedes Design ist nummeriert (P01, P02 …). Tippen Sie auf ein Design, um sich für dieses Produkt zu registrieren.",
+        "Designideen aus dem Tsplits™ Space Capsule Produktkatalog. Jedes Design ist nummeriert (P01, P02 …). Tippen Sie auf ein Design, um sich für dieses Produkt zu registrieren.",
     },
     talisuKb: {
       title: "Tsplits™ | Wissensdatenbank",
@@ -2215,7 +2215,7 @@ export const de: Dictionary = {
     talisuEngage: {
       title: "Thorsten P und sein Fulfilment-Team beauftragen | Tsplits™",
       description:
-        "Jedes Projekt beginnt mit Ihrer Vision. Wählen Sie ein Talishouse™-Design aus dem Katalog und beauftragen Sie Thorsten P und sein Fulfilment-Team. Ihre Anzahlung von 2.000 CAD wird vollständig angerechnet.",
+        "Jedes Projekt beginnt mit Ihrer Vision. Wählen Sie ein Tsplits™ Space Capsule Design aus dem Katalog und beauftragen Sie Thorsten P und sein Fulfilment-Team. Ihre Anzahlung von 2.000 CAD wird vollständig angerechnet.",
       ogImage: "/og/tsplits-windswept.jpg",
       ogImageAlt:
         "Thorsten P, Teamleiter für Fulfilment-Optionen, mit dem Tsplits™-Baumlogo: Beauftragen Sie Thorsten P und sein Fulfilment-Team für Ihre Projektvision",

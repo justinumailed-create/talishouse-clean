@@ -49,7 +49,7 @@ describe("Catalogue page list without a readable public directory", () => {
       sourcePage: 1,
       role: "front",
       src: "/product-flipbook/page-01.webp",
-      alt: "Talishouse™ Product Catalogue front cover",
+      alt: "Tsplits™ Space Capsule Product Catalogue front cover",
     });
     expect(pages[2]).toMatchObject({
       id: CATALOGUE_TDOME_PAGE_ID,

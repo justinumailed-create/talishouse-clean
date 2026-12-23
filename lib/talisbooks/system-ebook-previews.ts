@@ -171,7 +171,7 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
   phone: null,
   logoUrl: "/system-ebook-preview/auto-teb/logo-mark.svg",
   logoPlate: "light",
-  areas: ["Remuera", "Orakei", "Meadowbank", "Mission Bay", "Parnell"],
+  areas: ["Pasadena", "Santa Monica", "Glendale", "Venice", "Los Feliz"],
   areaPhotoUrl: "/system-ebook-preview/auto-teb/auckland-area.jpg",
   areaPhotoFit: "cover",
   marketMapUrl: "/system-ebook-preview/auto-teb/market.png",
@@ -180,12 +180,12 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
   listings: [
     {
       street: "Parkside Family Home",
-      town: "Remuera",
+      town: "Pasadena",
       priceCad: null,
-      priceText: "NZD 5,400,000",
+      priceText: "USD 5,400,000",
       facts: ["4 bedrooms", "3 bathrooms", "859 sq m land"],
       story:
-        "Set back on a private drive, this Remuera home looks onto a leafy reserve, with a study, a top-floor lounge, and a covered loggia opening to the pool and garden.",
+        "Set back on a private drive, this Pasadena home looks onto a leafy reserve, with a study, a top-floor lounge, and a covered loggia opening to the pool and garden.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-remuera-reserve.jpg",
       photoHost: "own-site",
       latitude: -36.88,
@@ -193,12 +193,12 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
     },
     {
       street: "Harbour Outlook Residence",
-      town: "Orakei",
+      town: "Santa Monica",
       priceCad: null,
-      priceText: "NZD 4,800,000",
+      priceText: "USD 4,800,000",
       facts: ["4 bedrooms", "4 bathrooms", "492 sq m land"],
       story:
-        "A fully renovated 1950s brick home in Orakei on an elevated, private site, with a covered balcony looking across the harbour to the city skyline.",
+        "A fully renovated 1950s brick home in Santa Monica on an elevated, private site, with a covered balcony looking across the harbour to the city skyline.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-orakei-ridge.jpg",
       photoHost: "own-site",
       latitude: -36.861,
@@ -206,12 +206,12 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
     },
     {
       street: "Sunlit Garden Retreat",
-      town: "St Heliers",
+      town: "Malibu",
       priceCad: null,
-      priceText: "NZD 3,750,000",
+      priceText: "USD 3,750,000",
       facts: ["4 bedrooms", "3 bathrooms", "1,420 sq m land"],
       story:
-        "Near St Heliers Village, this weatherboard home sits in a tropical garden, with open-plan living opening to a north-facing patio and a fenced pool.",
+        "Near Malibu village, this weatherboard home sits in a tropical garden, with open-plan living opening to a north-facing patio and a fenced pool.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-st-heliers-garden.jpg",
       photoHost: "own-site",
       latitude: -36.857,
@@ -219,12 +219,12 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
     },
     {
       street: "Classic Gabled Villa",
-      town: "Remuera",
+      town: "Pasadena",
       priceCad: null,
-      priceText: "NZD 2,499,000",
+      priceText: "USD 2,499,000",
       facts: ["4 bedrooms", "2 bathrooms", "632 sq m land"],
       story:
-        "White gables, bay windows, and leadlight glass give this Remuera villa its character, with a louvred deck stepping down to the lawn.",
+        "White gables, bay windows, and leadlight glass give this Pasadena villa its character, with a louvred deck stepping down to the lawn.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-remuera-villa.jpg",
       photoHost: "own-site",
       latitude: -36.884,
@@ -232,12 +232,12 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
     },
     {
       street: "Coastal Home and Studio",
-      town: "Devonport",
+      town: "Manhattan Beach",
       priceCad: null,
-      priceText: "NZD 1,960,000",
+      priceText: "USD 1,960,000",
       facts: ["3 bedrooms", "2 bathrooms", "556 sq m land"],
       story:
-        "A renovated single-level home in a quiet Devonport cul-de-sac, with an open fireplace, decks front and back, and a garden studio.",
+        "A renovated single-level home in a quiet Manhattan Beach cul-de-sac, with an open fireplace, decks front and back, and a garden studio.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-devonport-coastal.jpg",
       photoHost: "own-site",
       latitude: -36.83,
@@ -245,12 +245,12 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
     },
     {
       street: "Gated Garden Estate",
-      town: "Ellerslie",
+      town: "Culver City",
       priceCad: null,
       priceText: "Price by negotiation",
       facts: ["5 bedrooms", "4 bathrooms", "2,393 sq m land"],
       story:
-        "Behind hedges and gates, this five-bedroom residence sits on more than half an acre with a swimming pool and ridgeline views towards Remuera.",
+        "Behind hedges and gates, this five-bedroom residence sits on more than half an acre with a swimming pool and ridgeline views towards Pasadena.",
       photoUrl: "/system-ebook-preview/auto-teb/listing-ellerslie-estate.jpg",
       photoHost: "own-site",
       latitude: -36.898,
@@ -303,9 +303,9 @@ function autoTebSampleBook(): TalisBooksViewerBook {
     "system-market":
       "Los Angeles is the home market for Sample Brokerage. The map takes in about 80 km around Los Angeles.",
     "system-about":
-      "Sample Brokerage is based in Los Angeles, California. Its Los Angeles market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
+      "Sample Brokerage is based in Los Angeles, California. Its Los Angeles market also takes in Pasadena, Santa Monica, Glendale, Venice, Los Feliz, Culver City, Malibu, and Manhattan Beach.",
     "system-area":
-      "Los Angeles is home ground for Sample Brokerage. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Los Angeles. The homes in this book are listed across these suburbs.",
+      "Los Angeles is home ground for Sample Brokerage. Pasadena, Santa Monica, Glendale, Venice, Los Feliz, Culver City, Malibu, and Manhattan Beach are part of the same market, within about 80 km of central Los Angeles. The homes in this book are listed across these suburbs.",
   };
   const pages = base.pages
     .filter((page) => page.id !== "system-market-left" && page.id !== "system-market-right")
@@ -335,7 +335,7 @@ function autoTebSampleBook(): TalisBooksViewerBook {
   const tileFor = (home: AutoTebHome, withFacts: boolean): TalisBooksViewerListingTile => ({
     title: home.name,
     place: home.place,
-    price: withFacts ? home.price : home.price.replace("Asking price NZD", "Asking NZD").replace("Enquiries over NZD", "Over NZD"),
+    price: withFacts ? home.price : home.price.replace("Asking price USD", "Asking USD").replace("Enquiries over USD", "Over USD"),
     facts: withFacts ? plural(home.beds, "bedroom") + "  ·  " + plural(home.baths, "bathroom") : home.beds + " bed  ·  " + home.baths + " bath",
     line: home.line,
     photoUrl: AUTO_TEB_ASSET_DIR + home.key + ".jpg",

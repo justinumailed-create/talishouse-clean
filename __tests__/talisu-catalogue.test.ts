@@ -177,9 +177,9 @@ describe("Catalogue product numbering", () => {
       20,
     );
     expect(products.map((p) => [p.code, p.sourcePage, p.title])).toEqual([
-      ["P01", 20, "Talishouse™ design suggestion"],
+      ["P01", 20, "Tsplits™ Space Capsule design suggestion"],
       ["P02", 20, "Kiosk"],
-      ["P03", 21, "Talishouse™ design suggestion"],
+      ["P03", 21, "Tsplits™ Space Capsule design suggestion"],
     ]);
   });
 

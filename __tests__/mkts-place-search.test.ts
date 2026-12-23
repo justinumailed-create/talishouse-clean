@@ -28,10 +28,10 @@ describe("mkts place-search distance helpers", () => {
     ).toBe("Canada Saskatchewan");
     expect(
       formatMktsDistanceListLabel(
-        { kind: "do-more", label: "Talishouse™ Modular Spaces" },
+        { kind: "do-more", label: "Tsplits™ Space Capsules" },
         opts,
       ),
-    ).toBe("Do More... Talishouse™ Modular Spaces");
+    ).toBe("Do More... Tsplits™ Space Capsules");
   });
 
   it("formats a full distance row", () => {

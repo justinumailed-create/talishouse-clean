@@ -61,12 +61,12 @@ add("/markets/usa", "talisu-mkts-usa", "public", PIN,
      "Setzen Sie Ihren eigenen PIN irgendwo in den USA und sichern Sie einen Heimatmarkt mit 100.000 Menschen (+/-) auf der Tsplits™ Mapsites-Karte.",
      "TSPLITS™  ·  MÄRKTE USA", ["Sichern Sie Ihren", "US-Heimatmarkt", "mit Ihrem PIN"], ["Eigener PIN", "100.000 Menschen", "Mapsites"]))
 add("/catalogue", "catalogue", "public", TDOME,
-    ("Talishouse™ Product Catalogue | Tsplits™",
-     "Browse the Talishouse™ Product Catalogue. Every design is numbered (P01, P02…); tap one to register for that product.",
-     "TALISHOUSE™  ·  CATALOGUE", ["Talishouse™", "Product", "Catalogue"], ["T-Dome", "Glasshouse™", "Talistowns™"]),
-    ("Talishouse™ Produktkatalog | Tsplits™",
-     "Entdecken Sie den Talishouse™ Produktkatalog. Jedes Design ist nummeriert (P01, P02…); tippen Sie eines an, um sich dafür zu registrieren.",
-     "TALISHOUSE™  ·  KATALOG", ["Talishouse™", "Produkt-", "katalog"], ["T-Dome", "Glasshouse™", "Talistowns™"]))
+    ("Tsplits™ Space Capsule Product Catalogue | Tsplits™",
+     "Browse the Tsplits™ Space Capsule Product Catalogue. Every design is numbered (P01, P02…); tap one to register for that product.",
+     "TSPLITS™  ·  CATALOGUE", ["Tsplits™ Space", "Capsule Product", "Catalogue"], ["T-Dome", "Glasshouse™", "Talistowns™"]),
+    ("Tsplits™ Space Capsule Produktkatalog | Tsplits™",
+     "Entdecken Sie den Tsplits™ Space Capsule Produktkatalog. Jedes Design ist nummeriert (P01, P02…); tippen Sie eines an, um sich dafür zu registrieren.",
+     "TSPLITS™  ·  KATALOG", ["Tsplits™ Space", "Capsule", "Produktkatalog"], ["T-Dome", "Glasshouse™", "Talistowns™"]))
 add("/register", "talisu-reg", "custom", AISHA, None, None)
 add("/talisu/engage", "talisu-engage", "custom", WEBSTER, None, None)
 add("/talisu", "talisu-faq", "public", AISHA,
@@ -205,12 +205,12 @@ add("/home-market", "demo-mapsite", "public", NSNC_SHARE,
      "TSPLITS™  ·  MÄRKTE", ["Sichern Sie", "Ihren", "Heimatmarkt"], ["PIN setzen", "Personalisieren", "Registrieren"]))
 # Webster's Income Units web book on the Talishouse™ (Windswept) PIN (Ralf, Nov 23).
 add("/income-units", "income-units", "public", ("talisbooks/webster/pages/page-01.webp", 0.5, None, None),
-    ("Income Units, Proposal by Webster | Talishouse™",
-     "Short-term rentals, in-law suites and home office units: Talishouse™ Glasshouse™ designs, from shipping only to turn key.",
-     "TALISHOUSE™  ·  WEBSTER", ["Income Units", "Proposal by", "Webster"], ["Short-term rentals", "In-law suites", "Home offices"]),
-    ("Income Units, ein Angebot von Webster | Talishouse™",
-     "Ferienvermietung, Einliegerwohnung oder Homeoffice: Talishouse™ Glasshouse™ Designs, vom reinen Versand bis schlüsselfertig.",
-     "TALISHOUSE™  ·  WEBSTER", ["Income Units", "ein Angebot", "von Webster"], ["Ferienvermietung", "Einliegerwohnung", "Homeoffice"]))
+    ("Income Units, Proposal by Webster | Tsplits™",
+     "Short-term rentals, in-law suites and home office units: Tsplits™ Space Capsule Glasshouse™ designs, from shipping only to turn key.",
+     "TSPLITS™  ·  WEBSTER", ["Income Units", "Proposal by", "Webster"], ["Short-term rentals", "In-law suites", "Home offices"]),
+    ("Income Units, ein Angebot von Webster | Tsplits™",
+     "Ferienvermietung, Einliegerwohnung oder Homeoffice: Tsplits™ Space Capsule Glasshouse™ Designs, vom reinen Versand bis schlüsselfertig.",
+     "TSPLITS™  ·  WEBSTER", ["Income Units", "ein Angebot", "von Webster"], ["Ferienvermietung", "Einliegerwohnung", "Homeoffice"]))
 # Markets → Mapsites Built: admin map of every built Mapsite (Ralf, Nov 23).
 add("/markets/mapsites", "markets-mapsites", "utility", MAP,
     ("Mapsites Built | Tsplits™",

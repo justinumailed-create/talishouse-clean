@@ -550,11 +550,11 @@ export const TALISU_ENGAGE = {
   /** Adviser landing (Oct 26): Thorsten P's photo + the product catalogue. */
   adviserKicker: "Product catalogue",
   adviserTitle:
-    "Every project starts with your vision. Choose a Talishouse™ design from the catalogue and engage Thorsten P and his Fulfilment Team to bring it to life.",
-  catalogueLabel: "Talishouse™ Product Catalogue",
+    "Every project starts with your vision. Choose a Tsplits™ Space Capsule design from the catalogue and engage Thorsten P and his Fulfilment Team to bring it to life.",
+  catalogueLabel: "Tsplits™ Space Capsule Product Catalogue",
   catalogueHint: "Select one or more designs, then reserve them with your $2,000 CAD down payment.",
   /** Design gallery on /talisu/engage (thumbnails; each tile is a Select toggle). */
-  galleryDefaultName: "Talishouse™ design suggestion",
+  galleryDefaultName: "Tsplits™ Space Capsule design suggestion",
   gallerySelect: "Select",
   gallerySelected: "Selected",
   /** Engage lock (Oct 26): at least one design is the only condition. */
