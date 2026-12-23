@@ -163,6 +163,7 @@ describe("Edit Home Page wiring", () => {
       expect(copy.sidePreviewAlt).toBeTruthy();
       expect(copy.sideVideoBadge).toBeTruthy();
       expect(copy.leftPanelPhotoHint).toBeTruthy();
+      expect(copy.buttonPhotoSizeHint).toBeTruthy();
       expect(`${copy.sidePreview} ${copy.sidePreviewAlt} ${copy.sideVideoBadge}`).not.toMatch(
         /[—–]/,
       );
@@ -178,7 +179,7 @@ describe("Edit Home Page wiring", () => {
     expect(html).toContain('data-testid="personal-home-editor"');
     expect(html).toContain('data-testid="personal-home-button-photo-preview"');
     expect(html).toContain('data-testid="personal-home-button-photo-size"');
-    expect(html).toContain(en.personalHome.edit.leftPanelPhotoHint);
+    expect(html).toContain(en.personalHome.edit.buttonPhotoSizeHint);
     expect(html).toContain('src="/button-photo.jpg"');
     expect(html).not.toContain('data-testid="personal-home-side-preview"');
   });

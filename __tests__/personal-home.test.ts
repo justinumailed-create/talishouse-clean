@@ -201,12 +201,26 @@ describe("personal home helpers", () => {
     expect(migration).toContain("Not applied");
     expect(en.personalHome.edit.sideHint).not.toMatch(/[—–]/);
     expect(de.personalHome.edit.sideHint).not.toMatch(/[—–]/);
-    expect(en.personalHome.edit.leftPanelPhotoHint).toContain("JPEG or PNG");
-    expect(en.personalHome.edit.leftPanelPhotoHint).toContain("787 x 1200");
-    expect(de.personalHome.edit.leftPanelPhotoHint).toContain("JPEG oder PNG");
-    expect(de.personalHome.edit.leftPanelPhotoHint).toContain("787 x 1200");
+    expect(en.personalHome.edit.leftPanelPhotoHint).toBe(
+      "Upload a JPEG or PNG at 787 x 1200 pixels to fill the desktop left panel.",
+    );
+    expect(de.personalHome.edit.leftPanelPhotoHint).toBe(
+      "Laden Sie ein JPEG oder PNG mit 787 x 1200 Pixeln hoch, um das linke Desktop-Feld auszufüllen.",
+    );
+    expect(en.personalHome.edit.buttonPhotoSizeHint).toBe(
+      "If Left side is set to Same as the top button photo, upload a JPEG or PNG at 787 x 1200 pixels to fill the desktop left panel.",
+    );
+    expect(de.personalHome.edit.buttonPhotoSizeHint).toBe(
+      "Wenn Linke Seite auf Wie das Foto der oberen Schaltfläche eingestellt ist, laden Sie ein JPEG oder PNG mit 787 x 1200 Pixeln hoch, um das linke Desktop-Feld auszufüllen.",
+    );
+    expect(en.personalHome.edit.buttonPhotoSizeHint).toContain(en.personalHome.edit.sideMedia);
+    expect(en.personalHome.edit.buttonPhotoSizeHint).toContain(en.personalHome.edit.sideSame);
+    expect(de.personalHome.edit.buttonPhotoSizeHint).toContain(de.personalHome.edit.sideMedia);
+    expect(de.personalHome.edit.buttonPhotoSizeHint).toContain(de.personalHome.edit.sideSame);
     expect(en.personalHome.edit.leftPanelPhotoHint).not.toMatch(/[—–]/);
     expect(de.personalHome.edit.leftPanelPhotoHint).not.toMatch(/[—–]/);
+    expect(en.personalHome.edit.buttonPhotoSizeHint).not.toMatch(/[—–]/);
+    expect(de.personalHome.edit.buttonPhotoSizeHint).not.toMatch(/[—–]/);
   });
 
   it("uses the brokerage on a FAST Code home page and falls back to the person", () => {

@@ -482,7 +482,7 @@ export default function PersonalHomeEditor({
               className="mt-1 text-[12px] leading-snug text-neutral-600"
               data-testid="personal-home-button-photo-size"
             >
-              {t.leftPanelPhotoHint}
+              {t.buttonPhotoSizeHint}
             </div>
             <div className="mt-2 flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
