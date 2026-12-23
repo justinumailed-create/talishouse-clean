@@ -1034,6 +1034,7 @@ function MapSiteChrome({
           overlayBottom,
           listingRight,
           compact: compactCard,
+          phone: isMobileOverlay,
         });
         setAlignTop((prev) => (prev === placed.alignTop ? prev : placed.alignTop));
         setExpandedCardHeight((prev) =>
@@ -1601,7 +1602,7 @@ function MapSiteChrome({
         <div
           ref={sidebarStackRef}
           className={
-            dashboardOpen
+            dashboardOpen || (mobileOverlay && selectedPinId)
               ? "hidden"
               : mobileOverlay
               ? "pointer-events-none absolute inset-0 z-20 p-3"

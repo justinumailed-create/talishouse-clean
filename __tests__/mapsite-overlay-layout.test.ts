@@ -4,6 +4,8 @@ import {
   MAPSITE_CLAIMED_NAV_PIN_NUDGE_Y_PX,
   MAPSITE_COMPACT_BREAKPOINT_PX,
   MAPSITE_LISTING_CARD_MAX_WIDTH_PX,
+  MAPSITE_PHONE_BREAKPOINT_PX,
+  MAPSITE_PHONE_POPUP_HEIGHT_PX,
   MAPSITE_POPUP_OPEN_HEIGHT_PX,
   MAPSITE_POPUP_SAFE_TOP_PX,
   mapSiteZoomControlTop,
@@ -104,7 +106,22 @@ describe("placeOpenMapSiteCard", () => {
     expect(placed.alignTop).toBe(MAPSITE_POPUP_SAFE_TOP_PX + overlap);
   });
 
-  it("stacks the phone flag under the left card and still below the nav", () => {
+  it("stacks the iPad flag under the left card and still below the nav", () => {
+    const placed = placeOpenMapSiteCard({
+      rootWidth: 768,
+      rootHeight: 960,
+      chromeOverlap: 0,
+      overlayBottom: 180,
+      listingRight: 360,
+      compact: true,
+    });
+    expect(placed.alignTop).toBeGreaterThanOrEqual(188);
+    expect(placed.alignTop + placed.cardHeight).toBeLessThanOrEqual(960);
+    expect(placed.pinOffset.x).toBe(0);
+  });
+
+  it("puts the phone flag on top of the map and pans the pin under the tip", () => {
+    expect(MAPSITE_PHONE_BREAKPOINT_PX).toBe(640);
     const placed = placeOpenMapSiteCard({
       rootWidth: 390,
       rootHeight: 740,
@@ -112,10 +129,15 @@ describe("placeOpenMapSiteCard", () => {
       overlayBottom: 180,
       listingRight: 360,
       compact: true,
+      phone: true,
     });
-    expect(placed.alignTop).toBeGreaterThanOrEqual(188);
-    expect(placed.alignTop + placed.cardHeight).toBeLessThanOrEqual(740);
+    expect(placed.alignTop).toBe(MAPSITE_POPUP_SAFE_TOP_PX);
+    expect(placed.cardHeight).toBe(MAPSITE_PHONE_POPUP_HEIGHT_PX);
+    expect(placed.popupCenterX).toBe(195);
     expect(placed.pinOffset.x).toBe(0);
+    const pinY = 740 / 2 + placed.pinOffset.y;
+    expect(pinY).toBeGreaterThan(placed.alignTop + placed.cardHeight);
+    expect(placed.alignTop + placed.cardHeight).toBeLessThanOrEqual(740);
   });
 });
 

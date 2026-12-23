@@ -28,6 +28,15 @@ export const MKTS_PIN_CARD_EST_HEIGHT_PX = 292;
 /** Half of the largest mkts pin (Do More 58px) — tip aims at pin centre. */
 export const MKTS_PIN_CARD_DEFAULT_PIN_RADIUS_PX = 29;
 
+/**
+ * Phone screens only. iPad keeps the stacked 58dvh map and pin-tracked card.
+ * Matches the Mapsite phone overlay width.
+ */
+export const MKTS_PIN_CARD_PHONE_MAX_WIDTH_PX = 639;
+
+/** Bottom inset so the phone card and pin stay clear of the zoom rail. */
+export const MKTS_PIN_CARD_PHONE_ZOOM_CLEARANCE_PX = 168;
+
 export type MktsPinCardPlacementMode = "above" | "below";
 
 export type MktsPinCardPlacementInput = {
@@ -55,6 +64,13 @@ export type MktsPinCardPlacement = {
   top: number;
   /** Tip points down at the pin (`above`) or up at the pin (`below`). */
   placement: MktsPinCardPlacementMode;
+};
+
+export type MktsPhonePinCardOverlay = MktsPinCardPlacement & {
+  /** Target pin centre Y so the selected pin sits just under the card tip. */
+  pinY: number;
+  /** Camera offset that puts the pin at `pinY`. Positive y is below centre. */
+  pinOffsetY: number;
 };
 
 function clamp(n: number, min: number, max: number): number {
@@ -121,5 +137,55 @@ export function computeMktsPinCardPlacement(
     left,
     top: Math.round(clampedTop),
     placement: "above",
+  };
+}
+
+/**
+ * Phone overlay: dock the PIN card at the top of the map and park the
+ * selected pin just under the tip, clear of the bottom zoom buttons.
+ */
+export function computeMktsPhonePinCardOverlay(input: {
+  rootWidth: number;
+  rootHeight: number;
+  cardWidth?: number;
+  cardHeight?: number;
+  tipHeight?: number;
+  gap?: number;
+  minTop?: number;
+  edgePad?: number;
+  pinRadius?: number;
+  zoomClearance?: number;
+}): MktsPhonePinCardOverlay {
+  const rootWidth = Math.max(0, input.rootWidth);
+  const rootHeight = Math.max(0, input.rootHeight);
+  const tipHeight = input.tipHeight ?? MKTS_PIN_CARD_TIP_HEIGHT_PX;
+  const minTop = input.minTop ?? MKTS_PIN_CARD_MIN_TOP_PX;
+  const edgePad = input.edgePad ?? MKTS_PIN_CARD_EDGE_PAD_PX;
+  const pinRadius = input.pinRadius ?? MKTS_PIN_CARD_DEFAULT_PIN_RADIUS_PX;
+  const zoomClearance =
+    input.zoomClearance ?? MKTS_PIN_CARD_PHONE_ZOOM_CLEARANCE_PX;
+  const cardWidth = Math.min(
+    input.cardWidth ?? MKTS_PIN_CARD_MAX_WIDTH_PX,
+    Math.max(0, rootWidth * 0.92),
+  );
+  const cardHeight = input.cardHeight ?? MKTS_PIN_CARD_EST_HEIGHT_PX;
+  const left = Math.round(rootWidth / 2);
+  const top = minTop;
+  const phoneGap = input.gap ?? MKTS_PIN_CARD_GAP_PX + 8;
+  const idealPinY = top + cardHeight + tipHeight + phoneGap + pinRadius;
+  const maxPinY = Math.max(
+    top + cardHeight + tipHeight + pinRadius,
+    rootHeight - Math.max(edgePad, zoomClearance) - pinRadius,
+  );
+  const pinY = Math.round(Math.min(idealPinY, maxPinY));
+
+  return {
+    left: Math.round(
+      clamp(left, edgePad + cardWidth / 2, rootWidth - edgePad - cardWidth / 2),
+    ),
+    top,
+    placement: "above",
+    pinY,
+    pinOffsetY: Math.round(pinY - rootHeight / 2),
   };
 }

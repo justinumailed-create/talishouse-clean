@@ -31,11 +31,14 @@ import {
   talisuUsMktsToEnginePins,
 } from "@/lib/talisu/us-markets-pins";
 import {
+  computeMktsPhonePinCardOverlay,
   computeMktsPinCardPlacement,
   MKTS_PIN_CARD_EST_HEIGHT_PX,
   MKTS_PIN_CARD_MAX_WIDTH_PX,
+  MKTS_PIN_CARD_PHONE_MAX_WIDTH_PX,
   type MktsPinCardPlacement,
 } from "@/lib/talisu/mkts-pin-card-layout";
+import { cameraCenterForScreenOffset } from "@/lib/talismaps/map-engine/pin-focus-camera";
 import {
   fitMktsViewport,
   spreadMktsPins,
@@ -384,6 +387,17 @@ function MarketsChrome({
   const cardBodyRef = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<MktsPinCardPlacement | null>(null);
   const [cardHeight, setCardHeight] = useState(MKTS_PIN_CARD_EST_HEIGHT_PX);
+  const [phoneOverlay, setPhoneOverlay] = useState(false);
+  const phoneCameraKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const syncPhone = () => {
+      setPhoneOverlay(window.innerWidth <= MKTS_PIN_CARD_PHONE_MAX_WIDTH_PX);
+    };
+    syncPhone();
+    window.addEventListener("resize", syncPhone);
+    return () => window.removeEventListener("resize", syncPhone);
+  }, []);
 
   const selectedPin = useMemo(
     () => pins.find((pin) => pin.id === selectedPinId) ?? null,
@@ -392,6 +406,7 @@ function MarketsChrome({
 
   useEffect(() => {
     setPlacement(null);
+    phoneCameraKeyRef.current = null;
   }, [selectedPinId]);
 
   const focusPin = useCallback(
@@ -467,13 +482,52 @@ function MarketsChrome({
       setCardHeight(measuredHeight);
     }
 
+    const cardWidth = Math.min(MKTS_PIN_CARD_MAX_WIDTH_PX, rootRect.width * 0.92);
+    const bodyHeight = measuredHeight > 0 ? measuredHeight : cardHeight;
+    const phone = rootRect.width <= MKTS_PIN_CARD_PHONE_MAX_WIDTH_PX;
+
+    if (phone) {
+      const overlay = computeMktsPhonePinCardOverlay({
+        rootWidth: rootRect.width,
+        rootHeight: rootRect.height,
+        cardWidth,
+        cardHeight: bodyHeight,
+        pinRadius,
+      });
+      setPlacement((prev) =>
+        prev &&
+        prev.left === overlay.left &&
+        prev.top === overlay.top &&
+        prev.placement === overlay.placement
+          ? prev
+          : overlay,
+      );
+      const livePin =
+        enginePins.find((pin) => pin.id === selectedPin.id) ?? selectedPin;
+      const cameraKey = `${selectedPin.id}|${viewport.zoom}|${overlay.pinOffsetY}|${Math.round(rootRect.height)}`;
+      if (phoneCameraKeyRef.current !== cameraKey) {
+        phoneCameraKeyRef.current = cameraKey;
+        beginFocusGuard();
+        setViewport({
+          center: cameraCenterForScreenOffset(
+            { latitude: livePin.latitude, longitude: livePin.longitude },
+            viewport.zoom,
+            { x: 0, y: overlay.pinOffsetY },
+          ),
+          zoom: viewport.zoom,
+        });
+      }
+      return;
+    }
+
+    phoneCameraKeyRef.current = null;
     const next = computeMktsPinCardPlacement({
       pinX,
       pinY,
       rootWidth: rootRect.width,
       rootHeight: rootRect.height,
-      cardWidth: Math.min(MKTS_PIN_CARD_MAX_WIDTH_PX, rootRect.width * 0.92),
-      cardHeight: measuredHeight > 0 ? measuredHeight : cardHeight,
+      cardWidth,
+      cardHeight: bodyHeight,
       pinRadius,
     });
 
@@ -485,7 +539,7 @@ function MarketsChrome({
         ? prev
         : next,
     );
-  }, [selectedPin, cardHeight, mobile]);
+  }, [selectedPin, cardHeight, mobile, viewport.zoom, beginFocusGuard, setViewport, enginePins]);
 
   useEffect(() => {
     if (!selectedPinId) return;
@@ -531,7 +585,12 @@ function MarketsChrome({
       <div className="relative flex flex-col lg:min-h-0 lg:flex-1">
         <div
           ref={mapRootRef}
-          className="relative h-[58dvh] min-h-[18rem] shrink-0 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1"
+          className={
+            phoneOverlay && selectedPinId
+              ? "relative h-[calc(100dvh-3.75rem)] min-h-[28rem] shrink-0 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1"
+              : "relative h-[58dvh] min-h-[18rem] shrink-0 overflow-hidden lg:h-auto lg:min-h-0 lg:flex-1"
+          }
+          data-phone-pin-overlay={phoneOverlay && selectedPinId ? "true" : "false"}
         >
           <MapEngineCanvas className="h-full w-full" />
           <HomeMarketZoomControls resetCoordinates={fitCoordinates} />
