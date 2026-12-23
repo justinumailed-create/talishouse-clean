@@ -571,6 +571,7 @@ describe("Get your own Mapsite platform button", () => {
     const page = readFileSync(join(root, "app/home/[fastCode]/page.tsx"), "utf8");
     expect(page).toContain("personalHomeDisplayButtons");
     expect(page).toContain("CTA_SECONDARY");
+    expect(page).toContain("const CTA_SECONDARY = CTA_PRIMARY");
     expect(en.personalHome.getOwnMapsite).toBe("Register a 2nd Mapsite");
     expect(de.personalHome.getOwnMapsite).toBe("Holen Sie sich Ihre eigene Mapsite");
   });

@@ -58,7 +58,7 @@ type PersonalHomePageProps = {
 const CTA =
   "inline-flex min-h-12 items-center justify-center rounded-md px-6 py-2 text-center text-[15px] font-semibold no-underline transition sm:text-[16px] tsplits-btn tsplits-btn-blue";
 const CTA_PRIMARY = `${CTA} bg-[#046BD9] text-white! shadow-[0_6px_14px_rgba(4,107,217,0.3)] hover:bg-[#0358b3]`;
-const CTA_SECONDARY = `${CTA} border border-neutral-900/15 bg-white text-neutral-950! hover:bg-neutral-50`;
+const CTA_SECONDARY = CTA_PRIMARY;
 
 export async function generateMetadata({ params }: PersonalHomePageProps) {
   const { fastCode } = await params;
