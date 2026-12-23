@@ -35,11 +35,11 @@ const MapEngineCanvas = dynamic(
 const TEB_LABEL = "TEB™";
 
 /**
- * Blue PIN action button: squarish corners, same colour, weight and shadow,
- * sized to sit in the PIN card.
+ * Blue PIN action button: squarish corners, a light blue tint, same weight
+ * and shadow, sized to sit in the PIN card.
  */
 const PIN_ACTION_CLASS =
-  "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md bg-[#046BD9] px-1.5 text-center text-[11px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] sm:min-h-10 sm:px-2 sm:text-[13px]";
+  "inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md bg-[#046BD9] bg-[linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)] px-1.5 text-center text-[11px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_6px_14px_rgba(4,107,217,0.3)] sm:min-h-10 sm:px-2 sm:text-[13px]";
 
 export type DemoHeroMapPin = {
   id: string;
@@ -257,7 +257,7 @@ export default function DemoHeroMap({
                           aria-label={card.openEbook}
                           data-testid={`${testId}-pin-action`}
                           data-action="teb"
-                          className={`${PIN_ACTION_CLASS} transition hover:bg-[#0558b3]`}
+                          className={`${PIN_ACTION_CLASS} transition hover:bg-[#0558b3] hover:bg-[linear-gradient(180deg,#2f86d6_0%,#0358b3_50%,#024992_100%)]`}
                         >
                           {label}
                         </Link>

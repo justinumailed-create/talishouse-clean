@@ -91,6 +91,8 @@ describe("Mapsite pin resource buttons", () => {
     );
     expect(resourceButton).toContain("rounded-md");
     expect(resourceButton).not.toContain("rounded-full");
+    expect(resourceButton).toContain("linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)");
+    expect(resourceButton).toContain("linear-gradient(180deg,#ececec_0%,#d4d4d4_100%)");
     expect(popup).not.toContain('variant: "gold"');
     expect(popup).not.toContain("#ffc439");
     expect(popup).not.toContain("mapsiteScheduleHref");

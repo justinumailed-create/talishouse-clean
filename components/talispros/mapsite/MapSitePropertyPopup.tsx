@@ -110,7 +110,7 @@ function ResourceButton({ href, label }: { href: string | null; label: string })
   if (!href) {
     return (
       <span
-        className={`${base} cursor-default select-none bg-neutral-300 text-neutral-500 shadow-none`}
+        className={`${base} cursor-default select-none bg-neutral-300 bg-[linear-gradient(180deg,#ececec_0%,#d4d4d4_100%)] text-neutral-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]`}
         aria-label={fmt(t.mapsite.popup.resourceUnavailable, { label })}
         aria-disabled="true"
         data-pin-button-display="true"
@@ -120,7 +120,7 @@ function ResourceButton({ href, label }: { href: string | null; label: string })
       </span>
     );
   }
-  const live = `${base} bg-[#046BD9] text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3]`;
+  const live = `${base} bg-[#046BD9] bg-[linear-gradient(180deg,#3a93e4_0%,#046bd9_46%,#0357b0_100%)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] hover:bg-[linear-gradient(180deg,#2f86d6_0%,#0358b3_50%,#024992_100%)]`;
   if (href === MAPSITE_URL_ADDITIONAL_PINS_SENTINEL) {
     return (
       <span className={live} aria-label={label} data-pin-button-display="true">
