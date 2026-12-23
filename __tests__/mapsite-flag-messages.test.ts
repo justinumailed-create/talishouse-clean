@@ -22,19 +22,19 @@ describe("Mapsite Flag messages", () => {
       expect(en.mapsite.pinActions[key]).toBe(RALF_FLAG_MESSAGES[key]);
     }
     expect(en.mapsite.pinActions.url).toBe(
-      "A link to an outside resource for this PIN, such as a website or listing page.",
+      "An outside link for this PIN, such as a website or listing.",
     );
     expect(en.mapsite.pinActions.teb).toBe(
-      "Digital lead magnets that attract prospects and differentiate in competitive markets.",
+      "Digital lead magnets that attract prospects in competitive markets.",
     );
     expect(en.mapsite.pinActions.tva).toBe(
-      "A Tsplits™ Value Added feature: we take your eBook and convert it into an (up to) 10-scene presentation narrated by you (requires establishing you as the avatar).",
+      "Tsplits™ Value Added: up to 10 eBook scenes you narrate. Avatar required.",
     );
     expect(en.mapsite.pinActions.ttv).toBe(
-      "A Tsplits™ Television feature: we take your TVA presentation and turn it into an infomercial for scheduled broadcasting on your very own in-house online TV Channel (avatar and other account upgrades required at additional cost).",
+      "Tsplits™ Television: TVA infomercial on your own TV Channel. Extra cost.",
     );
     expect(en.mapsite.pinActions.vital).toBe(
-      "Optional. Summary of vital information about your PINs, unless already provided as link under URL",
+      "Optional. Summary of vital PIN facts, unless already linked under URL.",
     );
     expect(en.mapsite.pinActions.interest).toBe(
       "Communicate with your prospects about this Listing.",
@@ -52,10 +52,14 @@ describe("Mapsite Flag messages", () => {
   });
 
   it("keeps URL and TEB Flag messages on the shared short layout", () => {
-    expect(countWrappedLines(en.mapsite.pinActions.url, FLAG_MESSAGE_WRAP_CHARS)).toBe(FLAG_MESSAGE_LINE_COUNT);
-    expect(countWrappedLines(en.mapsite.pinActions.teb, FLAG_MESSAGE_WRAP_CHARS)).toBe(FLAG_MESSAGE_LINE_COUNT);
+    expect(countWrappedLines(en.mapsite.pinActions.url, FLAG_MESSAGE_WRAP_CHARS)).toBeLessThanOrEqual(FLAG_MESSAGE_LINE_COUNT);
+    expect(countWrappedLines(en.mapsite.pinActions.teb, FLAG_MESSAGE_WRAP_CHARS)).toBeLessThanOrEqual(FLAG_MESSAGE_LINE_COUNT);
+    expect(countWrappedLines(en.mapsite.pinActions.tva, FLAG_MESSAGE_WRAP_CHARS)).toBeLessThanOrEqual(FLAG_MESSAGE_LINE_COUNT);
+    expect(countWrappedLines(en.mapsite.pinActions.ttv, FLAG_MESSAGE_WRAP_CHARS)).toBeLessThanOrEqual(FLAG_MESSAGE_LINE_COUNT);
     expect(countWrappedLines(de.mapsite.pinActions.url, FLAG_MESSAGE_WRAP_CHARS)).toBeGreaterThan(0);
     expect(countWrappedLines(de.mapsite.pinActions.teb, FLAG_MESSAGE_WRAP_CHARS)).toBeGreaterThan(0);
+    expect(countWrappedLines(de.mapsite.pinActions.tva, FLAG_MESSAGE_WRAP_CHARS)).toBeLessThanOrEqual(FLAG_MESSAGE_LINE_COUNT);
+    expect(countWrappedLines(de.mapsite.pinActions.ttv, FLAG_MESSAGE_WRAP_CHARS)).toBeLessThanOrEqual(FLAG_MESSAGE_LINE_COUNT);
 
     const explainer = read("components/talispros/mapsite/PinActionExplainer.tsx");
     expect(explainer).toContain("bg-neutral-950");
