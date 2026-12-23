@@ -162,10 +162,14 @@ describe("Edit Home Page wiring", () => {
       expect(copy.sidePreview).toBeTruthy();
       expect(copy.sidePreviewAlt).toBeTruthy();
       expect(copy.sideVideoBadge).toBeTruthy();
+      expect(copy.leftPanelPhotoHint).toBeTruthy();
+      expect(copy.buttonPhotoSizeHint).toBeTruthy();
       expect(`${copy.sidePreview} ${copy.sidePreviewAlt} ${copy.sideVideoBadge}`).not.toMatch(
         /[—–]/,
       );
-      expect(`${copy.sidePreview} ${copy.sidePreviewAlt}`).not.toMatch(/Kyptronix|scraped|TODO|TBD/i);
+      expect(`${copy.sidePreview} ${copy.sidePreviewAlt} ${copy.leftPanelPhotoHint}`).not.toMatch(
+        /Kyptronix|scraped|TODO|TBD/i,
+      );
     }
     expect(Object.keys(de.personalHome.edit).sort()).toEqual(Object.keys(en.personalHome.edit).sort());
   });
@@ -174,6 +178,8 @@ describe("Edit Home Page wiring", () => {
     const html = renderEditor(null);
     expect(html).toContain('data-testid="personal-home-editor"');
     expect(html).toContain('data-testid="personal-home-button-photo-preview"');
+    expect(html).toContain('data-testid="personal-home-button-photo-size"');
+    expect(html).toContain(en.personalHome.edit.buttonPhotoSizeHint);
     expect(html).toContain('src="/button-photo.jpg"');
     expect(html).not.toContain('data-testid="personal-home-side-preview"');
   });
@@ -181,6 +187,8 @@ describe("Edit Home Page wiring", () => {
   it("shows the left-side image preview when a different picture is saved", () => {
     const html = renderEditor({ kind: "image", url: "https://cdn.example/left.jpg" });
     expect(html).toContain('data-testid="personal-home-side-preview-image"');
+    expect(html).toContain('data-testid="personal-home-side-photo-size"');
+    expect(html).toContain(en.personalHome.edit.leftPanelPhotoHint);
     expect(html).toContain('src="https://cdn.example/left.jpg"');
     expect(html).toContain('src="/button-photo.jpg"');
     expect(html).not.toContain("<video");

@@ -14,6 +14,8 @@ import {
   normalizePartnerText,
 } from "@/lib/talispros/mapsite-owner-customizations";
 import { resolveMapSiteOgImage } from "@/lib/talispros/mapsite-og-image";
+import { de } from "@/lib/i18n/dictionaries/de";
+import { en } from "@/lib/i18n/dictionaries/en";
 import {
   applyFirstPageCovers,
   firstPageImageFromContent,
@@ -122,6 +124,20 @@ describe("partner text limits", () => {
 
   it("renames the dropdown item to cover the card", () => {
     expect(MAPSITE_DASHBOARD_MENU_ITEMS.map((item) => item.label)).toContain("Logo & Card Editor");
+  });
+
+  it("labels the left-card image upload with JPEG or PNG", () => {
+    const editor = read("components/talispros/mapsite/MapSiteLogoImageEditor.tsx");
+    expect(editor).toContain("mapsite-left-card-photo-size");
+    expect(editor).toContain("ed.leftCardPhotoHint");
+    expect(en.mapsite.cardEditor.leftCardPhotoHint).toBe(
+      "Upload a JPEG or PNG. The desktop card shows the full photo.",
+    );
+    expect(de.mapsite.cardEditor.leftCardPhotoHint).toBe(
+      "Laden Sie ein JPEG oder PNG hoch. Die Desktop-Karte zeigt das vollständige Foto.",
+    );
+    expect(en.mapsite.cardEditor.leftCardPhotoHint).not.toMatch(/[—–]/);
+    expect(de.mapsite.cardEditor.leftCardPhotoHint).not.toMatch(/[—–]/);
   });
 });
 

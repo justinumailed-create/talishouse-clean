@@ -1038,6 +1038,8 @@ export const de: Dictionary = {
       cardTitle: "Kartentitel (unter dem Logo)",
       address: "Adresse",
       phone: "Telefon",
+      leftCardPhotoHint:
+        "Laden Sie ein JPEG oder PNG hoch. Die Desktop-Karte zeigt das vollständige Foto.",
     },
     leftCard: {
       addPin: "PIN hinzufügen",
@@ -1936,6 +1938,10 @@ export const de: Dictionary = {
       photo: "Foto",
       buttonPhoto: "Foto der oberen Schaltfläche",
       buttonPhotoHint: "Dieses Bild ist die runde Schaltfläche in der blauen Leiste.",
+      buttonPhotoSizeHint:
+        "Wenn Linke Seite auf Wie das Foto der oberen Schaltfläche eingestellt ist, laden Sie ein JPEG oder PNG mit 787 x 1200 Pixeln hoch, um das linke Desktop-Feld auszufüllen.",
+      leftPanelPhotoHint:
+        "Laden Sie ein JPEG oder PNG mit 787 x 1200 Pixeln hoch, um das linke Desktop-Feld auszufüllen.",
       sideMedia: "Linke Seite",
       sideSame: "Wie das Foto der oberen Schaltfläche",
       sidePicture: "Bild (JPEG oder PNG)",

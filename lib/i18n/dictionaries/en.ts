@@ -558,6 +558,8 @@ export const en = {
       cardTitle: "Card title (under the logo)",
       address: "Address",
       phone: "Telephone",
+      leftCardPhotoHint:
+        "Upload a JPEG or PNG. The desktop card shows the full photo.",
     },
     leftCard: {
       addPin: "Add Pin",
@@ -1469,6 +1471,10 @@ export const en = {
       photo: "Photo",
       buttonPhoto: "Top button photo",
       buttonPhotoHint: "This picture is the round button in the blue bar.",
+      buttonPhotoSizeHint:
+        "If Left side is set to Same as the top button photo, upload a JPEG or PNG at 787 x 1200 pixels to fill the desktop left panel.",
+      leftPanelPhotoHint:
+        "Upload a JPEG or PNG at 787 x 1200 pixels to fill the desktop left panel.",
       sideMedia: "Left side",
       sideSame: "Same as the top button photo",
       sidePicture: "Image (JPEG or PNG)",
