@@ -2233,6 +2233,8 @@ export const de: Dictionary = {
     stepWaiting: "Wartet",
     stepRunning: "Läuft",
     stepDone: "Erledigt",
+    stepLocked: "Gesperrt",
+    listingLines: "Übernommene Angebote",
     finishTitle: "Alle fünf Schritte sind abgeschlossen",
     finishBody: "Das Sample Brokerage Listings eBook ist das fertige Beispiel.",
     listingsPlaced: "{n} von {total} Angeboten gesetzt",

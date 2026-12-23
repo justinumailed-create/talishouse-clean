@@ -39,7 +39,7 @@ function CheckMark({ onBlue = false }: { onBlue?: boolean }) {
   return (
     <span
       className={`auto-teb-check inline-flex h-7 w-7 items-center justify-center rounded-full ${
-        onBlue ? "bg-white text-[var(--talis-nav-blue)]" : "bg-[var(--talis-nav-blue)] text-white"
+        onBlue ? "bg-white text-[var(--talis-nav-blue)]" : "bg-emerald-600 text-white"
       }`}
       aria-hidden="true"
     >
@@ -51,6 +51,20 @@ function CheckMark({ onBlue = false }: { onBlue?: boolean }) {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+      </svg>
+    </span>
+  );
+}
+
+function LockMark() {
+  return (
+    <span
+      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-neutral-500"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none">
+        <rect x="3.2" y="7.2" width="9.6" height="6.2" rx="1.2" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M5.4 7.2V5.4a2.6 2.6 0 0 1 5.2 0v1.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     </span>
   );
@@ -79,7 +93,6 @@ export default function AutoTebProcess() {
   const timers = useRef<number[]>([]);
   const placeTimer = useRef<number | null>(null);
   const stepRefs = useRef<Array<HTMLLIElement | null>>([]);
-  const buildRef = useRef<HTMLDivElement | null>(null);
   const finishRef = useRef<HTMLDivElement | null>(null);
   const freezeRef = useRef<HTMLDivElement | null>(null);
   const ebookReadyRef = useRef(false);
@@ -204,8 +217,8 @@ export default function AutoTebProcess() {
 
   useEffect(() => {
     const behavior: ScrollBehavior = reduceMotion ? "auto" : "smooth";
-    if (phase === "running" && activeStep === 0) {
-      buildRef.current?.scrollIntoView({ behavior, block: "start" });
+    if (phase === "running" && activeStep >= 0) {
+      stepRefs.current[activeStep]?.scrollIntoView({ behavior, block: "start" });
     }
     if (phase === "finishing") {
       finishRef.current?.scrollIntoView({ behavior, block: "center" });
@@ -225,6 +238,10 @@ export default function AutoTebProcess() {
     const market = autoTebMarketByCode(marketCode);
     if (!market) return;
     const order = shuffleAutoTebListings(localizeAutoTebListings(collection, market));
+    for (const listing of order) {
+      const photo = new window.Image();
+      photo.src = listing.photo;
+    }
     setBuildOrder(order);
     setPlaced(0);
     setPhase("running");
@@ -466,7 +483,7 @@ export default function AutoTebProcess() {
             aria-label={progressLabel}
           >
             <div
-              className="auto-teb-progress-fill h-full rounded-full bg-[var(--talis-nav-blue)]"
+              className="auto-teb-progress-fill h-full rounded-full bg-emerald-600"
               style={{ width: `${(completedCount / total) * 100}%` }}
             />
           </div>
@@ -474,18 +491,19 @@ export default function AutoTebProcess() {
             {AUTO_TEB_PROCESS_STEPS.map((step, index) => {
               const done = index < completedCount || phase === "finishing" || phase === "done";
               const current = phase === "running" && index === activeStep;
+              const locked = playing && !done && !current;
               return (
                 <li key={step.id} className="flex min-w-0 flex-1 flex-col items-center gap-1">
                   {done ? (
                     <CheckMark />
+                  ) : current ? (
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-400 text-[12px] font-semibold text-amber-950">
+                      {index + 1}
+                    </span>
+                  ) : locked ? (
+                    <LockMark />
                   ) : (
-                    <span
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-[12px] font-semibold ${
-                        current
-                          ? "bg-[var(--talis-nav-blue)] text-white"
-                          : "bg-neutral-200 text-neutral-600"
-                      }`}
-                    >
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-neutral-200 text-[12px] font-semibold text-neutral-600">
                       {index + 1}
                     </span>
                   )}
@@ -493,26 +511,6 @@ export default function AutoTebProcess() {
               );
             })}
           </ol>
-        </div>
-      ) : null}
-
-      {playing && buildOrder.length > 0 ? (
-        <div ref={buildRef}>
-          {selectedMarket ? (
-            <AutoTebBuildBoard
-              listings={buildOrder}
-              placed={placed}
-              market={selectedMarket}
-              labels={{
-                buildHeading: t.buildHeading,
-                listingsPlaced: t.listingsPlaced,
-                layoutFull: t.layoutFull,
-                layoutQuarter: t.layoutQuarter,
-                layoutClassifieds: t.layoutClassifieds,
-                marketMapCaption: t.marketMapCaption,
-              }}
-            />
-          ) : null}
         </div>
       ) : null}
 
@@ -532,7 +530,11 @@ export default function AutoTebProcess() {
               data-testid={`auto-teb-step-${index + 1}`}
               data-state={current ? "current" : done ? "done" : locked ? "locked" : "waiting"}
               className={`rounded-2xl border bg-white shadow-[0_8px_24px_rgba(0,0,0,0.06)] ${
-                current ? "auto-teb-step-current border-[var(--talis-nav-blue)]" : "border-neutral-200"
+                current
+                  ? "auto-teb-step-current border-amber-400"
+                  : done
+                    ? "border-emerald-600"
+                    : "border-neutral-200"
               } ${locked ? "opacity-55" : ""} ${expanded ? "p-4 sm:p-5" : "p-3 sm:p-4"}`}
             >
               {expanded ? (
@@ -560,16 +562,37 @@ export default function AutoTebProcess() {
                     </p>
                     <h2 className="mt-1 text-[20px] font-semibold tracking-tight text-neutral-950">{copy.title}</h2>
                     <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{copy.body}</p>
+                    {current && selectedMarket && buildOrder.length > 0 ? (
+                      <AutoTebBuildBoard
+                        embedded
+                        listings={buildOrder}
+                        placed={placed}
+                        market={selectedMarket}
+                        labels={{
+                          buildHeading: t.buildHeading,
+                          listingsPlaced: t.listingsPlaced,
+                          layoutFull: t.layoutFull,
+                          layoutQuarter: t.layoutQuarter,
+                          layoutClassifieds: t.layoutClassifieds,
+                          marketMapCaption: t.marketMapCaption,
+                          listingLines: t.listingLines,
+                        }}
+                      />
+                    ) : null}
                     {playing ? (
-                      <p className="mt-3 text-[13px] font-medium text-neutral-600">
-                        {current ? t.stepRunning : done ? t.stepDone : t.stepWaiting}
+                      <p
+                        className={`mt-3 text-[13px] font-medium ${
+                          current ? "text-amber-700" : done ? "text-emerald-700" : "text-neutral-500"
+                        }`}
+                      >
+                        {current ? t.stepRunning : done ? t.stepDone : locked ? t.stepLocked : t.stepWaiting}
                       </p>
                     ) : null}
                   </div>
                 </div>
               ) : (
                 <div className="flex items-center gap-3">
-                  {done ? <CheckMark /> : (
+                  {done ? <CheckMark /> : locked ? <LockMark /> : (
                     <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-[12px] font-semibold text-neutral-600">
                       {index + 1}
                     </span>
@@ -580,8 +603,12 @@ export default function AutoTebProcess() {
                     </p>
                     <p className="m-0 truncate text-[15px] font-semibold text-neutral-950">{copy.title}</p>
                   </div>
-                  <p className="ml-auto shrink-0 text-[13px] font-medium text-neutral-600">
-                    {done ? t.stepDone : t.stepWaiting}
+                  <p
+                    className={`ml-auto shrink-0 text-[13px] font-medium ${
+                      done ? "text-emerald-700" : "text-neutral-500"
+                    }`}
+                  >
+                    {done ? t.stepDone : locked ? t.stepLocked : t.stepWaiting}
                   </p>
                 </div>
               )}

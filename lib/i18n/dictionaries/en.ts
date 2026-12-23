@@ -1767,6 +1767,8 @@ export const en = {
     stepWaiting: "Waiting",
     stepRunning: "In progress",
     stepDone: "Done",
+    stepLocked: "Locked",
+    listingLines: "Listings collected",
     finishTitle: "All five steps are complete",
     finishBody: "The Sample Brokerage Listings eBook is the finished example.",
     listingsPlaced: "{n} of {total} listings placed",

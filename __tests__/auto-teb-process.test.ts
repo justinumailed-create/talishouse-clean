@@ -82,6 +82,15 @@ describe("Auto TEB process page", () => {
     expect(page).toContain("AUTO_TEB_EXAMPLE_HREF");
     expect(page).toContain("auto-teb-freeze");
     expect(page).toContain("bg-[var(--talis-nav-blue)]");
+    expect(page).toContain("bg-emerald-600");
+    expect(page).toContain("bg-amber-400");
+    expect(page).toContain("stepLocked");
+    expect(page).toContain("AutoTebBuildBoard");
+    const board = read("components/talispros/auto-teb/AutoTebBuildBoard.tsx");
+    expect(board).toContain('data-testid="auto-teb-listing-lines"');
+    expect(board).toContain("embedded");
+    expect(en.autoTebProcess.stepLocked).toBe("Locked");
+    expect(de.autoTebProcess.stepLocked).toBe("Gesperrt");
     expect(page).toContain("AUTO_TEB_REQUEST_STORAGE_KEY");
     expect(page).not.toContain("bg-neutral-950");
     expect(page).not.toMatch(/sendEmail|supabase/i);
@@ -313,5 +322,6 @@ describe("Auto TEB process page", () => {
     const page = read("components/talispros/auto-teb/AutoTebProcess.tsx");
     expect(page).toContain("auto-teb-market");
     expect(page).toContain("localizeAutoTebListings");
+    expect(page).toContain("current && selectedMarket && buildOrder.length > 0");
   });
 });
