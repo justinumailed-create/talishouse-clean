@@ -473,6 +473,21 @@
     "alt": "Tsplits™ Baumlogo: So entsteht ein Auto TEB Listings eBook"
    }
   },
+  "/mapsites/auto-teb/fast-code": {
+   "kind": "public",
+   "noindex": false,
+   "image": "/og/pages/demo-mapsite",
+   "en": {
+    "title": "Assign Your FAST Code | Tsplits™",
+    "description": "Assign a FAST Code for your Auto TEB on Tsplits™. No Mapsite setup and no payment. View the Listings eBook on the bookshelf.",
+    "alt": "Tsplits™ tree logo: Assign your FAST Code"
+   },
+   "de": {
+    "title": "FAST Code zuweisen | Tsplits™",
+    "description": "Weisen Sie auf Tsplits™ einen FAST Code für Ihr Auto TEB zu. Keine Mapsite Einrichtung und keine Zahlung. Sehen Sie das Listings eBook im Bücherregal.",
+    "alt": "Tsplits™ Baumlogo: FAST Code zuweisen"
+   }
+  },
   "/talispros/demo-mapsite": {
    "kind": "public",
    "noindex": false,

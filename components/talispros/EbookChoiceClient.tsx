@@ -115,6 +115,15 @@ export default function EbookChoiceClient({
             {t.seeProcess}
           </Link>
         </p>
+        <p className="mt-3 text-sm text-neutral-600">
+          <Link
+            href="/mapsites/auto-teb/fast-code"
+            data-testid="ebook-choice-auto-teb-assign-fast-code"
+            className="font-medium text-neutral-900 underline-offset-2 hover:underline"
+          >
+            {t.assignFastCode}
+          </Link>
+        </p>
       </div>
     </div>
   );

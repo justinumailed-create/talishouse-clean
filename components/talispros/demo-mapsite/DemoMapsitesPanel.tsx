@@ -113,6 +113,15 @@ export default function DemoMapsitesPanel() {
                 {m.seeProcess}
               </Link>
             </p>
+            <p className="mt-2 px-5 text-center">
+              <Link
+                href="/mapsites/auto-teb/fast-code"
+                data-testid="marketing-auto-teb-assign-fast-code"
+                className="inline-flex h-11 items-center justify-center rounded-md bg-[var(--talis-nav-blue)] px-5 text-[14px] font-semibold text-white tsplits-btn tsplits-btn-blue sm:text-[15px]"
+              >
+                {m.assignFastCode}
+              </Link>
+            </p>
           </div>
         </div>
       </section>

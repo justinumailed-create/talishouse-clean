@@ -1,6 +1,7 @@
 "use server";
 
 import { getMapSiteByFastCode } from "@/lib/mapsite-service";
+import { canOpenAutoTebBookshelfWithoutMapsite } from "@/lib/talispros/auto-teb-fast-code-server";
 import {
   establishPaidMapSiteBrowserSession,
   setMapSiteOwnerSession,
@@ -37,7 +38,13 @@ export async function openConnectedBookshelfFromFastCode(
 
   try {
     const mapsite = await getMapSiteByFastCode(code);
-    if (!mapsite) return { success: false, error: "notFound" };
+    if (!mapsite) {
+      if (await canOpenAutoTebBookshelfWithoutMapsite(code)) {
+        await setMapSiteOwnerSession(code);
+        return { success: true, href: connectedBookshelfPath(code) };
+      }
+      return { success: false, error: "notFound" };
+    }
 
     const resolvedCode = (mapsite.fastCode || code).trim().toLowerCase();
     const paid = await hasCompletedMapSiteActivationPayment({
