@@ -61,7 +61,8 @@ describe("Mapsite Flag messages", () => {
     expect(explainer).toContain("bg-neutral-950");
     expect(explainer).toContain("max-w-[16rem]");
     expect(explainer).toContain("maxWidth: maxWidthPx");
-    expect(explainer).toContain("text-[11px]");
+    expect(explainer).toContain("text-[12px]");
+    expect(explainer).toContain('color: "#ffffff"');
     expect(explainer).toContain("font-semibold");
     expect(explainer).toContain("shadow-lg");
     expect(explainer).toContain('placement = "above"');

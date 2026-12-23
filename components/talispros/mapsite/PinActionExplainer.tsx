@@ -20,7 +20,10 @@ const NAV_CLEAR_PX = 72;
 
 /** Same black hover label as the PIN form account levels under /register. */
 export const PIN_ACTION_EXPLAINER_CLASS =
-  "w-max max-w-[16rem] rounded-md bg-neutral-950 px-2 py-1 text-center text-[11px] font-semibold tracking-wide text-white shadow-lg";
+  "pin-action-explainer-pop w-max max-w-[16rem] rounded-md bg-neutral-950 px-2 py-1 text-center text-[12px] font-semibold tracking-wide text-white shadow-lg";
+
+/** Pure white. The global `p { color }` rule paints paragraphs grey on this black label. */
+const PIN_ACTION_EXPLAINER_TEXT_STYLE = { color: "#ffffff" } as const;
 
 function coarsePointer(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
@@ -234,13 +237,23 @@ export default function PinActionExplainer({
         left: pos?.left ?? 8,
         zIndex: 80,
         maxWidth: maxWidthPx,
+        color: "#ffffff",
       }}
       onMouseEnter={show}
       onMouseLeave={scheduleHide}
     >
-      <p className="m-0 text-[11px] font-semibold leading-snug tracking-wide text-white">{text}</p>
+      <span
+        className="block text-[12px] font-semibold leading-snug tracking-wide text-white"
+        style={PIN_ACTION_EXPLAINER_TEXT_STYLE}
+      >
+        {text}
+      </span>
       {links ? (
-        <div className="mt-2 flex flex-wrap justify-center gap-2" data-testid={`pin-action-links-${action}`}>
+        <div
+          className="mt-2 flex flex-wrap justify-center gap-2 text-white"
+          data-testid={`pin-action-links-${action}`}
+          style={PIN_ACTION_EXPLAINER_TEXT_STYLE}
+        >
           {links}
         </div>
       ) : null}

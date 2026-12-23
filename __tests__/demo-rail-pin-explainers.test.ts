@@ -99,6 +99,8 @@ describe("PIN action explainers", () => {
     expect(explainer).toContain("coarsePointer");
     expect(explainer).toContain("bg-neutral-950");
     expect(explainer).toContain("rounded-md");
+    expect(explainer).toContain('color: "#ffffff"');
+    expect(explainer).not.toContain("<p className=");
     expect(explainer).not.toContain("bg-white text-neutral-950");
     expect(explainer).not.toContain("learn-more");
     expect(explainer).not.toContain("copy.learnMore");

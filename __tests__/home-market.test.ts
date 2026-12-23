@@ -732,7 +732,8 @@ describe("Ralf, Dec 21: Claim Market, account levels, preview flag and GEB label
     const explainer = read("components/talispros/mapsite/PinActionExplainer.tsx");
     expect(explainer).toContain("uniform");
     expect(explainer).toContain("bg-neutral-950");
-    expect(explainer).toContain("text-[11px]");
+    expect(explainer).toContain("text-[12px]");
+    expect(explainer).toContain('color: "#ffffff"');
     expect(explainer).toContain('placement === "right"');
     expect(explainer).toContain("maxWidth: maxWidthPx");
     const hero = read("components/talispros/demo-mapsite/DemoHeroMap.tsx");

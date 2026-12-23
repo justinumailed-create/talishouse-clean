@@ -6284,6 +6284,14 @@ body.mapsite-gallery-open [data-paypal-button] {
   cursor: pointer;
 }
 
+/* Black PIN card explainers. Unlayered so this beats `p { color: var(--text-secondary) }`. */
+.pin-action-explainer-pop,
+.pin-action-explainer-pop span,
+.pin-action-explainer-pop p,
+.pin-action-explainer-pop a:not(.tsplits-btn) {
+  color: #ffffff !important;
+}
+
 /* Unlayered so this beats the global `p { color }` rule. */
 p.guide-agent {
   background: #f4f4f5 !important;
