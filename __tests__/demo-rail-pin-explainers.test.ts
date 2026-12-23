@@ -97,6 +97,9 @@ describe("PIN action explainers", () => {
     expect(explainer).toContain("createPortal");
     expect(explainer).toContain('zIndex: 80');
     expect(explainer).toContain("coarsePointer");
+    expect(explainer).toContain("bg-neutral-950");
+    expect(explainer).toContain("rounded-md");
+    expect(explainer).not.toContain("bg-white text-neutral-950");
     expect(explainer).not.toContain("learn-more");
     expect(explainer).not.toContain("copy.learnMore");
   });

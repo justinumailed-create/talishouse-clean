@@ -15,6 +15,7 @@ import {
   hasValidCoordinates,
 } from "@/lib/home-pin-coordinates";
 import { BUILD_MAPSITE_PREVIEW_LOCATION } from "@/components/build-mapsite/home-pin-types";
+import { useT } from "@/lib/i18n/client";
 
 export interface TalisMapsPinPickerPinStyle {
   color?: string | null;
@@ -175,6 +176,7 @@ function TalisMapsPinPickerMap({
   onLocationChange,
   onMapZoomChange,
   scrollZoom = true,
+  circular = false,
 }: TalisMapsPinPickerProps) {
   const skipGeocodeRef = useRef(false);
   const lastGeocodedAddressRef = useRef("");
@@ -369,37 +371,61 @@ function TalisMapsPinPickerMap({
         />
         <PinPickerZoomReporter onZoomChange={reportZoom} />
         <MapEngineCanvas className="h-full w-full touch-none" />
-        {scrollZoom ? null : <PinPickerZoomButtons />}
+        {scrollZoom ? null : <PinPickerZoomButtons circular={circular} />}
       </MapEngineProvider>
     </div>
   );
 }
 
-function PinPickerZoomButtons() {
+function PinPickerZoomButtons({ circular = false }: { circular?: boolean }) {
+  const t = useT().homeMarket;
   const { viewport, setViewport, isReady } = useMapEngine();
+  const zoom = viewport.zoom;
   function step(delta: number) {
     setViewport({
       center: viewport.center,
-      zoom: clampMapZoom(viewport.zoom + delta),
+      zoom: clampMapZoom(zoom + delta),
     });
   }
+  const buttonClass =
+    "flex h-9 w-9 items-center justify-center rounded-md border border-black/20 bg-white text-[20px] font-semibold leading-none text-neutral-900 shadow-[0_4px_14px_rgba(0,0,0,0.28)] disabled:opacity-45";
   return (
-    <div className="absolute bottom-3 right-3 z-20 flex flex-col gap-1" data-testid="pin-picker-zoom-controls">
+    <div
+      className={
+        circular
+          ? "absolute bottom-[11%] left-1/2 z-30 flex -translate-x-1/2 flex-row gap-1.5"
+          : "absolute bottom-3 right-3 z-30 flex flex-col gap-1.5"
+      }
+      data-testid="pin-picker-zoom-controls"
+      data-zoom={zoom}
+    >
       <button
         type="button"
-        aria-label="Zoom in"
-        disabled={!isReady}
-        onClick={() => step(1)}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/15 bg-white text-[18px] font-semibold text-neutral-900 shadow"
+        aria-label={t.zoomIn}
+        title={t.zoomIn}
+        data-testid="pin-picker-zoom-in"
+        disabled={!isReady || zoom >= 21}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation();
+          step(1);
+        }}
+        className={buttonClass}
       >
         +
       </button>
       <button
         type="button"
-        aria-label="Zoom out"
-        disabled={!isReady}
-        onClick={() => step(-1)}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-black/15 bg-white text-[18px] font-semibold text-neutral-900 shadow"
+        aria-label={t.zoomOut}
+        title={t.zoomOut}
+        data-testid="pin-picker-zoom-out"
+        disabled={!isReady || zoom <= 3}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation();
+          step(-1);
+        }}
+        className={buttonClass}
       >
         −
       </button>
@@ -444,7 +470,7 @@ export default function TalisMapsPinPicker({
       <TalisMapsPinPickerMap {...props} pinStyle={stablePinStyle} />
       {props.circular ? (
         <div
-          className="pointer-events-none absolute inset-[12%] rounded-full border-2 border-white/80 shadow-[0_0_0_1px_rgba(4,107,217,0.35)]"
+          className="pointer-events-none absolute inset-[12%] z-[1] rounded-full border-2 border-white/80 shadow-[0_0_0_1px_rgba(4,107,217,0.35)]"
           aria-hidden
           data-testid="home-market-radius-ring"
         />

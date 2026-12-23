@@ -58,8 +58,14 @@ describe("Mapsite Flag messages", () => {
     expect(countWrappedLines(de.mapsite.pinActions.teb, FLAG_MESSAGE_WRAP_CHARS)).toBeGreaterThan(0);
 
     const explainer = read("components/talispros/mapsite/PinActionExplainer.tsx");
-    expect(explainer).toContain("FLAG_MESSAGE_POPOVER_WIDTH_CLASS");
-    expect(explainer).toContain("FLAG_MESSAGE_TEXT_CLASS");
+    expect(explainer).toContain("bg-neutral-950");
+    expect(explainer).toContain("max-w-[16rem]");
+    expect(explainer).toContain("maxWidth: maxWidthPx");
+    expect(explainer).toContain("text-[11px]");
+    expect(explainer).toContain("font-semibold");
+    expect(explainer).toContain("shadow-lg");
+    expect(explainer).toContain('placement = "above"');
+    expect(explainer).toContain("trigger.top - height - gap");
     expect(FLAG_MESSAGE_TEXT_CLASS).toContain("min-h-[3lh]");
     expect(FLAG_MESSAGE_TEXT_CLASS).toContain("text-[16px]");
     expect(FLAG_MESSAGE_TEXT_CLASS).toContain("leading-relaxed");

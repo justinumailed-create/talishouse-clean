@@ -214,23 +214,46 @@ export default function DemoHeroMap({
           aria-label={cardTitle}
         >
           <div className="overflow-hidden rounded-2xl bg-white/75 shadow-[0_12px_40px_rgba(0,0,0,0.28)] ring-1 ring-black/5 backdrop-blur-sm">
-            <Link
-              href={CENTREFOLD_BOOK_HREF}
-              className={`relative block w-full bg-neutral-200/80 ${
-                pinImageWide ? "aspect-video" : "h-16 sm:h-20 lg:h-28"
-              }`}
-              aria-label={card.openEbook}
-              data-testid={`${testId}-pin-image`}
-            >
-              <Image
-                src={pinImageSrc}
-                alt={pinImageAlt ?? CENTREFOLD_TITLE}
-                fill
-                className={MAPSITE_LISTING_IMAGE_CLASS}
-                sizes="280px"
-                priority
-              />
-            </Link>
+            {pinImageWide ? (
+              <PinActionExplainer
+                action="banner"
+                copyOverride={explainerCopy?.banner}
+                uniform={explainerUniform}
+                placement="right"
+              >
+                <Link
+                  href={CENTREFOLD_BOOK_HREF}
+                  className="relative block aspect-video w-full bg-neutral-200/80"
+                  aria-label={card.openEbook}
+                  data-testid={`${testId}-pin-image`}
+                >
+                  <Image
+                    src={pinImageSrc}
+                    alt={pinImageAlt ?? CENTREFOLD_TITLE}
+                    fill
+                    className={MAPSITE_LISTING_IMAGE_CLASS}
+                    sizes="280px"
+                    priority
+                  />
+                </Link>
+              </PinActionExplainer>
+            ) : (
+              <Link
+                href={CENTREFOLD_BOOK_HREF}
+                className="relative block h-16 w-full bg-neutral-200/80 sm:h-20 lg:h-28"
+                aria-label={card.openEbook}
+                data-testid={`${testId}-pin-image`}
+              >
+                <Image
+                  src={pinImageSrc}
+                  alt={pinImageAlt ?? CENTREFOLD_TITLE}
+                  fill
+                  className={MAPSITE_LISTING_IMAGE_CLASS}
+                  sizes="280px"
+                  priority
+                />
+              </Link>
+            )}
             <div className="bg-gradient-to-b from-white/70 to-white/80 px-3.5 pb-3 pt-2">
               <h2 className="m-0 text-[15px] font-semibold leading-tight tracking-tight text-black">{cardTitle}</h2>
               {accountLabel ? (
@@ -285,7 +308,7 @@ export default function DemoHeroMap({
                   </span>
                 </PinActionExplainer>
                 <PinActionExplainer action="interest" uniform={explainerUniform}>
-                  <span className="inline-flex min-h-9 w-full items-center justify-center rounded-md bg-emerald-600 px-1.5 text-center text-[11px] font-semibold text-white tsplits-btn tsplits-btn-green">
+                  <span className="inline-flex min-h-9 w-full items-center justify-center whitespace-nowrap rounded-md bg-emerald-600 px-0 text-center text-[8px] font-semibold leading-none tracking-tight text-white sm:min-h-10 sm:px-0.5 sm:text-[10px] tsplits-btn tsplits-btn-green">
                     {t.mapsite.presentation.expressInterest}
                   </span>
                 </PinActionExplainer>

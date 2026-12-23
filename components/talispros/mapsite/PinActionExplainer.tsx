@@ -13,14 +13,14 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n/client";
-import {
-  FLAG_MESSAGE_POPOVER_WIDTH_CLASS,
-  FLAG_MESSAGE_TEXT_CLASS,
-} from "@/lib/talispros/mapsite-flag-messages";
 
-export type PinActionExplainerId = "url" | "teb" | "tva" | "ttv" | "vital" | "interest";
+export type PinActionExplainerId = "url" | "teb" | "tva" | "ttv" | "vital" | "interest" | "banner";
 
 const NAV_CLEAR_PX = 72;
+
+/** Same black hover label as the PIN form account levels under /register. */
+export const PIN_ACTION_EXPLAINER_CLASS =
+  "w-max max-w-[16rem] rounded-md bg-neutral-950 px-2 py-1 text-center text-[11px] font-semibold tracking-wide text-white shadow-lg";
 
 function coarsePointer(): boolean {
   if (typeof window === "undefined" || !window.matchMedia) return false;
@@ -39,6 +39,7 @@ export default function PinActionExplainer({
   links = null,
   copyOverride,
   uniform = false,
+  placement = "above",
 }: {
   action: PinActionExplainerId;
   children: ReactElement;
@@ -48,6 +49,8 @@ export default function PinActionExplainer({
   copyOverride?: string;
   /** Same fixed width and height for URL, TEB, TVA and TTV. */
   uniform?: boolean;
+  /** Buttons sit the label just above; the cover picture opens it to the right. */
+  placement?: "above" | "right";
 }) {
   const copy = useT().mapsite.pinActions;
   const reactId = useId();
@@ -63,6 +66,8 @@ export default function PinActionExplainer({
     () => false,
   );
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  /** Inline: globals.css sets `* { max-width: 100% }`, which beats the Tailwind max-width utility. */
+  const [maxWidthPx, setMaxWidthPx] = useState(256);
   /** Invisible strip joining the PIN card and the write-up, so the pointer can cross to its links. */
   const [bridge, setBridge] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
 
@@ -91,51 +96,90 @@ export default function PinActionExplainer({
       const pop = popRef.current?.getBoundingClientRect();
       if (!trigger) return;
       const margin = 8;
-      const width = pop?.width || (uniform ? 352 : 320);
-      const height = pop?.height || (uniform ? 168 : 120);
-      // Sit above the whole PIN card (the flag) when the control lives in one,
-      // so the explainer never covers the card's other buttons.
-      const flag = rootRef.current
-        ?.closest("[data-pin-flag]")
-        ?.getBoundingClientRect();
-      const above = flag ?? trigger;
-      let top = above.top - height - margin;
-      if (top < NAV_CLEAR_PX) top = (flag ?? trigger).bottom + margin;
-      if (top + height > window.innerHeight - margin) {
-        top = Math.max(NAV_CLEAR_PX, window.innerHeight - height - margin);
+      const gap = 4;
+      let nextMax = 256;
+      if (placement === "right") {
+        const spaceRight = window.innerWidth - trigger.right - gap - margin;
+        const spaceLeft = trigger.left - gap - margin;
+        nextMax = Math.max(144, Math.min(256, spaceRight >= 144 ? spaceRight : spaceLeft));
+      } else {
+        nextMax = Math.min(256, window.innerWidth - margin * 2);
       }
-      let left = trigger.left + trigger.width / 2 - width / 2;
-      left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+      if (nextMax !== maxWidthPx) setMaxWidthPx(nextMax);
+      const width = Math.min(pop?.width || nextMax, nextMax);
+      const height = pop?.height || (uniform ? 72 : 56);
+      const maxLeft = Math.max(margin, window.innerWidth - width - margin);
+      const maxTop = Math.max(NAV_CLEAR_PX, window.innerHeight - height - margin);
+      let top: number;
+      let left: number;
+      if (placement === "right") {
+        const spaceRight = window.innerWidth - trigger.right - gap - margin;
+        if (spaceRight >= 144) {
+          left = trigger.right + gap;
+        } else {
+          left = trigger.left - width - gap;
+        }
+        left = Math.max(margin, Math.min(left, maxLeft));
+        top = trigger.top + trigger.height / 2 - height / 2;
+        top = Math.max(NAV_CLEAR_PX, Math.min(top, maxTop));
+      } else {
+        // Just above the hovered button, like the PIN form labels under /register.
+        top = trigger.top - height - gap;
+        if (top < NAV_CLEAR_PX) top = trigger.bottom + gap;
+        top = Math.max(NAV_CLEAR_PX, Math.min(top, maxTop));
+        left = trigger.left + trigger.width / 2 - width / 2;
+        left = Math.max(margin, Math.min(left, maxLeft));
+      }
       setPos({ top, left });
-      const flagRect = flag ?? trigger;
       const popTop = top;
       const popBottom = top + height;
-      if (popBottom <= flagRect.top + 1) {
+      const popRight = left + width;
+      if (placement === "right") {
+        if (left >= trigger.right - 1) {
+          setBridge({
+            top: Math.min(trigger.top, top),
+            left: trigger.right - 2,
+            width: Math.max(0, left - trigger.right + 4),
+            height: Math.max(trigger.bottom, popBottom) - Math.min(trigger.top, top),
+          });
+        } else if (popRight <= trigger.left + 1) {
+          setBridge({
+            top: Math.min(trigger.top, top),
+            left: popRight - 2,
+            width: Math.max(0, trigger.left - popRight + 4),
+            height: Math.max(trigger.bottom, popBottom) - Math.min(trigger.top, top),
+          });
+        } else {
+          setBridge(null);
+        }
+      } else if (popBottom <= trigger.top + 1) {
         setBridge({
           top: popBottom - 2,
-          left: Math.min(flagRect.left, left),
-          width: Math.max(flagRect.right, left + width) - Math.min(flagRect.left, left),
-          height: Math.max(0, flagRect.top - popBottom + 4),
+          left: Math.min(trigger.left, left),
+          width: Math.max(trigger.right, left + width) - Math.min(trigger.left, left),
+          height: Math.max(0, trigger.top - popBottom + 4),
         });
-      } else if (popTop >= flagRect.bottom - 1) {
+      } else if (popTop >= trigger.bottom - 1) {
         setBridge({
-          top: flagRect.bottom - 2,
-          left: Math.min(flagRect.left, left),
-          width: Math.max(flagRect.right, left + width) - Math.min(flagRect.left, left),
-          height: Math.max(0, popTop - flagRect.bottom + 4),
+          top: trigger.bottom - 2,
+          left: Math.min(trigger.left, left),
+          width: Math.max(trigger.right, left + width) - Math.min(trigger.left, left),
+          height: Math.max(0, popTop - trigger.bottom + 4),
         });
       } else {
         setBridge(null);
       }
     }
     place();
+    const frame = window.requestAnimationFrame(place);
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     return () => {
+      window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [open, text, links, uniform]);
+  }, [open, text, links, uniform, placement, maxWidthPx]);
 
   useEffect(() => {
     if (!open) return;
@@ -182,23 +226,21 @@ export default function PinActionExplainer({
       id={popoverId}
       role="tooltip"
       data-testid={`pin-action-explainer-${action}`}
-      className={`pointer-events-auto ${
-        uniform
-          ? "max-h-[min(18rem,calc(100vh-5rem))] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto px-3 py-2.5 text-[13px] leading-snug"
-          : `${FLAG_MESSAGE_POPOVER_WIDTH_CLASS} px-4 py-3 text-[16px] leading-relaxed`
-      } rounded-xl bg-white text-neutral-950 shadow-[0_12px_40px_rgba(0,0,0,0.28)] ring-1 ring-neutral-900/15`}
+      data-placement={placement}
+      className={`pointer-events-auto ${PIN_ACTION_EXPLAINER_CLASS}`}
       style={{
         position: "fixed",
         top: pos?.top ?? -9999,
         left: pos?.left ?? 8,
         zIndex: 80,
+        maxWidth: maxWidthPx,
       }}
       onMouseEnter={show}
       onMouseLeave={scheduleHide}
     >
-      <p className={uniform ? "m-0 text-[13px] leading-snug" : FLAG_MESSAGE_TEXT_CLASS}>{text}</p>
+      <p className="m-0 text-[11px] font-semibold leading-snug tracking-wide text-white">{text}</p>
       {links ? (
-        <div className="mt-3 flex flex-wrap gap-2" data-testid={`pin-action-links-${action}`}>
+        <div className="mt-2 flex flex-wrap justify-center gap-2" data-testid={`pin-action-links-${action}`}>
           {links}
         </div>
       ) : null}

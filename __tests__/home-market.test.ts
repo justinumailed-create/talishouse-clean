@@ -731,10 +731,23 @@ describe("Ralf, Dec 21: Claim Market, account levels, preview flag and GEB label
     expect(en.homeMarket.pinActions.teb).not.toMatch(/Mapsite™/);
     const explainer = read("components/talispros/mapsite/PinActionExplainer.tsx");
     expect(explainer).toContain("uniform");
-    expect(explainer).toContain("max-h-[min(18rem,calc(100vh-5rem))]");
-    expect(explainer).toContain("text-[13px]");
+    expect(explainer).toContain("bg-neutral-950");
+    expect(explainer).toContain("text-[11px]");
+    expect(explainer).toContain('placement === "right"');
+    expect(explainer).toContain("maxWidth: maxWidthPx");
     const hero = read("components/talispros/demo-mapsite/DemoHeroMap.tsx");
     expect(hero).toContain("aspect-video");
     expect(hero).toContain("explainerCopy");
+    expect(hero).toContain('action="banner"');
+    expect(hero).toContain('placement="right"');
+    expect(hero).toContain("whitespace-nowrap");
+    expect(en.homeMarket.pinActions.banner).toBe(
+      "A green-screen banner at the top of this PIN card. It opens the sample Centrefolds TEB™.",
+    );
+    expect(de.homeMarket.pinActions.banner).toBe(
+      "Ein Greenscreen-Banner oben auf dieser PIN-Karte. Es öffnet das Beispiel Centrefolds TEB™.",
+    );
+    expect(en.homeMarket.pinActions.banner).not.toContain("\u2014");
+    expect(de.homeMarket.pinActions.banner).not.toContain("\u2014");
   });
 });
