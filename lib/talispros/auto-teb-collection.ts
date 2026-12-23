@@ -45,6 +45,23 @@ export function autoTebBuildCollection(): AutoTebBuildListing[] {
   return [...full, ...smaller];
 }
 
+export const AUTO_TEB_BUILD_LAYOUTS: readonly AutoTebBuildLayout[] = ["full", "quarter", "classified"];
+
+export function isAutoTebBuildLayout(value: string): value is AutoTebBuildLayout {
+  return value === "full" || value === "quarter" || value === "classified";
+}
+
+/** Apply walkthrough placement choices without changing the stored sample book. */
+export function applyAutoTebPlacements(
+  listings: readonly AutoTebBuildListing[],
+  placements: Readonly<Record<string, AutoTebBuildLayout>>,
+): AutoTebBuildListing[] {
+  return listings.map((listing) => {
+    const next = placements[listing.id];
+    return next && next !== listing.layout ? { ...listing, layout: next } : listing;
+  });
+}
+
 export function shuffleAutoTebListings<T>(items: readonly T[], random: () => number = Math.random): T[] {
   const next = [...items];
   for (let index = next.length - 1; index > 0; index -= 1) {

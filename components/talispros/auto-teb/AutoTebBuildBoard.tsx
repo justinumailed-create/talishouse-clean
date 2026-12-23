@@ -1,6 +1,11 @@
 "use client";
 
-import type { AutoTebBuildLayout, AutoTebBuildListing } from "@/lib/talispros/auto-teb-collection";
+import {
+  AUTO_TEB_BUILD_LAYOUTS,
+  isAutoTebBuildLayout,
+  type AutoTebBuildLayout,
+  type AutoTebBuildListing,
+} from "@/lib/talispros/auto-teb-collection";
 import type { AutoTebMarket } from "@/lib/talispros/auto-teb-markets";
 import AutoTebMarketMap from "@/components/talispros/auto-teb/AutoTebMarketMap";
 
@@ -12,9 +17,12 @@ type Labels = {
   layoutClassifieds: string;
   marketMapCaption: string;
   listingLines: string;
+  placementLabel: string;
+  placementHint: string;
+  changePlacement: string;
 };
 
-const LAYOUTS: AutoTebBuildLayout[] = ["full", "quarter", "classified"];
+const LAYOUTS: AutoTebBuildLayout[] = [...AUTO_TEB_BUILD_LAYOUTS];
 
 function ListingPhoto({
   src,
@@ -31,18 +39,28 @@ function ListingPhoto({
   );
 }
 
+function layoutTitle(layout: AutoTebBuildLayout, labels: Labels): string {
+  if (layout === "full") return labels.layoutFull;
+  if (layout === "quarter") return labels.layoutQuarter;
+  return labels.layoutClassifieds;
+}
+
 export default function AutoTebBuildBoard({
   listings,
   placed,
   labels,
   market,
   embedded = false,
+  canEditPlacement = false,
+  onChangePlacement,
 }: {
   listings: AutoTebBuildListing[];
   placed: number;
   labels: Labels;
   market: AutoTebMarket;
   embedded?: boolean;
+  canEditPlacement?: boolean;
+  onChangePlacement?: (listingId: string, layout: AutoTebBuildLayout) => void;
 }) {
   const visible = listings.slice(0, placed);
   const current = placed > 0 ? listings[placed - 1] : listings[0] ?? null;
@@ -85,6 +103,9 @@ export default function AutoTebBuildBoard({
             <p className="mt-1 text-[16px] font-semibold !text-neutral-950">{current.name}</p>
             <p className="mt-1 text-[14px] !text-neutral-700">{current.price}</p>
             <p className="mt-1 text-[13px] !text-neutral-600">{current.facts}</p>
+            <p className="mt-2 text-[13px] font-medium !text-neutral-800" data-testid="auto-teb-incoming-placement">
+              {labels.placementLabel}: {layoutTitle(current.layout, labels)}
+            </p>
           </div>
         </article>
       ) : null}
@@ -98,12 +119,7 @@ export default function AutoTebBuildBoard({
 
       <div className="mt-4 grid gap-3 lg:grid-cols-3">
         {LAYOUTS.map((layout) => {
-          const title =
-            layout === "full"
-              ? labels.layoutFull
-              : layout === "quarter"
-                ? labels.layoutQuarter
-                : labels.layoutClassifieds;
+          const title = layoutTitle(layout, labels);
           const items = visible.filter((listing) => listing.layout === layout);
           return (
             <div
@@ -139,18 +155,59 @@ export default function AutoTebBuildBoard({
 
       <div className="mt-4" data-testid="auto-teb-listing-lines">
         <p className="m-0 text-[13px] font-semibold !text-neutral-800">{labels.listingLines}</p>
-        <ul className="mt-2 max-h-56 list-none space-y-2 overflow-auto p-0">
+        <p className="mt-1 text-[13px] leading-relaxed !text-neutral-600" data-testid="auto-teb-placement-hint">
+          {labels.placementHint}
+        </p>
+        <ul className="mt-2 max-h-72 list-none space-y-2 overflow-auto p-0">
           {visible.map((listing) => (
             <li
               key={listing.id}
-              className="auto-teb-drop flex items-center gap-3 rounded-lg border border-neutral-200 bg-white px-2 py-1.5"
+              className="auto-teb-drop flex flex-col gap-2 rounded-lg border border-neutral-200 bg-white px-2 py-2 sm:flex-row sm:items-center"
               data-testid="auto-teb-listing-line"
+              data-listing-id={listing.id}
+              data-layout={listing.layout}
             >
-              <span className="h-10 w-12 shrink-0 overflow-hidden rounded-md bg-neutral-200">
-                <ListingPhoto src={listing.photo} alt="" className="h-full w-full object-cover" />
-              </span>
-              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-neutral-800">{listing.place}</span>
-              <span className="shrink-0 text-[13px] text-neutral-700">{listing.price}</span>
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="h-10 w-12 shrink-0 overflow-hidden rounded-md bg-neutral-200">
+                  <ListingPhoto src={listing.photo} alt="" className="h-full w-full object-cover" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-medium text-neutral-800">{listing.name}</span>
+                  <span className="block truncate text-[12px] text-neutral-600">{listing.place}</span>
+                </span>
+                <span className="hidden shrink-0 text-[13px] text-neutral-700 sm:inline">{listing.price}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                <span
+                  className="text-[12px] font-semibold text-neutral-800"
+                  data-testid="auto-teb-listing-placement"
+                >
+                  {layoutTitle(listing.layout, labels)}
+                </span>
+                {canEditPlacement && onChangePlacement ? (
+                  <label className="flex min-w-0 items-center gap-2">
+                    <span className="sr-only">
+                      {labels.changePlacement}: {listing.name}
+                    </span>
+                    <select
+                      value={listing.layout}
+                      data-testid="auto-teb-placement-select"
+                      aria-label={`${labels.changePlacement}: ${listing.name}`}
+                      onChange={(event) => {
+                        const next = event.target.value;
+                        if (isAutoTebBuildLayout(next)) onChangePlacement(listing.id, next);
+                      }}
+                      className="h-9 min-w-[9.5rem] rounded-md border border-neutral-300 bg-white px-2 text-[13px] text-neutral-950 outline-none focus:border-[var(--talis-nav-blue)] tsplits-btn tsplits-btn-white"
+                    >
+                      {LAYOUTS.map((layout) => (
+                        <option key={layout} value={layout}>
+                          {layoutTitle(layout, labels)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>

@@ -20,7 +20,11 @@ import {
   createAutoTebClaimToken,
   hashAutoTebClaimToken,
 } from "../lib/talispros/auto-teb-claim";
-import { autoTebBuildCollection, shuffleAutoTebListings } from "../lib/talispros/auto-teb-collection";
+import {
+  applyAutoTebPlacements,
+  autoTebBuildCollection,
+  shuffleAutoTebListings,
+} from "../lib/talispros/auto-teb-collection";
 import {
   AUTO_TEB_MARKETS,
   autoTebMarketByCode,
@@ -73,16 +77,21 @@ describe("Auto TEB process page", () => {
     expect(existsSync(resolve("app/mapsites/auto-teb/page.tsx"))).toBe(true);
   });
 
-  it("plays the five steps as a gamified sequence and ends on the cooling-off message", () => {
+  it("plays the five steps as a gamified sequence and ends on the waiting message", () => {
     const page = read("components/talispros/auto-teb/AutoTebProcess.tsx");
     expect(page).toContain("event.preventDefault()");
     expect(page).toContain("AUTO_TEB_REQUEST_PATH");
     expect(page).toContain('data-testid="auto-teb-progress"');
     expect(page).toContain('data-testid="auto-teb-finish"');
     expect(page).toContain('data-testid="auto-teb-continue"');
+    expect(page).toContain('data-testid="auto-teb-back"');
     expect(page).toContain("auto-teb-continue-cue");
+    expect(page).toContain("auto-teb-step-nav");
     expect(page).toContain("awaitingContinue");
     expect(page).toContain("onContinue");
+    expect(page).toContain("onBack");
+    expect(page).toContain("onChangePlacement");
+    expect(page).toContain("applyAutoTebPlacements");
     expect(page).toContain("prefers-reduced-motion");
     expect(page).toContain("AUTO_TEB_EXAMPLE_HREF");
     expect(page).toContain("auto-teb-freeze");
@@ -99,6 +108,9 @@ describe("Auto TEB process page", () => {
     expect(autoTebPlacedTarget(4, 5, 46)).toBe(46);
     const board = read("components/talispros/auto-teb/AutoTebBuildBoard.tsx");
     expect(board).toContain('data-testid="auto-teb-listing-lines"');
+    expect(board).toContain('data-testid="auto-teb-listing-placement"');
+    expect(board).toContain('data-testid="auto-teb-placement-select"');
+    expect(board).toContain("canEditPlacement");
     expect(board).toContain("embedded");
     expect(en.autoTebProcess.stepLocked).toBe("Locked");
     expect(de.autoTebProcess.stepLocked).toBe("Gesperrt");
@@ -111,6 +123,8 @@ describe("Auto TEB process page", () => {
     expect(de.autoTebProcess.stepOf).toBe("Schritt {n} von {total}");
     expect(en.autoTebProcess.continueButton).toBe("Continue");
     expect(de.autoTebProcess.continueButton).toBe("Weiter");
+    expect(en.autoTebProcess.backButton).toBe("Back");
+    expect(de.autoTebProcess.backButton).toBe("Zurück");
     expect(en.autoTebProcess.backToSamples).toBe("Back to TEB Samples");
     expect(de.autoTebProcess.backToSamples).toBe("Zurück zu den TEB-Mustern");
     expect(en.demo.marketing.seeProcess).toBe("See how an Auto TEB is made");
@@ -125,9 +139,16 @@ describe("Auto TEB process page", () => {
     expect(copy).toContain("Listings eBook");
     expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD|Kyptronix/i);
     expect(copy).not.toMatch(/\bscrap/i);
-    expect(en.autoTebProcess.resultBody).toContain("24-hour cooling-off period");
-    expect(en.autoTebProcess.resultBody).toContain("check back after 24 hours");
-    expect(de.autoTebProcess.resultBody).toContain("24 Stunden");
+    expect(en.autoTebProcess.resultTitle).toBe("Your Listings eBook is in the queue");
+    expect(en.autoTebProcess.resultBody).toBe(
+      "Listings eBooks are built in sequence, one after another. Yours will be built when its turn comes.",
+    );
+    expect(de.autoTebProcess.resultTitle).toBe("Ihr Listings eBook steht in der Reihe");
+    expect(de.autoTebProcess.resultBody).toBe(
+      "Listings eBooks werden nacheinander erstellt. Ihres wird gebaut, sobald es an der Reihe ist.",
+    );
+    expect(`${en.autoTebProcess.resultTitle} ${en.autoTebProcess.resultBody}`).not.toMatch(/24/);
+    expect(`${de.autoTebProcess.resultTitle} ${de.autoTebProcess.resultBody}`).not.toMatch(/24/);
     expect(en.autoTebProcess.resultBody).not.toContain("does not build a new book");
   });
 
@@ -346,6 +367,20 @@ describe("Auto TEB process page", () => {
     const page = read("components/talispros/auto-teb/AutoTebProcess.tsx");
     expect(page).toContain("auto-teb-market");
     expect(page).toContain("localizeAutoTebListings");
-    expect(page).toContain("selectedMarket && buildOrder.length > 0");
+    expect(page).toContain("selectedMarket && placedListings.length > 0");
+  });
+
+  it("keeps walkthrough placement choices on the client listings", () => {
+    const collection = autoTebBuildCollection();
+    const first = collection[0]!;
+    const classified = collection.find((listing) => listing.layout === "classified")!;
+    const moved = applyAutoTebPlacements(collection, {
+      [first.id]: "classified",
+      [classified.id]: "full",
+    });
+    expect(moved.find((listing) => listing.id === first.id)?.layout).toBe("classified");
+    expect(moved.find((listing) => listing.id === classified.id)?.layout).toBe("full");
+    expect(collection.find((listing) => listing.id === first.id)?.layout).toBe("full");
+    expect(moved).toHaveLength(collection.length);
   });
 });

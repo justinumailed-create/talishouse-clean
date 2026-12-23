@@ -1831,9 +1831,14 @@ export const en = {
     runningNote: "Each step waits for you. Continue when you are ready.",
     continueButton: "Continue",
     continueHint: "This step is ready. Continue when you want to go on.",
-    resultTitle: "Please check back after 24 hours",
+    backButton: "Back",
+    placementLabel: "Placement",
+    placementHint:
+      "Each listing is placed as a Full Page, a Quarter Page, or under Classifieds. Change a placement to see where that listing goes.",
+    changePlacement: "Change placement",
+    resultTitle: "Your Listings eBook is in the queue",
     resultBody:
-      "There is a 24-hour cooling-off period. Please check back after 24 hours. The finished example is the Sample Brokerage Listings eBook.",
+      "Listings eBooks are built in sequence, one after another. Yours will be built when its turn comes.",
     openExample: "Open the Sample Brokerage Listings eBook",
     readyTitle: "Your Listings eBook is ready",
     readyBody: "The Auto TEB request was approved. You can open the Listings eBook.",
