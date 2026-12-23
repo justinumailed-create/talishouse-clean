@@ -60,7 +60,7 @@ describe("Ralf legal pages stay out of search results", () => {
     expect(privacy).not.toContain("November16th, 2026");
     expect(terms).not.toMatch(/talispros|taliswebs/i);
     expect(privacy).not.toMatch(/talispros|taliswebs/i);
-    expect(read("components/legal/RalfLegalPage.tsx")).toContain("max-w-[1280px]");
+    expect(read("components/legal/RalfLegalPage.tsx")).toContain("maxWidth: 1280");
     expect(read("components/legal/RalfLegalPage.tsx")).not.toContain("ralf-legal-cover");
   });
 

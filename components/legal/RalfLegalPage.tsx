@@ -69,7 +69,11 @@ export default function RalfLegalPage({ document }: { document: RalfLegalDocumen
   return (
     <div data-testid={document.testId} className="ralf-legal flex min-h-dvh flex-col bg-white text-neutral-950">
       <TalisUMktsHeader />
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-10 sm:px-6 sm:py-14">
+      {/* Inline max-width: the global `* { max-width: 100% }` reset beats the Tailwind utility. */}
+      <main
+        className="ralf-legal-main mx-auto w-full flex-1 px-4 py-10 sm:px-6 sm:py-14"
+        style={{ maxWidth: 1280 }}
+      >
         <article className="space-y-4">
           {document.blocks.map((block, index) => (
             <Block key={index} block={block} />

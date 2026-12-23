@@ -823,7 +823,8 @@ p {
   }
 
   .ralf-legal,
-  .ralf-legal main {
+  .ralf-legal main,
+  .ralf-legal-main {
     max-width: none !important;
     background: #fff !important;
     color: #000 !important;
