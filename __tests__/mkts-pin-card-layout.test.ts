@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  computeMktsPhonePinCardOverlay,
   computeMktsPinCardPlacement,
   MKTS_PIN_CARD_EST_HEIGHT_PX,
   MKTS_PIN_CARD_MAX_WIDTH_PX,
   MKTS_PIN_CARD_MIN_TOP_PX,
+  MKTS_PIN_CARD_PHONE_MAX_WIDTH_PX,
   MKTS_PIN_CARD_TIP_HEIGHT_PX,
 } from "@/lib/talisu/mkts-pin-card-layout";
 
@@ -64,5 +66,35 @@ describe("computeMktsPinCardPlacement", () => {
     const half = Math.min(MKTS_PIN_CARD_MAX_WIDTH_PX, 500 * 0.92) / 2;
     expect(layout.left).toBeGreaterThanOrEqual(8 + half - 0.5);
     expect(layout.left).toBeLessThan(250);
+  });
+});
+
+describe("computeMktsPhonePinCardOverlay", () => {
+  it("docks the phone card on top of the map and parks the pin under the tip", () => {
+    const overlay = computeMktsPhonePinCardOverlay({
+      rootWidth: 390,
+      rootHeight: 780,
+      cardHeight: MKTS_PIN_CARD_EST_HEIGHT_PX,
+    });
+
+    expect(MKTS_PIN_CARD_PHONE_MAX_WIDTH_PX).toBe(639);
+    expect(overlay.placement).toBe("above");
+    expect(overlay.top).toBe(MKTS_PIN_CARD_MIN_TOP_PX);
+    expect(overlay.left).toBe(195);
+    expect(overlay.pinY).toBeGreaterThan(
+      overlay.top + MKTS_PIN_CARD_EST_HEIGHT_PX + MKTS_PIN_CARD_TIP_HEIGHT_PX,
+    );
+    expect(overlay.pinY).toBeLessThan(780 - 80);
+    expect(overlay.pinOffsetY).toBe(overlay.pinY - 390);
+  });
+
+  it("keeps the parked pin above the phone zoom rail", () => {
+    const overlay = computeMktsPhonePinCardOverlay({
+      rootWidth: 390,
+      rootHeight: 520,
+      cardHeight: 292,
+    });
+    expect(overlay.pinY).toBeLessThanOrEqual(520 - 29);
+    expect(overlay.pinY).toBeGreaterThan(overlay.top);
   });
 });

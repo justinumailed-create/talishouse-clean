@@ -24,6 +24,12 @@ export const MAPSITE_MIN_CARD_HEIGHT_PX = 148;
  */
 export const MAPSITE_COMPACT_BREAKPOINT_PX = 900;
 
+/**
+ * Phone screens only. iPad keeps the compact stacked flag under the FAST card.
+ * Matches the existing Mapsite mobile overlay width.
+ */
+export const MAPSITE_PHONE_BREAKPOINT_PX = 640;
+
 export interface MapSiteOverlayLayoutInput {
   rootWidth: number;
   rootHeight: number;
@@ -143,6 +149,12 @@ export function computeMapSiteOverlayLayout(
 /** Open flag height that keeps the photo, title, and resource buttons. */
 export const MAPSITE_POPUP_OPEN_HEIGHT_PX = 420;
 
+/**
+ * Phone flags shrink-wrap, so a 420px slot leaves the card mid-map.
+ * Keep the phone slot close to the real flag so it sits on top of the map.
+ */
+export const MAPSITE_PHONE_POPUP_HEIGHT_PX = 228;
+
 /** Gap between the map's top edge and the open flag. */
 export const MAPSITE_POPUP_SAFE_TOP_PX = 12;
 
@@ -205,6 +217,7 @@ function popupCenterXFor(
  * chrome that overlaps it, and pans the pin to the tip.
  * On a short map the flag shrinks from the bottom so the photo stays in view.
  * When a compact stack leaves no room underneath, the flag sits at the safe top.
+ * On a phone the flag sits on top of the map, not under the FAST card.
  */
 export function placeOpenMapSiteCard(input: {
   rootWidth: number;
@@ -213,6 +226,7 @@ export function placeOpenMapSiteCard(input: {
   overlayBottom: number;
   listingRight: number;
   compact: boolean;
+  phone?: boolean;
 }): OpenMapSiteCardPlacement {
   const width = Math.max(0, input.rootWidth);
   const height = Math.max(0, input.rootHeight);
@@ -221,14 +235,17 @@ export function placeOpenMapSiteCard(input: {
   const overhead = MAPSITE_POPUP_TIP_HEIGHT_PX + MAPSITE_PIN_TIP_CLEARANCE_PX;
 
   let alignTop = safeTop;
-  if (input.compact) {
+  if (input.compact && !input.phone) {
     const stackedTop = Math.max(safeTop, input.overlayBottom + 8);
     const stackedRoom = maxPinY - overhead - stackedTop;
     alignTop = stackedRoom >= 200 ? stackedTop : safeTop;
   }
 
   const room = Math.max(0, maxPinY - overhead - alignTop);
-  const cardHeight = Math.round(Math.min(MAPSITE_POPUP_OPEN_HEIGHT_PX, Math.max(room, 0)));
+  const openHeight = input.phone
+    ? MAPSITE_PHONE_POPUP_HEIGHT_PX
+    : MAPSITE_POPUP_OPEN_HEIGHT_PX;
+  const cardHeight = Math.round(Math.min(openHeight, Math.max(room, 0)));
   const pinY = Math.min(maxPinY, alignTop + cardHeight + overhead);
   const popupCenterX = popupCenterXFor(width, input.listingRight, input.compact);
 
