@@ -1,7 +1,7 @@
 /**
  * Local previews of the standard system Talisbook™.
  * These slugs are not published rows. They do not replace dw01 or km01.
- * The Auto TEB™ sample (Auckland) is also a code book, shown on the marketing page.
+ * The Auto TEB™ sample (Los Angeles, M29) is also a code book, shown on the marketing page.
  *
  * Listing visuals are Talismaps™ stills (office pin, listing pin, 80 km market).
  * The brokerage listing photos on these two sites carry a board watermark.
@@ -148,10 +148,10 @@ const KM01: SystemEbookProfile = {
 };
 
 /**
- * Auto TEB™ sample for the marketing page. The listings come from an
- * upscale office outside the Tsplits markets (Auckland, New Zealand) and the
- * book names no agency, agent, phone, website, or street address: places stay
- * at suburb level and the brand is a neutral book title. Listing copy is our own.
+ * Auto TEB™ sample for the marketing page. The 80 km market map sits in M29
+ * (Los Angeles). Listing suburbs and prices stay as published. The book names
+ * no agency, agent, phone, website, or street address: places stay at suburb
+ * level and the brand is a neutral book title. Listing copy is our own.
  * Photos are stored in public/system-ebook-preview/auto-teb/ without
  * EXIF data; none carries a watermark.
  */
@@ -163,10 +163,10 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
   brokerageName: "Sample Brokerage",
   brokerName: "",
   contactName: "Residential Sales",
-  contactTitle: "Auckland, New Zealand",
+  contactTitle: "Los Angeles, California",
   officeAddress: AUTO_TEB_SAMPLE_ADDRESS,
-  town: "Auckland",
-  province: "New Zealand",
+  town: "Los Angeles",
+  province: "California",
   website: "",
   phone: null,
   logoUrl: "/system-ebook-preview/auto-teb/logo-mark.svg",
@@ -175,8 +175,8 @@ const AUTO_TEB_SAMPLE: SystemEbookProfile = {
   areaPhotoUrl: "/system-ebook-preview/auto-teb/auckland-area.jpg",
   areaPhotoFit: "cover",
   marketMapUrl: "/system-ebook-preview/auto-teb/market.png",
-  latitude: -36.875,
-  longitude: 174.8,
+  latitude: 34.0522,
+  longitude: -118.2437,
   listings: [
     {
       street: "Parkside Family Home",
@@ -301,11 +301,11 @@ function autoTebSampleBook(): TalisBooksViewerBook {
   // "office" sentences are replaced for this book only.
   const copyById: Record<string, string> = {
     "system-market":
-      "Auckland is the home market for Sample Brokerage. The map takes in about 80 km around Auckland.",
+      "Los Angeles is the home market for Sample Brokerage. The map takes in about 80 km around Los Angeles.",
     "system-about":
-      "Sample Brokerage is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
+      "Sample Brokerage is based in Los Angeles, California. Its Los Angeles market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
     "system-area":
-      "Auckland is home ground for Sample Brokerage. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
+      "Los Angeles is home ground for Sample Brokerage. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Los Angeles. The homes in this book are listed across these suburbs.",
   };
   const pages = base.pages
     .filter((page) => page.id !== "system-market-left" && page.id !== "system-market-right")
@@ -360,7 +360,7 @@ function autoTebSampleBook(): TalisBooksViewerBook {
     pageRole: "property_content",
     layout: "listing_classifieds",
     title: "Classifieds",
-    subtitle: "Auckland homes at a glance",
+    subtitle: "Los Angeles homes at a glance",
     tiles: group.map((home) => tileFor(home, false)),
     brokerageName,
     clientEditable: false,

@@ -1100,8 +1100,10 @@ export const de: Dictionary = {
     pinActions: {
       url: "Ein Link zu einer externen Quelle für diesen PIN, etwa eine Website oder Angebotsseite.",
       teb: "Digitale Lead-Magneten, die Interessenten anziehen und sich in umkämpften Märkten abheben.",
-      tva: "Eine Remote-Besichtigung: bis zu zehn Räume/Szenen mit Ihnen als Erzähler des Rundgangs.",
-      ttv: "Hauseigenes Online-TV - Infomercials und Green-Screen-Technologie, Sie sind der Host oder Co-Host.",
+      tva: "Eine Tsplits™ Value Added Funktion: wir nehmen Ihr eBook und wandeln es in eine (bis zu) 10-Szenen-Präsentation um, die von Ihnen erzählt wird (dazu muss zuerst Ihr Avatar eingerichtet werden).",
+      ttv: "Eine Tsplits™ Television Funktion: wir nehmen Ihre TVA-Präsentation und machen daraus ein Infomercial für die geplante Ausstrahlung auf Ihrem eigenen hauseigenen Online-TV-Kanal (Avatar und weitere Kontoupgrades gegen Aufpreis erforderlich).",
+      vital: "Optional. Zusammenfassung wichtiger Angaben zu Ihren PINs, sofern nicht bereits als Link unter URL angegeben",
+      interest: "Kommunizieren Sie mit Ihren Interessenten über dieses Inserat.",
       learnMore: "Mehr erfahren",
       learnMoreHref: "/talisu?essay=tokenization",
     },
@@ -2107,8 +2109,8 @@ export const de: Dictionary = {
     pinActions: {
       url: "Ein Link zu einer externen Quelle für diesen PIN, etwa eine Website oder Angebotsseite.",
       teb: "Ein Tsplits™ eBook, das Sie selbst erstellen, indem Sie ein PDF hochladen oder es in der App zusammenstellen. Full-Service, für Sie erstellt, ist eine kostenpflichtige Extraoption.",
-      tva: "Eine Tsplits™ Value Added Funktion: wir nehmen Ihr eBook und wandeln es in eine Präsentation mit 10 Szenen um, die Sie selbst erzählen.",
-      ttv: "Eine Tsplits™ Television Funktion: wir nehmen Ihre TVA-Präsentation und machen daraus ein Infomercial für die geplante Ausstrahlung auf Ihrem hauseigenen Online-TV-Kanal (einige Kontoupgrades gegen Aufpreis erforderlich).",
+      tva: "Eine Tsplits™ Value Added Funktion: wir nehmen Ihr eBook und wandeln es in eine (bis zu) 10-Szenen-Präsentation um, die von Ihnen erzählt wird (dazu muss zuerst Ihr Avatar eingerichtet werden).",
+      ttv: "Eine Tsplits™ Television Funktion: wir nehmen Ihre TVA-Präsentation und machen daraus ein Infomercial für die geplante Ausstrahlung auf Ihrem eigenen hauseigenen Online-TV-Kanal (Avatar und weitere Kontoupgrades gegen Aufpreis erforderlich).",
     },
     searchLabel: "Suchen Sie Ihre Adresse oder PLZ / Postleitzahl",
     searchPlaceholder: "Ihre Adresse oder PLZ / Postleitzahl",

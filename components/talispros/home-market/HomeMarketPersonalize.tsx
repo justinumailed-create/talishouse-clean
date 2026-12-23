@@ -24,7 +24,6 @@ import {
   HOME_MARKET_REQUIRED_STEPS,
   homeMarketAishaDynamicVariables,
   homeMarketAishaFirstMessage,
-  homeMarketGoodJob,
   homeMarketRegisterHref,
   homeMarketStage,
   homeMarketStepsDone,
@@ -276,10 +275,9 @@ export default function HomeMarketPersonalize({
                   />
                 </span>
                 <div className="relative rounded-2xl rounded-tl-sm bg-[#f4f6f8] px-4 py-3 text-[15px] leading-relaxed text-neutral-900">
-                  <p className="m-0" data-testid="home-market-good-job-text">
-                    {homeMarketGoodJob(firstName, h.goodJob)}
+                  <p className="m-0 text-[14px] text-neutral-700" data-testid="home-market-good-job-text">
+                    {h.registerHint}
                   </p>
-                  <p className="m-0 mt-2 text-[14px] text-neutral-700">{h.registerHint}</p>
                 </div>
               </div>
               {aishaLive ? (

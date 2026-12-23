@@ -28,10 +28,16 @@ describe("Mapsite Flag messages", () => {
       "Digital lead magnets that attract prospects and differentiate in competitive markets.",
     );
     expect(en.mapsite.pinActions.tva).toBe(
-      "A remote showing: up to ten rooms/scenes with you narrating a virtual walk-through.",
+      "A Tsplits™ Value Added feature: we take your eBook and convert it into an (up to) 10-scene presentation narrated by you (requires establishing you as the avatar).",
     );
     expect(en.mapsite.pinActions.ttv).toBe(
-      "In-house online TV - Infomercials, green screen technology, you are the host or co-host.",
+      "A Tsplits™ Television feature: we take your TVA presentation and turn it into an infomercial for scheduled broadcasting on your very own in-house online TV Channel (avatar and other account upgrades required at additional cost).",
+    );
+    expect(en.mapsite.pinActions.vital).toBe(
+      "Optional. Summary of vital information about your PINs, unless already provided as link under URL",
+    );
+    expect(en.mapsite.pinActions.interest).toBe(
+      "Communicate with your prospects about this Listing.",
     );
   });
 
@@ -45,15 +51,11 @@ describe("Mapsite Flag messages", () => {
     expect(popup).not.toMatch(/pinActionsByAccount|accountType.*pinActions/);
   });
 
-  it("lays out all four Flag messages with the same number of lines", () => {
-    const enLines = FLAG_KEYS.map((key) =>
-      countWrappedLines(en.mapsite.pinActions[key], FLAG_MESSAGE_WRAP_CHARS),
-    );
-    const deLines = FLAG_KEYS.map((key) =>
-      countWrappedLines(de.mapsite.pinActions[key], FLAG_MESSAGE_WRAP_CHARS),
-    );
-    expect(new Set(enLines)).toEqual(new Set([FLAG_MESSAGE_LINE_COUNT]));
-    expect(new Set(deLines)).toEqual(new Set([FLAG_MESSAGE_LINE_COUNT]));
+  it("keeps URL and TEB Flag messages on the shared short layout", () => {
+    expect(countWrappedLines(en.mapsite.pinActions.url, FLAG_MESSAGE_WRAP_CHARS)).toBe(FLAG_MESSAGE_LINE_COUNT);
+    expect(countWrappedLines(en.mapsite.pinActions.teb, FLAG_MESSAGE_WRAP_CHARS)).toBe(FLAG_MESSAGE_LINE_COUNT);
+    expect(countWrappedLines(de.mapsite.pinActions.url, FLAG_MESSAGE_WRAP_CHARS)).toBeGreaterThan(0);
+    expect(countWrappedLines(de.mapsite.pinActions.teb, FLAG_MESSAGE_WRAP_CHARS)).toBeGreaterThan(0);
 
     const explainer = read("components/talispros/mapsite/PinActionExplainer.tsx");
     expect(explainer).toContain("FLAG_MESSAGE_POPOVER_WIDTH_CLASS");

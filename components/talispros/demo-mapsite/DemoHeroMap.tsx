@@ -275,12 +275,16 @@ export default function DemoHeroMap({
                 })}
               </div>
               <div className="mt-2 grid grid-cols-2 gap-1.5" data-testid={`${testId}-pin-interest-row`}>
-                <span className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-white px-1.5 text-center text-[11px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40">
-                  {t.mapsite.presentation.vitalData}
-                </span>
-                <span className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white">
-                  {t.mapsite.presentation.expressInterest}
-                </span>
+                <PinActionExplainer action="vital" uniform={explainerUniform}>
+                  <span className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-white px-1.5 text-center text-[11px] font-semibold text-[#035bb8] ring-1 ring-[#046BD9]/40">
+                    {t.mapsite.presentation.vitalData}
+                  </span>
+                </PinActionExplainer>
+                <PinActionExplainer action="interest" uniform={explainerUniform}>
+                  <span className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white">
+                    {t.mapsite.presentation.expressInterest}
+                  </span>
+                </PinActionExplainer>
               </div>
             </div>
           </div>

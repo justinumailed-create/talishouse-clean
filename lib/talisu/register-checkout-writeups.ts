@@ -4,27 +4,29 @@
  */
 
 export type CheckoutWriteupBlock =
+  | { kind: "title"; text: string }
   | { kind: "h"; text: string }
   | { kind: "p"; text: string }
   | { kind: "list"; items: readonly string[] };
 
 /** Shared by every Register checkout page. Ralf's replacement Policies text. */
 export const REGISTER_POLICIES_WRITEUP: readonly CheckoutWriteupBlock[] = [
+  { kind: "title", text: "TOS Summary" },
   { kind: "h", text: "ACCOUNT POLICIES" },
   { kind: "p", text: "Registration required:" },
   {
     kind: "list",
     items: [
-      "In-house advertising for Root Mapsites;",
-      "Multi PIN Root Mapsite for Derivative Accounts;",
-      "Single PIN upgradable to Derivative for FSBO Accounts;",
-      "Single PIN upgradable to Root for Adpro Accounts;",
+      "In-house advertising platform for Root Mapsites;",
+      "Multi PIN insertions on Root Mapsite for Derivative Accounts;",
+      "Single PIN Mapsites upgradable for FSBO Accounts;",
+      "Single PIN Mapsites upgradable for Adpro Accounts;",
     ],
   },
   { kind: "p", text: "We charge no real estate or referral fees." },
   {
     kind: "p",
-    text: "Weekly commitment to ensure sold properties are removed in a timely manner.",
+    text: "Weekly PIN commitment to ensure sold inventory is removed promptly.",
   },
   { kind: "h", text: "DELIVERABLES" },
   {
@@ -34,11 +36,11 @@ export const REGISTER_POLICIES_WRITEUP: readonly CheckoutWriteupBlock[] = [
   {
     kind: "list",
     items: [
-      "URL: links you specify (i.e.: property details).",
+      "URL: links you specify (i.e.: links to Listings).",
       'TEB: (up to) 20 page "Centrefolds" eBooks.',
       "TVA: eBooks converted to (up to) 10 slide “talkie” presentations.",
-      "TTV: “Talkie” presentations converted to Infomercials (some account upgrades required).",
-      "VITAL DATA: particulars, if URL does NOT access an industry link.",
+      "TTV: “Talkie” presentations converted to Infomercials (avatar and account upgrades required).",
+      "VITAL DATA: particulars for FSBO and Adpro.",
       "EXPRESS AN INTEREST: prospects communicate with YOU.",
     ],
   },
@@ -54,36 +56,37 @@ export const REGISTER_POLICIES_WRITEUP: readonly CheckoutWriteupBlock[] = [
 
 /** German translation of the shared Policies summary. */
 export const REGISTER_POLICIES_WRITEUP_DE: readonly CheckoutWriteupBlock[] = [
+  { kind: "title", text: "AGB-Zusammenfassung" },
   { kind: "h", text: "KONTORICHTLINIEN" },
   { kind: "p", text: "Registrierung erforderlich:" },
   {
     kind: "list",
     items: [
-      "Interne Werbung für Root-Mapsites;",
-      "Multi-PIN-Root-Mapsite für Derivative-Konten;",
-      "Einzelner PIN, aufrüstbar auf Derivative für FSBO-Konten;",
-      "Einzelner PIN, aufrüstbar auf Root für Adpro-Konten;",
+      "Interne Werbeplattform für Root-Mapsites;",
+      "Multi-PIN-Einträge auf der Root-Mapsite für Derivative-Konten;",
+      "Einzel-PIN-Mapsites, aufrüstbar für FSBO-Konten;",
+      "Einzel-PIN-Mapsites, aufrüstbar für Adpro-Konten;",
     ],
   },
   { kind: "p", text: "Wir berechnen keine Immobilien- oder Empfehlungsgebühren." },
   {
     kind: "p",
-    text: "Wöchentliche Bindung, damit verkaufte Immobilien zeitnah entfernt werden.",
+    text: "Wöchentliche PIN-Bindung, damit verkaufter Bestand zeitnah entfernt wird.",
   },
   { kind: "h", text: "LEISTUNGEN" },
   {
     kind: "p",
-    text: "PIN-Flags enthalten URL-, TEB-, TVA-, TTV-, Vital-Data- und Interesse-bekunden-Links.",
+    text: "PIN-Flags enthalten URL-, TEB-, TVA-, TTV-, VITAL DATA- und EXPRESS INTEREST-Links.",
   },
   {
     kind: "list",
     items: [
-      "URL: Links, die Sie angeben (d. h.: Objektdetails).",
+      "URL: Links, die Sie angeben (d. h.: Links zu Inseraten).",
       "TEB: (bis zu) 20-seitige „Centrefolds“-eBooks.",
       "TVA: eBooks, umgewandelt in (bis zu) 10-Folien-„talkie“-Präsentationen.",
-      "TTV: „Talkie“-Präsentationen, umgewandelt in Infomercials (einige Kontoupgrades erforderlich).",
-      "Vital Data: Angaben, falls die URL KEINEN Branchenlink öffnet.",
-      "Interesse bekunden: Interessenten kommunizieren mit IHNEN.",
+      "TTV: „Talkie“-Präsentationen, umgewandelt in Infomercials (Avatar und Kontoupgrades erforderlich).",
+      "VITAL DATA: Angaben für FSBO und Adpro.",
+      "INTERESSE BEKUNDEN: Interessenten kommunizieren mit IHNEN.",
     ],
   },
   {

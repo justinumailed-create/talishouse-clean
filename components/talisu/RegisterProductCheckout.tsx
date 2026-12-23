@@ -142,6 +142,14 @@ export default async function RegisterProductCheckout({
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
+                ) : block.kind === "title" ? (
+                  <div
+                    key={index}
+                    className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "text-[30px] leading-tight" : "text-[26px] leading-tight"}`}
+                    data-testid="register-checkout-tos-summary"
+                  >
+                    {block.text}
+                  </div>
                 ) : block.kind === "h" ? (
                   <div key={index} className={`font-semibold tracking-wide text-neutral-950 ${accountCheckout ? "pt-1 text-[15px]" : "text-[13px]"}`}>
                     {block.text}

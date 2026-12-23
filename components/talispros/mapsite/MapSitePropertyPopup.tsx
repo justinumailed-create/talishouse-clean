@@ -519,25 +519,29 @@ export default function MapSitePropertyPopup({
                 </div>
                 {fastCode ? (
                   <div className="grid grid-cols-2 gap-1.5" data-testid="pin-flag-interest-row">
-                    <Link
-                      href={pinPresentationPath(fastCode, extraPinId || mapsite.id)}
-                      data-testid="pin-vital-data"
-                      className={`inline-flex min-h-9 w-full items-center justify-center rounded-full px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:text-[12px] ${
-                        pinHasVitalData
-                          ? "bg-[#046BD9] text-white hover:bg-[#035bb8]"
-                          : "bg-neutral-200 text-neutral-600 hover:bg-neutral-300"
-                      }`}
-                      data-vital={pinHasVitalData ? "filled" : "empty"}
-                    >
-                      {t.mapsite.presentation.vitalData}
-                    </Link>
-                    <Link
-                      href={pinPresentationPath(fastCode, extraPinId || mapsite.id, true)}
-                      data-testid="pin-express-interest"
-                      className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white hover:bg-neutral-800 sm:min-h-10 sm:text-[12px]"
-                    >
-                      {t.mapsite.presentation.expressInterest}
-                    </Link>
+                    <PinActionExplainer action="vital">
+                      <Link
+                        href={pinPresentationPath(fastCode, extraPinId || mapsite.id)}
+                        data-testid="pin-vital-data"
+                        className={`inline-flex min-h-9 w-full items-center justify-center rounded-full px-1.5 text-center text-[11px] font-semibold sm:min-h-10 sm:text-[12px] ${
+                          pinHasVitalData
+                            ? "bg-[#046BD9] text-white hover:bg-[#035bb8]"
+                            : "bg-neutral-200 text-neutral-600 hover:bg-neutral-300"
+                        }`}
+                        data-vital={pinHasVitalData ? "filled" : "empty"}
+                      >
+                        {t.mapsite.presentation.vitalData}
+                      </Link>
+                    </PinActionExplainer>
+                    <PinActionExplainer action="interest">
+                      <Link
+                        href={pinPresentationPath(fastCode, extraPinId || mapsite.id, true)}
+                        data-testid="pin-express-interest"
+                        className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-neutral-950 px-1.5 text-center text-[11px] font-semibold text-white hover:bg-neutral-800 sm:min-h-10 sm:text-[12px]"
+                      >
+                        {t.mapsite.presentation.expressInterest}
+                      </Link>
+                    </PinActionExplainer>
                   </div>
                 ) : null}
                 {greyAction && canManageFlags ? (

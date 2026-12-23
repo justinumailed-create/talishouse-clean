@@ -100,11 +100,22 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     const text = book!.pages.map((page) => page.body || "").join(" ");
     expect(text).not.toMatch(/office/i);
     expect(book!.pages.find((page) => page.id === "system-about")!.body).toBe(
-      "Sample Brokerage is based in Auckland, New Zealand. Its Auckland market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
+      "Sample Brokerage is based in Los Angeles, California. Its Los Angeles market also takes in Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport.",
     );
     expect(book!.pages.find((page) => page.id === "system-area")!.body).toBe(
-      "Auckland is home ground for Sample Brokerage. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Auckland. The homes in this book are listed across these suburbs.",
+      "Los Angeles is home ground for Sample Brokerage. Remuera, Orakei, Meadowbank, Mission Bay, Parnell, Ellerslie, St Heliers, and Devonport are part of the same market, within about 80 km of central Los Angeles. The homes in this book are listed across these suburbs.",
     );
+    expect(book!.pages.find((page) => page.id === "system-market")!.title).toBe("Los Angeles");
+    expect(book!.pages.find((page) => page.id === "system-market")!.body).toBe(
+      "Los Angeles is the home market for Sample Brokerage. The map takes in about 80 km around Los Angeles.",
+    );
+    expect(book!.pages.find((page) => page.id === "system-classifieds-1")!.subtitle).toBe(
+      "Los Angeles homes at a glance",
+    );
+    const visible = JSON.stringify(book!.pages);
+    expect(visible).not.toMatch(/Auckland|New Zealand/);
+    expect(book!.pages.find((page) => page.layout === "listing")!.subtitle).toBe("Remuera");
+    expect(book!.pages.find((page) => page.layout === "listing")!.pricingLine).toBe("NZD 5,400,000");
     expect(text).not.toMatch(/—|PLACEHOLDER|TODO|TBD|scrap/i);
   });
 

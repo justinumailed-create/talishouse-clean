@@ -625,8 +625,10 @@ export const en = {
     pinActions: {
       url: "A link to an outside resource for this PIN, such as a website or listing page.",
       teb: "Digital lead magnets that attract prospects and differentiate in competitive markets.",
-      tva: "A remote showing: up to ten rooms/scenes with you narrating a virtual walk-through.",
-      ttv: "In-house online TV - Infomercials, green screen technology, you are the host or co-host.",
+      tva: "A Tsplits™ Value Added feature: we take your eBook and convert it into an (up to) 10-scene presentation narrated by you (requires establishing you as the avatar).",
+      ttv: "A Tsplits™ Television feature: we take your TVA presentation and turn it into an infomercial for scheduled broadcasting on your very own in-house online TV Channel (avatar and other account upgrades required at additional cost).",
+      vital: "Optional. Summary of vital information about your PINs, unless already provided as link under URL",
+      interest: "Communicate with your prospects about this Listing.",
       learnMore: "Learn more",
       learnMoreHref: "/talisu?essay=tokenization",
     },
@@ -1641,8 +1643,8 @@ export const en = {
     pinActions: {
       url: "A link to an outside resource for this PIN, such as a website or listing page.",
       teb: "A Tsplits™ eBook you build yourself by uploading a PDF or in-app assembly. Full service 'built for you' is an extra cost option.",
-      tva: "A Tsplits™ Value Added feature: we take your eBook and convert it into a 10-scene walk-through presentation you literally narrate.",
-      ttv: "A Tsplits™ Television feature: we take your TVA presentation and turn it into an infomercial for scheduled broadcasting on your in-house online TV Channel (some account upgrades required at additional cost).",
+      tva: "A Tsplits™ Value Added feature: we take your eBook and convert it into an (up to) 10-scene presentation narrated by you (requires establishing you as the avatar).",
+      ttv: "A Tsplits™ Television feature: we take your TVA presentation and turn it into an infomercial for scheduled broadcasting on your very own in-house online TV Channel (avatar and other account upgrades required at additional cost).",
     },
     searchLabel: "Search your address or zip / postal code",
     searchPlaceholder: "Your address or zip / postal code",

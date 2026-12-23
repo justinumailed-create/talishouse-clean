@@ -6504,6 +6504,24 @@ p.guide-user {
   padding-top: 0.5em;
 }
 
+/* Sample Brokerage Listings eBook: soft-cover fold like custom eBooks.
+   Hide the hard middle shading so listing photos that meet at the fold stay clear.
+   Custom eBooks keep the shared magazine gutter. */
+.talisbooks-viewer--auto-teb .talisbooks-viewer-book__gutter {
+  width: 0;
+  background: none;
+}
+
+.talisbooks-viewer--auto-teb .talisbooks-viewer-book__gutter::before,
+.talisbooks-viewer--auto-teb .talisbooks-viewer-book__gutter::after {
+  content: none;
+}
+
+.talisbooks-viewer--auto-teb .talisbooks-viewer-book__page--left,
+.talisbooks-viewer--auto-teb .talisbooks-viewer-book__page--right {
+  box-shadow: none;
+}
+
 /* Quarter Page, Classifieds, and photo gallery layouts (Auto TEB, Dec 13 2026).
    They share the listing page palette and footer, and size their type from
    the leaf height like the Full Page listing layout does. */

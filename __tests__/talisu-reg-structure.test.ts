@@ -553,6 +553,7 @@ describe("Aisha's /register four buttons + agent entry code (Oct 31)", () => {
         .flatMap((block) => (block.kind === "list" ? (block.items ?? []) : [block.text ?? ""]))
         .join("\n");
     const broker = flat(enCopy.find((item) => item.id === "broker")?.sidebar ?? []);
+    expect(broker).toContain("TOS Summary");
     expect(broker).toContain("ACCOUNT POLICIES");
     expect(broker).toContain("Registration required:");
     expect(broker).toContain("We charge no real estate or referral fees.");

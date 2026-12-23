@@ -569,7 +569,7 @@ describe("Ralf, Dec 21: one Register pill and Claim draft survives Back", () => 
     }
   });
 
-  it("saves and restores the Claim form and built Mapsite from sessionStorage", async () => {
+  it("saves and restores the Claim form and built Mapsite from localStorage", async () => {
     const {
       HOME_MARKET_CLAIM_DRAFT_LATEST_KEY,
       clearHomeMarketClaimDraft,
@@ -607,6 +607,15 @@ describe("Ralf, Dec 21: one Register pill and Claim draft survives Back", () => 
     expect(readHomeMarketClaimDraft("us01", storage)).toBeNull();
     expect(parseHomeMarketClaimDraft("{not json")).toBeNull();
     expect(parseHomeMarketClaimDraft(JSON.stringify({ version: 1, marketId: "us01" }))).toBeNull();
+    expect(restored?.savedAt).toBeGreaterThan(0);
+    const expired = parseHomeMarketClaimDraft(
+      JSON.stringify({ ...restored, savedAt: Date.now() - 25 * 60 * 60 * 1000 }),
+    );
+    expect(expired).toBeNull();
+    const kept = parseHomeMarketClaimDraft(
+      JSON.stringify({ ...restored, savedAt: Date.now() - 23 * 60 * 60 * 1000 }),
+    );
+    expect(kept?.firstName).toBe("Ralf");
 
     writeHomeMarketClaimDraft(
       {
@@ -629,16 +638,20 @@ describe("Ralf, Dec 21: one Register pill and Claim draft survives Back", () => 
     expect(readLatestHomeMarketClaimDraft(storage)).toBeNull();
   });
 
-  it("wires sessionStorage restore into the Claim page and clears it on Back to the map", () => {
+  it("wires localStorage restore into the Claim page and keeps it after Back to the map", () => {
     const flow = read("components/talispros/home-market/HomeMarketPersonalize.tsx");
     const page = read("components/talispros/home-market/HomeMarketPage.tsx");
     expect(flow).toContain("getHomeMarketClaimDraftSnapshot(market.id)");
     expect(flow).toContain("writeHomeMarketClaimDraft");
     expect(flow).toContain("persistDraft(true)");
     expect(flow).toContain("useSyncExternalStore");
+    expect(flow).toContain("h.registerHint");
+    expect(flow).not.toContain("homeMarketGoodJob(firstName, h.goodJob)");
     expect(page).toContain("getLatestHomeMarketClaimDraftSnapshot");
-    expect(page).toContain("clearHomeMarketClaimDraft(activeMarket.id)");
-    expect(read("lib/talispros/home-market-claim-draft.ts")).toContain("sessionStorage");
+    expect(page).not.toContain("clearHomeMarketClaimDraft(activeMarket.id)");
+    expect(page).toContain("setMapOnly(true)");
+    expect(read("lib/talispros/home-market-claim-draft.ts")).toContain("localStorage");
+    expect(read("lib/talispros/home-market-claim-draft.ts")).toContain("HOME_MARKET_CLAIM_DRAFT_TTL_MS");
   });
 });
 
@@ -709,12 +722,12 @@ describe("Ralf, Dec 21: Claim Market, account levels, preview flag and GEB label
     );
     expect(en.homeMarket.pinActions.url).toBe(en.mapsite.pinActions.url);
     expect(en.homeMarket.pinActions.teb).toContain("Tsplits™ eBook");
-    expect(en.homeMarket.pinActions.tva).toContain("10-scene walk-through");
-    expect(en.homeMarket.pinActions.ttv).toContain("in-house online TV Channel");
+    expect(en.homeMarket.pinActions.tva).toContain("(up to) 10-scene presentation narrated by you");
+    expect(en.homeMarket.pinActions.ttv).toContain("your very own in-house online TV Channel");
     expect(en.homeMarket.pinActions.teb).not.toMatch(/Mapsite™/);
     const explainer = read("components/talispros/mapsite/PinActionExplainer.tsx");
     expect(explainer).toContain("uniform");
-    expect(explainer).toContain("h-[10.5rem]");
+    expect(explainer).toContain("max-h-[min(18rem,calc(100vh-5rem))]");
     expect(explainer).toContain("text-[13px]");
     const hero = read("components/talispros/demo-mapsite/DemoHeroMap.tsx");
     expect(hero).toContain("aspect-video");

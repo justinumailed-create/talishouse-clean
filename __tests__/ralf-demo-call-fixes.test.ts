@@ -52,6 +52,7 @@ describe("Ralf demo call fixes", () => {
       REGISTER_TTV_WRITEUP_DE,
     ]) {
       const text = flat(writeup);
+      expect(text).toMatch(/TOS Summary|AGB-Zusammenfassung/);
       expect(text).toMatch(/ACCOUNT POLICIES|KONTORICHTLINIEN/);
       expect(text).toMatch(/DELIVERABLES|LEISTUNGEN/);
       expect(text).not.toMatch(/\$\s*\d|\d+\s*\$/);
