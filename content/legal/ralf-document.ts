@@ -1,5 +1,6 @@
 export type RalfBlock =
-  | { kind: "p"; text: string }
+  | { kind: "h1"; text: string }
+  | { kind: "p"; text: string; strong?: boolean }
   | { kind: "h2"; text: string }
   | { kind: "h3"; text: string }
   | { kind: "letters"; items: string[] }
@@ -9,8 +10,5 @@ export type RalfBlock =
 
 export type RalfLegalDocument = {
   testId: "terms-page" | "privacy-page";
-  coverKicker: string;
-  coverDate: string;
-  coverTitle: string;
   blocks: RalfBlock[];
 };
