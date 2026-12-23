@@ -38,6 +38,10 @@ import {
   registerTestingOfferWindow,
 } from "../lib/talisu/register-testing-offer";
 
+const OFFER_ENDS_AT_MS = Date.parse("2026-12-31T23:59:59+05:30");
+const BEFORE_OFFER_END_MS = Date.parse("2026-12-31T23:59:58+05:30");
+const AFTER_OFFER_END_MS = Date.parse("2026-12-31T23:59:59+05:30") + 1;
+
 describe("Register Root testing offer", () => {
   const originalBuild = process.env.TSPLITS_BUILD_AT;
   const originalDeploy = process.env.TSPLITS_DEPLOY_ENV;
@@ -49,21 +53,57 @@ describe("Register Root testing offer", () => {
     process.env.TSPLITS_BUILD_AT = String(Date.now());
     process.env.TSPLITS_DEPLOY_ENV = "preview";
     delete process.env.REGISTER_TESTING_OFFER_ENDS_AT;
+    vi.useFakeTimers();
+    vi.setSystemTime(BEFORE_OFFER_END_MS);
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     process.env.TSPLITS_BUILD_AT = originalBuild;
     process.env.TSPLITS_DEPLOY_ENV = originalDeploy;
     if (originalOverride === undefined) delete process.env.REGISTER_TESTING_OFFER_ENDS_AT;
     else process.env.REGISTER_TESTING_OFFER_ENDS_AT = originalOverride;
   });
 
-  it("keeps the end time in one empty constant so production can start the four hours", () => {
-    expect(REGISTER_TESTING_OFFER_ENDS_AT).toBe("");
+  it("pins the offer end to 31 December 2026, 23:59:59 IST", () => {
+    expect(REGISTER_TESTING_OFFER_ENDS_AT).toBe("2026-12-31T23:59:59+05:30");
+    expect(OFFER_ENDS_AT_MS).toBe(Date.parse("2026-12-31T18:29:59.000Z"));
+    const window = registerTestingOfferWindow();
+    expect(window.endsAt).toBe(OFFER_ENDS_AT_MS);
+    expect(window.source).toBe("override");
     const source = readFileSync(resolve("lib/talisu/register-testing-offer.ts"), "utf8");
-    expect(source).toContain("REGISTER_TESTING_OFFER_DURATION_MS = 4 * 60 * 60 * 1000");
-    expect(source).toContain("TSPLITS_BUILD_AT");
-    expect(readFileSync(resolve("next.config.ts"), "utf8")).toContain("TSPLITS_BUILD_AT");
+    expect(source).toContain('REGISTER_TESTING_OFFER_ENDS_AT = "2026-12-31T23:59:59+05:30"');
+  });
+
+  it("keeps the offer open before the fixed end time", () => {
+    vi.setSystemTime(BEFORE_OFFER_END_MS);
+    expect(isRegisterTestingOfferActive()).toBe(true);
+    expect(registerTestingOfferWindow().endsAt).toBe(OFFER_ENDS_AT_MS);
+    expect(registerTestingOfferWindow().active).toBe(true);
+  });
+
+  it("closes the offer after the fixed end time", async () => {
+    vi.setSystemTime(AFTER_OFFER_END_MS);
+    expect(isRegisterTestingOfferActive()).toBe(false);
+    expect(registerTestingOfferWindow().active).toBe(false);
+    const html = renderToStaticMarkup(
+      (await RegisterProductCheckout({ product: "root" })) as ReactElement,
+    );
+    expect(html).not.toContain('data-testid="register-testing-offer"');
+    expect(html).toContain('product="accounts"');
+  });
+
+  it("does not extend the offer when a new build time is set", () => {
+    vi.setSystemTime(AFTER_OFFER_END_MS);
+    process.env.TSPLITS_BUILD_AT = String(AFTER_OFFER_END_MS);
+    process.env.TSPLITS_DEPLOY_ENV = "production";
+    expect(registerTestingOfferWindow().endsAt).toBe(OFFER_ENDS_AT_MS);
+    expect(isRegisterTestingOfferActive()).toBe(false);
+
+    vi.setSystemTime(BEFORE_OFFER_END_MS);
+    process.env.TSPLITS_BUILD_AT = String(BEFORE_OFFER_END_MS + 60_000);
+    expect(registerTestingOfferWindow().endsAt).toBe(OFFER_ENDS_AT_MS);
+    expect(isRegisterTestingOfferActive()).toBe(true);
   });
 
   it("shows the testing offer and countdown above the SamCart checkout on /register/root", async () => {
@@ -92,7 +132,8 @@ describe("Register Root testing offer", () => {
   });
 
   it("hides the offer after the window ends", async () => {
-    process.env.TSPLITS_BUILD_AT = String(Date.now() - 5 * 60 * 60 * 1000);
+    vi.setSystemTime(AFTER_OFFER_END_MS);
+    process.env.TSPLITS_BUILD_AT = String(Date.now());
     expect(isRegisterTestingOfferActive()).toBe(false);
     const html = renderToStaticMarkup(
       (await RegisterProductCheckout({ product: "root" })) as ReactElement,
@@ -113,7 +154,7 @@ describe("Register Root testing offer", () => {
   });
 
   it("refuses the free registration on the server after the end time", async () => {
-    process.env.REGISTER_TESTING_OFFER_ENDS_AT = "2020-01-01T00:00:00.000Z";
+    vi.setSystemTime(AFTER_OFFER_END_MS);
     expect(registerTestingOfferWindow().active).toBe(false);
     await expect(
       completeRegisterTestingOfferAction({

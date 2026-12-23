@@ -3,7 +3,7 @@ import { PUBLIC_GLOBS_SERVED_OVER_HTTP } from "./lib/share/read-public-asset";
 
 const nextConfig: NextConfig = {
   env: {
-    // Baked in at `next build`. Production uses this as the testing-offer start.
+    // Baked in at `next build`. Kept for deploy diagnostics.
     TSPLITS_BUILD_AT: String(Date.now()),
     TSPLITS_DEPLOY_ENV: process.env.VERCEL_ENV ?? "",
   },

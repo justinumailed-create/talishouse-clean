@@ -1,24 +1,21 @@
 /**
  * Temporary free registration on /register/root (Arun).
  *
- * Change REGISTER_TESTING_OFFER_ENDS_AT to pin the end. Leave it empty to
- * start a four-hour window when this change is built for production.
+ * The offer stays open until REGISTER_TESTING_OFFER_ENDS_AT. That end is
+ * fixed, so a later production or preview build does not start a new window.
  *
- * Start:
- * - Production (VERCEL_ENV=production at `next build`): TSPLITS_BUILD_AT,
- *   the production build timestamp. That build is what goes live.
- * - Preview and local: the same four-hour length from that environment's
- *   build, so the page can be reviewed. Preview does not start the
- *   production clock.
+ * REGISTER_TESTING_OFFER_ENDS_AT is 31 December 2026, 23:59:59 India
+ * Standard Time. After that instant the offer is closed and the SamCart
+ * checkout is the only path on /register/root.
  */
 
 export const REGISTER_TESTING_OFFER_DURATION_MS = 4 * 60 * 60 * 1000;
 
 /**
- * ISO-8601 UTC end time. Empty means "four hours after production go-live".
- * Example: "2026-12-24T01:00:00.000Z"
+ * ISO-8601 end time. Pinned so the window does not follow TSPLITS_BUILD_AT.
+ * 2026-12-31T23:59:59+05:30 is 31 December 2026, 23:59:59 IST.
  */
-export const REGISTER_TESTING_OFFER_ENDS_AT = "";
+export const REGISTER_TESTING_OFFER_ENDS_AT = "2026-12-31T23:59:59+05:30";
 
 export const REGISTER_TESTING_OFFER_PROVIDER = "testing-offer";
 
