@@ -758,11 +758,13 @@ describe("Ralf, Dec 21: Claim Market, account levels, preview flag and GEB label
     expect(hero).toContain('placement="right"');
     expect(hero).toContain("whitespace-nowrap");
     expect(en.homeMarket.pinActions.banner).toBe(
-      "A green-screen banner at the top of this PIN card. It opens the sample Centrefolds TEB™.",
+      "Update your cover image that best describes your PIN",
     );
     expect(de.homeMarket.pinActions.banner).toBe(
-      "Ein Greenscreen-Banner oben auf dieser PIN-Karte. Es öffnet das Beispiel Centrefolds TEB™.",
+      "Aktualisieren Sie Ihr Titelbild, das Ihren PIN am besten beschreibt",
     );
+    expect(en.mapsite.pinActions.banner).toBe(en.homeMarket.pinActions.banner);
+    expect(de.mapsite.pinActions.banner).toBe(de.homeMarket.pinActions.banner);
     expect(en.homeMarket.pinActions.banner).not.toContain("\u2014");
     expect(de.homeMarket.pinActions.banner).not.toContain("\u2014");
   });
