@@ -274,6 +274,10 @@ describe("Personalize flow", () => {
     expect(hero).toContain("gm-err-container");
     expect(hero).toContain("map-idle-backdrop");
     expect(hero).toContain("map-idle-pin");
+    expect(hero).toContain("border border-[#046BD9]/40");
+    expect(hero).toContain("text-[#035bb8]");
+    expect(hero).toContain("bg-[linear-gradient(180deg,#ffffff_0%,#f4f4f5_100%)]");
+    expect(flow).toContain("h-[38rem]");
     expect(en.homeMarket.previewLabel).toBe("Your Mapsite");
     expect(de.homeMarket.previewLabel).toBe("Ihre Mapsite");
   });

@@ -224,7 +224,7 @@ export default function HomeMarketPersonalize({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col lg:block" data-testid="home-market-personalize-flow" data-stage={stage}>
       {/* Desktop: the Mapsite fills the area behind the form. Phones: below it. */}
-      <div ref={previewRef} className="order-2 h-[34rem] lg:absolute lg:inset-0 lg:h-auto lg:pl-[min(34rem,42vw)]">
+      <div ref={previewRef} className="order-2 h-[38rem] lg:absolute lg:inset-0 lg:h-auto lg:pl-[min(34rem,42vw)]">
         <HomePagePreview
           market={market}
           draft={draft}
