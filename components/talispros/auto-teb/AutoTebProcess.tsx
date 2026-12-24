@@ -627,8 +627,8 @@ export default function AutoTebProcess() {
           <div className="flex items-start gap-3">
             <CheckMark onBlue />
             <div>
-              <p className="m-0 text-[20px] font-semibold tracking-tight">{t.finishTitle}</p>
-              <p className="mt-2 text-[15px] leading-relaxed text-white/90">{t.finishBody}</p>
+              <p className="m-0 text-[20px] font-semibold tracking-tight !text-white">{t.finishTitle}</p>
+              <p className="mt-2 text-[15px] leading-relaxed !text-white/90">{t.finishBody}</p>
             </div>
           </div>
         </div>
