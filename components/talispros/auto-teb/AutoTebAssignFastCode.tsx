@@ -135,7 +135,7 @@ export default function AutoTebAssignFastCode() {
         return;
       }
       storeFastCode(result.fastCode);
-      window.location.assign(result.href);
+      window.location.assign("/mapsites/auto-teb");
     } catch {
       setError(t.assignFailed);
       setBusy(null);
@@ -161,13 +161,22 @@ export default function AutoTebAssignFastCode() {
             {t.assignReady.replace("{code}", displayRegisterFastCode(assignedCode))}
           </p>
           <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{t.assignReadyBody}</p>
-          <Link
-            href={bookshelfHref || `/talisbooks/fast/${encodeURIComponent(assignedCode)}`}
-            data-testid="auto-teb-open-bookshelf"
-            className={`${NAV_BLUE_BUTTON} mt-4 h-11 px-5 text-[14px]`}
-          >
-            {t.assignOpenBookshelf}
-          </Link>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/mapsites/auto-teb"
+              data-testid="auto-teb-continue-request"
+              className={`${NAV_BLUE_BUTTON} h-11 px-5 text-[14px]`}
+            >
+              {t.requestButton}
+            </Link>
+            <Link
+              href={bookshelfHref || `/talisbooks/fast/${encodeURIComponent(assignedCode)}`}
+              data-testid="auto-teb-open-bookshelf"
+              className={`${NAV_BLUE_BUTTON} h-11 px-5 text-[14px]`}
+            >
+              {t.assignOpenBookshelf}
+            </Link>
+          </div>
         </section>
       ) : (
         <section
@@ -263,7 +272,7 @@ export default function AutoTebAssignFastCode() {
             data-testid="auto-teb-open-code"
             className={`${NAV_BLUE_BUTTON} h-12 px-5 text-[15px]`}
           >
-            {busy === "open" ? t.assignOpening : t.assignOpenBookshelf}
+            {busy === "open" ? t.assignOpening : t.requestButton}
           </button>
         </form>
       </section>

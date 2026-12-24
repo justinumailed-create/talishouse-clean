@@ -10,6 +10,10 @@ import {
 } from "@/app/admin/notifications/actions";
 import { buildClaimedMapSitePath } from "@/lib/talispros/mapsite-state";
 import { autoTebRequestStatus } from "@/lib/talispros/auto-teb-request";
+import {
+  groupAutoTebSavedPlacements,
+  readAutoTebSavedPlacements,
+} from "@/lib/talispros/auto-teb-placements";
 import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 function formatWhen(iso: string): string {
@@ -90,8 +94,8 @@ export default function AdminNotificationsPanel({
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
             {autoTebOnly
-              ? "Brokerages that asked for an Auto TEB Listings eBook. Each request shows the brokerage, preferred market, request time, and Pending or Approved status. Approve a request to lift the 24-hour wait and make the Listings eBook available."
-              : "Secure codes from Mapsite URL clicks, and Auto TEB requests, land here. Codes are single-use and expire after 30 minutes. Auto TEB requests show the brokerage, preferred market, request time, and status. Approve a request to make the Listings eBook available."}
+              ? "Brokerages that asked for an Auto TEB Listings eBook. Each request shows the brokerage, preferred market, request time, listing placements, and Pending or Approved status. The visitor can view the Sample Brokerage Listings eBook when the steps finish."
+              : "Secure codes from Mapsite URL clicks, and Auto TEB requests, land here. Codes are single-use and expire after 30 minutes. Auto TEB requests show the brokerage, preferred market, request time, listing placements, and status. The visitor can view the Sample Brokerage Listings eBook when the steps finish."}
           </p>
         </div>
         <p className="text-sm text-neutral-600">
@@ -152,6 +156,10 @@ export default function AdminNotificationsPanel({
             const autoTebStatus = isAutoTeb
               ? autoTebRequestStatus(item.metadata)
               : null;
+            const savedPlacements = isAutoTeb
+              ? readAutoTebSavedPlacements(item.metadata)
+              : [];
+            const placementGroups = groupAutoTebSavedPlacements(savedPlacements);
 
             return (
               <li
@@ -190,9 +198,44 @@ export default function AdminNotificationsPanel({
                           </p>
                         ) : null}
                         <p className="m-0">Request time: {formatWhen(requestedAt)}</p>
+                        {fastCode ? (
+                          <p className="m-0" data-testid={`auto-teb-fast-code-${item.id}`}>
+                            FAST Code: {fastCode.trim().toUpperCase()}
+                          </p>
+                        ) : null}
                         <p className="m-0">
                           Status: {autoTebStatus === "approved" ? "Approved" : "Pending"}
                         </p>
+                        <div className="mt-2" data-testid={`auto-teb-placements-${item.id}`}>
+                          <p className="m-0 font-medium text-neutral-800">Listing placements</p>
+                          {savedPlacements.length === 0 ? (
+                            <p className="m-0 text-neutral-600">
+                              Saved when the visitor finishes the Auto TEB steps.
+                            </p>
+                          ) : (
+                            <div className="mt-1 space-y-2">
+                              {placementGroups.map((group) =>
+                                group.items.length === 0 ? null : (
+                                  <div key={group.layout}>
+                                    <p className="m-0 text-[13px] font-semibold text-neutral-800">
+                                      {group.label} ({group.items.length})
+                                    </p>
+                                    <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px] text-neutral-700">
+                                      {group.items.map((placement) => (
+                                        <li key={placement.id}>
+                                          {maskKyptronixForAdmin(placement.name)}
+                                          {placement.place
+                                            ? `, ${maskKyptronixForAdmin(placement.place)}`
+                                            : ""}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                ),
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     ) : null}
                     {code ? (
@@ -209,7 +252,7 @@ export default function AdminNotificationsPanel({
                     )}
                   </div>
                   <div className="flex shrink-0 flex-col items-stretch gap-2">
-                    {fastCode ? (
+                    {fastCode && !isAutoTeb ? (
                       <Link
                         href={buildClaimedMapSitePath({ fastCode })}
                         className="inline-flex h-9 items-center justify-center rounded-lg border border-neutral-200 px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50"

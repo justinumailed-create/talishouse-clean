@@ -109,6 +109,9 @@ describe("Auto TEB Assign your FAST Code", () => {
     expect(copy).not.toMatch(/\bscrap/i);
     expect(en.autoTebProcess.assignBody).toContain("does not set up a Mapsite");
     expect(en.autoTebProcess.assignBody).toContain("does not require payment");
+    expect(en.autoTebProcess.assignBody).toContain("before you request an Auto TEB");
+    expect(page).toContain('data-testid="auto-teb-continue-request"');
+    expect(page).toContain('window.location.assign("/mapsites/auto-teb")');
   });
 
   it("checks the next free FAST Code with the existing Register logic and writes nothing", async () => {

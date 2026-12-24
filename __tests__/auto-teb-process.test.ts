@@ -36,6 +36,8 @@ const createAdminNotification = vi.fn();
 const getAdminNotification = vi.fn();
 const updateAdminNotificationMetadata = vi.fn();
 const requireAdminPage = vi.fn();
+const getMapSiteOwnerSession = vi.fn();
+const resolveAutoTebRequestFastCode = vi.fn();
 
 vi.mock("@/lib/talispros/admin-notifications", () => ({
   createAdminNotification: (...args: unknown[]) => createAdminNotification(...args),
@@ -47,6 +49,14 @@ vi.mock("@/lib/admin-auth", () => ({
   requireAdminPage: (...args: unknown[]) => requireAdminPage(...args),
 }));
 
+vi.mock("@/lib/mapsite-edit-auth", () => ({
+  getMapSiteOwnerSession: (...args: unknown[]) => getMapSiteOwnerSession(...args),
+}));
+
+vi.mock("@/lib/talispros/auto-teb-fast-code-server", () => ({
+  resolveAutoTebRequestFastCode: (...args: unknown[]) => resolveAutoTebRequestFastCode(...args),
+}));
+
 const read = (path: string) => readFileSync(resolve(path), "utf8");
 
 describe("Auto TEB process page", () => {
@@ -55,7 +65,11 @@ describe("Auto TEB process page", () => {
     getAdminNotification.mockReset();
     updateAdminNotificationMetadata.mockReset();
     requireAdminPage.mockReset();
+    getMapSiteOwnerSession.mockReset();
+    resolveAutoTebRequestFastCode.mockReset();
     requireAdminPage.mockResolvedValue(undefined);
+    getMapSiteOwnerSession.mockResolvedValue("rm01");
+    resolveAutoTebRequestFastCode.mockResolvedValue("rm01");
   });
 
   it("is linked from TEB Options without replacing the Auto TEB cover link", () => {
@@ -79,10 +93,11 @@ describe("Auto TEB process page", () => {
     expect(existsSync(resolve("app/mapsites/auto-teb/page.tsx"))).toBe(true);
   });
 
-  it("plays the five steps as a gamified sequence and ends on the waiting message", () => {
+  it("plays the five steps as a gamified sequence and shows the finished book at once", () => {
     const page = read("components/talispros/auto-teb/AutoTebProcess.tsx");
     expect(page).toContain("event.preventDefault()");
     expect(page).toContain("AUTO_TEB_REQUEST_PATH");
+    expect(page).toContain("AUTO_TEB_REQUEST_PLACEMENTS_PATH");
     expect(page).toContain('data-testid="auto-teb-progress"');
     expect(page).toContain('data-testid="auto-teb-finish"');
     expect(page).toContain('data-testid="auto-teb-continue"');
@@ -96,8 +111,11 @@ describe("Auto TEB process page", () => {
     expect(page).toContain("applyAutoTebPlacements");
     expect(page).toContain("prefers-reduced-motion");
     expect(page).toContain("AUTO_TEB_EXAMPLE_HREF");
-    expect(page).toContain("auto-teb-freeze");
-    expect(page).toContain("auto-teb-freeze-back");
+    expect(page).toContain('data-testid="auto-teb-result"');
+    expect(page).toContain('data-testid="auto-teb-live-copy-note"');
+    expect(page).toContain('href="/contact"');
+    expect(page).toContain("saveAutoTebPlacements");
+    expect(page).not.toContain("auto-teb-freeze");
     expect(page).toContain('href="/mapsites"');
     expect(page).toContain("bg-[var(--talis-nav-blue)]");
     expect(page).toContain("bg-emerald-600");
@@ -136,6 +154,9 @@ describe("Auto TEB process page", () => {
     expect(en.autoTebProcess.assignFastCode).toBe("Assign your FAST Code");
     expect(page).toContain("AUTO_TEB_ASSIGN_FAST_CODE_PATH");
     expect(page).toContain('data-testid="auto-teb-assign-fast-code"');
+    expect(page).toContain('data-testid="auto-teb-need-fast-code"');
+    expect(page).toContain("needFastCode");
+    expect(page).toContain("fastCode: assignedFastCode");
     const copy = [
       ...Object.values(en.autoTebProcess).flatMap((value) => (Array.isArray(value) ? value.flatMap((step) => [step.title, step.body]) : [value])),
       ...Object.values(de.autoTebProcess).flatMap((value) => (Array.isArray(value) ? value.flatMap((step) => [step.title, step.body]) : [value])),
@@ -146,17 +167,21 @@ describe("Auto TEB process page", () => {
     expect(copy).toContain("Listings eBook");
     expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD|Kyptronix/i);
     expect(copy).not.toMatch(/\bscrap/i);
-    expect(en.autoTebProcess.resultTitle).toBe("Your Listings eBook is in the queue");
-    expect(en.autoTebProcess.resultBody).toBe(
-      "Listings eBooks are built in sequence, one after another. Yours will be built when its turn comes.",
+    expect(en.autoTebProcess.readyTitle).toBe("Your Listings eBook is ready");
+    expect(en.autoTebProcess.readyBody).toBe(
+      "Open the Listings eBook to view it. Download stays closed until you register.",
     );
-    expect(de.autoTebProcess.resultTitle).toBe("Ihr Listings eBook steht in der Reihe");
-    expect(de.autoTebProcess.resultBody).toBe(
-      "Listings eBooks werden nacheinander erstellt. Ihres wird gebaut, sobald es an der Reihe ist.",
+    expect(de.autoTebProcess.readyBody).toBe(
+      "Öffnen Sie das Listings eBook, um es anzusehen. Der Download bleibt geschlossen, bis Sie sich registrieren.",
     );
-    expect(`${en.autoTebProcess.resultTitle} ${en.autoTebProcess.resultBody}`).not.toMatch(/24/);
-    expect(`${de.autoTebProcess.resultTitle} ${de.autoTebProcess.resultBody}`).not.toMatch(/24/);
-    expect(en.autoTebProcess.resultBody).not.toContain("does not build a new book");
+    expect(`${en.autoTebProcess.liveCopyContact}${en.autoTebProcess.liveCopyRest}`).toBe(
+      "Contact our team for your first live copy today.",
+    );
+    expect(`${de.autoTebProcess.liveCopyContact}${de.autoTebProcess.liveCopyRest}`).toBe(
+      "Kontaktieren Sie unser Team für Ihr erstes Live-Exemplar heute.",
+    );
+    expect(en.autoTebProcess.readyBody).not.toContain("approved");
+    expect(page).toContain("AUTO_TEB_ASSIGN_FAST_CODE_PATH");
   });
 
   it("records the brokerage and request time for the Global Admin notification", async () => {
@@ -169,6 +194,7 @@ describe("Auto TEB process page", () => {
       marketCode: "M29",
       marketName: "Angelenos & Central Coast",
       claimHash,
+      fastCode: "rm01",
     });
     expect(note.type).toBe("auto_teb_request");
     expect(note.body).toContain("Harbour Realty");
@@ -177,6 +203,8 @@ describe("Auto TEB process page", () => {
     expect(note.metadata.coolingOffHours).toBe(24);
     expect(note.metadata.status).toBe("pending");
     expect(note.metadata.claimHash).toBe(claimHash);
+    expect(note.metadata.fastCode).toBe("rm01");
+    expect(note.body).toContain("RM01");
     expect(note.body).not.toMatch(/—|Kyptronix|scrap/i);
     expect(autoTebClaimTokenMatches(claimToken, claimHash)).toBe(true);
     expect(autoTebClaimTokenMatches("other-token", claimHash)).toBe(false);
@@ -189,7 +217,7 @@ describe("Auto TEB process page", () => {
       new Request("http://localhost/api/auto-teb-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brokerage: "Harbour Realty", marketCode: "M29" }),
+        body: JSON.stringify({ brokerage: "Harbour Realty", marketCode: "M29", fastCode: "rm01" }),
       }),
     );
     expect(response.status).toBe(200);
@@ -204,14 +232,38 @@ describe("Auto TEB process page", () => {
     expect(createAdminNotification).toHaveBeenCalledTimes(1);
     const saved = createAdminNotification.mock.calls[0]?.[0] as {
       type: string;
-      metadata: { brokerage: string; requestedAt: string; marketCode: string; status: string; claimHash: string };
+      metadata: { brokerage: string; requestedAt: string; marketCode: string; status: string; claimHash: string; fastCode: string };
     };
     expect(saved.type).toBe("auto_teb_request");
     expect(saved.metadata.brokerage).toBe("Harbour Realty");
     expect(saved.metadata.marketCode).toBe("M29");
     expect(saved.metadata.status).toBe("pending");
     expect(saved.metadata.claimHash).toBe(hashAutoTebClaimToken(payload.claimToken));
+    expect(saved.metadata.fastCode).toBe("rm01");
     expect(saved.metadata.requestedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+
+    const missingCode = await POST(
+      new Request("http://localhost/api/auto-teb-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brokerage: "Harbour Realty", marketCode: "M29" }),
+      }),
+    );
+    expect(missingCode.status).toBe(400);
+    expect(await missingCode.json()).toEqual({
+      ok: false,
+      error: "Assign your FAST Code before requesting an Auto TEB.",
+    });
+
+    getMapSiteOwnerSession.mockResolvedValue(null);
+    const noSession = await POST(
+      new Request("http://localhost/api/auto-teb-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brokerage: "Harbour Realty", marketCode: "M29", fastCode: "rm01" }),
+      }),
+    );
+    expect(noSession.status).toBe(403);
 
     const route = read("app/api/auto-teb-request/route.ts");
     expect(route).toContain("createAdminNotification");
@@ -221,6 +273,9 @@ describe("Auto TEB process page", () => {
     expect(panel).toContain("Approve");
     expect(panel).toContain("Pending");
     expect(panel).toContain("Approved");
+    expect(panel).toContain("Listing placements");
+    expect(panel).toContain("readAutoTebSavedPlacements");
+    expect(panel).toContain("FAST Code:");
     expect(panel).not.toContain("claimHash");
     expect(panel).toContain("maskKyptronixForAdmin");
     expect(panel).not.toMatch(/Kyptronix Realty|@kyptronix/i);
@@ -234,7 +289,7 @@ describe("Auto TEB process page", () => {
     expect(nav).toContain("Auto TEB requests");
   });
 
-  it("returns only the visitor's own request status and waits for admin approval", async () => {
+  it("returns only the visitor's own request status and the finished book link", async () => {
     const claimToken = createAutoTebClaimToken();
     const claimHash = hashAutoTebClaimToken(claimToken);
     getAdminNotification.mockResolvedValue({
@@ -267,7 +322,7 @@ describe("Auto TEB process page", () => {
     expect(await pending.json()).toEqual({
       ok: true,
       status: "pending",
-      ebookHref: null,
+      ebookHref: LISTINGS_EBOOK_HREF,
       bookshelfHref: null,
       fastCode: null,
     });
@@ -403,5 +458,89 @@ describe("Auto TEB process page", () => {
     expect(moved.find((listing) => listing.id === classified.id)?.layout).toBe("full");
     expect(collection.find((listing) => listing.id === first.id)?.layout).toBe("full");
     expect(moved).toHaveLength(collection.length);
+  });
+
+  it("saves finished placements on the existing Auto TEB request", async () => {
+    const { buildAutoTebSavedPlacements, readAutoTebSavedPlacements } = await import(
+      "../lib/talispros/auto-teb-placements"
+    );
+    const collection = autoTebBuildCollection();
+    const first = collection[0]!;
+    const saved = buildAutoTebSavedPlacements({
+      placements: { [first.id]: "classified" },
+      listings: collection.map((listing) => ({
+        id: listing.id,
+        name: listing.name,
+        place: listing.place,
+        layout: listing.id === first.id ? "classified" : listing.layout,
+      })),
+    });
+    expect(saved).toHaveLength(collection.length);
+    expect(saved?.find((item) => item.id === first.id)?.layout).toBe("classified");
+    expect(buildAutoTebSavedPlacements({ placements: { "missing-id": "full" } })).toBeNull();
+    expect(readAutoTebSavedPlacements({ placements: saved })).toHaveLength(collection.length);
+
+    const claimToken = createAutoTebClaimToken();
+    const claimHash = hashAutoTebClaimToken(claimToken);
+    getAdminNotification.mockResolvedValue({
+      ok: true,
+      notification: {
+        id: "note-1",
+        type: "auto_teb_request",
+        title: "Auto TEB request",
+        body: "Harbour Realty",
+        metadata: {
+          brokerage: "Harbour Realty",
+          marketCode: "M02",
+          status: "pending",
+          claimHash,
+        },
+        readAt: null,
+        createdAt: "2026-12-23T12:00:00.000Z",
+      },
+    });
+    updateAdminNotificationMetadata.mockResolvedValue({ success: true });
+
+    const { POST } = await import("../app/api/auto-teb-request/placements/route");
+    const response = await POST(
+      new Request("http://localhost/api/auto-teb-request/placements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requestId: "note-1",
+          claimToken,
+          placements: { [first.id]: "quarter" },
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true, count: collection.length });
+    expect(updateAdminNotificationMetadata).toHaveBeenCalledTimes(1);
+    const updated = updateAdminNotificationMetadata.mock.calls[0]?.[1] as {
+      status: string;
+      claimHash: string;
+      placements: Array<{ id: string; layout: string }>;
+    };
+    expect(updated.status).toBe("pending");
+    expect(updated.claimHash).toBe(claimHash);
+    expect(updated.placements.find((item) => item.id === first.id)?.layout).toBe("quarter");
+
+    const wrong = await POST(
+      new Request("http://localhost/api/auto-teb-request/placements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requestId: "note-1",
+          claimToken: "nope",
+          placements: { [first.id]: "full" },
+        }),
+      }),
+    );
+    expect(wrong.status).toBe(404);
+
+    const route = read("app/api/auto-teb-request/placements/route.ts");
+    expect(route).toContain("autoTebClaimTokenMatches");
+    expect(route).toContain("updateAdminNotificationMetadata");
+    expect(route).not.toContain("listAdminNotifications");
   });
 });

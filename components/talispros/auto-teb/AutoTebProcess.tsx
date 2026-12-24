@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n/client";
 import {
   AUTO_TEB_EXAMPLE_HREF,
@@ -13,6 +12,7 @@ import {
 } from "@/lib/talispros/auto-teb-process";
 import {
   AUTO_TEB_REQUEST_PATH,
+  AUTO_TEB_REQUEST_PLACEMENTS_PATH,
   AUTO_TEB_REQUEST_STATUS_PATH,
   AUTO_TEB_REQUEST_STORAGE_KEY,
   readAutoTebStoredRequest,
@@ -37,6 +37,7 @@ import {
   autoTebBookshelfPath,
   readAutoTebStoredFastCode,
 } from "@/lib/talispros/auto-teb-fast-code";
+import { displayRegisterFastCode } from "@/lib/talisu/register-fast-code";
 
 type Phase = "idle" | "sending" | "running" | "finishing" | "done";
 
@@ -83,10 +84,6 @@ function storeRequest(request: AutoTebStoredRequest) {
   window.localStorage.setItem(AUTO_TEB_REQUEST_STORAGE_KEY, JSON.stringify(request));
 }
 
-function subscribeNoop() {
-  return () => {};
-}
-
 function subscribeReducedMotion(onStoreChange: () => void) {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
   media.addEventListener("change", onStoreChange);
@@ -95,6 +92,36 @@ function subscribeReducedMotion(onStoreChange: () => void) {
 
 function reducedMotionSnapshot() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+async function saveAutoTebPlacements(
+  request: AutoTebStoredRequest,
+  listings: AutoTebBuildListing[],
+) {
+  if (listings.length === 0) return;
+  const placements = Object.fromEntries(listings.map((listing) => [listing.id, listing.layout]));
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch(AUTO_TEB_REQUEST_PLACEMENTS_PATH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requestId: request.requestId,
+          claimToken: request.claimToken,
+          placements,
+          listings: listings.map((listing) => ({
+            id: listing.id,
+            name: listing.name,
+            place: listing.place,
+            layout: listing.layout,
+          })),
+        }),
+      });
+      if (response.ok) return;
+    } catch {
+      // Retry a failed save so the admin still receives the finished placements.
+    }
+  }
 }
 
 export default function AutoTebProcess() {
@@ -111,17 +138,14 @@ export default function AutoTebProcess() {
   const [placements, setPlacements] = useState<Record<string, AutoTebBuildLayout>>({});
   const [placed, setPlaced] = useState(0);
   const [pendingRequest, setPendingRequest] = useState<AutoTebStoredRequest | null>(null);
-  const [frozen, setFrozen] = useState(false);
-  const [ebookReady, setEbookReady] = useState(false);
   const [ebookHref, setEbookHref] = useState(AUTO_TEB_EXAMPLE_HREF);
   const [assignedFastCode, setAssignedFastCode] = useState("");
-  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const currentStepRef = useRef<HTMLElement | null>(null);
   const continueRef = useRef<HTMLButtonElement | null>(null);
   const finishRef = useRef<HTMLDivElement | null>(null);
-  const freezeRef = useRef<HTMLDivElement | null>(null);
-  const freezeBackRef = useRef<HTMLAnchorElement | null>(null);
-  const ebookReadyRef = useRef(false);
+  const pendingRequestRef = useRef<AutoTebStoredRequest | null>(null);
+  const placedListingsRef = useRef<AutoTebBuildListing[]>([]);
+  const placementsSavedRef = useRef(false);
   const collection = autoTebBuildCollection();
   const placedListings = applyAutoTebPlacements(buildOrder, placements);
   const selectedMarket = autoTebMarketByCode(marketCode);
@@ -138,6 +162,14 @@ export default function AutoTebProcess() {
   const currentCopy = activeStep >= 0 ? t.steps[activeStep] : null;
 
   useEffect(() => {
+    pendingRequestRef.current = pendingRequest;
+  }, [pendingRequest]);
+
+  useEffect(() => {
+    placedListingsRef.current = placedListings;
+  }, [placedListings]);
+
+  useEffect(() => {
     const id = window.setTimeout(() => {
       const stored = readAutoTebStoredRequest(window.localStorage.getItem(AUTO_TEB_REQUEST_STORAGE_KEY));
       if (!stored) return;
@@ -146,20 +178,22 @@ export default function AutoTebProcess() {
       setMarketCode(stored.marketCode);
       setPhase("done");
       setActiveStep(AUTO_TEB_PROCESS_STEPS.length - 1);
-      setFrozen(true);
     }, 0);
     return () => window.clearTimeout(id);
   }, []);
 
   useEffect(() => {
-    const stored = readAutoTebStoredFastCode(
-      window.localStorage.getItem(AUTO_TEB_FAST_CODE_STORAGE_KEY),
-    );
-    if (stored) setAssignedFastCode(stored);
+    const id = window.setTimeout(() => {
+      const stored = readAutoTebStoredFastCode(
+        window.localStorage.getItem(AUTO_TEB_FAST_CODE_STORAGE_KEY),
+      );
+      if (stored) setAssignedFastCode(stored);
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   useEffect(() => {
-    if (!pendingRequest || ebookReady) return;
+    if (!pendingRequest) return;
     let cancelled = false;
 
     async function checkStatus() {
@@ -175,27 +209,21 @@ export default function AutoTebProcess() {
         });
         const payload = (await response.json().catch(() => null)) as {
           ok?: boolean;
-          status?: string;
           ebookHref?: string | null;
+          fastCode?: string | null;
         } | null;
         if (cancelled) return;
         if (response.status === 404) {
           window.localStorage.removeItem(AUTO_TEB_REQUEST_STORAGE_KEY);
           setPendingRequest(null);
-          setFrozen(false);
           setPhase("idle");
           return;
         }
         if (!response.ok || !payload?.ok) return;
-        if (payload.status === "approved") {
-          ebookReadyRef.current = true;
-          setEbookReady(true);
-          setFrozen(false);
-          setPhase("done");
-          if (payload.ebookHref) setEbookHref(payload.ebookHref);
-        }
+        if (payload.ebookHref) setEbookHref(payload.ebookHref);
+        if (payload.fastCode) setAssignedFastCode(payload.fastCode);
       } catch {
-        // Keep the freeze in place until the status check succeeds.
+        // Keep the finished book visible if the status check fails.
       }
     }
 
@@ -207,59 +235,14 @@ export default function AutoTebProcess() {
       cancelled = true;
       window.clearInterval(id);
     };
-  }, [pendingRequest, ebookReady]);
-
-  useEffect(() => {
-    if (!frozen) return;
-    const html = document.documentElement;
-    const body = document.body;
-    const previousHtml = html.style.overflow;
-    const previousBody = body.style.overflow;
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    freezeBackRef.current?.focus();
-
-    const fromDialog = (event: Event) => {
-      const target = event.target;
-      return target instanceof Node && Boolean(freezeRef.current?.contains(target));
-    };
-    const blockScroll = (event: Event) => {
-      if (fromDialog(event) && event.type !== "wheel") return;
-      event.preventDefault();
-    };
-    const blockKeys = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        return;
-      }
-      if (event.key === "Tab") {
-        event.preventDefault();
-        freezeBackRef.current?.focus();
-        return;
-      }
-      if (event.key === "Enter" || event.key === " ") {
-        if (document.activeElement === freezeBackRef.current) return;
-        event.preventDefault();
-      }
-    };
-    window.addEventListener("wheel", blockScroll, { passive: false });
-    window.addEventListener("touchmove", blockScroll, { passive: false });
-    window.addEventListener("keydown", blockKeys);
-    return () => {
-      html.style.overflow = previousHtml;
-      body.style.overflow = previousBody;
-      window.removeEventListener("wheel", blockScroll);
-      window.removeEventListener("touchmove", blockScroll);
-      window.removeEventListener("keydown", blockKeys);
-    };
-  }, [frozen]);
+  }, [pendingRequest]);
 
   useEffect(() => {
     const behavior: ScrollBehavior = reduceMotion ? "auto" : "smooth";
     if (phase === "running" && activeStep >= 0) {
       currentStepRef.current?.scrollIntoView({ behavior, block: "start" });
     }
-    if (phase === "finishing") {
+    if (phase === "finishing" || phase === "done") {
       finishRef.current?.scrollIntoView({ behavior, block: "center" });
     }
   }, [phase, activeStep, reduceMotion]);
@@ -294,7 +277,12 @@ export default function AutoTebProcess() {
     if (phase !== "finishing") return;
     const id = window.setTimeout(() => {
       setPhase("done");
-      if (!ebookReadyRef.current) setFrozen(true);
+      const request = pendingRequestRef.current;
+      const listings = placedListingsRef.current;
+      if (request && listings.length > 0 && !placementsSavedRef.current) {
+        placementsSavedRef.current = true;
+        void saveAutoTebPlacements(request, listings);
+      }
     }, AUTO_TEB_FINISH_MS);
     return () => window.clearTimeout(id);
   }, [phase]);
@@ -307,6 +295,7 @@ export default function AutoTebProcess() {
       const photo = new window.Image();
       photo.src = listing.photo;
     }
+    placementsSavedRef.current = false;
     setBuildOrder(order);
     setPlacements({});
     setPhase("running");
@@ -352,7 +341,11 @@ export default function AutoTebProcess() {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (frozen || (pendingRequest && !ebookReady)) return;
+    if (pendingRequest) return;
+    if (!assignedFastCode) {
+      setError(t.needFastCode);
+      return;
+    }
     const value = brokerage.trim();
     if (!value) {
       setError(t.needBrokerage);
@@ -370,7 +363,7 @@ export default function AutoTebProcess() {
       const response = await fetch(AUTO_TEB_REQUEST_PATH, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brokerage: value, marketCode }),
+        body: JSON.stringify({ brokerage: value, marketCode, fastCode: assignedFastCode }),
       });
       const payload = (await response.json().catch(() => null)) as {
         ok?: boolean;
@@ -400,48 +393,8 @@ export default function AutoTebProcess() {
     startSteps();
   }
 
-  const busy = phase === "sending" || phase === "running" || phase === "finishing" || frozen;
-  const showReady = ebookReady && !frozen;
-
-  const freezeOverlay =
-    mounted && frozen
-      ? createPortal(
-          <div
-            ref={freezeRef}
-            className="auto-teb-freeze"
-            data-testid="auto-teb-freeze"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="auto-teb-freeze-title"
-            tabIndex={-1}
-          >
-            <div className="w-full max-w-lg rounded-2xl border border-neutral-200 bg-white p-6 shadow-[0_16px_40px_rgba(0,0,0,0.12)]">
-              <p id="auto-teb-freeze-title" className="m-0 text-[22px] font-semibold tracking-tight text-neutral-950">
-                {t.resultTitle}
-              </p>
-              <p className="mt-3 text-[15px] leading-relaxed text-neutral-700">{t.resultBody}</p>
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href={AUTO_TEB_ASSIGN_FAST_CODE_PATH}
-                  data-testid="auto-teb-assign-fast-code"
-                  className={`${NAV_BLUE_BUTTON} h-11 px-5 text-[14px]`}
-                >
-                  {t.assignFastCode}
-                </Link>
-                <Link
-                  ref={freezeBackRef}
-                  href="/mapsites"
-                  data-testid="auto-teb-freeze-back"
-                  className="inline-flex h-11 items-center justify-center rounded-md border border-neutral-300 bg-white px-5 text-[14px] font-semibold text-neutral-900 tsplits-btn tsplits-btn-white"
-                >
-                  {t.backToSamples}
-                </Link>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )
-      : null;
+  const busy = phase === "sending" || phase === "running" || phase === "finishing" || Boolean(pendingRequest);
+  const showReady = phase === "done";
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10" data-testid="auto-teb-process">
@@ -453,6 +406,26 @@ export default function AutoTebProcess() {
       </h1>
       <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-neutral-700">{t.intro}</p>
 
+      {!assignedFastCode && !pendingRequest ? (
+        <section
+          className="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_8px_24px_rgba(0,0,0,0.06)] sm:p-6"
+          data-testid="auto-teb-need-fast-code"
+          aria-labelledby="auto-teb-need-fast-code-title"
+        >
+          <h2 id="auto-teb-need-fast-code-title" className="m-0 text-[22px] font-semibold tracking-tight text-neutral-950">
+            {t.assignFastCode}
+          </h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{t.needFastCode}</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{t.needFastCodeBody}</p>
+          <Link
+            href={AUTO_TEB_ASSIGN_FAST_CODE_PATH}
+            data-testid="auto-teb-assign-fast-code"
+            className={`${NAV_BLUE_BUTTON} mt-4 h-11 px-5 text-[14px]`}
+          >
+            {t.assignFastCode}
+          </Link>
+        </section>
+      ) : (
       <section
         className="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_8px_24px_rgba(0,0,0,0.06)] sm:p-6"
         data-testid="auto-teb-request"
@@ -462,6 +435,11 @@ export default function AutoTebProcess() {
           {t.promptTitle}
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{t.promptBody}</p>
+        {assignedFastCode ? (
+          <p className="mt-3 text-[15px] font-medium text-neutral-800" data-testid="auto-teb-request-fast-code">
+            {t.assignReady.replace("{code}", displayRegisterFastCode(assignedFastCode))}
+          </p>
+        ) : null}
         <form className="mt-4 flex flex-col gap-3" onSubmit={onSubmit}>
           <div className="flex flex-col gap-3 sm:flex-row">
           <label className="sr-only" htmlFor="auto-teb-brokerage">
@@ -548,6 +526,7 @@ export default function AutoTebProcess() {
           </p>
         ) : null}
       </section>
+      )}
 
       {playing ? (
         <div
@@ -679,8 +658,8 @@ export default function AutoTebProcess() {
           <div className="flex items-start gap-3">
             <CheckMark onBlue />
             <div>
-              <p className="m-0 text-[20px] font-semibold tracking-tight">{t.finishTitle}</p>
-              <p className="mt-2 text-[15px] leading-relaxed text-white/90">{t.finishBody}</p>
+              <p className="m-0 text-[20px] font-semibold tracking-tight !text-white">{t.finishTitle}</p>
+              <p className="mt-2 text-[15px] leading-relaxed !text-white/90">{t.finishBody}</p>
             </div>
           </div>
         </div>
@@ -701,28 +680,17 @@ export default function AutoTebProcess() {
             >
               {assignedFastCode ? t.assignOpenBookshelf : t.openEbook}
             </Link>
-            {!assignedFastCode ? (
-              <Link
-                href={AUTO_TEB_ASSIGN_FAST_CODE_PATH}
-                data-testid="auto-teb-assign-fast-code"
-                className={`${NAV_BLUE_BUTTON} h-11 px-5 text-[14px]`}
-              >
-                {t.assignFastCode}
-              </Link>
-            ) : null}
           </div>
-        </div>
-      ) : null}
-
-      {phase === "done" && !showReady ? (
-        <div className="mt-4" data-testid="auto-teb-assign-next">
-          <Link
-            href={AUTO_TEB_ASSIGN_FAST_CODE_PATH}
-            data-testid="auto-teb-assign-fast-code"
-            className={`${NAV_BLUE_BUTTON} h-11 px-5 text-[14px]`}
-          >
-            {t.assignFastCode}
-          </Link>
+          <p className="mt-4 text-[15px] leading-relaxed text-neutral-700" data-testid="auto-teb-live-copy-note">
+            <Link
+              href="/contact"
+              data-testid="auto-teb-contact-team"
+              className="font-semibold text-[var(--talis-nav-blue)] underline-offset-2 hover:underline"
+            >
+              {t.liveCopyContact}
+            </Link>
+            {t.liveCopyRest}
+          </p>
         </div>
       ) : null}
 
@@ -731,7 +699,6 @@ export default function AutoTebProcess() {
           {t.backToOptions}
         </Link>
       </p>
-      {freezeOverlay}
     </div>
   );
 }

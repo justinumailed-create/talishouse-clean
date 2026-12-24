@@ -7,7 +7,7 @@ export async function generateMetadata() {
   return pageMetadata("/mapsites/auto-teb/fast-code");
 }
 
-/** Assign or open a FAST Code after seeing how an Auto TEB is made. */
+/** Assign or enter a FAST Code before requesting an Auto TEB. */
 export default function AutoTebAssignFastCodePage() {
   return <AutoTebAssignFastCode />;
 }

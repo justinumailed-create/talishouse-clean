@@ -46,8 +46,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ok: true,
     status,
-    ebookHref:
-      status === "approved" ? bookshelfHref || LISTINGS_EBOOK_HREF : bookshelfHref,
+    ebookHref: bookshelfHref || LISTINGS_EBOOK_HREF,
     bookshelfHref,
     fastCode: fastCode || null,
   });

@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
+import { getMapSiteOwnerSession } from "@/lib/mapsite-edit-auth";
 import { createAdminNotification } from "@/lib/talispros/admin-notifications";
 import {
   createAutoTebClaimToken,
   hashAutoTebClaimToken,
 } from "@/lib/talispros/auto-teb-claim";
+import { resolveAutoTebRequestFastCode } from "@/lib/talispros/auto-teb-fast-code-server";
 import {
   autoTebRequestNotification,
   normalizeAutoTebBrokerage,
@@ -36,6 +38,32 @@ export async function POST(request: Request) {
     );
   }
 
+  const requestedCode = String(body.fastCode ?? "")
+    .trim()
+    .toLowerCase();
+  if (!requestedCode) {
+    return NextResponse.json(
+      { ok: false, error: "Assign your FAST Code before requesting an Auto TEB." },
+      { status: 400 },
+    );
+  }
+
+  const fastCode = await resolveAutoTebRequestFastCode(requestedCode);
+  if (!fastCode) {
+    return NextResponse.json(
+      { ok: false, error: "We could not find that FAST Code. Check it and try again." },
+      { status: 400 },
+    );
+  }
+
+  const ownerSession = await getMapSiteOwnerSession();
+  if (ownerSession !== fastCode) {
+    return NextResponse.json(
+      { ok: false, error: "Assign your FAST Code before requesting an Auto TEB." },
+      { status: 403 },
+    );
+  }
+
   const requestedAt = new Date().toISOString();
   const claimToken = createAutoTebClaimToken();
   const notification = autoTebRequestNotification({
@@ -44,6 +72,7 @@ export async function POST(request: Request) {
     marketCode: market.code,
     marketName: market.name,
     claimHash: hashAutoTebClaimToken(claimToken),
+    fastCode,
   });
   const saved = await createAdminNotification(notification);
   if (!saved.success) {
@@ -59,5 +88,6 @@ export async function POST(request: Request) {
     requestedAt,
     requestId: saved.id,
     claimToken,
+    fastCode,
   });
 }
