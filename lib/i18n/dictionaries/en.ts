@@ -1849,7 +1849,10 @@ export const en = {
       "Listings eBooks are built in sequence, one after another. Yours will be built when its turn comes.",
     openExample: "Open the Sample Brokerage Listings eBook",
     readyTitle: "Your Listings eBook is ready",
-    readyBody: "The Auto TEB request was approved. You can open the Listings eBook.",
+    readyBody:
+      "Open the Listings eBook to view it. Download stays closed until you register.",
+    liveCopyContact: "Contact our team",
+    liveCopyRest: " for your first live copy today.",
     openEbook: "Open the Listings eBook",
     backToOptions: "Back to TEB Options",
     backToSamples: "Back to TEB Samples",

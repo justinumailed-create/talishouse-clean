@@ -2359,7 +2359,10 @@ export const de: Dictionary = {
       "Listings eBooks werden nacheinander erstellt. Ihres wird gebaut, sobald es an der Reihe ist.",
     openExample: "Sample Brokerage Listings eBook öffnen",
     readyTitle: "Ihr Listings eBook ist bereit",
-    readyBody: "Die Auto TEB Anfrage wurde freigegeben. Sie können das Listings eBook öffnen.",
+    readyBody:
+      "Öffnen Sie das Listings eBook, um es anzusehen. Der Download bleibt geschlossen, bis Sie sich registrieren.",
+    liveCopyContact: "Kontaktieren Sie unser Team",
+    liveCopyRest: " für Ihr erstes Live-Exemplar heute.",
     openEbook: "Listings eBook öffnen",
     backToOptions: "Zurück zu den TEB-Optionen",
     backToSamples: "Zurück zu den TEB-Mustern",
