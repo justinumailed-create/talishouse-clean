@@ -44,7 +44,7 @@ export type TalisUUsMarket = {
 export const TALISU_US_MARKETS: readonly TalisUUsMarket[] = [
   { id: "m01", code: "M01", name: "Northern New England", population: 8500000, anchors: ["Portland", "Manchester", "Providence", "Hartford"], latitude: 43.6591, longitude: -70.2568, mapZoom: 7 },
   { id: "m02", code: "M02", name: "Boston & Coastal New England", population: 9200000, anchors: ["Boston", "Worcester", "Stamford", "Bridgeport"], latitude: 42.3601, longitude: -71.0589, mapZoom: 7 },
-  { id: "m03", code: "M03", name: "New York City Metro", population: 12400000, anchors: ["Manhattan", "Brooklyn", "Queens", "Long Island"], latitude: 40.758, longitude: -73.9855, mapZoom: 7 },
+  { id: "m03", code: "M03", name: "Long Island & New York City", population: 12400000, anchors: ["Manhattan", "Brooklyn", "Queens", "Long Island"], latitude: 40.840763, longitude: -72.751556, mapZoom: 7 },
   { id: "m04", code: "M04", name: "Hudson Valley & Northern NJ", population: 9800000, anchors: ["Newark", "Jersey City", "Albany", "Yonkers"], latitude: 41.331388, longitude: -74.709869, mapZoom: 7 },
   { id: "m05", code: "M05", name: "Delaware Valley & Garden State", population: 10100000, anchors: ["Philadelphia", "Wilmington", "Camden", "Trenton"], latitude: 39.9526, longitude: -75.1652, mapZoom: 7 },
   { id: "m06", code: "M06", name: "Chesapeake & Potomac Basin", population: 11200000, anchors: ["Baltimore", "Bethesda", "Arlington", "Washington D.C."], latitude: 39.2904, longitude: -76.6122, mapZoom: 7 },

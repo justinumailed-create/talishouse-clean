@@ -39,6 +39,15 @@ describe("Ralf Dec 22 Tsplits change list", () => {
     expect(m29).toMatchObject({ latitude: 35.331338, longitude: -119.278969 });
   });
 
+  it("moves and renames M03 to Long Island & New York City", () => {
+    const m03 = TALISU_US_MARKETS.find((market) => market.code === "M03");
+    expect(m03).toMatchObject({
+      name: "Long Island & New York City",
+      latitude: 40.840763,
+      longitude: -72.751556,
+    });
+  });
+
   it("reuses Home Market zoom controls and keeps zoom across USA/Canada switches", () => {
     const map = read("components/talisu/TalisUMarketsMapApp.tsx");
     expect(map).toContain("HomeMarketZoomControls");

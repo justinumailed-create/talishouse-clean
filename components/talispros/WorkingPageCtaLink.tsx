@@ -1,8 +1,11 @@
 import Link from "next/link";
 
+import { THORSTEN_PORTRAIT } from "@/lib/talispros/assistant-personas";
+
 /** Team Leader avatars for working-page CTAs (Aisha → Register, Thorsten P → Plan). */
 export const AISHA_AVATAR_SRC = "/images/mapsites/aisha-c.webp";
-export const WEBSTER_AVATAR_SRC = "/talisu/thorsten-p-v3.jpg";
+/** Catalogue "Plan your Project" avatar. The photo is Thorsten P, not Webster. */
+export const WEBSTER_AVATAR_SRC = THORSTEN_PORTRAIT;
 
 /**
  * Pill link with a round Team Leader photo, used on the beige working pages:

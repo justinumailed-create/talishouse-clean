@@ -55,7 +55,7 @@ export default function GuideConversationPage({
           {/* Phones and tablets: a small profile photo, like on the homepage. */}
           <div className="relative h-24 w-24 overflow-hidden rounded-full bg-neutral-200 shadow-[0_6px_14px_rgba(0,0,0,0.14)] ring-1 ring-black/10 lg:hidden">
             <Image
-              src={persona.portraitSrc}
+              src={persona.portraitSrcSmall}
               alt={title}
               fill
               priority

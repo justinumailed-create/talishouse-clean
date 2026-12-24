@@ -180,7 +180,7 @@ function CallWebsterPanel() {
     >
       <span className="relative h-[22%] min-h-12 w-auto overflow-hidden rounded-md ring-1 ring-black/10" style={{ aspectRatio: "1 / 1 tsplits-btn" }}>
         <Image
-          src={ASSISTANT_PERSONAS.webster.portraitSrc}
+          src={ASSISTANT_PERSONAS.webster.portraitSrcSmall}
           alt="Webster"
           fill
           sizes="160px"

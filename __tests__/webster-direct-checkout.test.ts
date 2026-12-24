@@ -235,7 +235,7 @@ describe("Thorsten P catalogue landing", () => {
     const tree = await renderEngage({});
     const layout = findAll(tree, (el) => el.type === AdviserLayout);
     expect(layout).toHaveLength(1);
-    expect(layout[0].props.imageSrc).toBe("/talisu/thorsten-p-v3.jpg");
+    expect(layout[0].props.imageSrc).toBe("/talisu/thorsten-p-v4.jpg");
     expect(layout[0].props.imageFit ?? "cover").toBe("cover");
     expect(layout[0].props.imageAlt).toBe("Thorsten P");
     expect(layout[0].props.kicker).toBe(en.talisu.engage.adviserKicker);
