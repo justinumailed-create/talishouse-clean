@@ -566,7 +566,7 @@ export const TALISU_ENGAGE = {
   headline: "Send a Down Payment to engage Thorsten P and his Fulfilment Team",
   partnerHeading: "Your Customization Partner",
   partnerName: "Thorsten P — Team Leader",
-  partnerImage: "/talisu/thorsten-p-v3.jpg",
+  partnerImage: "/talisu/thorsten-p-v4.jpg",
   partnerImageAlt: "Thorsten P",
   paragraphs: [
     'Modular container or dome structures unlock "hyper-mobility" with structural reliability, allowing traffic-reliant businesses to deploy physical locations exactly where they find their customers.',

@@ -202,7 +202,7 @@ export default function AishaConvaiWidget({
     bottom: number;
     tip: number;
   } | null>(null);
-  const avatar = origin ? `${origin}${persona.portraitSrc}` : persona.portraitSrc;
+  const avatar = origin ? `${origin}${persona.portraitSrcSmall}` : persona.portraitSrcSmall;
 
   useEffect(() => {
     if (!registrarPointer) return;

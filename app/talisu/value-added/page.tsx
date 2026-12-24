@@ -5,6 +5,7 @@ import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import AdviserLayout from "@/components/talisu/AdviserLayout";
 import ValueAddedStructures from "@/components/talisu/ValueAddedStructures";
+import { WEBSTER_PORTRAIT_LARGE } from "@/lib/talispros/assistant-personas";
 
 export async function generateMetadata() {
   return pageMetadata("/talisu/value-added");
@@ -20,7 +21,7 @@ export default async function TalisUValueAddedPage() {
   return (
     <AdviserLayout
       testId="talisu-value-added"
-      imageSrc="/talisu/webster-banker-v3.jpg"
+      imageSrc={WEBSTER_PORTRAIT_LARGE}
       imageAlt={t.imageAlt}
       imagePosition="center 20%"
       kicker={t.kicker}

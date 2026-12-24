@@ -15,7 +15,7 @@ const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8"
 describe("Catalogue closing page (Thorsten P + page buttons)", () => {
   it("closes on Thorsten P's photo instead of the Aisha raster", () => {
     const back = loadCataloguePages().at(-1);
-    expect(CATALOGUE_CLOSING_PHOTO_SRC).toBe("/talisu/thorsten-p-v3.jpg");
+    expect(CATALOGUE_CLOSING_PHOTO_SRC).toBe("/talisu/thorsten-p-v4.jpg");
     expect(back).toMatchObject({ role: "back", face: "webster", src: CATALOGUE_CLOSING_PHOTO_SRC });
     expect(back?.src).not.toContain("page-38");
     expect(en.catalogueUi.closingPartnerName).toBe("Thorsten P");

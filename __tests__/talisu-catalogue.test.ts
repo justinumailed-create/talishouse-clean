@@ -125,7 +125,7 @@ describe("Catalogue start page (front cover → T-Dome page 1)", () => {
       number: 0,
       sourcePage: 38,
       role: "back",
-      src: "/talisu/thorsten-p-v3.jpg",
+      src: "/talisu/thorsten-p-v4.jpg",
       face: "webster",
       hotspots: [],
     });
@@ -203,7 +203,7 @@ describe("Catalogue product numbering", () => {
       number: 0,
       sourcePage: 38,
       role: "back",
-      src: "/talisu/thorsten-p-v3.jpg",
+      src: "/talisu/thorsten-p-v4.jpg",
       face: "webster",
       hotspots: [],
     });

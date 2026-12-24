@@ -41,7 +41,7 @@ export default function HomeAgentPair() {
         callHref={TALISU_DISCUSS_PATH}
         testId="home-webster-card"
         name={webster.panelTitle}
-        src={ASSISTANT_PERSONAS.webster.portraitSrc}
+        src={ASSISTANT_PERSONAS.webster.portraitSrcSmall}
         line={webster.homeBubble}
         call={t.home.learnMore}
       />

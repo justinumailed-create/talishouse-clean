@@ -20,8 +20,9 @@ describe("unlisted Webster and Thorsten guide pages", () => {
     expect(THORSTEN_GUIDE_AGENT_ID).toBe("agent_6201m7kv77zrebbvf0zj11cnrwt0");
     expect(ASSISTANT_PERSONAS.webster.agentId).toBe(WEBSTER_GUIDE_AGENT_ID);
     expect(ASSISTANT_PERSONAS.thorsten.agentId).toBe(THORSTEN_GUIDE_AGENT_ID);
-    expect(ASSISTANT_PERSONAS.webster.portraitSrc).toBe("/talisu/webster-banker-v3.jpg");
-    expect(ASSISTANT_PERSONAS.thorsten.portraitSrc).toBe("/talisu/thorsten-p-v3.jpg");
+    expect(ASSISTANT_PERSONAS.webster.portraitSrc).toBe("/talisu/webster-banker-v4-light.jpg");
+    expect(ASSISTANT_PERSONAS.webster.portraitSrcSmall).toBe("/talisu/webster-banker-v4-dark.jpg");
+    expect(ASSISTANT_PERSONAS.thorsten.portraitSrc).toBe("/talisu/thorsten-p-v4.jpg");
     expect(ASSISTANT_PERSONAS.aisha.agentId).toBe(AISHA_HOMEPAGE_AGENT_ID);
 
     const layout = read("components/talispros/GuideConversationPage.tsx");

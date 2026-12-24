@@ -27,7 +27,7 @@ describe("TalisU Value-Added (Webster) page", () => {
   it("is native: no redirect or link to the Taliswebs adviser page", () => {
     const page = read("app/talisu/value-added/page.tsx");
     expect(page).not.toMatch(/redirect|taliswebs/i);
-    expect(page).toContain("/talisu/webster-banker-v3.jpg");
+    expect(page).toContain("WEBSTER_PORTRAIT_LARGE");
     expect(TALISPROS_HOME_SYSTEM_DEMO_HREF).not.toMatch(/taliswebs|adviser/i);
   });
 
