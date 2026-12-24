@@ -1,10 +1,10 @@
 /**
  * Auto TEB FAST Code reservation.
  *
- * After a visitor sees how an Auto TEB is made, they can assign or open a
- * FAST Code without Mapsite setup and without payment. The reserved code
- * lives in the existing fast_codes table (type auto_teb, no Mapsite).
- * The finished Listings eBook then stands on that code's bookshelf.
+ * A visitor assigns or enters a FAST Code before requesting an Auto TEB.
+ * The reserved code lives in the existing fast_codes table (type auto_teb,
+ * no Mapsite, no payment). The finished Listings eBook then stands on that
+ * code's bookshelf.
  */
 
 import { LISTINGS_EBOOK_SLUG, MARKETING_LISTINGS } from "@/lib/talispros/marketing-ebooks";
@@ -15,7 +15,7 @@ import type { TalisBooksLibraryBook } from "@/lib/talisbooks/library/types";
 /** Stored on fast_codes.type. No Mapsite is created for this reservation. */
 export const AUTO_TEB_FAST_CODE_TYPE = "auto_teb";
 
-/** Public step after "See how an Auto TEB is made". */
+/** Public step before requesting an Auto TEB. */
 export const AUTO_TEB_ASSIGN_FAST_CODE_PATH = "/mapsites/auto-teb/fast-code";
 
 /** Same-browser reminder of the reserved FAST Code. The code itself is the cross-browser key. */

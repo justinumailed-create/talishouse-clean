@@ -198,6 +198,11 @@ export default function AdminNotificationsPanel({
                           </p>
                         ) : null}
                         <p className="m-0">Request time: {formatWhen(requestedAt)}</p>
+                        {fastCode ? (
+                          <p className="m-0" data-testid={`auto-teb-fast-code-${item.id}`}>
+                            FAST Code: {fastCode.trim().toUpperCase()}
+                          </p>
+                        ) : null}
                         <p className="m-0">
                           Status: {autoTebStatus === "approved" ? "Approved" : "Pending"}
                         </p>
@@ -247,7 +252,7 @@ export default function AdminNotificationsPanel({
                     )}
                   </div>
                   <div className="flex shrink-0 flex-col items-stretch gap-2">
-                    {fastCode ? (
+                    {fastCode && !isAutoTeb ? (
                       <Link
                         href={buildClaimedMapSitePath({ fastCode })}
                         className="inline-flex h-9 items-center justify-center rounded-lg border border-neutral-200 px-3 text-xs font-medium text-neutral-800 hover:bg-neutral-50"

@@ -13,6 +13,7 @@ export type AutoTebRequestInput = {
   marketCode: string;
   marketName: string;
   claimHash: string;
+  fastCode: string;
 };
 
 export type AutoTebStoredRequest = {
@@ -67,12 +68,13 @@ export function autoTebRequestNotification(input: AutoTebRequestInput): {
     source: "Auto TEB";
     status: "pending";
     claimHash: string;
+    fastCode: string;
   };
 } {
   return {
     type: "auto_teb_request",
     title: "Auto TEB request",
-    body: `${input.brokerage} asked for an Auto TEB for ${input.marketName} (${input.marketCode}) at ${input.requestedAt}. There is a 24-hour cooling-off period. The visitor can view the Sample Brokerage Listings eBook. Listing placements are saved on this request when the steps finish.`,
+    body: `${input.brokerage} asked for an Auto TEB for ${input.marketName} (${input.marketCode}) at ${input.requestedAt}. FAST Code: ${input.fastCode.toUpperCase()}. There is a 24-hour cooling-off period. The visitor can view the Sample Brokerage Listings eBook. Listing placements are saved on this request when the steps finish.`,
     metadata: {
       brokerage: input.brokerage,
       requestedAt: input.requestedAt,
@@ -82,6 +84,7 @@ export function autoTebRequestNotification(input: AutoTebRequestInput): {
       source: "Auto TEB",
       status: "pending",
       claimHash: input.claimHash,
+      fastCode: input.fastCode,
     },
   };
 }

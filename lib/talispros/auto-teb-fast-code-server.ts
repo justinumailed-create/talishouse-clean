@@ -1,3 +1,4 @@
+import { getMapSiteByFastCode } from "@/lib/mapsite-service";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import { isIssuedFastCode } from "@/lib/talispros/fast-code-shape";
 import {
@@ -46,6 +47,24 @@ export async function canOpenAutoTebBookshelfWithoutMapsite(
   if (!isIssuedFastCode(code)) return false;
   if (!isSupabaseAdminConfigured()) return true;
   return Boolean(await lookupReservedAutoTebFastCode(code));
+}
+
+/**
+ * Resolve a FAST Code that may be tied to an Auto TEB request.
+ * Accepts a reserved Auto TEB code or an existing Mapsite code. Read-only.
+ */
+export async function resolveAutoTebRequestFastCode(
+  rawCode: string,
+): Promise<string | null> {
+  const code = rawCode.trim().toLowerCase();
+  if (!code) return null;
+
+  const reserved = await lookupReservedAutoTebFastCode(code);
+  if (reserved) return reserved.code;
+
+  const mapsite = await getMapSiteByFastCode(code).catch(() => null);
+  if (!mapsite) return null;
+  return (mapsite.fastCode || code).trim().toLowerCase();
 }
 
 /** Insert a reserved Auto TEB FAST Code. Does not create a Mapsite or take payment. */

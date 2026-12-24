@@ -2346,6 +2346,9 @@ export const de: Dictionary = {
     marketPlaceholder: "Markt wählen",
     marketMapCaption: "{market}. Die Karte umfasst etwa 80 km.",
     requestFailed: "Die Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
+    needFastCode: "Weisen Sie zuerst Ihren FAST Code zu, bevor Sie ein Auto TEB anfragen.",
+    needFastCodeBody:
+      "Erstellen Sie einen FAST Code oder geben Sie einen vorhandenen ein. Danach können Sie das Auto TEB anfragen.",
     runningNote: "Jeder Schritt wartet auf Sie. Fahren Sie fort, wenn Sie bereit sind.",
     continueButton: "Weiter",
     continueHint: "Dieser Schritt ist fertig. Fahren Sie fort, wenn Sie weitermachen möchten.",
@@ -2370,7 +2373,7 @@ export const de: Dictionary = {
     assignFastCode: "FAST Code zuweisen",
     assignTitle: "FAST Code zuweisen",
     assignBody:
-      "Weisen Sie einen FAST Code zu, damit Ihr Auto TEB erhalten bleibt. Dieser Schritt richtet keine Mapsite ein und erfordert keine Zahlung. Sie können sich später registrieren. Bis dahin können Sie das Listings eBook im Bücherregal ansehen.",
+      "Weisen Sie einen FAST Code zu, bevor Sie ein Auto TEB anfragen. Dieser Schritt richtet keine Mapsite ein und erfordert keine Zahlung. Sie können sich später registrieren. Bis dahin können Sie das Listings eBook im Bücherregal ansehen.",
     assignFirstName: "Vorname",
     assignLastName: "Nachname",
     assignCheck: "FAST Code prüfen",
@@ -2388,7 +2391,7 @@ export const de: Dictionary = {
       "Bewahren Sie diesen FAST Code auf. Öffnen Sie ihn in einem beliebigen Browser, um Ihr Bücherregal zu finden. Das Listings eBook kann dort angesehen werden. Der Download bleibt geschlossen, bis Sie sich registrieren.",
     assignOpenBookshelf: "Bücherregal öffnen",
     assignHaveCode: "Haben Sie bereits einen FAST Code?",
-    assignHaveCodeBody: "Geben Sie den FAST Code ein, um sein Bücherregal in diesem Browser zu öffnen.",
+    assignHaveCodeBody: "Geben Sie den FAST Code ein, um ihn für Ihre Auto TEB Anfrage zu verwenden.",
     assignCodeLabel: "FAST Code",
     assignCodePlaceholder: "FAST Code",
     assignNeedCode: "Geben Sie Ihren FAST Code nur mit Buchstaben und Ziffern ein, zum Beispiel NS01.",

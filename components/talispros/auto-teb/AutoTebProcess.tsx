@@ -37,6 +37,7 @@ import {
   autoTebBookshelfPath,
   readAutoTebStoredFastCode,
 } from "@/lib/talispros/auto-teb-fast-code";
+import { displayRegisterFastCode } from "@/lib/talisu/register-fast-code";
 
 type Phase = "idle" | "sending" | "running" | "finishing" | "done";
 
@@ -341,6 +342,10 @@ export default function AutoTebProcess() {
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pendingRequest) return;
+    if (!assignedFastCode) {
+      setError(t.needFastCode);
+      return;
+    }
     const value = brokerage.trim();
     if (!value) {
       setError(t.needBrokerage);
@@ -358,7 +363,7 @@ export default function AutoTebProcess() {
       const response = await fetch(AUTO_TEB_REQUEST_PATH, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brokerage: value, marketCode }),
+        body: JSON.stringify({ brokerage: value, marketCode, fastCode: assignedFastCode }),
       });
       const payload = (await response.json().catch(() => null)) as {
         ok?: boolean;
@@ -401,6 +406,26 @@ export default function AutoTebProcess() {
       </h1>
       <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-neutral-700">{t.intro}</p>
 
+      {!assignedFastCode && !pendingRequest ? (
+        <section
+          className="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_8px_24px_rgba(0,0,0,0.06)] sm:p-6"
+          data-testid="auto-teb-need-fast-code"
+          aria-labelledby="auto-teb-need-fast-code-title"
+        >
+          <h2 id="auto-teb-need-fast-code-title" className="m-0 text-[22px] font-semibold tracking-tight text-neutral-950">
+            {t.assignFastCode}
+          </h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{t.needFastCode}</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{t.needFastCodeBody}</p>
+          <Link
+            href={AUTO_TEB_ASSIGN_FAST_CODE_PATH}
+            data-testid="auto-teb-assign-fast-code"
+            className={`${NAV_BLUE_BUTTON} mt-4 h-11 px-5 text-[14px]`}
+          >
+            {t.assignFastCode}
+          </Link>
+        </section>
+      ) : (
       <section
         className="mt-8 rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_8px_24px_rgba(0,0,0,0.06)] sm:p-6"
         data-testid="auto-teb-request"
@@ -410,6 +435,11 @@ export default function AutoTebProcess() {
           {t.promptTitle}
         </h2>
         <p className="mt-2 text-[15px] leading-relaxed text-neutral-700">{t.promptBody}</p>
+        {assignedFastCode ? (
+          <p className="mt-3 text-[15px] font-medium text-neutral-800" data-testid="auto-teb-request-fast-code">
+            {t.assignReady.replace("{code}", displayRegisterFastCode(assignedFastCode))}
+          </p>
+        ) : null}
         <form className="mt-4 flex flex-col gap-3" onSubmit={onSubmit}>
           <div className="flex flex-col gap-3 sm:flex-row">
           <label className="sr-only" htmlFor="auto-teb-brokerage">
@@ -496,6 +526,7 @@ export default function AutoTebProcess() {
           </p>
         ) : null}
       </section>
+      )}
 
       {playing ? (
         <div
@@ -649,15 +680,6 @@ export default function AutoTebProcess() {
             >
               {assignedFastCode ? t.assignOpenBookshelf : t.openEbook}
             </Link>
-            {!assignedFastCode ? (
-              <Link
-                href={AUTO_TEB_ASSIGN_FAST_CODE_PATH}
-                data-testid="auto-teb-assign-fast-code"
-                className={`${NAV_BLUE_BUTTON} h-11 px-5 text-[14px]`}
-              >
-                {t.assignFastCode}
-              </Link>
-            ) : null}
           </div>
           <p className="mt-4 text-[15px] leading-relaxed text-neutral-700" data-testid="auto-teb-live-copy-note">
             <Link

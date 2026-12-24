@@ -1836,6 +1836,9 @@ export const en = {
     marketPlaceholder: "Choose a market",
     marketMapCaption: "{market}. The map takes in about 80 km.",
     requestFailed: "The request could not be sent. Please try again.",
+    needFastCode: "Assign your FAST Code before you request an Auto TEB.",
+    needFastCodeBody:
+      "Create a FAST Code, or enter one you already have. Then you can request the Auto TEB.",
     runningNote: "Each step waits for you. Continue when you are ready.",
     continueButton: "Continue",
     continueHint: "This step is ready. Continue when you want to go on.",
@@ -1860,7 +1863,7 @@ export const en = {
     assignFastCode: "Assign your FAST Code",
     assignTitle: "Assign your FAST Code",
     assignBody:
-      "Assign a FAST Code to keep your Auto TEB. This step does not set up a Mapsite and does not require payment. You can register later. Until then you can view the Listings eBook on the bookshelf.",
+      "Assign a FAST Code before you request an Auto TEB. This step does not set up a Mapsite and does not require payment. You can register later. Until then you can view the Listings eBook on the bookshelf.",
     assignFirstName: "First name",
     assignLastName: "Last name",
     assignCheck: "Check FAST Code",
@@ -1878,7 +1881,7 @@ export const en = {
       "Keep this FAST Code. Open it from any browser to find your bookshelf. The Listings eBook can be viewed there. Download stays closed until you register.",
     assignOpenBookshelf: "Open Bookshelf",
     assignHaveCode: "Already have a FAST Code?",
-    assignHaveCodeBody: "Enter the FAST Code to open its bookshelf from this browser.",
+    assignHaveCodeBody: "Enter the FAST Code to use it for your Auto TEB request.",
     assignCodeLabel: "FAST Code",
     assignCodePlaceholder: "FAST Code",
     assignNeedCode: "Enter your FAST Code using letters and digits only, for example NS01.",
