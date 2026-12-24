@@ -133,6 +133,12 @@ export interface MapCameraOptions {
   restrictToWorld?: boolean;
 }
 
+/** GeoJSON FeatureCollection drawn as non-interactive boundary lines. */
+export type MapBoundaryGeoJson = {
+  type: string;
+  features?: unknown[];
+};
+
 export interface MapInstance {
   destroy(): void;
   setViewport(viewport: Partial<MapViewport>): void;
@@ -149,6 +155,11 @@ export interface MapInstance {
    * fit fills narrow screens, and a world restriction so the map never wraps.
    */
   setCameraOptions?(options: MapCameraOptions): void;
+  /**
+   * Draw thin administrative boundary lines. Pass null to clear.
+   * Lines must not take clicks, so PIN taps and map taps still land.
+   */
+  setBoundaryOverlay?(geojson: MapBoundaryGeoJson | null): void;
   fitToPins(padding?: MapFitPadding): void;
   fitToCoordinates(coordinates: MapCoordinates[], padding?: MapFitPadding): void;
   on(event: MapEngineEvent, handler: MapEngineEventHandler): void;

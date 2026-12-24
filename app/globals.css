@@ -1213,6 +1213,16 @@ body.mapsite-gallery-open [data-paypal-button] {
   display: none !important;
 }
 
+/*
+ * Google draws Data-layer boundary lines onto 256px canvases.
+ * The global "* { max-width: 100% }" reset collapses those canvases to 0
+ * width, so the lines never appear. Let the map canvases keep their size.
+ */
+.talismaps-map-canvas .gm-style canvas,
+.talismaps-map-host .gm-style canvas {
+  max-width: none !important;
+}
+
 .talismaps-pin--pulse .talismaps-pin-body {
   animation: talismaps-pin-pulse 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }

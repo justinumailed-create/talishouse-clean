@@ -3,6 +3,7 @@ import { buildPinMarkerHtml, pinStyleCacheKey } from "../pin-marker-icon";
 import { allowMapGestures, allowMapScrollZoom } from "../mount-flags";
 import type {
   MapBasemapView,
+  MapBoundaryGeoJson,
   MapCameraOptions,
   MapCoordinates,
   MapFitPadding,
@@ -386,6 +387,42 @@ export class GoogleMapsProvider implements MapProvider {
       this.supportedBasemapViews
     );
     let disposed = false;
+    let boundaryHalo: google.maps.Data | null = null;
+    let boundaryLine: google.maps.Data | null = null;
+
+    const clearBoundaryOverlay = () => {
+      boundaryHalo?.setMap(null);
+      boundaryLine?.setMap(null);
+      boundaryHalo = null;
+      boundaryLine = null;
+    };
+
+    const applyBoundaryOverlay = (geojson: MapBoundaryGeoJson | null) => {
+      clearBoundaryOverlay();
+      if (!geojson || isCancelled()) return;
+      // Dark halo plus a light stroke stays visible on satellite imagery.
+      // clickable: false lets PIN clicks and map taps pass through.
+      boundaryHalo = new google.maps.Data({ map });
+      boundaryHalo.addGeoJson(geojson as object);
+      boundaryHalo.setStyle({
+        clickable: false,
+        fillOpacity: 0,
+        strokeColor: "#102018",
+        strokeOpacity: 0.55,
+        strokeWeight: 2.8,
+        zIndex: 1,
+      });
+      boundaryLine = new google.maps.Data({ map });
+      boundaryLine.addGeoJson(geojson as object);
+      boundaryLine.setStyle({
+        clickable: false,
+        fillOpacity: 0,
+        strokeColor: "#F4F7FB",
+        strokeOpacity: 0.95,
+        strokeWeight: 1.35,
+        zIndex: 2,
+      });
+    };
 
     const isCancelled = () => disposed || Boolean(signal?.aborted);
 
@@ -643,6 +680,7 @@ export class GoogleMapsProvider implements MapProvider {
         disposed = true;
         pendingProjection?.remove();
         pendingProjection = null;
+        clearBoundaryOverlay();
         idleListener.remove();
         centerListener?.remove();
         zoomListener?.remove();
@@ -752,6 +790,9 @@ export class GoogleMapsProvider implements MapProvider {
               }
             : null,
         });
+      },
+      setBoundaryOverlay(geojson: MapBoundaryGeoJson | null) {
+        applyBoundaryOverlay(geojson);
       },
       fitToPins(padding: MapFitPadding = 60) {
         instance.fitToCoordinates(

@@ -46,12 +46,12 @@ import {
   TALISU_MKTS_MOBILE_MARKET_PIN_SIZE,
   TALISU_MKTS_MOBILE_MAX_WIDTH_PX,
 } from "@/lib/talisu/mkts-mobile-layout";
-import type { MapEnginePin } from "@/lib/talismaps/map-engine/types";
+import type { MapBoundaryGeoJson, MapEnginePin, MapViewport } from "@/lib/talismaps/map-engine/types";
 import TalisUMarketsPinCard from "./TalisUMarketsPinCard";
 import TalisUMarketsSidebar from "./TalisUMarketsSidebar";
 import { HomeMarketZoomControls } from "@/components/talispros/home-market/HomeMarketMap";
 import { useT } from "@/lib/i18n/client";
-import type { MapViewport } from "@/lib/talismaps/map-engine/types";
+import { marketsBoundaryGeoJsonUrl } from "@/lib/talisu/markets-boundaries";
 
 const MARKETS_VIEWPORT_KEY = "tsplits-markets-viewport";
 
@@ -260,6 +260,7 @@ function MarketsChrome({
     setViewport,
     setPins,
     setCameraOptions,
+    setBoundaryOverlay,
     isReady,
     viewport,
     pins: enginePins,
@@ -282,6 +283,27 @@ function MarketsChrome({
     viewportZoomRef.current = viewport.zoom;
     selectedPinIdRef.current = selectedPinId;
   }, [viewport.zoom, selectedPinId]);
+
+  useEffect(() => {
+    if (!isReady) return;
+    let cancelled = false;
+    const url = marketsBoundaryGeoJsonUrl(region);
+    void fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error("boundary fetch failed");
+        return response.json() as Promise<MapBoundaryGeoJson>;
+      })
+      .then((geojson) => {
+        if (!cancelled) setBoundaryOverlay(geojson);
+      })
+      .catch(() => {
+        if (!cancelled) setBoundaryOverlay(null);
+      });
+    return () => {
+      cancelled = true;
+      setBoundaryOverlay(null);
+    };
+  }, [isReady, region, setBoundaryOverlay]);
 
   useEffect(() => {
     if (!isReady) return;

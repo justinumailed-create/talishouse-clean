@@ -43,20 +43,20 @@ describe("Do More, USA (/markets/usa): native page, no Taliswebs redirect", () =
     }
   });
 
-  it("has the 30 US markets with US-flag pins, Canada pins unchanged", () => {
-    expect(TALISU_US_MARKETS).toHaveLength(30);
+  it("has the 45 US markets with US-flag pins, Canada pins unchanged", () => {
+    expect(TALISU_US_MARKETS).toHaveLength(45);
     for (const pin of TALISU_US_MKTS_PINS.filter((p) => p.kind === "market")) {
       expect(pin.nextHref).toBe("/home-market?country=US");
     }
     expect(en.markets.nextLabel).toBe("Claim a market");
     expect(de.markets.nextLabel).toBe("Einen Markt beanspruchen");
     expect(TALISU_US_MARKETS.map((m) => m.code)).toEqual(
-      Array.from({ length: 30 }, (_, i) => `M${String(i + 1).padStart(2, "0")}`),
+      Array.from({ length: 45 }, (_, i) => `M${String(i + 1).padStart(2, "0")}`),
     );
     expect(existsSync(resolve("public", TALISU_US_MKTS_FLAG.slice(1)))).toBe(true);
     const engine = talisuUsMktsToEnginePins();
     const markets = engine.filter((p) => p.metadata?.customLogoUrl === TALISU_US_MKTS_FLAG);
-    expect(markets).toHaveLength(30);
+    expect(markets).toHaveLength(45);
     expect(TALISU_MKTS_PINS.some((p) => p.kind === "market")).toBe(true);
     expect(read("lib/talisu/markets-pins.ts")).toContain(TALISU_MKTS_FLAG_CA);
   });

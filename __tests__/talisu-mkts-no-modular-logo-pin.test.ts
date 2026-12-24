@@ -22,7 +22,7 @@ describe("Do More maps without the Talishouse™ Modular Spaces logo pin", () =>
     const canada = TALISU_MKTS_PINS.filter((pin) => pin.kind === "market");
     const usa = TALISU_US_MKTS_PINS.filter((pin) => pin.kind === "market");
     expect(canada).toHaveLength(15);
-    expect(usa).toHaveLength(30);
+    expect(usa).toHaveLength(45);
     expect(canada.some((pin) => pin.id === "modular-spaces")).toBe(false);
     expect(usa.some((pin) => pin.id === "modular-spaces")).toBe(false);
   });
