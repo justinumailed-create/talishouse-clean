@@ -56,10 +56,12 @@ describe("TalisU mkts Atlist pin export", () => {
     expect(TALISU_MKTS_TREE_LOGO).toBe("/talisu/mkts/talispros-tree-logo.svg");
   });
 
-  it("defaults to a full-Canada viewport and fitBounds padding for the sidebar", () => {
+  it("defaults to a full-Canada viewport and a closer fitBounds padding", () => {
     expect(TALISU_MKTS_VIEWPORT.center.longitude).toBeLessThan(-90);
+    expect(TALISU_MKTS_VIEWPORT.zoom).toBeGreaterThanOrEqual(4);
     expect(TALISU_MKTS_VIEWPORT.zoom).toBeLessThan(4.2);
-    expect(TALISU_MKTS_FIT_PADDING.left).toBeGreaterThanOrEqual(300);
+    expect(TALISU_MKTS_FIT_PADDING.left).toBeLessThan(120);
+    expect(TALISU_MKTS_FIT_PADDING.left).toBeGreaterThanOrEqual(32);
     const coords = talisuMktsMapCoordinates();
     expect(coords.length).toBe(16);
     const lngs = coords.map((c) => c.longitude);

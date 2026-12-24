@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import type { MapFitPadding } from "@/lib/talismaps/map-engine/types";
 import { createPortal } from "react-dom";
 import MapEngineFitBounds from "@/components/talismaps/map-engine/MapEngineFitBounds";
 import { MapEngineProvider, useMapEngine } from "@/components/talismaps/map-engine/MapEngineProvider";
@@ -215,9 +216,15 @@ const ZOOM_BUTTON: CSSProperties = {
 /** Always-visible + / − and "all of North America" buttons (Ralf, Nov 23). */
 export function HomeMarketZoomControls({
   resetCoordinates,
+  resetPadding,
+  onReset,
 }: {
   /** When set, the reset button fits these points instead of North America. */
   resetCoordinates?: ReadonlyArray<{ latitude: number; longitude: number }>;
+  /** Padding for the Markets closer fit. Home Market keeps the default inset. */
+  resetPadding?: MapFitPadding;
+  /** Markets phone reset uses the same container fit as the opening view. */
+  onReset?: () => void;
 } = {}) {
   const t = useT().homeMarket;
   const { viewport, setViewport, fitToCoordinates, isReady } = useMapEngine();
@@ -261,12 +268,16 @@ export function HomeMarketZoomControls({
         title={t.zoomReset}
         data-testid="home-market-zoom-reset"
         disabled={!isReady}
-        onClick={() =>
+        onClick={() => {
+          if (onReset) {
+            onReset();
+            return;
+          }
           fitToCoordinates(
             resetCoordinates?.length ? [...resetCoordinates] : [...HOME_MARKET_NORTH_AMERICA_FIT],
-            FIT_PADDING,
-          )
-        }
+            resetPadding ?? FIT_PADDING,
+          );
+        }}
       >
         ⤢
       </button>
