@@ -16,6 +16,7 @@ import {
 } from "@/lib/talismaps/map-engine";
 import type {
   MapBasemapView,
+  MapBoundaryGeoJson,
   MapCameraOptions,
   MapCoordinates,
   MapEnginePin,
@@ -54,6 +55,7 @@ interface MapEngineContextValue {
   registerMapInstance: (instance: MapInstance | null) => void;
   fitToCoordinates: (coordinates: MapCoordinates[], padding?: MapFitPadding) => void;
   setCameraOptions: (options: MapCameraOptions) => void;
+  setBoundaryOverlay: (geojson: MapBoundaryGeoJson | null) => void;
   onPinDrag?: (pinId: string, coordinates: MapViewport["center"]) => void;
   onPinDragStart?: (pinId: string) => void;
   onMapClick?: (coordinates: MapViewport["center"]) => void;
@@ -138,6 +140,10 @@ export function MapEngineProvider({
 
   const setCameraOptions = useCallback((options: MapCameraOptions) => {
     mapInstanceRef.current?.setCameraOptions?.(options);
+  }, []);
+
+  const setBoundaryOverlay = useCallback((geojson: MapBoundaryGeoJson | null) => {
+    mapInstanceRef.current?.setBoundaryOverlay?.(geojson);
   }, []);
 
   const setReadyState = useCallback((ready: boolean) => {
@@ -273,6 +279,7 @@ export function MapEngineProvider({
       registerMapInstance,
       fitToCoordinates,
       setCameraOptions,
+      setBoundaryOverlay,
       onPinDrag: handlePinDrag,
       onPinDragStart: handlePinDragStart,
       onMapClick: handleMapClick,
@@ -298,6 +305,7 @@ export function MapEngineProvider({
       registerMapInstance,
       fitToCoordinates,
       setCameraOptions,
+      setBoundaryOverlay,
       handlePinDrag,
       handlePinDragStart,
       handleMapClick,

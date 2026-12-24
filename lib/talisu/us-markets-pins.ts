@@ -1,13 +1,16 @@
 /**
- * USA Markets (/talisu/mkts/usa): the 30 US market PINs, rendered natively on
+ * USA Markets (/talisu/mkts/usa): the 45 US market PINs, rendered natively on
  * Tsplits™ with the same Talismaps™ map, card and sidebar as Canada Markets.
  *
  * Source (read-only copy, Nov 1 2026): the live Taliswebs Markets map
- * page, its 30 market rows (code, name,
+ * page, its original 30 market rows (code, name,
  * population, anchor cities, lat/lng, zoom) and its circular US-flag pin image
  * (/talisu/us-flag-pin.webp → public/talisu/mkts/us-flag-pin.webp). Taliswebs
  * and the Canada pins are untouched. Taliswebs' USD market rate is not shown
  * here (this site quotes CAD only).
+ * M31 to M45 (Ralf, Dec 24 2026) add name and coordinates only. Population is
+ * unused on every view, so those rows store 0. Anchor cities were not given,
+ * so those rows store an empty list.
  */
 
 import type { MapEnginePin } from "@/lib/talismaps/map-engine";
@@ -72,6 +75,21 @@ export const TALISU_US_MARKETS: readonly TalisUUsMarket[] = [
   { id: "m28", code: "M28", name: "Northern California & Sierras", population: 11500000, anchors: ["San Francisco", "San Jose", "Oakland", "Sacramento", "Reno"], latitude: 37.7749, longitude: -122.4194, mapZoom: 7 },
   { id: "m29", code: "M29", name: "Angelenos & Central Coast", population: 12100000, anchors: ["Los Angeles", "Glendale", "Santa Barbara", "San Luis Obispo"], latitude: 35.331338, longitude: -119.278969, mapZoom: 7 },
   { id: "m30", code: "M30", name: "Southern California & Hawaii", population: 13200000, anchors: ["Anaheim", "Santa Ana", "San Diego", "Riverside", "San Bernardino"], latitude: 33.8366, longitude: -117.9143, mapZoom: 7 },
+  { id: "m31", code: "M31", name: "West Virginia & Appalachia", population: 0, anchors: [], latitude: 38.386815, longitude: -81.628509, mapZoom: 7 },
+  { id: "m32", code: "M32", name: "Florida Panhandle", population: 0, anchors: [], latitude: 30.534485, longitude: -84.584365, mapZoom: 7 },
+  { id: "m33", code: "M33", name: "Arkansas & Ozarks", population: 0, anchors: [], latitude: 34.753111, longitude: -92.361884, mapZoom: 7 },
+  { id: "m34", code: "M34", name: "New Mexico & Northern Texas", population: 0, anchors: [], latitude: 34.864780, longitude: -106.310039, mapZoom: 7 },
+  { id: "m35", code: "M35", name: "Oklahoma & Kansas", population: 0, anchors: [], latitude: 36.872909, longitude: -97.464622, mapZoom: 7 },
+  { id: "m36", code: "M36", name: "Nebraska & the Dakotas", population: 0, anchors: [], latitude: 44.166902, longitude: -103.670518, mapZoom: 7 },
+  { id: "m37", code: "M37", name: "Montana & Wyoming", population: 0, anchors: [], latitude: 46.780123, longitude: -114.006962, mapZoom: 7 },
+  { id: "m38", code: "M38", name: "Utah & Northern Nevada", population: 0, anchors: [], latitude: 40.672858, longitude: -111.891316, mapZoom: 7 },
+  { id: "m39", code: "M39", name: "Las Vegas & Desert Country", population: 0, anchors: [], latitude: 36.343504, longitude: -114.887470, mapZoom: 7 },
+  { id: "m40", code: "M40", name: "Oregon North", population: 0, anchors: [], latitude: 45.417860, longitude: -122.667122, mapZoom: 7 },
+  { id: "m41", code: "M41", name: "Oregon / California Border Region", population: 0, anchors: [], latitude: 41.906026, longitude: -123.793124, mapZoom: 7 },
+  { id: "m42", code: "M42", name: "Lake Tahoe & Area", population: 0, anchors: [], latitude: 39.154396, longitude: -120.166316, mapZoom: 7 },
+  { id: "m43", code: "M43", name: "Boise & Idaho", population: 0, anchors: [], latitude: 43.550748, longitude: -116.246635, mapZoom: 7 },
+  { id: "m44", code: "M44", name: "Minnesota & Northern Lakes", population: 0, anchors: [], latitude: 45.192875, longitude: -93.362631, mapZoom: 7 },
+  { id: "m45", code: "M45", name: "Northern New York", population: 0, anchors: [], latitude: 43.153771, longitude: -76.154134, mapZoom: 7 },
 ] as const;
 
 export type TalisUUsMktsPin = TalisUMktsPin & {

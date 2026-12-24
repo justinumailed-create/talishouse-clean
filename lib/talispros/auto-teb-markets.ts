@@ -27,7 +27,22 @@ const LA_PLACES = [
   "Los Angeles",
 ] as const;
 
-/** Do More markets: USA M01 to M30 and the Canada market pins. */
+/**
+ * Place names used when sample listings are localized to a US market.
+ * M29 keeps its Los Angeles neighbourhoods. Markets with no anchor cities
+ * (M31 to M45) use the market name so listings never show a blank place.
+ */
+export function autoTebPlacesForUsMarket(market: {
+  code: string;
+  name: string;
+  anchors: readonly string[];
+}): readonly string[] {
+  if (market.code === "M29") return LA_PLACES;
+  if (market.anchors.length > 0) return market.anchors;
+  return [market.name];
+}
+
+/** Do More markets: USA M01 to M45 and the Canada market pins. */
 export const AUTO_TEB_MARKETS: readonly AutoTebMarket[] = [
   ...TALISU_US_MARKETS.map((market) => ({
     code: market.code,
@@ -36,7 +51,7 @@ export const AUTO_TEB_MARKETS: readonly AutoTebMarket[] = [
     currency: "USD" as const,
     latitude: market.latitude,
     longitude: market.longitude,
-    places: market.code === "M29" ? LA_PLACES : market.anchors,
+    places: autoTebPlacesForUsMarket(market),
   })),
   ...TALISU_MKTS_PINS.filter((pin) => pin.kind === "market").map((pin) => ({
     code: pin.id.toUpperCase(),
@@ -67,10 +82,11 @@ export function localizeAutoTebListings(
   const sourcePlaces = [...new Set(listings.map((listing) => listing.place))];
   return listings.map((listing) => {
     const sourceIndex = Math.max(0, sourcePlaces.indexOf(listing.place));
+    const places = market.places.length > 0 ? market.places : [market.name];
     const nextPlace =
       market.code === "M29"
         ? listing.place
-        : market.places[sourceIndex % market.places.length]!;
+        : places[sourceIndex % places.length]!;
     const swap = (value: string) =>
       market.code === "M29" ? value : replacePlaces(value, listing.place, nextPlace);
     return {

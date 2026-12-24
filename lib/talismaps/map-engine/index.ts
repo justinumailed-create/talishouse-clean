@@ -2,6 +2,7 @@ export type {
   MapBasemapView,
   MapBasemapViewAvailability,
   MapBasemapViewOption,
+  MapBoundaryGeoJson,
   MapCoordinates,
   MapFitPadding,
   MapEngineEvent,

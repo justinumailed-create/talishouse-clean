@@ -60,7 +60,7 @@ export const ROUTES = {
   TALISPROS_REGISTER_YOUR_MAPSITE: "/talispros/register-your-mapsite",
   TALISU: "/talisu",
   TALISU_MARKETS: "/markets",
-  /** Do More, USA: native Tsplits™ map of the 30 US market PINs. Open, same as /markets. */
+  /** Do More, USA: native Tsplits™ map of the 45 US market PINs. Open, same as /markets. */
   TALISU_US_MARKETS: "/markets/usa",
   TALISU_AUDIO: "/talisu/au",
   TALISU_KB: "/talisu/kb",

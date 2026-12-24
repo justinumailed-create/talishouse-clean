@@ -356,6 +356,8 @@ describe("Auto TEB process page", () => {
       expect(listing.price).toBeTruthy();
     }
     expect(AUTO_TEB_MARKETS.some((market) => market.code === "M29" && market.name === "Angelenos & Central Coast")).toBe(true);
+    expect(AUTO_TEB_MARKETS.filter((market) => market.country === "US")).toHaveLength(45);
+    expect(AUTO_TEB_MARKETS.some((market) => market.code === "M37" && market.name === "Montana & Wyoming")).toBe(true);
     expect(AUTO_TEB_MARKETS.some((market) => market.country === "CA" && market.currency === "CAD")).toBe(true);
 
     const m29 = autoTebMarketByCode("M29")!;
@@ -368,6 +370,12 @@ describe("Auto TEB process page", () => {
     expect(moved.every((listing) => boston.places.includes(listing.place))).toBe(true);
     expect(moved.some((listing) => listing.place === "Pasadena")).toBe(false);
     expect(moved.map((listing) => listing.photo)).toEqual(collection.map((listing) => listing.photo));
+
+    const montana = autoTebMarketByCode("M37")!;
+    expect(montana.places).toEqual(["Montana & Wyoming"]);
+    const montanaListings = localizeAutoTebListings(collection, montana);
+    expect(montanaListings.every((listing) => listing.place === "Montana & Wyoming")).toBe(true);
+    expect(montanaListings.every((listing) => listing.place.length > 0)).toBe(true);
 
     const canada = AUTO_TEB_MARKETS.find((market) => market.country === "CA")!;
     const cad = localizeAutoTebListings(collection, canada);

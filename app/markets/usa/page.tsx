@@ -8,7 +8,7 @@ export async function generateMetadata() {
 }
 
 /**
- * Do More, USA: native Talismaps™ map of the 30 US market PINs.
+ * Do More, USA: native Talismaps™ map of the 45 US market PINs.
  * Open to everyone, same as /markets. No redirect or link to Taliswebs.
  * The USA Pins and Canada Pins buttons on this page open their own pins maps.
  */
