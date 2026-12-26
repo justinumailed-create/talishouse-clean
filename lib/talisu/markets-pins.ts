@@ -51,18 +51,19 @@ export const TALISU_MKTS_HEADER_BLUE = "#046BD9";
 export const TALISU_MKTS_VIEWPORT = {
   /** Full-Canada fallback before fitBounds settles (NL→YT + Do More cluster). */
   center: { latitude: 56.2, longitude: -96.0 },
-  zoom: 3.5,
+  zoom: 4.1,
 } as const;
 
 /**
- * fitBounds padding: left inset clears the floating Markets sidebar
- * (`w-[min(92vw,20.5rem)]` + left offset) so western pins stay visible.
+ * fitBounds padding for the closer full-screen Markets view. The desktop
+ * sidebar sits in the bottom-left corner, so the old 360px left inset is
+ * gone and every market PIN can stay in frame without zooming out.
  */
 export const TALISU_MKTS_FIT_PADDING = {
-  top: 64,
-  right: 56,
-  bottom: 64,
-  left: 360,
+  top: 52,
+  right: 64,
+  bottom: 56,
+  left: 72,
 } as const;
 
 /**

@@ -48,11 +48,13 @@ describe("Ralf Dec 22 Tsplits change list", () => {
     });
   });
 
-  it("reuses Home Market zoom controls and keeps zoom across USA/Canada switches", () => {
+  it("reuses Home Market zoom controls and always opens the closer Markets fit", () => {
     const map = read("components/talisu/TalisUMarketsMapApp.tsx");
     expect(map).toContain("HomeMarketZoomControls");
     expect(map).toContain("scrollZoom");
-    expect(map).toContain("tsplits-markets-viewport");
+    expect(map).toContain("resetPadding={TALISU_MKTS_FIT_PADDING}");
+    expect(map).toContain("onReset={resetCloserView}");
+    expect(map).not.toContain("tsplits-markets-viewport");
     expect(map).not.toContain("scrollZoom={false}");
   });
 

@@ -10,13 +10,42 @@ import { TALISU_US_MARKETS } from "@/lib/talisu/us-markets-pins";
 
 const read = (p: string) => readFileSync(resolve(p), "utf8");
 
+type BoundaryPoint = [number, number];
+
 function readGeoJson(url: string) {
   const path = resolve("public", url.slice(1));
   expect(existsSync(path)).toBe(true);
   return JSON.parse(readFileSync(path, "utf8")) as {
     type: string;
-    features: { geometry?: { type?: string } }[];
+    features: {
+      geometry?: { type?: string; coordinates?: unknown };
+    }[];
   };
+}
+
+function collectPoints(coordinates: unknown, into: BoundaryPoint[]) {
+  if (!Array.isArray(coordinates) || coordinates.length === 0) return;
+  if (typeof coordinates[0] === "number") {
+    into.push([coordinates[0] as number, coordinates[1] as number]);
+    return;
+  }
+  for (const part of coordinates) collectPoints(part, into);
+}
+
+function geoJsonPoints(url: string) {
+  const data = readGeoJson(url);
+  const points: BoundaryPoint[] = [];
+  for (const feature of data.features) {
+    collectPoints(feature.geometry?.coordinates, points);
+  }
+  return { data, points, path: resolve("public", url.slice(1)) };
+}
+
+function hasPointNear(
+  points: BoundaryPoint[],
+  predicate: (lng: number, lat: number) => boolean,
+) {
+  return points.some(([lng, lat]) => predicate(lng, lat));
 }
 
 describe("Markets map state and provincial boundaries", () => {
@@ -33,6 +62,74 @@ describe("Markets map state and provincial boundaries", () => {
     for (const feature of [...usa.features, ...canada.features]) {
       expect(["LineString", "MultiLineString"]).toContain(feature.geometry?.type);
     }
+  });
+
+  it("closes USA states and Canada provinces with national boundary lines", () => {
+    const usa = geoJsonPoints(TALISU_US_STATE_BOUNDARIES_URL);
+    const canada = geoJsonPoints(TALISU_CA_PROVINCE_BOUNDARIES_URL);
+
+    expect(readFileSync(usa.path).byteLength).toBeLessThan(500_000);
+    expect(readFileSync(canada.path).byteLength).toBeLessThan(500_000);
+
+    // Internal admin-1 lines stay in place.
+    expect(
+      hasPointNear(
+        usa.points,
+        (lng, lat) => lng > -111 && lng < -104 && Math.abs(lat - 45) < 0.08,
+      ),
+    ).toBe(true);
+    expect(
+      hasPointNear(
+        canada.points,
+        (lng, lat) => Math.abs(lng + 110) < 0.08 && lat > 50 && lat < 59,
+      ),
+    ).toBe(true);
+
+    // USA national outline: 49th parallel, Mexico border, and Pacific coast.
+    expect(
+      hasPointNear(
+        usa.points,
+        (lng, lat) => lng > -123 && lng < -95 && Math.abs(lat - 49) < 0.15,
+      ),
+    ).toBe(true);
+    expect(
+      hasPointNear(
+        usa.points,
+        (lng, lat) => lng > -117 && lng < -106 && lat > 31.2 && lat < 32.9,
+      ),
+    ).toBe(true);
+    expect(
+      hasPointNear(
+        usa.points,
+        (lng, lat) => lng < -123.5 && lat > 34 && lat < 41,
+      ),
+    ).toBe(true);
+
+    // Canada national outline: 49th parallel, Alaska border, and both coasts.
+    expect(
+      hasPointNear(
+        canada.points,
+        (lng, lat) => lng > -123 && lng < -95 && Math.abs(lat - 49) < 0.15,
+      ),
+    ).toBe(true);
+    expect(
+      hasPointNear(
+        canada.points,
+        (lng, lat) => lng < -140.3 && lat > 60 && lat < 70,
+      ),
+    ).toBe(true);
+    expect(
+      hasPointNear(
+        canada.points,
+        (lng, lat) => lng < -126 && lat > 49 && lat < 54,
+      ),
+    ).toBe(true);
+    expect(
+      hasPointNear(
+        canada.points,
+        (lng, lat) => lng > -64 && lat > 44 && lat < 48,
+      ),
+    ).toBe(true);
   });
 
   it("draws those lines only on the Markets maps, without taking PIN clicks", () => {

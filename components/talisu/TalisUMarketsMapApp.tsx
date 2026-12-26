@@ -46,45 +46,13 @@ import {
   TALISU_MKTS_MOBILE_MARKET_PIN_SIZE,
   TALISU_MKTS_MOBILE_MAX_WIDTH_PX,
 } from "@/lib/talisu/mkts-mobile-layout";
-import type { MapBoundaryGeoJson, MapEnginePin, MapViewport } from "@/lib/talismaps/map-engine/types";
+import { clearMktsViewOfPanel } from "@/lib/talisu/mkts-panel-clearance";
+import type { MapBoundaryGeoJson, MapEnginePin } from "@/lib/talismaps/map-engine/types";
 import TalisUMarketsPinCard from "./TalisUMarketsPinCard";
 import TalisUMarketsSidebar from "./TalisUMarketsSidebar";
 import { HomeMarketZoomControls } from "@/components/talispros/home-market/HomeMarketMap";
 import { useT } from "@/lib/i18n/client";
 import { marketsBoundaryGeoJsonUrl } from "@/lib/talisu/markets-boundaries";
-
-const MARKETS_VIEWPORT_KEY = "tsplits-markets-viewport";
-
-function marketsViewportKey(region: MarketsRegion): string {
-  return `${MARKETS_VIEWPORT_KEY}:${region}`;
-}
-
-function readSavedMarketsViewport(region: MarketsRegion): MapViewport | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.sessionStorage.getItem(marketsViewportKey(region));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as MapViewport;
-    if (
-      typeof parsed?.zoom !== "number" ||
-      typeof parsed?.center?.latitude !== "number" ||
-      typeof parsed?.center?.longitude !== "number"
-    ) {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-function writeSavedMarketsViewport(region: MarketsRegion, viewport: MapViewport) {
-  try {
-    window.sessionStorage.setItem(marketsViewportKey(region), JSON.stringify(viewport));
-  } catch {
-    // Ignore private-mode storage failures.
-  }
-}
 
 const MapEngineCanvas = dynamic(
   () => import("@/components/talismaps/map-engine/MapEngineCanvas"),
@@ -126,10 +94,6 @@ export default function TalisUMarketsMapApp({
   const usa = region === "us";
   const layout = useMktsLayout();
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
-  const [fitGate, setFitGate] = useState<"wait" | "fit" | "skip">("wait");
-  useEffect(() => {
-    setFitGate(readSavedMarketsViewport(region) ? "skip" : "fit");
-  }, [region]);
   const focusingRef = useRef(false);
   const focusTimerRef = useRef<number | null>(null);
   /** Sidebar (or other) focus asked for a camera move; map clicks do not. */
@@ -212,14 +176,15 @@ export default function TalisUMarketsMapApp({
       scrollZoom
       preserveViewport
     >
-      {/* Desktop: unchanged Google fitBounds with the sidebar inset.
-          Phones: MarketsChrome fits to the container's real size instead. */}
-      {layout === "desktop" && fitGate !== "wait" ? (
-        <MapEngineFitBounds coordinates={fitCoordinates} padding={fitPadding} skip={fitGate === "skip"} />
+      {/* Desktop: fit every market PIN with a modest inset so the opening
+          view fills the screen. Phones: MarketsChrome fits the container. */}
+      {layout === "desktop" ? (
+        <MapEngineFitBounds coordinates={fitCoordinates} padding={fitPadding} />
       ) : null}
       <MarketsChrome
         region={region}
         mobile={layout === "mobile"}
+        desktop={layout === "desktop"}
         basePins={enginePins}
         fitCoordinates={fitCoordinates}
         pins={pins}
@@ -236,6 +201,7 @@ export default function TalisUMarketsMapApp({
 function MarketsChrome({
   region,
   mobile,
+  desktop,
   basePins,
   fitCoordinates,
   pins,
@@ -247,6 +213,7 @@ function MarketsChrome({
 }: {
   region: MarketsRegion;
   mobile: boolean;
+  desktop: boolean;
   basePins: MapEnginePin[];
   fitCoordinates: { latitude: number; longitude: number }[];
   pins: readonly TalisUMktsPin[];
@@ -261,12 +228,16 @@ function MarketsChrome({
     setPins,
     setCameraOptions,
     setBoundaryOverlay,
+    fitToCoordinates,
     isReady,
     viewport,
     pins: enginePins,
   } = useMapEngine();
   const lastFocusedRef = useRef<string | null>(null);
   const mapRootRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef(viewport);
+  const closerViewUntilRef = useRef(0);
+  const userMovedCloserViewRef = useRef(false);
 
   // ── Phones: fill the map, fit Canada to the real container size, no wrap,
   // smaller pins nudged apart so none overlap. Desktop never runs this. ──
@@ -280,9 +251,10 @@ function MarketsChrome({
   const viewportZoomRef = useRef(viewport.zoom);
   const selectedPinIdRef = useRef(selectedPinId);
   useEffect(() => {
+    viewportRef.current = viewport;
     viewportZoomRef.current = viewport.zoom;
     selectedPinIdRef.current = selectedPinId;
-  }, [viewport.zoom, selectedPinId]);
+  }, [viewport, selectedPinId]);
 
   useEffect(() => {
     if (!isReady) return;
@@ -310,11 +282,126 @@ function MarketsChrome({
     if (mobile) {
       setCameraOptions({ fractionalZoom: true, restrictToWorld: true });
       cameraOptionsSetRef.current = true;
-    } else if (cameraOptionsSetRef.current) {
-      setCameraOptions({ fractionalZoom: false, restrictToWorld: false });
-      cameraOptionsSetRef.current = false;
+    } else {
+      // Desktop fitBounds can land between integer zooms, so the closer
+      // full-screen view is not rounded out to the next farther step.
+      setCameraOptions({ fractionalZoom: true, restrictToWorld: false });
+      cameraOptionsSetRef.current = true;
     }
   }, [isReady, mobile, setCameraOptions]);
+
+  const fitDesktopCloserView = useCallback(() => {
+    fitToCoordinates(fitCoordinates, {
+      top: TALISU_MKTS_FIT_PADDING.top,
+      right: TALISU_MKTS_FIT_PADDING.right,
+      bottom: TALISU_MKTS_FIT_PADDING.bottom,
+      left: TALISU_MKTS_FIT_PADDING.left,
+    });
+  }, [fitCoordinates, fitToCoordinates]);
+
+  const clearPinsFromPanel = useCallback(() => {
+    if (userMovedCloserViewRef.current) return;
+    if (selectedPinIdRef.current) return;
+    const root = mapRootRef.current;
+    if (!root) return;
+    const panel = root.parentElement?.querySelector<HTMLElement>(
+      "[data-testid=mkts-sidebar] .pointer-events-auto",
+    );
+    if (!panel) return;
+    const rootRect = root.getBoundingClientRect();
+    const panelRect = panel.getBoundingClientRect();
+    if (rootRect.width < 50 || rootRect.height < 50) return;
+    const bodies = [...root.querySelectorAll<HTMLElement>(".talismaps-pin-body")];
+    if (bodies.length === 0) return;
+    const alreadyClear = bodies.every((body) => {
+      const rect = body.getBoundingClientRect();
+      const inside =
+        rect.left >= rootRect.left &&
+        rect.top >= rootRect.top &&
+        rect.right <= rootRect.right &&
+        rect.bottom <= rootRect.bottom;
+      const clearOfPanel =
+        rect.right <= panelRect.left ||
+        rect.left >= panelRect.right ||
+        rect.bottom <= panelRect.top ||
+        rect.top >= panelRect.bottom;
+      return inside && clearOfPanel;
+    });
+    if (alreadyClear) return;
+    const current = viewportRef.current;
+    const liveZoom = Number(
+      root
+        .querySelector("[data-testid=home-market-zoom-controls]")
+        ?.getAttribute("data-zoom"),
+    );
+    // fitBounds updates the map before React viewport state catches up.
+    // Clearing against the fallback zoom would snap the closer fit back out.
+    if (!Number.isFinite(liveZoom) || Math.abs(liveZoom - current.zoom) > 0.05) {
+      return;
+    }
+    const next = clearMktsViewOfPanel({
+      center: current.center,
+      zoom: current.zoom,
+      pins: fitCoordinates,
+      width: rootRect.width,
+      height: rootRect.height,
+      panel: {
+        left: panelRect.left - rootRect.left,
+        top: panelRect.top - rootRect.top,
+        right: panelRect.right - rootRect.left,
+        bottom: panelRect.bottom - rootRect.top,
+      },
+      pinRadius: TALISU_MKTS_MARKET_PIN_SIZE / 2,
+    });
+    if (
+      Math.abs(next.zoom - current.zoom) < 0.001 &&
+      Math.abs(next.center.latitude - current.center.latitude) < 1e-7 &&
+      Math.abs(next.center.longitude - current.center.longitude) < 1e-7
+    ) {
+      return;
+    }
+    setViewport(next);
+  }, [fitCoordinates, setViewport]);
+
+  useEffect(() => {
+    if (!isReady || !desktop) return;
+    userMovedCloserViewRef.current = false;
+    closerViewUntilRef.current = Date.now() + 1400;
+    fitDesktopCloserView();
+    const timers = [420, 780, 1200, 1600].map((delay) =>
+      window.setTimeout(() => clearPinsFromPanel(), delay),
+    );
+    const root = mapRootRef.current;
+    const observer = root
+      ? new ResizeObserver(() => {
+          if (userMovedCloserViewRef.current) return;
+          closerViewUntilRef.current = Date.now() + 1400;
+          fitDesktopCloserView();
+          window.setTimeout(() => clearPinsFromPanel(), 280);
+        })
+      : null;
+    if (root && observer) observer.observe(root);
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+      observer?.disconnect();
+    };
+  }, [isReady, desktop, fitDesktopCloserView, clearPinsFromPanel]);
+
+  useEffect(() => {
+    if (!desktop) return;
+    const root = mapRootRef.current;
+    if (!root) return;
+    const markUserMove = () => {
+      if (Date.now() < closerViewUntilRef.current) return;
+      userMovedCloserViewRef.current = true;
+    };
+    root.addEventListener("pointerdown", markUserMove);
+    root.addEventListener("wheel", markUserMove, { passive: true });
+    return () => {
+      root.removeEventListener("pointerdown", markUserMove);
+      root.removeEventListener("wheel", markUserMove);
+    };
+  }, [desktop]);
 
   useEffect(() => {
     if (!isReady || !mobile) {
@@ -343,30 +430,41 @@ function MarketsChrome({
       setViewport(fit);
     };
     const raf = window.requestAnimationFrame(() => refit(true));
+    // A cached Google map can emit its mount viewport after this fit and
+    // snap the camera back. Re-apply the closer fit once the map settles.
+    const retrySoon = window.setTimeout(() => refit(true), 160);
+    const retrySettled = window.setTimeout(() => refit(true), 480);
     const observer = new ResizeObserver(() => refit(false));
     observer.observe(root);
     const onOrientation = () => window.setTimeout(() => refit(true), 250);
     window.addEventListener("orientationchange", onOrientation);
     return () => {
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(retrySoon);
+      window.clearTimeout(retrySettled);
       observer.disconnect();
       window.removeEventListener("orientationchange", onOrientation);
     };
   }, [isReady, mobile, fitCoordinates, setViewport]);
 
-  const restoredRef = useRef(false);
-  useEffect(() => {
-    if (!isReady) return;
-    if (!restoredRef.current) {
-      restoredRef.current = true;
-      const saved = readSavedMarketsViewport(region);
-      if (saved) {
-        setViewport(saved);
-        return;
-      }
+  const resetCloserView = useCallback(() => {
+    if (mobile) {
+      const root = mapRootRef.current;
+      if (!root) return;
+      const { width, height } = root.getBoundingClientRect();
+      const fit = fitMktsViewport(fitCoordinates, width, height);
+      if (!fit) return;
+      lastFitRef.current = { zoom: fit.zoom, width, height };
+      setViewport(fit);
+      return;
     }
-    writeSavedMarketsViewport(region, viewport);
-  }, [isReady, region, viewport, setViewport]);
+    userMovedCloserViewRef.current = false;
+    closerViewUntilRef.current = Date.now() + 1400;
+    fitDesktopCloserView();
+    window.setTimeout(() => clearPinsFromPanel(), 480);
+    window.setTimeout(() => clearPinsFromPanel(), 900);
+    window.setTimeout(() => clearPinsFromPanel(), 1400);
+  }, [mobile, fitCoordinates, setViewport, fitDesktopCloserView, clearPinsFromPanel]);
 
   const zoomKey = Math.round(viewport.zoom * 10) / 10;
   const spreadPins = useMemo(() => {
@@ -615,7 +713,11 @@ function MarketsChrome({
           data-phone-pin-overlay={phoneOverlay && selectedPinId ? "true" : "false"}
         >
           <MapEngineCanvas className="h-full w-full" />
-          <HomeMarketZoomControls resetCoordinates={fitCoordinates} />
+          <HomeMarketZoomControls
+            resetCoordinates={fitCoordinates}
+            resetPadding={TALISU_MKTS_FIT_PADDING}
+            onReset={resetCloserView}
+          />
 
           {selectedPin && placement ? (
             <TalisUMarketsPinCard
@@ -629,7 +731,7 @@ function MarketsChrome({
           ) : null}
         </div>
 
-        {/* lg+: floats over the map (top-left). Phones: stacks below the map. */}
+        {/* lg+: floats over the map (bottom-left). Phones: stacks below the map. */}
         <TalisUMarketsSidebar
           region={region}
           pins={pins}

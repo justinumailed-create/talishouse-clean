@@ -42,17 +42,17 @@ const TalisUMarketsSidebar: (props: Props) => ReactElement = ({ region = "ca" })
 
   return (
     <aside
-      className="relative z-20 flex w-full flex-col p-3 lg:pointer-events-none lg:absolute lg:left-3 lg:top-3 lg:max-h-[calc(100%-1.5rem)] lg:w-[min(92vw,20.5rem)] lg:p-0"
+      className="relative z-20 flex w-full flex-col p-3 lg:pointer-events-none lg:absolute lg:bottom-3 lg:left-3 lg:top-auto lg:max-h-[calc(100%-1.5rem)] lg:w-[min(86vw,17rem)] lg:p-0"
       data-testid="mkts-sidebar"
       data-region={region}
     >
       <div className="pointer-events-auto flex min-h-0 flex-col overflow-y-auto rounded-2xl bg-white shadow-[0_12px_36px_rgba(0,0,0,0.18)] ring-1 ring-black/5">
-        <div className="px-4 py-4">
+        <div className="px-4 py-4 lg:px-3 lg:py-3">
           {/* USA and Canada open their own pins maps. */}
           <nav className="flex flex-col gap-2.5" data-testid="mkts-site-links">
             <a
               href={menuHref("usa")}
-              className={MARKET_BUTTON}
+              className={`${MARKET_BUTTON} lg:min-h-12`}
               style={{ backgroundImage: ADVISER_METAL_BG }}
               data-testid="mkts-link-usa"
             >
@@ -61,7 +61,7 @@ const TalisUMarketsSidebar: (props: Props) => ReactElement = ({ region = "ca" })
             </a>
             <a
               href={menuHref("canada")}
-              className={MARKET_BUTTON}
+              className={`${MARKET_BUTTON} lg:min-h-12`}
               style={{ backgroundImage: ADVISER_METAL_BG }}
               data-testid="mkts-link-canada"
             >
@@ -69,7 +69,7 @@ const TalisUMarketsSidebar: (props: Props) => ReactElement = ({ region = "ca" })
               <span className={METAL_TAB_LABEL}>{t.nav.marketsMenu.canada}</span>
             </a>
           </nav>
-          <div className="mt-3 flex items-center justify-center gap-4 text-[12.5px]" data-testid="mkts-legal-links">
+          <div className="mt-3 flex items-center justify-center gap-4 text-[12.5px] lg:mt-2.5" data-testid="mkts-legal-links">
             <Link
               href={ROUTES.TERMS}
               data-testid="mkts-link-terms"
@@ -85,11 +85,11 @@ const TalisUMarketsSidebar: (props: Props) => ReactElement = ({ region = "ca" })
               {m.privacyLink}
             </Link>
           </div>
-          <ul className="mt-3.5 space-y-1.5" data-testid="mkts-market-definition">
+          <ul className="mt-3.5 space-y-1.5 lg:mt-2.5 lg:space-y-1" data-testid="mkts-market-definition">
             {m.marketBullets.map((bullet) => (
               <li
                 key={bullet}
-                className="flex gap-2 text-[11.5px] leading-[1.3] text-neutral-800"
+                className="flex gap-2 text-[11.5px] leading-[1.3] text-neutral-800 lg:text-[11px]"
               >
                 <span className="mt-[5px] h-1 w-1 shrink-0 rounded-full bg-neutral-800" />
                 <span>{fmt(bullet, { radius: m.marketRadius[region] })}</span>

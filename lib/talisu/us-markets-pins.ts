@@ -30,7 +30,7 @@ export const TALISU_US_MKTS_FLAG = "/talisu/mkts/us-flag-pin.webp";
 /** Contiguous-US fallback before fitBounds settles. */
 export const TALISU_US_MKTS_VIEWPORT = {
   center: { latitude: 39.8, longitude: -98.6 },
-  zoom: 3.8,
+  zoom: 4.6,
 } as const;
 
 export type TalisUUsMarket = {

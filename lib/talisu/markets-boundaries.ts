@@ -1,6 +1,7 @@
 /**
- * Public Natural Earth 10m admin-1 boundary lines for the Markets maps.
- * USA: state lines. Canada: provincial and territorial lines.
+ * Public Natural Earth 10m boundary lines for the Markets maps.
+ * USA: state lines plus the national outline.
+ * Canada: provincial and territorial lines plus the national outline.
  * Source: Natural Earth (public domain), stripped to geometry only.
  */
 
