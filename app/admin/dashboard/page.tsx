@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getAdminSessionAccount, requireAdminPage } from "@/lib/admin-auth";
 import { accountHasAdminScope, isGlobalAdmin } from "@/lib/admin-constants";
 import { getAdminNavItems } from "@/lib/admin-nav";
@@ -16,8 +17,6 @@ import LeadsToApproveSection from "@/components/admin/LeadsToApproveSection";
 import TalisbotMessagesSection from "@/components/admin/TalisbotMessagesSection";
 import { getLocale } from "@/lib/i18n/server";
 import FlowSummary from "@/components/admin/meetings/FlowSummary";
-import GetOwnMapsiteToggle from "@/components/admin/GetOwnMapsiteToggle";
-import { getGetOwnMapsiteButtonEnabled } from "@/lib/talispros/get-own-mapsite-settings";
 import { DASHBOARD_SECTION_PARAM, parseDashboardSection } from "@/lib/admin-dashboard-sections";
 import DashboardHashRedirect from "@/components/admin/DashboardHashRedirect";
 
@@ -30,7 +29,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "/admin/follow-ups": "Callers who left a real phone number or email.",
   "/admin/todos": "Callbacks, negotiation requests and Agent Codes.",
   "/admin/notifications": "Alerts and recent platform events.",
-  "/admin/auto-teb-requests": "Auto TEB requests waiting for approval.",
   "/admin/build-requests": "Incoming Mapsite build requests.",
   "/admin/mapsites": "Edit Mapsites, content and media.",
   "/admin/seo": "Titles, descriptions and share cards.",
@@ -82,10 +80,15 @@ export default async function AdminDashboardPage({
   const query = await searchParams;
   const locale = (await getLocale()) === "de" ? "de" : "en";
   const account = await getAdminSessionAccount();
+
+  // Retired dashboard section. Old bookmarks land on the Overview.
+  if (one(query[DASHBOARD_SECTION_PARAM]) === "get-own-mapsite") {
+    redirect("/admin/dashboard");
+  }
+
   const canAgents = accountHasAdminScope(account, "agents");
   const summary = canAgents ? await agentSummary() : null;
   const shortcuts = getAdminNavItems(account).filter((i) => i.href !== "/admin/dashboard");
-  const showGetOwnMapsite = await getGetOwnMapsiteButtonEnabled();
 
   const requested = parseDashboardSection(query[DASHBOARD_SECTION_PARAM]);
   const section =
@@ -104,10 +107,6 @@ export default async function AdminDashboardPage({
 
           <FlowSummary />
         </>
-      ) : null}
-
-      {section === "get-own-mapsite" ? (
-        <GetOwnMapsiteToggle initialEnabled={showGetOwnMapsite} />
       ) : null}
 
       {canAgents && section === "leads" ? (

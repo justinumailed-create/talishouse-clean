@@ -6,7 +6,6 @@
 export const DASHBOARD_SECTION_PARAM = "section";
 
 export type DashboardSectionId =
-  | "get-own-mapsite"
   | "leads"
   | "markets"
   | "talisbot"
@@ -24,7 +23,6 @@ export type DashboardSection = {
 };
 
 export const DASHBOARD_SECTIONS: readonly DashboardSection[] = [
-  { id: "get-own-mapsite", label: "Get your own Mapsite button", agentsOnly: false },
   { id: "leads", label: "Leads to approve", agentsOnly: true },
   { id: "markets", label: "Markets to source", agentsOnly: true },
   { id: "talisbot", label: "TalisBOT™ messages", agentsOnly: true },

@@ -27,17 +27,11 @@ function formatWhen(iso: string): string {
 export default function AdminNotificationsPanel({
   initialNotifications,
   loadError,
-  autoTebOnly = false,
 }: {
   initialNotifications: AdminNotificationRecord[];
   loadError?: string | null;
-  autoTebOnly?: boolean;
 }) {
-  const [items, setItems] = useState(
-    autoTebOnly
-      ? initialNotifications.filter((item) => item.type === "auto_teb_request")
-      : initialNotifications,
-  );
+  const [items, setItems] = useState(initialNotifications);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -90,12 +84,10 @@ export default function AdminNotificationsPanel({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-neutral-900">
-            {autoTebOnly ? "Auto TEB requests" : "Notifications"}
+            Notifications
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
-            {autoTebOnly
-              ? "Brokerages that asked for an Auto TEB Listings eBook. Each request shows the brokerage, preferred market, request time, listing placements, and Pending or Approved status. The visitor can view the Sample Brokerage Listings eBook when the steps finish."
-              : "Secure codes from Mapsite URL clicks, and Auto TEB requests, land here. Codes are single-use and expire after 30 minutes. Auto TEB requests show the brokerage, preferred market, request time, listing placements, and status. The visitor can view the Sample Brokerage Listings eBook when the steps finish."}
+            Secure codes from Mapsite URL clicks, and Auto TEB requests, land here. Codes are single-use and expire after 30 minutes. Auto TEB requests show the brokerage, preferred market, request time, listing placements, and status. The visitor can view the Sample Brokerage Listings eBook when the steps finish.
           </p>
         </div>
         <p className="text-sm text-neutral-600">
@@ -111,9 +103,7 @@ export default function AdminNotificationsPanel({
 
       {items.length === 0 ? (
         <div className="rounded-xl border border-neutral-200 bg-white p-6 text-sm text-neutral-500">
-          {autoTebOnly
-            ? "No Auto TEB requests yet. New requests appear here with Pending status until they are approved."
-            : "No notifications yet. Mapsite URL codes and Auto TEB requests appear here."}
+          No notifications yet. Mapsite URL codes and Auto TEB requests appear here.
         </div>
       ) : (
         <ul className="space-y-3">
