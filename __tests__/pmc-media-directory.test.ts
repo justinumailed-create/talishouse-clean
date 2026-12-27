@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { en } from "@/lib/i18n/dictionaries/en";
 import { de } from "@/lib/i18n/dictionaries/de";
+import pages from "@/lib/seo/pages.json";
 import { PMC_MEDIA_DIRECTORY, pmcMediaCountries, pmcMediaRows } from "@/lib/talisu/pmc-media-directory";
 
 const clientSrc = readFileSync(
@@ -14,6 +15,13 @@ const activitySrc = readFileSync(
   path.resolve(__dirname, "../app/talisu/media-directory/activity/page.tsx"),
   "utf8",
 );
+
+const EN_PLACEMENT =
+  "PINs in {country} are placed in 10 day cycles, one week on, three days off. We are using exposure automation, which means our bots probe for open syndication slots and place listings automatically. About 70% of our actionable prospect contacts come to us this way.";
+const EN_PLACEMENT_GLOBAL =
+  "PINs worldwide are placed in 10 day cycles, one week on, three days off. We are using exposure automation, which means our bots probe for open syndication slots and place listings automatically. About 70% of our actionable prospect contacts come to us this way.";
+const EN_PLACEMENT_PLAIN =
+  "PINs are placed in 10 day cycles, one week on, three days off. We are using exposure automation, which means our bots probe for open syndication slots and place listings automatically. About 70% of our actionable prospect contacts come to us this way.";
 
 describe("PMC Media Directory", () => {
   it("internal rows still carry no outlet URLs", () => {
@@ -33,35 +41,69 @@ describe("PMC Media Directory", () => {
     expect(JSON.stringify(countries)).not.toMatch(/Properstar|Fang\.com|99acres/i);
     expect(pageSrc).toContain("pmcMediaCountries");
     expect(pageSrc).toContain("AdviserLayout");
-    expect(pageSrc).toContain("t.media.activityLink");
+    expect(pageSrc).not.toContain("t.media.activityLink");
+    expect(pageSrc).not.toContain("pmc-media-activity-link");
+    expect(pageSrc).toContain("t.media.pageHeading");
     expect(pageSrc).not.toContain("pmcMediaRows");
     expect(pageSrc).not.toContain("t.media.intro");
     expect(pageSrc).not.toContain("t.media.syndicationNote");
     expect(clientSrc).toContain("pmc-media-countries");
     expect(clientSrc).not.toMatch(/outlet|Properstar|Syndicated/);
-    expect(en.pmc.media.activityLink).toBe("View recent Syndication Activity By FAST Code");
     expect(en.pmc.media.pageHeading).toBe("Media Directory");
     expect(de.pmc.media.activityLink).not.toBe(en.pmc.media.activityLink);
   });
 
-  it("each country opens a panel with real FAST Code PINs and no invented circulation", () => {
-    expect(clientSrc).toContain("pmc-media-country-panel");
-    expect(clientSrc).toContain("pmc-media-country");
-    expect(clientSrc).toContain("t.countryNoLog");
+  it("asks for a FAST Code at the top and shows that account's real PINs with the placement note", () => {
+    expect(clientSrc).toContain("pmc-media-fastcode-form");
+    expect(clientSrc).toContain("pmc-media-fastcode-code");
+    expect(clientSrc).toContain("t.pinsPlacementNote");
     expect(clientSrc).toContain("t.countryPinsLead");
+    expect(clientSrc).toContain("PMC_PATHS.mediaDirectory");
     expect(pageSrc).toContain("loadPinPlacementsForFastCode");
     expect(pageSrc).toContain("resolveVisitorFastCode");
     expect(pageSrc).not.toContain("pmcMediaRows");
-    expect(clientSrc).not.toMatch(/7 days on|3 days off|TODO|PLACEHOLDER|scraped|Kyptronix/);
-    expect(en.pmc.media.countryNoLog).toContain("does not yet record");
-    expect(en.pmc.media.countryNoLog).not.toMatch(/\d/);
-    expect(de.pmc.media.countryNoLog).not.toMatch(/\d/);
+    expect(en.pmc.media.pinsPlacementNote).toBe(EN_PLACEMENT_PLAIN);
+    expect(en.pmc.media.pinsPlacementNote).not.toMatch(/\{country\}|China|Canada|Global/);
+    expect(de.pmc.media.pinsPlacementNote).toContain("handlungsrelevanten");
+    expect(de.pmc.media.pinsPlacementNote).not.toBe(en.pmc.media.pinsPlacementNote);
+    expect(clientSrc).toContain("<strong>{boldWord}</strong>");
+    expect(en.pmc.media.countryNoLogActionable).toBe("actionable");
+    expect(de.pmc.media.countryNoLogActionable).toBe("handlungsrelevanten");
+  });
+
+  it("each country opens a panel with the placement note and no second FAST Code form", () => {
+    expect(clientSrc).toContain("pmc-media-country-panel");
+    expect(clientSrc).toContain("pmc-media-country");
+    expect(clientSrc).toContain("t.countryNoLog");
+    expect(clientSrc).toContain("t.countryNoLogGlobal");
+    expect(clientSrc).not.toContain("pmc-media-country-form");
+    expect(clientSrc).not.toContain("t.countryNeedCode");
+    expect(clientSrc).not.toMatch(/TODO|PLACEHOLDER|scraped|Kyptronix/);
+    expect(en.pmc.media.countryNoLog).toBe(EN_PLACEMENT);
+    expect(en.pmc.media.countryNoLogGlobal).toBe(EN_PLACEMENT_GLOBAL);
+    expect(en.pmc.media.countryNoLog).toContain("actionable");
+    expect(en.pmc.media.countryNoLog).not.toContain("Actionable");
+    expect(en.pmc.media.countryNoLog).not.toContain("does not yet record");
+    expect(de.pmc.media.countryNoLog).toContain("{country}");
+    expect(de.pmc.media.countryNoLogGlobal).toContain("PINs weltweit");
+    expect(de.pmc.media.countryNoLog).toContain("handlungsrelevanten");
     expect(en.pmc.media.countryListed).toContain("Tsplits™");
     expect(de.pmc.media.countryListed).toContain("Tsplits™");
+    expect(en.pmc.media.countryHint).not.toMatch(/what is recorded/i);
+    expect(de.pmc.media.countryHint).not.toMatch(/Aufzeichnungsstand/);
+    const seo = (
+      pages as unknown as {
+        pages: Record<string, { en: { description: string }; de: { description: string } }>;
+      }
+    ).pages["/talisu/media-directory"];
+    expect(seo.en.description).not.toMatch(/what is recorded/i);
+    expect(seo.de.description).not.toMatch(/Aufzeichnungsstand/);
     for (const value of [
       en.pmc.media.countryHint,
       en.pmc.media.countryListed,
       en.pmc.media.countryNoLog,
+      en.pmc.media.countryNoLogGlobal,
+      en.pmc.media.pinsPlacementNote,
       en.pmc.media.countryNeedCode,
       en.pmc.media.countryPinsLead,
       en.pmc.media.countryPinsHint,
@@ -69,10 +111,14 @@ describe("PMC Media Directory", () => {
       de.pmc.media.countryHint,
       de.pmc.media.countryListed,
       de.pmc.media.countryNoLog,
+      de.pmc.media.countryNoLogGlobal,
+      de.pmc.media.pinsPlacementNote,
       de.pmc.media.countryNeedCode,
       de.pmc.media.countryPinsLead,
       de.pmc.media.countryPinsHint,
       de.pmc.media.countryPlacedOn,
+      seo.en.description,
+      seo.de.description,
     ]) {
       expect(value).not.toMatch(/\u2014|\u2013/);
       expect(value).not.toMatch(/TODO|PLACEHOLDER|scraped|Kyptronix/i);

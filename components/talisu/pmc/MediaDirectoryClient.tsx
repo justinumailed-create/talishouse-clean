@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n/client";
 import type { PmcMediaCountry } from "@/lib/talisu/pmc-media-directory";
@@ -19,21 +19,94 @@ function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
 }
 
+function PlacementNote({ text, boldWord }: { text: string; boldWord: string }) {
+  const at = boldWord ? text.indexOf(boldWord) : -1;
+  if (at < 0) return <div>{text}</div>;
+  return (
+    <div>
+      {text.slice(0, at)}
+      <strong>{boldWord}</strong>
+      {text.slice(at + boldWord.length)}
+    </div>
+  );
+}
+
+function PinResults({
+  t,
+  pinState,
+}: {
+  t: MediaLabels;
+  pinState: MediaDirectoryPinState;
+}) {
+  const codeLabel = pinState.normalized ? pinState.normalized.toUpperCase() : "";
+  if (!pinState.typed) {
+    return (
+      <div className="mt-4 text-[15px] text-neutral-700" data-testid="pmc-media-fastcode-prompt">
+        {t.activityPrompt}
+      </div>
+    );
+  }
+  if (!pinState.normalized) {
+    return (
+      <div className="mt-4 text-[15px] text-neutral-700" data-testid="pmc-media-fastcode-invalid">
+        {t.activityInvalid}
+      </div>
+    );
+  }
+  return (
+    <div className="mt-4 space-y-3">
+      <div className="text-[15px] leading-relaxed text-neutral-800" data-testid="pmc-media-placement-note">
+        <PlacementNote text={t.pinsPlacementNote} boldWord={t.countryNoLogActionable} />
+      </div>
+      {pinState.pins.length === 0 ? (
+        <div className="text-[15px] text-neutral-700" data-testid="pmc-media-fastcode-empty">
+          {t.activityNoneForCode}
+        </div>
+      ) : (
+        <section
+          className="rounded-md border border-black/10 bg-[#f7fbff] px-4 py-3"
+          data-testid="pmc-media-fastcode-pins"
+          data-fast-code={pinState.normalized}
+        >
+          <div className="text-[15px] font-semibold text-neutral-950">
+            {fill(t.countryPinsLead, { code: codeLabel })}
+          </div>
+          <div className="mt-1 text-[13px] leading-relaxed text-neutral-600">{t.countryPinsHint}</div>
+          <ul className="mt-3 list-none space-y-2 p-0">
+            {pinState.pins.map((row, index) => (
+              <li
+                key={`${row.fastCode}-${row.pin}-${row.placedAt ?? "none"}-${index}`}
+                className="flex flex-wrap items-baseline justify-between gap-2 text-[14px] text-neutral-800"
+              >
+                <span>{row.pin}</span>
+                <span className="font-medium text-neutral-600">
+                  {row.placedAt
+                    ? fill(t.countryPlacedOn, { date: row.placedAt })
+                    : t.activityNoDate}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
 function CountryPanel({
   t,
   country,
-  pinState,
   onClose,
 }: {
   t: MediaLabels;
   country: PmcMediaCountry;
-  pinState: MediaDirectoryPinState;
   onClose: () => void;
 }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -47,8 +120,12 @@ function CountryPanel({
     };
   }, [onClose]);
 
-  const codeLabel = pinState.normalized ? pinState.normalized.toUpperCase() : "";
   if (!mounted) return null;
+
+  const placementText =
+    country.location === "Global"
+      ? t.countryNoLogGlobal
+      : fill(t.countryNoLog, { country: country.location });
 
   return createPortal(
     <div
@@ -91,75 +168,10 @@ function CountryPanel({
 
         <div className="mt-4 space-y-3 text-[15px] leading-relaxed text-neutral-800">
           <div>{fill(t.countryListed, { country: country.location })}</div>
-          <div>{fill(t.countryNoLog, { country: country.location })}</div>
+          <div data-testid="pmc-media-country-placement">
+            <PlacementNote text={placementText} boldWord={t.countryNoLogActionable} />
+          </div>
         </div>
-
-        <form
-          method="get"
-          action={PMC_PATHS.mediaDirectory}
-          className="mt-5 flex flex-wrap items-end gap-3"
-          data-testid="pmc-media-country-form"
-        >
-          <input type="hidden" name="country" value={country.location} />
-          <label className="block min-w-[12rem] flex-1 text-[14px] font-semibold text-neutral-800">
-            {t.activityCodeLabel}
-            <input
-              name="fastCode"
-              defaultValue={pinState.typed}
-              autoComplete="off"
-              spellCheck={false}
-              data-testid="pmc-media-country-code"
-              className="mt-1.5 block w-full rounded-md border border-black/15 bg-white px-4 py-2.5 font-mono text-[15px] uppercase tracking-wide text-neutral-950 shadow-sm outline-none focus:border-[#046bd9] focus:ring-2 focus:ring-[#046bd9]/20 tsplits-btn tsplits-btn-white"
-            />
-          </label>
-          <button
-            type="submit"
-            data-testid="pmc-media-country-submit"
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-[#046bd9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] tsplits-btn tsplits-btn-blue"
-          >
-            {t.activitySubmit}
-          </button>
-        </form>
-
-        {!pinState.typed ? (
-          <div className="mt-4 text-[15px] text-neutral-700" data-testid="pmc-media-country-prompt">
-            {t.countryNeedCode}
-          </div>
-        ) : !pinState.normalized ? (
-          <div className="mt-4 text-[15px] text-neutral-700" data-testid="pmc-media-country-invalid">
-            {t.activityInvalid}
-          </div>
-        ) : pinState.pins.length === 0 ? (
-          <div className="mt-4 text-[15px] text-neutral-700" data-testid="pmc-media-country-empty">
-            {t.activityNoneForCode}
-          </div>
-        ) : (
-          <section
-            className="mt-4 rounded-md border border-black/10 bg-[#f7fbff] px-4 py-3"
-            data-testid="pmc-media-country-pins"
-            data-fast-code={pinState.normalized}
-          >
-            <div className="text-[15px] font-semibold text-neutral-950">
-              {fill(t.countryPinsLead, { code: codeLabel })}
-            </div>
-            <div className="mt-1 text-[13px] leading-relaxed text-neutral-600">{t.countryPinsHint}</div>
-            <ul className="mt-3 list-none space-y-2 p-0">
-              {pinState.pins.map((row, index) => (
-                <li
-                  key={`${row.fastCode}-${row.pin}-${row.placedAt ?? "none"}-${index}`}
-                  className="flex flex-wrap items-baseline justify-between gap-2 text-[14px] text-neutral-800"
-                >
-                  <span>{row.pin}</span>
-                  <span className="font-medium text-neutral-600">
-                    {row.placedAt
-                      ? fill(t.countryPlacedOn, { date: row.placedAt })
-                      : t.activityNoDate}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
 
         <button
           type="button"
@@ -176,10 +188,9 @@ function CountryPanel({
 }
 
 /**
- * Country list for the Media Directory. Publisher names are not shown
- * (Ralf, Dec 22): there are no arrangements with those publishers.
- * Each country opens a panel with real FAST Code PINs and an honest note
- * that no post log exists yet (Ralf, Dec 24).
+ * Media Directory: FAST Code PIN lookup at the top, then the country list.
+ * Publisher names are not shown (Ralf, Dec 22). Country panels describe
+ * placement cycles; PIN results stay with the FAST Code lookup (Ralf, Dec 27).
  */
 export default function MediaDirectoryClient({
   countries: allCountries,
@@ -204,7 +215,35 @@ export default function MediaDirectoryClient({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
+      <form
+        method="get"
+        action={PMC_PATHS.mediaDirectory}
+        className="flex flex-wrap items-end gap-3"
+        data-testid="pmc-media-fastcode-form"
+      >
+        <label className="block min-w-[12rem] flex-1 text-[14px] font-semibold text-neutral-800">
+          {t.activityCodeLabel}
+          <input
+            name="fastCode"
+            defaultValue={pinState.typed}
+            autoComplete="off"
+            spellCheck={false}
+            data-testid="pmc-media-fastcode-code"
+            className="mt-1.5 block w-full rounded-md border border-black/15 bg-white px-4 py-2.5 font-mono text-[15px] uppercase tracking-wide text-neutral-950 shadow-sm outline-none focus:border-[#046bd9] focus:ring-2 focus:ring-[#046bd9]/20 tsplits-btn tsplits-btn-white"
+          />
+        </label>
+        <button
+          type="submit"
+          data-testid="pmc-media-fastcode-submit"
+          className="inline-flex min-h-11 items-center justify-center rounded-md bg-[#046bd9] px-4 text-[14px] font-semibold text-white hover:bg-[#0358b3] tsplits-btn tsplits-btn-blue"
+        >
+          {t.activitySubmit}
+        </button>
+      </form>
+
+      <PinResults t={t} pinState={pinState} />
+
+      <div className="mt-6 flex flex-wrap items-center gap-3">
         <input
           type="search"
           value={query}
@@ -244,7 +283,6 @@ export default function MediaDirectoryClient({
         <CountryPanel
           t={t}
           country={selected}
-          pinState={pinState}
           onClose={() => setOpenCountry("")}
         />
       ) : null}
