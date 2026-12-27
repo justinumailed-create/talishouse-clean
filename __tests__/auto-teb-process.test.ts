@@ -279,14 +279,17 @@ describe("Auto TEB process page", () => {
     expect(panel).not.toContain("claimHash");
     expect(panel).toContain("maskKyptronixForAdmin");
     expect(panel).not.toMatch(/Kyptronix Realty|@kyptronix/i);
+    const notificationsPage = read("app/admin/notifications/page.tsx");
+    expect(notificationsPage).toContain("listAdminNotifications");
+    expect(notificationsPage).toContain("AdminNotificationsPanel");
     const autoTebAdmin = read("app/admin/auto-teb-requests/page.tsx");
-    expect(autoTebAdmin).toContain("listAdminNotifications");
-    expect(autoTebAdmin).toContain("autoTebOnly");
+    expect(autoTebAdmin).toContain('redirect("/admin/notifications")');
     expect(autoTebAdmin).toContain('requireAdminScopePage("dashboard")');
     expect(autoTebAdmin).not.toMatch(/Kyptronix/);
     const nav = read("lib/admin-nav.ts");
-    expect(nav).toContain("/admin/auto-teb-requests");
-    expect(nav).toContain("Auto TEB requests");
+    expect(nav).not.toContain("/admin/auto-teb-requests");
+    expect(nav).not.toContain("Auto TEB requests");
+    expect(nav).toContain("/admin/notifications");
   });
 
   it("returns only the visitor's own request status and the finished book link", async () => {

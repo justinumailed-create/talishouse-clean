@@ -149,15 +149,20 @@ describe("RM22 deduplication", () => {
 });
 
 describe("wiring", () => {
-  it("stores the flag in existing GlobalContent and shows the toggle on the Admin dashboard", () => {
+  it("stores the flag in existing GlobalContent and keeps the public home page reading it", () => {
     expect(GET_OWN_MAPSITE_FLAG_ID).toBe("get_own_mapsite_button");
     const settings = read("lib/talispros/get-own-mapsite-settings.ts");
     expect(settings).toContain('from("GlobalContent")');
     expect(settings).toContain("displayType: \"toggle\"");
     expect(settings).not.toMatch(/from\("talismaps_platform_settings"\)/);
+    expect(settings).toContain("getGetOwnMapsiteButtonEnabled");
     const dashboard = read("app/admin/dashboard/page.tsx");
-    expect(dashboard).toContain("GetOwnMapsiteToggle");
-    expect(read("components/admin/GetOwnMapsiteToggle.tsx")).toContain('Show &quot;Get your own Mapsite&quot; button');
+    expect(dashboard).not.toContain("GetOwnMapsiteToggle");
+    expect(dashboard).toContain('=== "get-own-mapsite"');
+    expect(dashboard).toContain('redirect("/admin/dashboard")');
+    const sections = read("lib/admin-dashboard-sections.ts");
+    expect(sections).not.toContain("get-own-mapsite");
+    expect(sections).not.toContain("Get your own Mapsite button");
     const content = read("app/admin/content/page.tsx");
     expect(content).toContain('!== "toggle"');
   });
