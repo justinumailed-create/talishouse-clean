@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getAdminSessionAccount, requireAdminPage } from "@/lib/admin-auth";
-import { getAdminNavItems } from "@/lib/admin-nav";
+import { ADMIN_DASHBOARD_SHORTCUTS } from "@/lib/admin-nav";
 import TalisBooksAdminHome from "@/components/admin/TalisBooksAdminHome";
 import TalisMapsAdminHome from "@/components/admin/TalisMapsAdminHome";
 import { NAV_ICON } from "@/components/admin/admin-nav-groups";
@@ -17,18 +17,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const DESCRIPTIONS: Record<string, string> = {
-  "/admin/notifications": "Alerts and recent platform events.",
-  "/admin/build-requests": "Incoming Mapsite build requests.",
-  "/admin/mapsites": "Edit Mapsites, content and media.",
-  "/admin/seo": "Titles, descriptions and share cards.",
-  "/admin/talisbooks/bookshelves": "Curate Talisbooks™ bookshelves.",
-  "/admin/fast-codes": "Issue and manage FAST Codes.",
-  "/admin/contracts": "Signed Service Agreements and associate codes, and which client belongs to which associate.",
-  "/admin/pmc": "Regional pins and claimed Mapsites.",
-  "/admin/associates": "Associate accounts, activity and notes.",
-  "/admin/registrations": "Market registrations.",
-  "/admin/marketing": "Marketing requests.",
-  "/admin/contact-from-leads": "Leads asking to be contacted.",
+  "/admin/meetings/aisha": "Calls with Aisha, the registrar and team leader.",
+  "/admin/meetings/webster": "Project calls with Webster, the Fulfilment Advisor.",
+  "/admin/follow-ups": "Callers who left a real phone number or email.",
+  "/admin/todos": "Callbacks, negotiation requests and Agent Codes.",
 };
 
 export default async function AdminDashboardPage({
@@ -45,7 +37,7 @@ export default async function AdminDashboardPage({
     redirect("/admin/dashboard");
   }
 
-  const shortcuts = getAdminNavItems(account).filter((i) => i.href !== "/admin/dashboard");
+  const shortcuts = ADMIN_DASHBOARD_SHORTCUTS;
   const section = parseDashboardSection(query[DASHBOARD_SECTION_PARAM]);
 
   return (

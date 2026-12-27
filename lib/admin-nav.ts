@@ -81,6 +81,17 @@ export const ADMIN_FLOW_NAV: ReadonlyArray<AdminNavItem & { scope: AdminScope }>
   { href: "/admin/dashboard", label: "Dashboard", scope: "dashboard" },
 ];
 
+/**
+ * Cards on /admin/dashboard?section=shortcuts. These stay available from
+ * Shortcuts even though they are hidden from the sidebar.
+ */
+export const ADMIN_DASHBOARD_SHORTCUTS: readonly AdminNavItem[] = [
+  { href: "/admin/meetings/aisha", label: "Meetings by Aisha" },
+  { href: "/admin/meetings/webster", label: "Meetings by Webster" },
+  { href: "/admin/follow-ups", label: "Follow Ups" },
+  { href: "/admin/todos", label: "To-dos" },
+];
+
 /** Associate Admins: their own dashboard and their daily task notes (as To-dos). Calls stay admin-only. */
 export const AGENT_FLOW_NAV: readonly AdminNavItem[] = [
   { href: "/admin/agent", label: "Dashboard" },
