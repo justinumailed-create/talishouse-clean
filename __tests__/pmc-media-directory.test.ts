@@ -60,8 +60,10 @@ describe("PMC Media Directory", () => {
     expect(clientSrc).toContain("t.countryPinsLead");
     expect(clientSrc).toContain("PMC_PATHS.mediaDirectory");
     expect(pageSrc).toContain("loadPinPlacementsForFastCode");
-    expect(pageSrc).toContain("resolveVisitorFastCode");
+    expect(pageSrc).toContain("firstParam(params.fastCode)");
+    expect(pageSrc).not.toContain("resolveVisitorFastCode");
     expect(pageSrc).not.toContain("pmcMediaRows");
+    expect(clientSrc).toContain("defaultValue={pinState.typed}");
     expect(en.pmc.media.pinsPlacementNote).toBe(EN_PLACEMENT_PLAIN);
     expect(en.pmc.media.pinsPlacementNote).not.toMatch(/\{country\}|China|Canada|Global/);
     expect(de.pmc.media.pinsPlacementNote).toContain("handlungsrelevanten");
@@ -123,6 +125,26 @@ describe("PMC Media Directory", () => {
       expect(value).not.toMatch(/\u2014|\u2013/);
       expect(value).not.toMatch(/TODO|PLACEHOLDER|scraped|Kyptronix/i);
     }
+  });
+
+  it("opens with an empty FAST Code box unless the lookup form submitted a code", () => {
+    expect(pageSrc).not.toContain("resolveVisitorFastCode");
+    expect(pageSrc).toContain("const typed = firstParam(params.fastCode);");
+    expect(pageSrc).toContain("typed,");
+    expect(clientSrc).toContain('name="fastCode"');
+    expect(clientSrc).toContain("defaultValue={pinState.typed}");
+    expect(clientSrc).toContain("action={PMC_PATHS.mediaDirectory}");
+    const inbound = [
+      readFileSync(path.resolve(__dirname, "../app/register/page.tsx"), "utf8"),
+      readFileSync(path.resolve(__dirname, "../components/talisu/RegisterProductCheckout.tsx"), "utf8"),
+      readFileSync(path.resolve(__dirname, "../lib/talisu/markets-pins.ts"), "utf8"),
+      readFileSync(path.resolve(__dirname, "../app/talisu/media-directory/activity/page.tsx"), "utf8"),
+    ].join("\n");
+    expect(inbound).toContain('href: PMC_PATHS.mediaDirectory');
+    expect(inbound).toContain("href={PMC_PATHS.mediaDirectory}");
+    expect(inbound).toContain('href: "/talisu/media-directory"');
+    expect(inbound).not.toMatch(/media-directory\?[^"'`\s]*fastCode/);
+    expect(inbound).not.toMatch(/pmcHref\(\s*PMC_PATHS\.mediaDirectory/);
   });
 
   it("activity view asks for one FAST Code and shows only that account's PIN placements", () => {

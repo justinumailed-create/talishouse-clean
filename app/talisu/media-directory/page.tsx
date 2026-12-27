@@ -7,7 +7,6 @@ import { pmcMediaCountries } from "@/lib/talisu/pmc-media-directory";
 import { MAPSITE_MARKET_PARTNER_FALLBACK_IMAGE } from "@/lib/talispros/market-pages";
 import { loadPinPlacementsForFastCode } from "@/lib/talisu/pin-placement-activity";
 import { normalizeAssignedFastCode } from "@/lib/talispros/mapsite-pin-assignment";
-import { resolveVisitorFastCode } from "@/lib/talisu/pmc-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -36,9 +35,7 @@ export default async function MediaDirectoryPage({
   const t = dict.pmc;
   const register = dict.talisu.register;
   const params = (await searchParams) ?? {};
-  const typedParam = firstParam(params.fastCode);
-  const visitorCode = typedParam ? "" : ((await resolveVisitorFastCode()) ?? "");
-  const typed = typedParam || visitorCode;
+  const typed = firstParam(params.fastCode);
   const normalized = typed ? normalizeAssignedFastCode(typed) : "";
   const group = normalized ? await loadPinPlacementsForFastCode(normalized) : null;
   const countries = pmcMediaCountries();
