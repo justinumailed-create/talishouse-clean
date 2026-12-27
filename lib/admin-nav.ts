@@ -74,16 +74,11 @@ export function getFullAdminNavItems(account: AdminAccount | null | undefined): 
 }
 
 /**
- * The ONLY sidebar items for now, following the Tsplits™ call flow
- * (Aisha → Webster → follow ups). Everything else is hidden, not deleted:
+ * The ONLY sidebar items for now. Everything else is hidden, not deleted:
  * routes still work by URL and keep their scope checks.
  */
 export const ADMIN_FLOW_NAV: ReadonlyArray<AdminNavItem & { scope: AdminScope }> = [
   { href: "/admin/dashboard", label: "Dashboard", scope: "dashboard" },
-  { href: "/admin/meetings/aisha", label: "Meetings by Aisha", scope: "dashboard" },
-  { href: "/admin/meetings/webster", label: "Meetings by Webster", scope: "dashboard" },
-  { href: "/admin/follow-ups", label: "Follow Ups", scope: "dashboard" },
-  { href: "/admin/todos", label: "To-dos", scope: "dashboard" },
 ];
 
 /** Associate Admins: their own dashboard and their daily task notes (as To-dos). Calls stay admin-only. */
@@ -123,10 +118,6 @@ export function isAdminNavItemActive(href: string, pathname: string): boolean {
     ) {
       return true;
     }
-  }
-
-  if (href.startsWith("/admin/meetings/") && pathname.startsWith(`${href}/`)) {
-    return true;
   }
 
   if (href === "/admin/notifications" && pathname.startsWith("/admin/notifications")) {

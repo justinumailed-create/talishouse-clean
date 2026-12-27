@@ -2,18 +2,26 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { DASHBOARD_HASH_SECTIONS, DASHBOARD_SECTION_PARAM } from "@/lib/admin-dashboard-sections";
+import {
+  DASHBOARD_HASH_SECTIONS,
+  DASHBOARD_SECTION_PARAM,
+  isRetiredDashboardHash,
+} from "@/lib/admin-dashboard-sections";
 
 /**
  * Links inside the dashboard sections (and older bookmarks) point at anchors such
- * as /admin/dashboard#leads-to-approve. Sections now open one at a time, so send
- * those anchors to the matching ?section= view and keep the other query values.
+ * as /admin/dashboard#leads-to-approve. Retired anchors land on the Overview.
+ * Remaining section anchors still open the matching ?section= view.
  */
 export default function DashboardHashRedirect() {
   const router = useRouter();
   useEffect(() => {
     const go = () => {
       const hash = window.location.hash.replace(/^#/, "");
+      if (isRetiredDashboardHash(hash)) {
+        router.replace("/admin/dashboard");
+        return;
+      }
       const id = DASHBOARD_HASH_SECTIONS[hash];
       if (!id) return;
       const params = new URLSearchParams(window.location.search);
