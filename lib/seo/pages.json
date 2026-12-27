@@ -149,12 +149,12 @@
    "image": "/og/pages/talisu-media-directory",
    "en": {
     "title": "Media Directory | Tsplits™",
-    "description": "The Tsplits™ Media Directory lists the countries covered. Open a country to see FAST Code PINs and what is recorded.",
+    "description": "The Tsplits™ Media Directory lists the countries covered. Enter a FAST Code to see that account's PINs.",
     "alt": "Tsplits™ tree logo: Media Directory"
    },
    "de": {
     "title": "Mediendirektorium | Tsplits™",
-    "description": "Das Tsplits™ Mediendirektorium listet die abgedeckten Länder. Öffnen Sie ein Land, um FAST Code PINs und den Aufzeichnungsstand zu sehen.",
+    "description": "Das Tsplits™ Mediendirektorium listet die abgedeckten Länder. Geben Sie einen FAST Code ein, um die PINs zu sehen.",
     "alt": "Tsplits™ Baumlogo: Mediendirektorium"
    }
   },

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import { getLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -6,7 +5,6 @@ import AdviserLayout from "@/components/talisu/AdviserLayout";
 import MediaDirectoryClient from "@/components/talisu/pmc/MediaDirectoryClient";
 import { pmcMediaCountries } from "@/lib/talisu/pmc-media-directory";
 import { MAPSITE_MARKET_PARTNER_FALLBACK_IMAGE } from "@/lib/talispros/market-pages";
-import { PMC_PATHS, pmcHref } from "@/lib/talispros/mapsite-contract";
 import { loadPinPlacementsForFastCode } from "@/lib/talisu/pin-placement-activity";
 import { normalizeAssignedFastCode } from "@/lib/talispros/mapsite-pin-assignment";
 import { resolveVisitorFastCode } from "@/lib/talisu/pmc-gate";
@@ -24,7 +22,7 @@ function firstParam(value: string | string[] | undefined): string {
 /**
  * Standalone Media Directory. Aisha layout like /register.
  * Countries only. No outlet identities, no marketing write-up (Ralf, Dec 22).
- * Each country opens a panel with real FAST Code PINs (Ralf, Dec 24).
+ * FAST Code lookup at the top shows that account's real PINs (Ralf, Dec 27).
  */
 export default async function MediaDirectoryPage({
   searchParams,
@@ -62,15 +60,6 @@ export default async function MediaDirectoryPage({
         title=""
       >
         <div className="mt-5">
-          <Link
-            href={pmcHref(`${PMC_PATHS.mediaDirectory}/activity`, { fastCode: normalized || null })}
-            data-testid="pmc-media-activity-link"
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-950 px-4 text-[14px] font-semibold text-white no-underline hover:bg-neutral-800 tsplits-btn tsplits-btn-black"
-          >
-            {t.media.activityLink}
-          </Link>
-        </div>
-        <div className="mt-6">
           <MediaDirectoryClient
             countries={countries}
             initialCountry={initialCountry}
