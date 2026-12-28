@@ -45,10 +45,10 @@ export default function AdminLoginForm({ notice = null }: { notice?: string | nu
 
       setAdminSession(result.fastCode);
       // Stay locked until this page unmounts after the dashboard opens.
-      // cookies.set in the login action already clears the client cache, so a
-      // follow-up refresh of /admin/login is unnecessary.
       router.replace("/admin/dashboard");
+      router.refresh();
     } catch {
+      setError("Could not sign in. Please try again.");
       unlock();
     }
   };

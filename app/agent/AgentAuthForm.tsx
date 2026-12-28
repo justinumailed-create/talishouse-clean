@@ -9,7 +9,7 @@ const fieldClass =
   "block h-12 w-full rounded-xl border border-neutral-300 bg-white px-4 text-[15px] text-neutral-900 placeholder:text-neutral-400 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition focus:border-[#1E4ED8] focus:outline-none focus:ring-4 focus:ring-[#1E4ED8]/15 aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:ring-red-500/15";
 
 const primaryButton =
-  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#1E4ED8] text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.08)] transition hover:bg-[#1a43bd] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1E4ED8]/30 disabled:cursor-not-allowed disabled:opacity-70";
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1E4ED8] text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.08)] transition hover:bg-[#1a43bd] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1E4ED8]/30 disabled:cursor-not-allowed disabled:opacity-70";
 
 /** Lockout / throttle responses get one friendly, consistent message. */
 function friendlyLoginError(message: string): string {
@@ -105,6 +105,7 @@ export function AgentLoginForm({ returnTo = null }: { returnTo?: string | null }
             }
             // Stay locked until this page unmounts after the dashboard opens.
             router.replace(result.next);
+            router.refresh();
           } catch {
             setError("Could not sign in. Please try again.");
             unlock();
@@ -144,14 +145,8 @@ export function AgentLoginForm({ returnTo = null }: { returnTo?: string | null }
           />
         </Field>
       </div>
-      <button
-        type="submit"
-        disabled={pending}
-        aria-busy={pending}
-        data-testid="associate-login-submit"
-        className={`${primaryButton} mt-7`}
-      >
-        {pending ? (<><Spinner /> Signing in...</>) : "Sign in"}
+      <button type="submit" disabled={pending} aria-busy={pending} className={`${primaryButton} mt-7`}>
+        {pending ? (<><Spinner /> Signing in…</>) : "Sign in"}
       </button>
       <p className="mt-5 text-center text-sm text-neutral-500">
         Forgot password? <span className="text-neutral-700">Contact your administrator.</span>
