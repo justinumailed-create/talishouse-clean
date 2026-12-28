@@ -57,6 +57,16 @@ export default function EngageSelection({
 
   return (
     <>
+      {locked ? (
+        <div
+          id={statusId}
+          role={bouncedReason && locked ? "alert" : "status"}
+          className="mt-4 rounded-md bg-[#046bd9] px-4 py-3 text-center text-[20px] font-semibold leading-snug text-white sm:text-[22px]"
+          data-testid="engage-lock-reason-design"
+        >
+          {e.lockNeedDesign}
+        </div>
+      ) : null}
       <section
         className="mt-4 min-w-0"
         data-testid="engage-catalogue"
@@ -99,8 +109,8 @@ export default function EngageSelection({
         <div className="text-[12.5px] text-neutral-600 sm:text-[13px]">{e.adviserCtaNote}</div>
       </div>
       <div
-        id={statusId}
-        role={bouncedReason && locked ? "alert" : "status"}
+        id={locked ? undefined : statusId}
+        role="status"
         className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-snug"
         data-testid="engage-lock-status"
         data-selected-codes={selected.join(",")}
@@ -109,14 +119,7 @@ export default function EngageSelection({
           <span className="font-semibold text-neutral-900" data-testid="engage-selection-summary">
             {fmt(e.selectedSummary, { codes: codesLabel })}
           </span>
-        ) : (
-          <span
-            className="font-semibold text-amber-800"
-            data-testid="engage-lock-reason-design"
-          >
-            {e.lockNeedDesign}
-          </span>
-        )}
+        ) : null}
       </div>
     </>
   );

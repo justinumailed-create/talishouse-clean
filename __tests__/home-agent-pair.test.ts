@@ -82,11 +82,15 @@ describe("Webster call back and Home Market Contact Us (Ralf, launch checklist)"
 describe("Home Market: Build Mapsite (Ralf, Dec 3 and Dec 8)", () => {
   it("is titled Build Mapsite, with the Contact Us form on the left and the bare map on the right", () => {
     expect(en.homeMarket.title).toBe("Build Mapsite");
+    expect(en.homeMarket.pageHeader).toBe("Claim a 'Mapsite' Virtual Market");
+    expect(de.homeMarket.pageHeader).toBe("Einen 'Mapsite' Virtual Market sichern");
     expect("enterAddress" in en.homeMarket).toBe(false);
     expect("proposeWithoutRegistering" in en.homeMarket).toBe(false);
     expect("enterAddress" in de.homeMarket).toBe(false);
     expect("proposeWithoutRegistering" in de.homeMarket).toBe(false);
     const page = read("components/talispros/home-market/HomeMarketPage.tsx");
+    expect(page).toContain("t.pageHeader");
+    expect(page).toContain('data-testid="home-market-title"');
     expect(page).not.toContain("t.enterAddress");
     expect(page).not.toContain("t.proposeWithoutRegistering");
     expect(page).not.toContain("RequestContactForm");

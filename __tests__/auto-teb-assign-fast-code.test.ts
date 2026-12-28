@@ -80,14 +80,13 @@ describe("Auto TEB Assign your FAST Code", () => {
     env.inserts = [];
   });
 
-  it("adds the assign step after See how an Auto TEB is made", () => {
+  it("opens the FAST Code step from TEB Samples", () => {
     expect(AUTO_TEB_ASSIGN_FAST_CODE_PATH).toBe("/mapsites/auto-teb/fast-code");
     expect(existsSync(resolve("app/mapsites/auto-teb/fast-code/page.tsx"))).toBe(true);
     const panel = read("components/talispros/demo-mapsite/DemoMapsitesPanel.tsx");
     expect(panel).toContain("marketing-auto-teb-assign-fast-code");
-    expect(panel.indexOf("marketing-auto-teb-process")).toBeLessThan(
-      panel.indexOf("marketing-auto-teb-assign-fast-code"),
-    );
+    expect(panel).toContain('href="/mapsites/auto-teb/fast-code"');
+    expect(panel).not.toContain("marketing-auto-teb-process");
     const page = read("components/talispros/auto-teb/AutoTebAssignFastCode.tsx");
     expect(page).toContain("checkAutoTebFastCodeAction");
     expect(page).toContain("assignAutoTebFastCodeAction");
@@ -112,6 +111,10 @@ describe("Auto TEB Assign your FAST Code", () => {
     expect(en.autoTebProcess.assignBody).toContain("before you request an Auto TEB");
     expect(page).toContain('data-testid="auto-teb-continue-request"');
     expect(page).toContain('window.location.assign("/mapsites/auto-teb")');
+    expect(page).toContain("backToSamples");
+    expect(page).not.toContain("assignBackToProcess");
+    expect(page).not.toContain("Back to how an Auto TEB is made");
+    expect(read("components/RootShell.tsx")).toContain('pathname === "/mapsites/auto-teb/fast-code"');
   });
 
   it("checks the next free FAST Code with the existing Register logic and writes nothing", async () => {

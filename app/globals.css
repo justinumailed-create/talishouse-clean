@@ -6486,11 +6486,12 @@ p.guide-user {
   }
 }
 
-/* Marketing page (/mapsites), Dec 13 2026: the two eBook covers scale up to
-   fill the content area, leaving only margins at the edges and between them.
+/* Marketing page (/mapsites): the two eBook covers scale up to fill the
+   content area, leaving only margins at the edges and between them.
    Stacked on phones at nearly full width; side by side from 1024 px, where the
-   cover width is also capped by the viewport height so covers and the note
-   stay above the fold. Aspect ratio is kept, nothing is cropped. */
+   cover width is also capped by the viewport height so covers, the matching
+   lines and the blue buttons stay on a typical laptop screen. Aspect ratio is
+   kept, nothing is cropped. */
 .marketing-books {
   max-width: none;
 }
@@ -6499,7 +6500,7 @@ p.guide-user {
 }
 @media (min-width: 1024px) {
   .marketing-cover {
-    width: min(100%, calc((100dvh - 19rem) * 990 / 1112));
+    width: min(100%, calc((100dvh - 24.5rem) * 990 / 1112));
   }
 }
 
