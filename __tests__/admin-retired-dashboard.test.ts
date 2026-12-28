@@ -32,14 +32,17 @@ describe("retired Tsplits™ admin screens", () => {
 
   it("does not show Meetings or Follow up headings in the admin menu", () => {
     const groups = groupAdminNav(getAdminNavItems(getAdminAccountByFastCode("ARUN")));
-    expect(groups.map((g) => g.title)).toEqual(["Overview"]);
-    expect(groups.flatMap((g) => g.items.map((i) => i.label))).toEqual(["Dashboard"]);
+    expect(groups.map((g) => g.title)).toEqual(["Overview", "Operations"]);
+    expect(groups.flatMap((g) => g.items.map((i) => i.label))).toEqual(["Dashboard", "Contracts"]);
     const sidebar = getAdminNavItems(getAdminAccountByFastCode("ARUN"));
-    expect(sidebar.map((i) => i.href)).toEqual(["/admin/dashboard"]);
+    expect(sidebar.map((i) => i.href)).toEqual(["/admin/dashboard", "/admin/contracts"]);
     expect(sidebar.map((i) => i.label)).not.toContain("Meetings by Aisha");
     expect(sidebar.map((i) => i.label)).not.toContain("Follow Ups");
     expect(sidebar.map((i) => i.href)).not.toContain("/admin/meetings/aisha");
     expect(sidebar.map((i) => i.href)).not.toContain("/admin/todos");
+    expect(NAV_ICON["/admin/contracts"]).toBe(
+      "M7 3h7l5 5v13H7V3Zm7 0v5h5M10 13h6M10 17h4",
+    );
     const groupsFile = read("components/admin/admin-nav-groups.ts");
     expect(groupsFile).not.toContain('"Meetings"');
     expect(groupsFile).not.toContain('"Follow up"');

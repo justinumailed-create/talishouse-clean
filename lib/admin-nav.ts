@@ -74,11 +74,13 @@ export function getFullAdminNavItems(account: AdminAccount | null | undefined): 
 }
 
 /**
- * The ONLY sidebar items for now. Everything else is hidden, not deleted:
+ * Visible FAST-code admin sidebar items. Everything else is hidden, not deleted:
  * routes still work by URL and keep their scope checks.
+ * Contracts uses the mapsites scope, matching /admin/contracts.
  */
 export const ADMIN_FLOW_NAV: ReadonlyArray<AdminNavItem & { scope: AdminScope }> = [
   { href: "/admin/dashboard", label: "Dashboard", scope: "dashboard" },
+  { href: "/admin/contracts", label: "Contracts", scope: "mapsites" },
 ];
 
 /**
@@ -136,6 +138,10 @@ export function isAdminNavItemActive(href: string, pathname: string): boolean {
   }
 
   if (href === "/admin/mapsites" && pathname.startsWith("/admin/mapsites/")) {
+    return true;
+  }
+
+  if (href === "/admin/contracts" && pathname.startsWith("/admin/contracts/")) {
     return true;
   }
 
