@@ -4,6 +4,8 @@ import { getAdminSessionAccount, requireAdminPage } from "@/lib/admin-auth";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import { CONTRACT_BUCKET, listSignedContracts, listSignedNdas } from "@/lib/talispros/mapsite-contract-service";
 import { PMC_PATHS } from "@/lib/talispros/mapsite-contract";
+import { loadTebNdaStoredLocations } from "@/lib/talisbooks/teb-nda-server";
+import { formatTebNdaLocation } from "@/lib/talisbooks/teb-nda-location";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,7 @@ export default async function AdminContractsPage() {
 
   const signed = await listSignedContracts({ agentId: agentScope, limit: 500 });
   const signedNdas = agentScope ? [] : await listSignedNdas({ limit: 500 });
+  const ndaLocations = agentScope ? new Map() : await loadTebNdaStoredLocations(signedNdas);
   let agents: AgentRow[] = [];
   const recordLinks = new Map<string, string>();
   if (isSupabaseAdminConfigured()) {
@@ -29,9 +32,7 @@ export default async function AdminContractsPage() {
     if (agentScope) q = q.eq("id", agentScope);
     const { data } = await q;
     agents = (data as AgentRow[] | null) ?? [];
-    const paths = [...signed, ...signedNdas]
-      .map((s) => s.recordPath)
-      .filter((p): p is string => Boolean(p));
+    const paths = signed.map((s) => s.recordPath).filter((p): p is string => Boolean(p));
     if (paths.length) {
       const { data: urls } = await sb.storage.from(CONTRACT_BUCKET).createSignedUrls(paths, 60 * 30);
       for (const u of urls ?? []) if (u.path && u.signedUrl) recordLinks.set(u.path, u.signedUrl);
@@ -153,6 +154,8 @@ export default async function AdminContractsPage() {
                   <th className="py-1.5 pr-3">FAST Code</th>
                   <th className="py-1.5 pr-3">Signer</th>
                   <th className="py-1.5 pr-3">Email</th>
+                  <th className="py-1.5 pr-3">IP address</th>
+                  <th className="py-1.5 pr-3">IP location</th>
                   <th className="py-1.5">Record</th>
                 </tr>
               </thead>
@@ -161,20 +164,21 @@ export default async function AdminContractsPage() {
                   <tr key={s.id} className="border-t border-neutral-100">
                     <td className="py-2 pr-3 text-neutral-500">{new Date(s.signedAt).toLocaleString("en-CA")}</td>
                     <td className="py-2 pr-3 font-semibold">NDA</td>
-                    <td className="py-2 pr-3 font-mono">{s.tebSlug ?? "—"}</td>
+                    <td className="py-2 pr-3 font-mono">{s.tebSlug || "-"}</td>
                     <td className="py-2 pr-3 font-mono font-semibold">
-                      {s.fastCode ? s.fastCode.toUpperCase() : "—"}
+                      {s.fastCode ? s.fastCode.toUpperCase() : "-"}
                     </td>
                     <td className="py-2 pr-3">{s.signerName}</td>
-                    <td className="py-2 pr-3">{s.signerEmail ?? "—"}</td>
+                    <td className="py-2 pr-3">{s.signerEmail || "-"}</td>
+                    <td className="py-2 pr-3 font-mono">{s.ip || "-"}</td>
+                    <td className="py-2 pr-3">{formatTebNdaLocation(ndaLocations.get(s.id)) || "-"}</td>
                     <td className="py-2">
-                      {s.recordPath && recordLinks.get(s.recordPath) ? (
-                        <a href={recordLinks.get(s.recordPath)} target="_blank" rel="noopener noreferrer" className="text-[#1E4ED8] underline">
-                          View
-                        </a>
-                      ) : (
-                        "—"
-                      )}
+                      <Link
+                        href={`/admin/contracts/nda/${s.id}`}
+                        className="inline-flex rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-semibold text-[#1E4ED8] hover:bg-neutral-50"
+                      >
+                        View
+                      </Link>
                     </td>
                   </tr>
                 ))}
