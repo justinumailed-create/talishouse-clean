@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition, type InputHTMLAttributes } from "react";
+import { useId, useRef, useState, type InputHTMLAttributes } from "react";
 import { agentChangePasswordAction, agentLoginAction } from "./actions";
 import SecretTextField from "@/components/talispros/SecretTextField";
 
@@ -9,7 +9,7 @@ const fieldClass =
   "block h-12 w-full rounded-xl border border-neutral-300 bg-white px-4 text-[15px] text-neutral-900 placeholder:text-neutral-400 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition focus:border-[#1E4ED8] focus:outline-none focus:ring-4 focus:ring-[#1E4ED8]/15 aria-[invalid=true]:border-red-400 aria-[invalid=true]:focus:ring-red-500/15";
 
 const primaryButton =
-  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1E4ED8] text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.08)] transition hover:bg-[#1a43bd] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1E4ED8]/30 disabled:cursor-not-allowed disabled:opacity-70";
+  "inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#1E4ED8] text-[15px] font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.08)] transition hover:bg-[#1a43bd] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1E4ED8]/30 disabled:cursor-not-allowed disabled:opacity-70";
 
 /** Lockout / throttle responses get one friendly, consistent message. */
 function friendlyLoginError(message: string): string {
@@ -71,7 +71,13 @@ export function AgentLoginForm({ returnTo = null }: { returnTo?: string | null }
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
+
+  const unlock = () => {
+    submittingRef.current = false;
+    setPending(false);
+  };
 
   return (
     <form
@@ -80,21 +86,30 @@ export function AgentLoginForm({ returnTo = null }: { returnTo?: string | null }
       aria-describedby={errorId}
       onSubmit={(e) => {
         e.preventDefault();
+        if (submittingRef.current) return;
         if (!loginId.trim() || !password) {
           setError("Enter your login ID and password.");
           return;
         }
         setError(null);
-        startTransition(async () => {
-          const result = await agentLoginAction(loginId, password, returnTo);
-          if (!result.ok) {
-            setError(friendlyLoginError(result.error));
-            setPassword("");
-            return;
+        submittingRef.current = true;
+        setPending(true);
+        void (async () => {
+          try {
+            const result = await agentLoginAction(loginId, password, returnTo);
+            if (!result.ok) {
+              setError(friendlyLoginError(result.error));
+              setPassword("");
+              unlock();
+              return;
+            }
+            // Stay locked until this page unmounts after the dashboard opens.
+            router.replace(result.next);
+          } catch {
+            setError("Could not sign in. Please try again.");
+            unlock();
           }
-          router.replace(result.next);
-          router.refresh();
-        });
+        })();
       }}
     >
       <ErrorBanner id={errorId} message={error} />
@@ -113,6 +128,7 @@ export function AgentLoginForm({ returnTo = null }: { returnTo?: string | null }
             aria-invalid={Boolean(error)}
             required
             autoFocus
+            disabled={pending}
           />
         </Field>
         <Field label="Password" id={`${ids}-password`}>
@@ -124,11 +140,18 @@ export function AgentLoginForm({ returnTo = null }: { returnTo?: string | null }
             onChange={(e) => setPassword(e.target.value)}
             aria-invalid={Boolean(error)}
             required
+            disabled={pending}
           />
         </Field>
       </div>
-      <button type="submit" disabled={pending} aria-busy={pending} className={`${primaryButton} mt-7`}>
-        {pending ? (<><Spinner /> Signing in…</>) : "Sign in"}
+      <button
+        type="submit"
+        disabled={pending}
+        aria-busy={pending}
+        data-testid="associate-login-submit"
+        className={`${primaryButton} mt-7`}
+      >
+        {pending ? (<><Spinner /> Signing in...</>) : "Sign in"}
       </button>
       <p className="mt-5 text-center text-sm text-neutral-500">
         Forgot password? <span className="text-neutral-700">Contact your administrator.</span>

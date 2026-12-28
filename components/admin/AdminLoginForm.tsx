@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { loginAdminWithFastCodeAction } from "@/app/admin/actions";
 import SecretTextField from "@/components/talispros/SecretTextField";
@@ -12,10 +12,18 @@ export default function AdminLoginForm({ notice = null }: { notice?: string | nu
   const [fastCode, setFastCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const submittingRef = useRef(false);
   const router = useRouter();
+
+  const unlock = () => {
+    submittingRef.current = false;
+    setLoading(false);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+
     setError("");
 
     const normalizedCode = normalizeFastCode(fastCode);
@@ -24,20 +32,24 @@ export default function AdminLoginForm({ notice = null }: { notice?: string | nu
       return;
     }
 
+    submittingRef.current = true;
     setLoading(true);
 
     try {
       const result = await loginAdminWithFastCodeAction(fastCode.trim());
       if (!result.ok) {
         setError(result.error);
+        unlock();
         return;
       }
 
       setAdminSession(result.fastCode);
+      // Stay locked until this page unmounts after the dashboard opens.
+      // cookies.set in the login action already clears the client cache, so a
+      // follow-up refresh of /admin/login is unnecessary.
       router.replace("/admin/dashboard");
-      router.refresh();
-    } finally {
-      setLoading(false);
+    } catch {
+      unlock();
     }
   };
 
@@ -77,13 +89,20 @@ export default function AdminLoginForm({ notice = null }: { notice?: string | nu
               aria-label={t.secretEntry.adminLabel}
               autoCapitalize="none"
               autoFocus
+              disabled={loading}
               data-testid="admin-fast-code"
             />
             {error && <p className="text-red-500 text-sm text-center font-medium">{error}</p>}
           </div>
 
-          <button type="submit" disabled={loading} className="btn-primary w-full">
-            {loading ? "Loading..." : "Continue"}
+          <button
+            type="submit"
+            disabled={loading}
+            aria-busy={loading}
+            data-testid="admin-login-continue"
+            className="btn-primary w-full rounded-md disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-none"
+          >
+            {loading ? "Signing in..." : "Continue"}
           </button>
         </form>
         <p className="mt-4 text-center text-xs text-[#6e6e73]">
