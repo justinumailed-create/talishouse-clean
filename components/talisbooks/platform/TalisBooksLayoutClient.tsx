@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import TalisUMktsHeader from "@/components/talisu/TalisUMktsHeader";
+import { isTalisBooksViewerChromePath } from "@/lib/talispros/fast-code-teb";
 
 function talisbooksPathHasLibraryHeader(pathname: string): boolean {
   return (
@@ -23,7 +24,7 @@ export default function TalisBooksLayoutClient({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() || "";
-  const isViewer = pathname.startsWith("/talisbooks/viewer");
+  const isViewer = isTalisBooksViewerChromePath(pathname);
 
   if (talisbooksPathHasLibraryHeader(pathname)) {
     return <>{children}</>;

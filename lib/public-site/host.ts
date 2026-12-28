@@ -76,6 +76,7 @@ export const PUBLIC_SITE_ROUTES: ReadonlyArray<{
 }> = [
   { path: "/", to: (code) => "/home/" + code },
   { path: "/map", to: (code) => "/map/" + code },
+  { path: "/teb", to: (code) => "/talisbooks/teb/" + code },
 ];
 
 /** Internal route a public-host path rewrites to, or null when it passes through. */

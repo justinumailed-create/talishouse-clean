@@ -114,8 +114,8 @@ describe("?lang= alternates", () => {
     expect(plain.alternates).toEqual({ canonical: "https://www.tsplits.com/x" });
   });
 
-  it("middleware forwards ?lang= as a header and persists the cookie", () => {
-    const res = middleware(new NextRequest("https://www.talispros.com/talisu?lang=de"));
+  it("middleware forwards ?lang= as a header and persists the cookie", async () => {
+    const res = await middleware(new NextRequest("https://www.talispros.com/talisu?lang=de"));
     expect(res.headers.get(`x-middleware-request-${LOCALE_HEADER}`)).toBe("de");
     expect(res.cookies.get(LOCALE_COOKIE)?.value).toBe("de");
     const matcher = JSON.stringify(middlewareConfig.matcher);
@@ -123,10 +123,10 @@ describe("?lang= alternates", () => {
     expect(matcher).toContain("/business-office/:path*");
   });
 
-  it("middleware still guards /business-office without auth", () => {
-    const res = middleware(new NextRequest("https://www.talispros.com/business-office"));
+  it("middleware still guards /business-office without auth", async () => {
+    const res = await middleware(new NextRequest("https://www.talispros.com/business-office"));
     expect(res.status).toBe(307);
-    const open = middleware(new NextRequest("https://www.talispros.com/business-office/apply"));
+    const open = await middleware(new NextRequest("https://www.talispros.com/business-office/apply"));
     expect(open.status).toBe(200);
   });
 });

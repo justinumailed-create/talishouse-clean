@@ -1571,6 +1571,9 @@
   "/talisbooks/viewer/[slug]": {
    "kind": "dynamic"
   },
+  "/talisbooks/teb/[fastCode]": {
+   "kind": "dynamic"
+  },
   "/aisha": {
    "kind": "dynamic",
    "noindex": true

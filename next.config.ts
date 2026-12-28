@@ -80,6 +80,23 @@ const nextConfig: NextConfig = {
           source: "/lrg1",
           destination: "/home/lrg1",
         },
+        // Short TEB links: /akr01/teb serves the Mapsite teb_url viewer in place.
+        {
+          source: "/:fastCode([a-zA-Z]{2,3}[0-9]{2})/teb",
+          destination: "/talisbooks/teb/:fastCode",
+        },
+        {
+          source: "/:fastCode([a-zA-Z]{2,3}[0-9]{2})/teb/",
+          destination: "/talisbooks/teb/:fastCode",
+        },
+        {
+          source: "/lrg1/teb",
+          destination: "/talisbooks/teb/lrg1",
+        },
+        {
+          source: "/lrg1/teb/",
+          destination: "/talisbooks/teb/lrg1",
+        },
         {
           source: "/talisu/deck/growth-call-2026-11",
           destination: "/talisu/deck/growth-call-2026-11/index.html",

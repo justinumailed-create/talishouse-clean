@@ -113,7 +113,7 @@ describe("Talisbooks viewer link preview metadata (Arun, Dec 17)", () => {
   });
 
   it("the viewer page title, Open Graph and Twitter tags come from the same copy", () => {
-    const page = read("app/talisbooks/viewer/[slug]/page.tsx");
+    const page = read("lib/talisbooks/viewer/open-viewer.tsx");
     expect(page).toContain("title: copy.title,");
     expect(page).not.toContain("title: book.title || copy.title,");
   });
@@ -144,6 +144,16 @@ describe("Viewer link preview title is the PIN label (Arun, Dec 17: The pin labe
     ).toBe("160 Macs Rd, Richmond County, NS B0E 3B0, Canada");
   });
 
+  it("FAST Code fallback PIN label uses the ebook title", () => {
+    expect(
+      viewerRealtimeSeoCopy({
+        pinLabel: "Akr01",
+        title: "An Executive Introduction to Tsplits™",
+        fastCode: "akr01",
+      }).title,
+    ).toBe("An Executive Introduction to Tsplits™");
+  });
+
   it("no PIN link: stored title unless Draft or the owner name, then subtitle/address, then Talisbook code", () => {
     expect(viewerRealtimeSeoCopy({ title: "Harbour View", ownerNames: ["Ralf Meyer"] }).title).toBe("Harbour View");
     expect(
@@ -154,7 +164,7 @@ describe("Viewer link preview title is the PIN label (Arun, Dec 17: The pin labe
   });
 
   it("the viewer metadata loads the PIN label in shared server code", () => {
-    const page = read("app/talisbooks/viewer/[slug]/page.tsx");
+    const page = read("lib/talisbooks/viewer/open-viewer.tsx");
     expect(page).toContain("loadViewerPinLabelTitle");
     const loader = read("lib/talisbooks/viewer/pin-label-title.ts");
     expect(loader).toContain("mapsitePublicPinLabel");

@@ -181,6 +181,8 @@ export interface TalisBooksViewerBook {
    * New books use explicit portrait frontCoverImageUrl / backCoverImageUrl.
    */
   coverSpreadOpening?: boolean;
+  /** When true, visitors must sign the TEB NDA before interior pages are sent. */
+  requireNda?: boolean;
   /** Public URL for a downloadable PDF of this book, when one exists. */
   pdfDownloadUrl?: string;
   /** Suggested filename for the PDF download. */

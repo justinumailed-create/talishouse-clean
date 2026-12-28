@@ -21,6 +21,7 @@ import {
   isRetiredDemoMapSitePath,
 } from "@/lib/talispros/demo-mapsite-paths";
 import { isShortHomeFastCode } from "@/lib/talispros/fast-code-shape";
+import { viewerSlugFromTebUrl } from "@/lib/talispros/fast-code-teb";
 import {
   parsePublicSiteHost,
   publicSiteRewritePath,
@@ -33,7 +34,25 @@ function isBusinessOfficePath(path: string) {
   return path === "/business-office" || path.startsWith("/business-office/");
 }
 
-export function middleware(request: NextRequest) {
+async function fastCodeHasMainTeb(fastCode: string): Promise<boolean | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  try {
+    const endpoint = `${url}/rest/v1/mapsites?fast_code=ilike.${encodeURIComponent(fastCode)}&select=teb_url&limit=1`;
+    const response = await fetch(endpoint, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!response.ok) return null;
+    const rows = (await response.json()) as Array<{ teb_url?: string | null }>;
+    return Boolean(viewerSlugFromTebUrl(rows[0]?.teb_url));
+  } catch {
+    return null;
+  }
+}
+
+export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
   // `?lang=de|en` — crawlable German alternates without a /[locale] segment.
   const locale = localeFromRequestUrl(request.nextUrl);
@@ -66,6 +85,21 @@ export function middleware(request: NextRequest) {
   if (shortCode.length === 1 && isShortHomeFastCode(shortCode[0])) {
     const url = request.nextUrl.clone();
     url.pathname = `/home/${shortCode[0].toLowerCase()}`;
+    return persistLocaleCookie(NextResponse.rewrite(url), locale);
+  }
+  if (
+    shortCode.length === 2 &&
+    shortCode[1]?.toLowerCase() === "teb" &&
+    isShortHomeFastCode(shortCode[0])
+  ) {
+    const hasTeb = await fastCodeHasMainTeb(shortCode[0].toLowerCase());
+    if (hasTeb === false) {
+      const missing = request.nextUrl.clone();
+      missing.pathname = "/teb-not-found";
+      return persistLocaleCookie(NextResponse.rewrite(missing), locale);
+    }
+    const url = request.nextUrl.clone();
+    url.pathname = `/talisbooks/teb/${shortCode[0].toLowerCase()}`;
     return persistLocaleCookie(NextResponse.rewrite(url), locale);
   }
 
@@ -143,8 +177,12 @@ export const config = {
     "/admin/:path*",
     // Short client FAST Code links (/dc06 → /home/dc06), including case variants.
     "/:fastCode([a-zA-Z]{2,3}[0-9]{2})",
+    "/:fastCode([a-zA-Z]{2,3}[0-9]{2})/teb",
+    "/:fastCode([a-zA-Z]{2,3}[0-9]{2})/teb/",
     "/lrg1",
     "/LRG1",
+    "/lrg1/teb",
+    "/LRG1/teb",
     // Public FAST Code sites (<code>.<base domain>). The handler re-checks the
     // host against PUBLIC_SITE_BASE_DOMAINS, so this only has to be a cheap filter.
     {

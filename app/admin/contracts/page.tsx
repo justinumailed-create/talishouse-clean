@@ -2,7 +2,7 @@ import Link from "next/link";
 import { adminMetadata } from "@/lib/seo/page-metadata";
 import { getAdminSessionAccount, requireAdminPage } from "@/lib/admin-auth";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
-import { CONTRACT_BUCKET, listSignedContracts } from "@/lib/talispros/mapsite-contract-service";
+import { CONTRACT_BUCKET, listSignedContracts, listSignedNdas } from "@/lib/talispros/mapsite-contract-service";
 import { PMC_PATHS } from "@/lib/talispros/mapsite-contract";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +20,7 @@ export default async function AdminContractsPage() {
   const agentScope = account?.access === "agent" ? account.agentId ?? "none" : null;
 
   const signed = await listSignedContracts({ agentId: agentScope, limit: 500 });
+  const signedNdas = agentScope ? [] : await listSignedNdas({ limit: 500 });
   let agents: AgentRow[] = [];
   const recordLinks = new Map<string, string>();
   if (isSupabaseAdminConfigured()) {
@@ -28,7 +29,9 @@ export default async function AdminContractsPage() {
     if (agentScope) q = q.eq("id", agentScope);
     const { data } = await q;
     agents = (data as AgentRow[] | null) ?? [];
-    const paths = signed.map((s) => s.recordPath).filter((p): p is string => Boolean(p));
+    const paths = [...signed, ...signedNdas]
+      .map((s) => s.recordPath)
+      .filter((p): p is string => Boolean(p));
     if (paths.length) {
       const { data: urls } = await sb.storage.from(CONTRACT_BUCKET).createSignedUrls(paths, 60 * 30);
       for (const u of urls ?? []) if (u.path && u.signedUrl) recordLinks.set(u.path, u.signedUrl);
@@ -115,6 +118,55 @@ export default async function AdminContractsPage() {
                       {s.agentName ?? "—"}
                       {s.agentCode ? <span className="ml-1 font-mono text-[12px] text-neutral-400">{s.agentCode}</span> : null}
                     </td>
+                    <td className="py-2">
+                      {s.recordPath && recordLinks.get(s.recordPath) ? (
+                        <a href={recordLinks.get(s.recordPath)} target="_blank" rel="noopener noreferrer" className="text-[#1E4ED8] underline">
+                          View
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-2xl border border-neutral-200 bg-white p-5">
+        <h2 className="text-sm font-semibold text-neutral-900">Signed NDAs</h2>
+        <p className="mt-1 text-sm text-neutral-500">
+          Visitors who signed a TEB Non-Disclosure Agreement before opening a gated book.
+        </p>
+        {signedNdas.length === 0 ? (
+          <p className="mt-2 text-sm text-neutral-500">No signed NDAs yet.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left text-sm" data-testid="admin-nda-table">
+              <thead className="text-[12px] uppercase text-neutral-500">
+                <tr>
+                  <th className="py-1.5 pr-3">Signed</th>
+                  <th className="py-1.5 pr-3">Document</th>
+                  <th className="py-1.5 pr-3">TEB</th>
+                  <th className="py-1.5 pr-3">FAST Code</th>
+                  <th className="py-1.5 pr-3">Signer</th>
+                  <th className="py-1.5 pr-3">Email</th>
+                  <th className="py-1.5">Record</th>
+                </tr>
+              </thead>
+              <tbody>
+                {signedNdas.map((s) => (
+                  <tr key={s.id} className="border-t border-neutral-100">
+                    <td className="py-2 pr-3 text-neutral-500">{new Date(s.signedAt).toLocaleString("en-CA")}</td>
+                    <td className="py-2 pr-3 font-semibold">NDA</td>
+                    <td className="py-2 pr-3 font-mono">{s.tebSlug ?? "—"}</td>
+                    <td className="py-2 pr-3 font-mono font-semibold">
+                      {s.fastCode ? s.fastCode.toUpperCase() : "—"}
+                    </td>
+                    <td className="py-2 pr-3">{s.signerName}</td>
+                    <td className="py-2 pr-3">{s.signerEmail ?? "—"}</td>
                     <td className="py-2">
                       {s.recordPath && recordLinks.get(s.recordPath) ? (
                         <a href={recordLinks.get(s.recordPath)} target="_blank" rel="noopener noreferrer" className="text-[#1E4ED8] underline">

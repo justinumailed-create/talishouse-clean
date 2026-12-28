@@ -60,14 +60,30 @@ export function createMetadata(overrides: {
    * kept so existing callers compile without change.
    */
   image?: string | CreateMetadataImage | false;
+  /**
+   * TEB viewer share card. When set, this image is used instead of the
+   * shared Windswept card. Other pages leave this unset.
+   */
+  shareImage?: string | CreateMetadataImage;
 }): Metadata {
   const url = `${SITE_URL}${overrides.path}`;
-  const image = {
-    url: OG_IMAGE,
-    width: 1200,
-    height: 630,
-    alt: TSPLITS_OG_IMAGE_ALT,
-  };
+  const custom = overrides.shareImage;
+  const image =
+    typeof custom === "string"
+      ? { url: custom, width: 1200, height: 630, alt: overrides.title }
+      : custom
+        ? {
+            url: custom.url,
+            width: custom.width ?? 1200,
+            height: custom.height ?? 630,
+            alt: custom.alt ?? overrides.title,
+          }
+        : {
+            url: OG_IMAGE,
+            width: 1200,
+            height: 630,
+            alt: TSPLITS_OG_IMAGE_ALT,
+          };
 
   const robots = overrides.private
     ? { index: false as const, follow: false as const }

@@ -1627,6 +1627,27 @@ export const de: Dictionary = {
     },
   },
 
+  tebNda: {
+    kicker: "Geheimhaltungsvereinbarung",
+    intro: "Unterschreiben Sie diese Vereinbarung, um das TEB zu öffnen.",
+    name: "Vollständiger Name",
+    email: "E-Mail",
+    typed: "Unterschrift tippen",
+    drawn: "Unterschrift zeichnen",
+    typedHint: "Ihr getippter Name ist Ihre Unterschrift.",
+    drawHint: "Zeichnen Sie mit der Maus oder dem Finger.",
+    clear: "Löschen",
+    consent: "Ich stimme zu, diese Geheimhaltungsvereinbarung elektronisch zu unterschreiben.",
+    submit: "Unterschreiben und TEB öffnen",
+    signing: "Wird unterschrieben…",
+    needName: "Geben Sie Ihren vollständigen Namen ein.",
+    needEmail: "Geben Sie eine gültige E-Mail-Adresse ein.",
+    needSignature: "Fügen Sie Ihre Unterschrift hinzu.",
+    needConsent: "Bitte bestätigen Sie, dass Sie elektronisch unterschreiben.",
+    saveFailed: "Die Unterschrift konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+    missingBook: "Dieses TEB ist nicht verfügbar.",
+  },
+
   bookshelf: {
     title: "Bücherregal",
     createEbook: "E-Book erstellen",

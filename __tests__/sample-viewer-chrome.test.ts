@@ -105,7 +105,7 @@ describe("sample Talisbooks™ viewer chrome", () => {
     expect(css).toMatch(
       /@media \(max-width: 860px\) and \(orientation: portrait\) \{[\s\S]*?--viewer-gutter:\s*2\.55rem;/,
     );
-    const viewerPage = readSource("app/talisbooks/viewer/[slug]/page.tsx");
+    const viewerPage = readSource("lib/talisbooks/viewer/open-viewer.tsx");
     expect(viewerPage).not.toContain("singleOnMobile");
     expect(viewerPage).not.toContain('initialViewMode={single ? "single" : "spread"}');
     const tsplits = readSource("app/talisu/tsplits/page.tsx");
@@ -183,7 +183,7 @@ describe("sample Talisbooks™ viewer chrome", () => {
     expect(shell).not.toContain("TalisBooksViewerLiveEditor");
     expect(shell).not.toContain("canLiveEdit");
     expect(shell).not.toContain("talisbooks-viewer-live-edit");
-    const viewerPage = readSource("app/talisbooks/viewer/[slug]/page.tsx");
+    const viewerPage = readSource("lib/talisbooks/viewer/open-viewer.tsx");
     expect(viewerPage).not.toContain("canLiveEdit");
     expect(viewerPage).not.toContain("TalisBooksViewerLiveEditor");
     expect(viewerPage).not.toContain("pageInsertLocked");
@@ -196,7 +196,7 @@ describe("sample Talisbooks™ viewer chrome", () => {
       "components/talisbooks/platform/TalisBooksLayoutClient.tsx",
     );
     expect(layout).toContain("TalisUMktsHeader");
-    expect(layout).toContain('pathname.startsWith("/talisbooks/viewer")');
+    expect(layout).toContain("isTalisBooksViewerChromePath");
     expect(layout).not.toContain("isDashboard || isLibrary || isEditor || isViewer");
   });
 

@@ -112,7 +112,7 @@ describe("every page has page-specific SEO and a share card", () => {
       if (entry.kind === "dynamic") {
         expect(src).toMatch(/generateMetadata/);
         expect(src).toMatch(
-          /dynamicPageMetadata|publishedMapSiteMetadata|OgMetadataImage|\/api\/og\//,
+          /dynamicPageMetadata|publishedMapSiteMetadata|OgMetadataImage|\/api\/og\/|generateTalisBooksViewerMetadata/,
         );
         return;
       }

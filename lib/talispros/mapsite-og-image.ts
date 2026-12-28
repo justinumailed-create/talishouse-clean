@@ -198,6 +198,25 @@ export function isDraftWording(value: string | null | undefined): boolean {
   return /^draft\b/i.test((value || "").trim());
 }
 
+/** PIN label that is only the FAST Code (or the generic Location fallback). */
+export function isFastCodeFallbackPinLabel(
+  label: string | null | undefined,
+  fastCode?: string | null,
+): boolean {
+  const pin = (label || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+  if (!pin || pin === "location") return true;
+  const code = (fastCode || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+  return Boolean(code) && pin === code;
+}
+
+function isUnusableViewerDescription(value: string | null | undefined): boolean {
+  const text = (value || "").trim();
+  if (!text) return true;
+  if (isDraftWording(text)) return true;
+  if (/^pdf$/i.test(text)) return true;
+  return false;
+}
+
 export function viewerRealtimeSeoCopy(input: {
   title: string;
   subtitle?: string | null;
@@ -219,16 +238,18 @@ export function viewerRealtimeSeoCopy(input: {
   const norm = (v: string) => v.replace(/\s+/g, " ").trim().toLowerCase();
   const ownerNames = (input.ownerNames || []).map((v) => norm(v || "")).filter(Boolean);
   const titleIsOwnerName = ownerNames.includes(norm(rawTitle));
-  const title = pinLabel
-    ? pinLabel
+  const realPinLabel =
+    pinLabel && !isFastCodeFallbackPinLabel(pinLabel, code) ? pinLabel : "";
+  const title = realPinLabel
+    ? realPinLabel
     : rawTitle && !isDraftWording(rawTitle) && !titleIsOwnerName
       ? rawTitle
-      : [subtitle, address].map((v) => v?.trim() || "").find((v) => v && !isDraftWording(v)) ||
+      : [subtitle, address].map((v) => v?.trim() || "").find((v) => v && !isDraftWording(v) && !/^pdf$/i.test(v)) ||
         (code ? `Talisbook™ ${code}` : "Talisbooks™");
 
-  // Public link previews never carry "Draft" wording (Arun, Dec 17).
-  const cleanDescription = isDraftWording(description) ? "" : description;
-  const cleanSubtitle = isDraftWording(subtitle) ? "" : subtitle;
+  // Public link previews never carry "Draft" wording or a bare "PDF" label.
+  const cleanDescription = isUnusableViewerDescription(description) ? "" : description;
+  const cleanSubtitle = isUnusableViewerDescription(subtitle) ? "" : subtitle;
   let desc = cleanDescription || cleanSubtitle;
   if (!desc && address && code) {
     desc = `${address} · Talisbook™ for FAST Code ${code}`;
