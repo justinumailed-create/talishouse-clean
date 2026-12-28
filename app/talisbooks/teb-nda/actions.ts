@@ -14,6 +14,7 @@ import {
   tebNdaCookieValue,
   visitorMaySkipTebNda,
 } from "@/lib/talisbooks/teb-nda-server";
+import { tebNdaLocationFromHeaders } from "@/lib/talisbooks/teb-nda-location";
 
 export async function signTebNdaAction(input: {
   bookSlug: string;
@@ -58,8 +59,13 @@ export async function signTebNdaAction(input: {
     signatureText: input.signatureType === "typed" ? input.signatureText?.trim() || null : null,
     signatureImage: input.signatureType === "drawn" ? input.signatureImage ?? null : null,
     locale: await getLocale(),
-    ip: h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip")?.trim() || null,
+    ip:
+      h.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+      h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      h.get("x-real-ip")?.trim() ||
+      null,
     userAgent: h.get("user-agent"),
+    location: tebNdaLocationFromHeaders(h),
   });
   if ("error" in result) return { ok: false, error: "saveFailed" };
 

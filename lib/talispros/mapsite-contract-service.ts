@@ -235,6 +235,7 @@ export type SignedNdaSummary = {
   signerEmail: string | null;
   signedAt: string;
   recordPath: string | null;
+  ip: string | null;
 };
 
 export async function listSignedNdas(opts: { limit?: number } = {}): Promise<SignedNdaSummary[]> {
@@ -242,7 +243,7 @@ export async function listSignedNdas(opts: { limit?: number } = {}): Promise<Sig
   try {
     const { data, error } = await db()
       .from("mapsite_contract_signatures")
-      .select("id, fast_code, signer_name, signer_email, signer_business, signed_at, record_path")
+      .select("id, fast_code, signer_name, signer_email, signer_business, signed_at, record_path, ip")
       .eq("document", "nda")
       .order("signed_at", { ascending: false })
       .limit(opts.limit ?? 500);
@@ -255,6 +256,7 @@ export async function listSignedNdas(opts: { limit?: number } = {}): Promise<Sig
       signer_business: string | null;
       signed_at: string;
       record_path: string | null;
+      ip: string | null;
     }>).map((row) => ({
       id: row.id,
       fastCode: row.fast_code,
@@ -263,6 +265,7 @@ export async function listSignedNdas(opts: { limit?: number } = {}): Promise<Sig
       signerEmail: row.signer_email,
       signedAt: row.signed_at,
       recordPath: row.record_path,
+      ip: row.ip,
     }));
   } catch {
     return [];
