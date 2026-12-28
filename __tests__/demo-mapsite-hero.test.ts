@@ -225,6 +225,12 @@ describe("Marketing page: two halves (Ralf Dec 11, Arun Dec 13)", () => {
     expect(mapsites).toContain("MARKETING_NORTH_SHORE.href");
     expect(mapsites).toContain("MARKETING_LISTINGS.href");
     expect(mapsites).toContain('data-testid="marketing-weekly-note"');
+    expect(mapsites).toContain('data-testid="marketing-custom-teb-note"');
+    expect(mapsites).toContain('data-testid="marketing-custom-teb-explore"');
+    expect(mapsites).toContain('data-testid="marketing-auto-teb-assign-fast-code"');
+    expect(mapsites).not.toContain("marketing-auto-teb-process");
+    expect(mapsites).not.toContain("See how an Auto TEB is made");
+    expect(mapsites).not.toContain("Assign your FAST Code");
   });
 
   it("opens the existing North Shore viewer and the Auto TEB sample book", () => {
@@ -238,14 +244,32 @@ describe("Marketing page: two halves (Ralf Dec 11, Arun Dec 13)", () => {
     expect(existsSync(resolve("public/talisbooks/marketing/listings-cover.webp"))).toBe(true);
   });
 
-  it("carries the weekly auto-send note in EN and DE with clean copy", () => {
-    expect(en.demo.marketing.weeklyNote).toBe("Brokers: a sample with your own listings, like a weekly circular.");
-    expect(de.demo.marketing.weeklyNote).toBe("Für Makler: Muster mit Ihren eigenen Inseraten, wie ein Wochenprospekt.");
-    // The note sits inside the right half, under the listings eBook only.
+  it("carries the matching sample notes and buttons in EN and DE with clean copy", () => {
+    expect(en.demo.marketing.customTebNote).toBe("Agents, FSBO and Adpro see a custom eBook");
+    expect(en.demo.marketing.autoTebNote).toBe(
+      "Brokers: build a sample from your own website, like a weekly circular",
+    );
+    expect(en.demo.marketing.explore).toBe("Explore");
+    expect(en.demo.marketing.fastCodeButton).toBe("FAST Code");
+    expect(de.demo.marketing.customTebNote).toBe("Agenten, FSBO und Adpro sehen ein individuelles eBook");
+    expect(de.demo.marketing.autoTebNote).toBe(
+      "Makler: Erstellen Sie ein Muster von Ihrer eigenen Website, wie ein Wochenprospekt",
+    );
+    expect(de.demo.marketing.explore).toBe("Entdecken");
+    expect(de.demo.marketing.fastCodeButton).toBe("FAST Code");
+    const left = mapsites.slice(
+      mapsites.indexOf("marketing-half-north-shore"),
+      mapsites.indexOf("marketing-half-listings"),
+    );
     const right = mapsites.slice(mapsites.indexOf("marketing-half-listings"));
+    expect(left).toContain('data-testid="marketing-custom-teb-note"');
+    expect(left).toContain('data-testid="marketing-custom-teb-explore"');
+    expect(left).toContain("MARKETING_NORTH_SHORE.href");
     expect(right).toContain('data-testid="marketing-weekly-note"');
+    expect(right).toContain('data-testid="marketing-auto-teb-assign-fast-code"');
     expect(mapsites.match(/marketing-weekly-note/g)?.length).toBe(1);
-    expect(de.demo.marketing.weeklyNote).toContain("Für Makler:");
+    expect(mapsites).toContain("rounded-md");
+    expect(mapsites).not.toContain("rounded-full");
     const copy = Object.values({ ...en.demo.marketing, ...Object.fromEntries(Object.entries(de.demo.marketing).map(([k, v]) => ["de" + k, v])) }).join(" ");
     expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD/);
     expect(copy).not.toMatch(/scrap|gesammelt|Sammel/i);
@@ -258,8 +282,8 @@ describe("Marketing page: two halves (Ralf Dec 11, Arun Dec 13)", () => {
     expect("listingsBody" in en.demo.marketing).toBe(false);
     expect("northShoreBody" in de.demo.marketing).toBe(false);
     expect("listingsBody" in de.demo.marketing).toBe(false);
-    expect(mapsites).toContain("label={m.northShoreLabel}");
-    expect(mapsites).toContain("label={m.listingsLabel}");
+    expect(mapsites).toContain("{m.northShoreLabel}");
+    expect(mapsites).toContain("{m.listingsLabel}");
     expect(mapsites).not.toContain("northShoreBody");
     expect(mapsites).not.toContain("listingsBody");
     expect(mapsites).not.toContain("Bay St. Lawrence");

@@ -72,17 +72,21 @@ describe("Auto TEB process page", () => {
     resolveAutoTebRequestFastCode.mockResolvedValue("rm01");
   });
 
-  it("is linked from TEB Options without replacing the Auto TEB cover link", () => {
+  it("stays reachable from the FAST Code step without replacing the Auto TEB cover link", () => {
     const panel = read("components/talispros/demo-mapsite/DemoMapsitesPanel.tsx");
     expect(panel).toContain("MARKETING_LISTINGS.href");
-    expect(panel).toContain('href="/mapsites/auto-teb"');
-    expect(panel).toContain('data-testid="marketing-auto-teb-process"');
+    expect(panel).not.toContain('href="/mapsites/auto-teb"');
+    expect(panel).not.toContain('data-testid="marketing-auto-teb-process"');
     expect(panel).toContain('href="/mapsites/auto-teb/fast-code"');
     expect(panel).toContain('data-testid="marketing-auto-teb-assign-fast-code"');
     expect(panel).toContain('testId="marketing-listings"');
     expect(panel).toContain("href={MARKETING_LISTINGS.href}");
+    const assign = read("components/talispros/auto-teb/AutoTebAssignFastCode.tsx");
+    expect(assign).toContain('href="/mapsites/auto-teb"');
+    expect(assign).toContain('window.location.assign("/mapsites/auto-teb")');
     expect(AUTO_TEB_PROCESS_PATH).toBe("/mapsites/auto-teb");
     expect(AUTO_TEB_EXAMPLE_HREF).toBe(LISTINGS_EBOOK_HREF);
+    expect(existsSync(resolve("app/mapsites/auto-teb/page.tsx"))).toBe(true);
   });
 
   it("uses real Sample Brokerage images already kept for the book", () => {
@@ -147,10 +151,8 @@ describe("Auto TEB process page", () => {
     expect(de.autoTebProcess.backButton).toBe("Zurück");
     expect(en.autoTebProcess.backToSamples).toBe("Back to TEB Samples");
     expect(de.autoTebProcess.backToSamples).toBe("Zurück zu den TEB-Mustern");
-    expect(en.demo.marketing.seeProcess).toBe("See how an Auto TEB is made");
-    expect(de.demo.marketing.seeProcess).toBe("So entsteht ein Auto TEB");
-    expect(en.demo.marketing.assignFastCode).toBe("Assign your FAST Code");
-    expect(de.demo.marketing.assignFastCode).toBe("FAST Code zuweisen");
+    expect(en.demo.marketing.fastCodeButton).toBe("FAST Code");
+    expect(de.demo.marketing.fastCodeButton).toBe("FAST Code");
     expect(en.autoTebProcess.assignFastCode).toBe("Assign your FAST Code");
     expect(page).toContain("AUTO_TEB_ASSIGN_FAST_CODE_PATH");
     expect(page).toContain('data-testid="auto-teb-assign-fast-code"');
@@ -160,8 +162,8 @@ describe("Auto TEB process page", () => {
     const copy = [
       ...Object.values(en.autoTebProcess).flatMap((value) => (Array.isArray(value) ? value.flatMap((step) => [step.title, step.body]) : [value])),
       ...Object.values(de.autoTebProcess).flatMap((value) => (Array.isArray(value) ? value.flatMap((step) => [step.title, step.body]) : [value])),
-      en.demo.marketing.seeProcess,
-      de.demo.marketing.seeProcess,
+      en.demo.marketing.autoTebNote,
+      de.demo.marketing.autoTebNote,
     ].join(" ");
     expect(copy).toContain("Tsplits™");
     expect(copy).toContain("Listings eBook");

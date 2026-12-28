@@ -35,6 +35,9 @@ describe("/talisu/engage design gallery", () => {
     );
     expect(engage).not.toContain("TopBoundFlipbook");
     expect(read("components/talisu/EngageSelection.tsx")).toContain("engage-catalogue-hint");
+    const selection = read("components/talisu/EngageSelection.tsx");
+    expect(selection.indexOf("engage-lock-reason-design")).toBeLessThan(selection.indexOf("engage-catalogue"));
+    expect(selection).toContain("text-[20px]");
     expect(read("app/catalogue/page.tsx")).toContain("TopBoundFlipbook");
   });
 

@@ -294,7 +294,7 @@ describe("Thorsten P catalogue landing", () => {
 
   it("explains a server bounce from step=pay", async () => {
     const markup = html(await renderEngage({ locked: "design" }));
-    expect(markup).toMatch(/data-testid="engage-lock-status"[^>]*role="alert"|role="alert"[^>]*data-testid="engage-lock-status"/);
+    expect(markup).toMatch(/data-testid="engage-lock-reason-design"[^>]*role="alert"|role="alert"[^>]*data-testid="engage-lock-reason-design"/);
     expect(markup).toContain("Select at least one design");
   });
 

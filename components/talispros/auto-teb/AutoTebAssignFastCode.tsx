@@ -283,10 +283,7 @@ export default function AutoTebAssignFastCode() {
         </p>
       ) : null}
 
-      <p className="mt-6 flex flex-col gap-2 sm:flex-row sm:gap-4">
-        <Link href="/mapsites/auto-teb" className="text-[14px] font-medium text-neutral-700 underline-offset-2 hover:underline">
-          {t.assignBackToProcess}
-        </Link>
+      <p className="mt-6">
         <Link href="/mapsites" className="text-[14px] font-medium text-neutral-700 underline-offset-2 hover:underline">
           {t.backToSamples}
         </Link>

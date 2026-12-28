@@ -26,26 +26,98 @@ function marketsSubActive(href: string, pathname: string): boolean {
   return pathname === href;
 }
 
+const HOVER_CLOSE_MS = 320;
+
 /**
  * Markets item (Ralf, Dec 13): hover (or click/tap) opens USA and Canada, each
  * opening its own market map. On wide screens the choices fly out to the left;
- * on phones they open right under Markets.
+ * on phones they open right under Markets. After Markets is clicked, the
+ * choices stay open until one is chosen or the visitor clicks elsewhere.
+ * Hover close is delayed so the pointer can reach the fly-out.
  */
 function MarketsSubmenu({ onNavigate, mobile = false }: { onNavigate: () => void; mobile?: boolean }) {
   const pathname = usePathname() || "";
   const t = useT();
   const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const subId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | null>(null);
   const onMarkets = pathname === "/markets" || pathname === "/markets/usa";
   const rowClass = mobile
     ? "flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 text-left text-[15px] font-medium text-white transition"
     : "flex w-full items-center justify-between gap-3 whitespace-nowrap px-3.5 py-2 text-left text-[13px] font-medium transition sm:text-[14px]";
+
+  function clearCloseTimer() {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  }
+
+  function closeMenu() {
+    clearCloseTimer();
+    setPinned(false);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        if (closeTimer.current !== null) {
+          window.clearTimeout(closeTimer.current);
+          closeTimer.current = null;
+        }
+        setPinned(false);
+        setOpen(false);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        if (closeTimer.current !== null) {
+          window.clearTimeout(closeTimer.current);
+          closeTimer.current = null;
+        }
+        setPinned(false);
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  useEffect(() => () => clearCloseTimer(), []);
+
   return (
     <div
+      ref={rootRef}
       className="relative"
       data-testid={mobile ? "mobile-markets-submenu" : "nav-markets-submenu"}
-      onMouseEnter={mobile ? undefined : () => setOpen(true)}
-      onMouseLeave={mobile ? undefined : () => setOpen(false)}
+      onMouseEnter={
+        mobile
+          ? undefined
+          : () => {
+              clearCloseTimer();
+              setOpen(true);
+            }
+      }
+      onMouseLeave={
+        mobile
+          ? undefined
+          : () => {
+              if (pinned) return;
+              clearCloseTimer();
+              closeTimer.current = window.setTimeout(() => {
+                setOpen(false);
+                closeTimer.current = null;
+              }, HOVER_CLOSE_MS);
+            }
+      }
     >
       <button
         type="button"
@@ -54,7 +126,21 @@ function MarketsSubmenu({ onNavigate, mobile = false }: { onNavigate: () => void
         aria-expanded={open}
         aria-controls={subId}
         data-testid={mobile ? "mobile-markets-toggle" : "nav-markets-map"}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          if (mobile) {
+            setOpen((value) => !value);
+            return;
+          }
+          setPinned(true);
+          setOpen(true);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+            event.preventDefault();
+            setPinned(true);
+            setOpen(true);
+          }
+        }}
         className={`${rowClass} ${onMarkets || open ? "bg-white/20 text-white" : mobile ? "hover:bg-white/15" : "text-white/95 hover:bg-white/15"}`}
       >
         <span>{t.nav.marketsMenu.markets}</span>
@@ -69,9 +155,16 @@ function MarketsSubmenu({ onNavigate, mobile = false }: { onNavigate: () => void
           className={
             mobile
               ? "mt-0.5"
-              : "absolute right-full top-0 z-50 min-w-[9.5rem] overflow-hidden rounded-lg border border-white/20 bg-[#035bb8] py-1 shadow-lg"
+              : "absolute right-full top-0 z-50 pr-1.5"
           }
         >
+          <div
+            className={
+              mobile
+                ? undefined
+                : "min-w-[9.5rem] overflow-hidden rounded-lg border border-white/20 bg-[#035bb8] py-1 shadow-lg"
+            }
+          >
           {MARKETS_SUBMENU.map((entry) => (
             <Link
               key={entry.key}
@@ -79,7 +172,7 @@ function MarketsSubmenu({ onNavigate, mobile = false }: { onNavigate: () => void
               role="menuitem"
               data-testid={`nav-markets-${entry.key}`}
               onClick={() => {
-                setOpen(false);
+                closeMenu();
                 onNavigate();
               }}
               className={`block whitespace-nowrap ${mobile ? "flex min-h-11 items-center rounded-md pl-6 pr-3 text-[15px]" : "px-3.5 py-2 text-[13px] sm:text-[14px]"} font-medium transition ${
@@ -89,6 +182,7 @@ function MarketsSubmenu({ onNavigate, mobile = false }: { onNavigate: () => void
               {t.nav.marketsMenu[entry.key === "usa" ? "usa" : "canada"]}
             </Link>
           ))}
+          </div>
         </div>
       ) : null}
     </div>

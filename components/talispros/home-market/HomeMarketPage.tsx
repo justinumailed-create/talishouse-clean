@@ -77,6 +77,12 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
     >
       <aside className="order-1 flex flex-col border-b border-neutral-200 px-5 py-5 sm:px-8 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:py-8">
         <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
+          <h1
+            className="mb-4 text-[22px] font-semibold leading-tight tracking-tight text-neutral-950 sm:text-[26px]"
+            data-testid="home-market-title"
+          >
+            {t.pageHeader}
+          </h1>
           <HomeMarketPlaceFields
             placed={activePlaced}
             onPlace={setPlaced}
@@ -86,10 +92,7 @@ export default function HomeMarketPage({ initialMarket = null }: { initialMarket
         </div>
       </aside>
       <section className="order-2 flex min-h-0 flex-col">
-        {/* Map only on the right, no write-up text (Ralf, Dec 8). The page title stays for screen readers. */}
-        <h1 className="sr-only" data-testid="home-market-title">
-          {t.title}
-        </h1>
+        {/* Map only on the right, no write-up text (Ralf, Dec 8). */}
         <div className="relative h-[70dvh] min-h-[24rem] lg:h-auto lg:min-h-0 lg:flex-1">
           <HomeMarketMap
             placed={activePlaced}

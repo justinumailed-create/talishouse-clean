@@ -49,6 +49,8 @@ describe("Ralf Dec 13 batch 3: Service Agreement, Markets copy and Markets menu"
   it("Markets in Do More is a hover/tap menu with USA and Canada (desktop and phone)", () => {
     const nav = read("components/talisu/MarketsNavDropdown.tsx");
     expect(nav).toContain("onMouseEnter");
+    expect(nav).toContain("HOVER_CLOSE_MS");
+    expect(nav).toContain("setPinned(true)");
     expect(nav).toContain('href: "/markets/usa"');
     expect(nav).toContain('href: "/markets"');
     expect(nav).toContain("export function MobileMarketsSubmenu");

@@ -6,12 +6,14 @@ import { useT } from "@/lib/i18n/client";
 import WorkingPageShell from "@/components/talispros/WorkingPageShell";
 import { MARKETING_NORTH_SHORE, MARKETING_LISTINGS } from "@/lib/talispros/marketing-ebooks";
 
+const SAMPLE_BUTTON =
+  "inline-flex h-11 items-center justify-center rounded-md bg-[var(--talis-nav-blue)] px-5 text-[14px] font-semibold text-white tsplits-btn tsplits-btn-blue sm:text-[15px]";
+
 /** One eBook cover: the cover itself opens the eBook in the Talisbooks™ viewer. */
 function EbookCover({
   href,
   cover,
   title,
-  label,
   openLabel,
   testId,
 }: {
@@ -19,8 +21,6 @@ function EbookCover({
   cover: string;
   /** Book title, used as the cover's alt text. */
   title: string;
-  /** Short label under the cover: Custom TEB or Auto TEB. */
-  label: string;
   openLabel: string;
   testId: string;
 }) {
@@ -42,23 +42,13 @@ function EbookCover({
           priority
         />
       </Link>
-      <figcaption className="mt-4 text-center">
-        <p
-          className="m-0 text-[18px] font-semibold leading-tight tracking-tight text-neutral-950 sm:text-[20px]"
-          data-testid={`${testId}-label`}
-        >
-          {label}
-        </p>
-      </figcaption>
     </figure>
   );
 }
 
 /**
- * Marketing page: two halves side by side (stacked on mobile), each showing
- * just its eBook cover on the page background, with no card behind it. Left is the North Shore Nature Centre eBook, right is the
- * listings eBook. The weekly auto-send note belongs to the listings eBook only
- * and sits under that half.
+ * Marketing page: two halves side by side (stacked on mobile). Each half is
+ * the same stack: cover, heading, one line, then a blue button.
  */
 export default function DemoMapsitesPanel() {
   const d = useT().demo;
@@ -75,51 +65,67 @@ export default function DemoMapsitesPanel() {
           {d.hero.headline}
         </h1>
         <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:gap-10 lg:grid-cols-2">
-          <div className="flex min-w-0 flex-col" data-testid="marketing-half-north-shore">
-            <div className="flex min-w-0 flex-1 items-center justify-center px-1 py-3 sm:px-2 lg:py-4">
+          <div className="flex min-w-0 flex-col items-center" data-testid="marketing-half-north-shore">
+            <div className="flex w-full min-w-0 flex-1 items-center justify-center px-1 py-2 sm:px-2 lg:py-3">
               <EbookCover
                 testId="marketing-north-shore"
                 href={MARKETING_NORTH_SHORE.href}
                 cover={MARKETING_NORTH_SHORE.cover}
                 title={MARKETING_NORTH_SHORE.title}
-                label={m.northShoreLabel}
                 openLabel={m.northShoreOpen}
               />
             </div>
+            <p
+              className="mt-3 m-0 text-center text-[18px] font-semibold leading-tight tracking-tight text-neutral-950 sm:text-[20px]"
+              data-testid="marketing-north-shore-label"
+            >
+              {m.northShoreLabel}
+            </p>
+            <p
+              className="mt-2 px-5 text-center text-[14px] font-medium leading-snug text-neutral-800 sm:text-[15px]"
+              data-testid="marketing-custom-teb-note"
+            >
+              {m.customTebNote}
+            </p>
+            <p className="mt-3 px-5 text-center">
+              <Link
+                href={MARKETING_NORTH_SHORE.href}
+                data-testid="marketing-custom-teb-explore"
+                className={SAMPLE_BUTTON}
+              >
+                {m.explore}
+              </Link>
+            </p>
           </div>
-          <div className="flex min-w-0 flex-col" data-testid="marketing-half-listings">
-            <div className="flex min-w-0 flex-1 items-center justify-center px-1 py-3 sm:px-2 lg:py-4">
+          <div className="flex min-w-0 flex-col items-center" data-testid="marketing-half-listings">
+            <div className="flex w-full min-w-0 flex-1 items-center justify-center px-1 py-2 sm:px-2 lg:py-3">
               <EbookCover
                 testId="marketing-listings"
                 href={MARKETING_LISTINGS.href}
                 cover={MARKETING_LISTINGS.cover}
                 title={m.listingsTitle}
-                label={m.listingsLabel}
                 openLabel={m.listingsOpen}
               />
             </div>
             <p
-              className="mt-3 px-5 py-2 text-center text-[14px] font-medium leading-snug text-neutral-800 sm:text-[15px]"
+              className="mt-3 m-0 text-center text-[18px] font-semibold leading-tight tracking-tight text-neutral-950 sm:text-[20px]"
+              data-testid="marketing-listings-label"
+            >
+              {m.listingsLabel}
+            </p>
+            <p
+              className="mt-2 px-5 text-center text-[14px] font-medium leading-snug text-neutral-800 sm:text-[15px]"
               data-testid="marketing-weekly-note"
             >
-              {m.weeklyNote}
+              {m.autoTebNote}
             </p>
-            <p className="mt-1 px-5 text-center">
-              <Link
-                href="/mapsites/auto-teb"
-                data-testid="marketing-auto-teb-process"
-                className="text-[14px] font-semibold text-neutral-950 underline-offset-2 hover:underline sm:text-[15px]"
-              >
-                {m.seeProcess}
-              </Link>
-            </p>
-            <p className="mt-2 px-5 text-center">
+            <p className="mt-3 px-5 text-center">
               <Link
                 href="/mapsites/auto-teb/fast-code"
                 data-testid="marketing-auto-teb-assign-fast-code"
-                className="inline-flex h-11 items-center justify-center rounded-md bg-[var(--talis-nav-blue)] px-5 text-[14px] font-semibold text-white tsplits-btn tsplits-btn-blue sm:text-[15px]"
+                className={SAMPLE_BUTTON}
               >
-                {m.assignFastCode}
+                {m.fastCodeButton}
               </Link>
             </p>
           </div>
