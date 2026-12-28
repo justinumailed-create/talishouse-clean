@@ -161,6 +161,13 @@ describe("TEB NDA gate", () => {
     expect(open).toContain("visitorMayOpenTebPages");
     expect(open).toContain("TebNdaSigner");
     expect(open).toContain("private: Boolean(book.requireNda)");
+    expect(open).toContain("loadBookNdaSettings");
+    expect(open.indexOf("loadBookNdaSettings")).toBeLessThan(
+      open.indexOf("resolveViewerBookBySlug(input.slug"),
+    );
+    expect(open).toContain("coverImageUrl: ndaBook.coverImageUrl");
+    expect(open).toContain("<TebNdaSigner");
+    expect(open).not.toContain("<TebNdaSigner book=");
     expect(read("lib/talisbooks/mapsite-ebook-service.ts")).toContain("visitorMayOpenTebPages");
     expect(read("components/talispros/ebook-editor/OwnerEbookEditor.tsx")).toContain(
       "Require visitors to sign an NDA before this TEB opens",
@@ -170,5 +177,37 @@ describe("TEB NDA gate", () => {
     expect(isSafeTebReturnPath("/akr01/teb")).toBe(true);
     expect(isSafeTebReturnPath("/talisbooks/viewer/akr01-cn6f")).toBe(true);
     expect(isSafeTebReturnPath("https://evil.example/teb")).toBe(false);
+  });
+
+  it("opens the NDA as a locked desktop dialog and mobile drawer", () => {
+    const signer = read("components/talisbooks/viewer/TebNdaSigner.tsx");
+    expect(signer).toContain('role="dialog"');
+    expect(signer).toContain('aria-modal="true"');
+    expect(signer).toContain("md:items-center");
+    expect(signer).toContain("items-end");
+    expect(signer).toContain("rounded-t-md");
+    expect(signer).toContain("md:rounded-md");
+    expect(signer).toContain('maxWidth: "48rem"');
+    expect(signer).toContain("z-[100]");
+    expect(signer).toContain("max-h-[85dvh]");
+    expect(signer).toContain("object-cover");
+    expect(signer).toContain("fixed inset-0 z-[90]");
+    expect(signer).toContain("overflow-y-auto");
+    expect(signer).toContain('form="teb-nda-sign-form"');
+    expect(signer).toContain("revealMissingField");
+    expect(signer).toContain("scrollFieldIntoOverlay");
+    expect(signer).toContain("focus({ preventScroll: true })");
+    expect(signer).toContain("bg-[#046bd9]");
+    expect(signer).toContain("rounded-md");
+    expect(signer).not.toContain("rounded-full");
+    expect(signer).not.toContain("onClose");
+    expect(signer).not.toContain("onClick={onClose}");
+    expect(signer).toContain('event.key === "Escape"');
+    expect(signer).toContain("event.preventDefault()");
+    expect(signer).toContain("coverImageUrl");
+    expect(signer).not.toContain("heroImageUrl");
+    expect(signer).not.toContain("spreadImageUrl");
+    expect(signer).not.toContain("\u2014");
+    expect(signer).not.toMatch(/scraped/i);
   });
 });

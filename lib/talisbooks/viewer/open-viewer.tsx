@@ -25,7 +25,10 @@ import {
   loadViewerOwnerNames,
   loadViewerPinLabelTitle,
 } from "@/lib/talisbooks/viewer/pin-label-title";
-import { visitorMayOpenTebPages } from "@/lib/talisbooks/teb-nda-server";
+import {
+  loadBookNdaSettings,
+  visitorMayOpenTebPages,
+} from "@/lib/talisbooks/teb-nda-server";
 import { isFastCodeFallbackPinLabel } from "@/lib/talispros/mapsite-og-image";
 
 export type ViewerSearchParams = {
@@ -36,6 +39,30 @@ export type ViewerSearchParams = {
 
 function viewerOgImageUrl(slug: string): string {
   return `${PAGE_SEO_SITE_URL}${talisbooksViewerShareOgPath(slug)}`;
+}
+
+/** Public cover for the NDA gate background. Never uses interior page images. */
+function tebNdaGateCoverUrl(slug: string, coverImageUrl?: string | null): string {
+  return (
+    resolveViewerShareCoverUrl({ frontCoverImageUrl: coverImageUrl }) ||
+    viewerOgImageUrl(slug)
+  );
+}
+
+function tebNdaGate(input: {
+  bookSlug: string;
+  bookTitle: string;
+  returnPath: string;
+  coverImageUrl?: string | null;
+}) {
+  return (
+    <TebNdaSigner
+      bookSlug={input.bookSlug}
+      bookTitle={input.bookTitle}
+      returnPath={input.returnPath}
+      coverImageUrl={tebNdaGateCoverUrl(input.bookSlug, input.coverImageUrl)}
+    />
+  );
 }
 
 export async function generateTalisBooksViewerMetadata(input: {
@@ -122,6 +149,25 @@ export async function openTalisBooksViewer(input: {
 }) {
   const query = input.searchParams ?? {};
   const fromBookshelf = isBookshelfViewerOrigin(query.from);
+
+  // Gate before loading interior pages so unsigned visitors never receive them.
+  const ndaBook = await loadBookNdaSettings(input.slug);
+  if (ndaBook?.requireNda) {
+    const mayOpenGated = await visitorMayOpenTebPages({
+      slug: ndaBook.slug,
+      fastCode: ndaBook.fastCode,
+      requireNda: true,
+    });
+    if (!mayOpenGated) {
+      return tebNdaGate({
+        bookSlug: ndaBook.slug,
+        bookTitle: ndaBook.title,
+        returnPath: input.publicPath,
+        coverImageUrl: ndaBook.coverImageUrl,
+      });
+    }
+  }
+
   const book = await resolveViewerBookBySlug(input.slug, await getLocale());
   if (!book) {
     notFound();
@@ -133,13 +179,12 @@ export async function openTalisBooksViewer(input: {
     requireNda: book.requireNda,
   });
   if (!mayOpen) {
-    return (
-      <TebNdaSigner
-        bookSlug={book.slug}
-        bookTitle={book.title}
-        returnPath={input.publicPath}
-      />
-    );
+    return tebNdaGate({
+      bookSlug: book.slug,
+      bookTitle: book.title,
+      returnPath: input.publicPath,
+      coverImageUrl: book.frontCoverImageUrl,
+    });
   }
 
   const platformLinksUnlocked = await canDownloadReplaceImageTemplates(
