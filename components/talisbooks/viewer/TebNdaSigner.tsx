@@ -16,6 +16,29 @@ import { signTebNdaAction } from "@/app/talisbooks/teb-nda/actions";
 const SCRIPT_FONT =
   "'Snell Roundhand','Apple Chancery','Segoe Script','Brush Script MT','Lucida Handwriting',cursive";
 
+function canvasHasInk(canvas: HTMLCanvasElement | null): boolean {
+  const ctx = canvas?.getContext("2d");
+  if (!canvas || !ctx) return false;
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  for (let i = 3; i < pixels.length; i += 4) {
+    if (pixels[i] !== 0) return true;
+  }
+  return false;
+}
+
+function scrollFieldIntoOverlay(
+  scroller: HTMLElement | null,
+  field: HTMLElement | null,
+) {
+  if (!scroller || !field) return;
+  const scrollerBox = scroller.getBoundingClientRect();
+  const fieldBox = field.getBoundingClientRect();
+  const nextTop =
+    fieldBox.top - scrollerBox.top + scroller.scrollTop - 16;
+  scroller.scrollTo({ top: Math.max(0, nextTop), behavior: "smooth" });
+  field.focus({ preventScroll: true });
+}
+
 export default function TebNdaSigner({
   bookSlug,
   bookTitle,
@@ -32,6 +55,12 @@ export default function TebNdaSigner({
   const titleId = useId();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const nameRef = useRef<HTMLInputElement | null>(null);
+  const emailRef = useRef<HTMLInputElement | null>(null);
+  const typedRef = useRef<HTMLInputElement | null>(null);
+  const consentRef = useRef<HTMLInputElement | null>(null);
   const drawing = useRef(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -106,7 +135,49 @@ export default function TebNdaSigner({
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
+  function revealMissingField(errorKey: string) {
+    setError(t[errorKey as keyof typeof t] || t.saveFailed);
+    const field =
+      errorKey === "needName"
+        ? nameRef.current
+        : errorKey === "needEmail"
+          ? emailRef.current
+          : errorKey === "needSignature"
+            ? mode === "drawn"
+              ? canvasRef.current
+              : typedRef.current
+            : errorKey === "needConsent"
+              ? consentRef.current
+              : formRef.current;
+    scrollFieldIntoOverlay(scrollRef.current, field);
+  }
+
+  function firstMissingField(): string | null {
+    const trimmedName = name.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 120) return "needName";
+    const trimmedEmail = email.trim();
+    if (
+      !trimmedEmail ||
+      trimmedEmail.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
+    ) {
+      return "needEmail";
+    }
+    if (mode === "typed") {
+      if ((typed.trim() || trimmedName).length < 2) return "needSignature";
+    } else if (!canvasHasInk(canvasRef.current)) {
+      return "needSignature";
+    }
+    if (!consent) return "needConsent";
+    return null;
+  }
+
   function submit() {
+    const missing = firstMissingField();
+    if (missing) {
+      revealMissingField(missing);
+      return;
+    }
     setError(null);
     startTransition(async () => {
       const drawn =
@@ -122,7 +193,17 @@ export default function TebNdaSigner({
         consent,
       });
       if (!result.ok) {
+        if (
+          result.error === "needName" ||
+          result.error === "needEmail" ||
+          result.error === "needSignature" ||
+          result.error === "needConsent"
+        ) {
+          revealMissingField(result.error);
+          return;
+        }
         setError(t[result.error as keyof typeof t] || t.saveFailed);
+        scrollFieldIntoOverlay(scrollRef.current, formRef.current);
         return;
       }
       router.replace(result.href);
@@ -131,22 +212,19 @@ export default function TebNdaSigner({
   }
 
   return (
-    <div className="relative min-h-full bg-neutral-100" data-testid="teb-nda-gate">
-      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div className="relative min-h-dvh bg-neutral-900" data-testid="teb-nda-gate">
+      <div className="fixed inset-0 z-[90] overflow-hidden" aria-hidden="true">
         {coverImageUrl ? (
           // Public front cover only. Interior pages are never passed here.
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={coverImageUrl}
             alt=""
-            className="h-full w-full object-contain object-center"
+            className="h-full w-full object-cover object-center"
           />
         ) : (
-          <div className="h-full w-full bg-neutral-100" />
+          <div className="h-full w-full bg-neutral-900" />
         )}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-4 pb-6 pt-16 md:hidden">
-          <p className="text-center text-sm font-semibold text-white">{bookTitle}</p>
-        </div>
       </div>
 
       <div
@@ -160,7 +238,7 @@ export default function TebNdaSigner({
           aria-labelledby={titleId}
           tabIndex={-1}
           data-testid="teb-nda-dialog"
-          className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-md bg-white shadow-2xl outline-none transition-transform duration-300 ease-out md:max-h-[min(90dvh,52rem)] md:rounded-md md:translate-y-0 ${
+          className={`flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-md bg-white shadow-2xl outline-none transition-transform duration-300 ease-out md:max-h-[min(90dvh,52rem)] md:rounded-md md:translate-y-0 ${
             entered ? "translate-y-0" : "translate-y-full"
           }`}
           // Inline max-width: globals.css sets `* { max-width: 100% }`, which beats Tailwind.
@@ -181,6 +259,7 @@ export default function TebNdaSigner({
           </header>
 
           <div
+            ref={scrollRef}
             className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 md:px-6"
             data-testid="teb-nda-scroll"
           >
@@ -191,6 +270,7 @@ export default function TebNdaSigner({
             </article>
 
             <form
+              ref={formRef}
               id="teb-nda-sign-form"
               className="mt-4 space-y-4 rounded-md border border-neutral-200 bg-white p-4 md:p-5"
               onSubmit={(event) => {
@@ -201,6 +281,7 @@ export default function TebNdaSigner({
               <label className="block text-sm font-medium text-neutral-700">
                 {t.name}
                 <input
+                  ref={nameRef}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
@@ -210,6 +291,7 @@ export default function TebNdaSigner({
               <label className="block text-sm font-medium text-neutral-700">
                 {t.email}
                 <input
+                  ref={emailRef}
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
@@ -247,6 +329,7 @@ export default function TebNdaSigner({
                 <label className="block text-sm font-medium text-neutral-700">
                   {t.typedHint}
                   <input
+                    ref={typedRef}
                     value={typed}
                     onChange={(event) => setTyped(event.target.value)}
                     className="mt-1 block w-full rounded-md border border-neutral-300 px-3 py-2 text-2xl"
@@ -260,6 +343,7 @@ export default function TebNdaSigner({
                     ref={canvasRef}
                     width={640}
                     height={180}
+                    tabIndex={0}
                     className="mt-1 w-full rounded-md border border-neutral-300 bg-white touch-none"
                     onPointerDown={startDraw}
                     onPointerMove={moveDraw}
@@ -278,6 +362,7 @@ export default function TebNdaSigner({
 
               <label className="flex items-start gap-2 text-sm text-neutral-700">
                 <input
+                  ref={consentRef}
                   type="checkbox"
                   checked={consent}
                   onChange={(event) => setConsent(event.target.checked)}

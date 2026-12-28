@@ -189,8 +189,14 @@ describe("TEB NDA gate", () => {
     expect(signer).toContain("md:rounded-md");
     expect(signer).toContain('maxWidth: "48rem"');
     expect(signer).toContain("z-[100]");
+    expect(signer).toContain("max-h-[85dvh]");
+    expect(signer).toContain("object-cover");
+    expect(signer).toContain("fixed inset-0 z-[90]");
     expect(signer).toContain("overflow-y-auto");
     expect(signer).toContain('form="teb-nda-sign-form"');
+    expect(signer).toContain("revealMissingField");
+    expect(signer).toContain("scrollFieldIntoOverlay");
+    expect(signer).toContain("focus({ preventScroll: true })");
     expect(signer).toContain("bg-[#046bd9]");
     expect(signer).toContain("rounded-md");
     expect(signer).not.toContain("rounded-full");
