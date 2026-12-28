@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
+import { getSupabaseReadClient } from "@/lib/supabaseClient";
 import { mapsitePublicPinLabel } from "@/lib/mapsite-pin-label";
 import { additionalPinCardCopy } from "@/lib/talismaps/map-engine/pin-focus-camera";
 import { additionalPinMapLabel } from "@/lib/talispros/mapsite-additional-pins";
@@ -22,8 +22,9 @@ export async function loadViewerPinLabelTitle(input: {
   fastCode?: string | null;
   isolatedBookshelf?: boolean;
 }): Promise<string | null> {
-  if (input.isolatedBookshelf || !isSupabaseAdminConfigured()) return null;
-  const admin = getSupabaseAdmin();
+  if (input.isolatedBookshelf) return null;
+  const admin = getSupabaseReadClient();
+  if (!admin) return null;
   const bookQuery = admin.from("talisbooks_books").select("id, fast_code, mapsite_id, metadata");
   const { data: book } = input.bookId
     ? await bookQuery.eq("id", input.bookId).maybeSingle()
@@ -94,8 +95,9 @@ export async function loadViewerPinLabelTitle(input: {
 /** Owner / agent names of the book's Mapsite, to keep personal names out of fallback titles. */
 export async function loadViewerOwnerNames(fastCode?: string | null): Promise<string[]> {
   const code = fastCode?.trim().toLowerCase() || "";
-  if (!code || !isSupabaseAdminConfigured()) return [];
-  const { data } = await getSupabaseAdmin()
+  const admin = getSupabaseReadClient();
+  if (!code || !admin) return [];
+  const { data } = await admin
     .from("mapsites")
     .select("agent_name, owner_first_name, owner_last_name")
     .ilike("fast_code", code)
