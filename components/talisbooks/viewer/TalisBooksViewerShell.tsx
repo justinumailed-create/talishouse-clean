@@ -3,7 +3,7 @@
 import { useT } from "@/lib/i18n/client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, RotateCw } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import {
   orderedViewerImageUrls,
   warmViewerImages,
@@ -97,9 +97,6 @@ export default function TalisBooksViewerShell({
   useEffect(() => {
     setBook(withCoverBranding(initialBook));
   }, [initialBook]);
-
-  /** Mobile portrait: CSS-rotate the flipbook stage to landscape for spreads. */
-  const [stageLandscape, setStageLandscape] = useState(false);
 
   const spreadOptions = useMemo(
     () => ({
@@ -295,6 +292,14 @@ export default function TalisBooksViewerShell({
   const isPinnedShowcase = book.slug === PINNED_TALISBOOK_SLUG;
   const surfaceCta = talisBooksViewerCta(book);
   const claimMapsiteId = resolveClaimMapsiteId(book.mapsiteId);
+  /** Phone portrait hides the title header; keep Back / owner / template actions reachable. */
+  const keepPhoneLandscapeChrome = Boolean(
+    fromBookshelf ||
+      backHref ||
+      ownerActions ||
+      isPinnedShowcase ||
+      (!isPinnedShowcase && !hidePlatformLinks && platformLinksUnlocked),
+  );
 
   return (
     <div
@@ -302,7 +307,8 @@ export default function TalisBooksViewerShell({
         "talisbooks-viewer",
         isMagazine ? "talisbooks-viewer--magazine" : "talisbooks-viewer--hardcover",
         book.slug === AUTO_TEB_SAMPLE_SLUG ? "talisbooks-viewer--auto-teb" : "",
-        stageLandscape ? "talisbooks-viewer--stage-landscape" : "",
+        "talisbooks-viewer--stage-landscape",
+        keepPhoneLandscapeChrome ? "talisbooks-viewer--keep-chrome" : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -419,30 +425,10 @@ export default function TalisBooksViewerShell({
       <div className="talisbooks-viewer__layout">
         {/*
           Stage column = every pixel under the navbar + compact header. It is a
-          CSS size container: the open book contain-fits it (see globals.css),
-          and the orient FAB overlays a corner instead of eating rows.
+          CSS size container: the open book contain-fits it (see globals.css).
+          Portrait phones reuse the rotated landscape stage automatically.
         */}
         <div className="talisbooks-viewer__stage-column">
-          <button
-            type="button"
-            className={[
-              "talisbooks-viewer__orient-fab",
-              stageLandscape ? "talisbooks-viewer__orient-fab--active" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            aria-pressed={stageLandscape}
-            onClick={() => setStageLandscape((current) => !current)}
-            title={stageLandscape ? tv.portraitStage : tv.landscapeStage}
-            aria-label={
-              stageLandscape
-                ? tv.toPortraitAria
-                : tv.toLandscapeAria
-            }
-          >
-            <RotateCw className="h-4 w-4" aria-hidden="true" />
-            <span>{stageLandscape ? tv.portrait : tv.landscape}</span>
-          </button>
           <TalisBooksViewerStage
             book={book}
             binding={isMagazine ? "open" : binding}
