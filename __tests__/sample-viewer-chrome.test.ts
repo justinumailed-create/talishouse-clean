@@ -55,19 +55,38 @@ describe("sample Talisbooks™ viewer chrome", () => {
   });
 
 
-  it("offers a mobile Landscape stage toggle with an easy return to Portrait", () => {
-    expect(shell).toContain("stageLandscape");
+  it("opens the existing landscape stage automatically on portrait phones and omits the orientation toggle", () => {
     expect(shell).toContain("talisbooks-viewer--stage-landscape");
-    expect(shell).toContain("talisbooks-viewer__orient-fab");
-    expect(shell).toMatch(/Landscape|Portrait/);
-    expect(shell).toContain("setStageLandscape");
+    expect(shell).toContain("talisbooks-viewer--keep-chrome");
+    expect(shell).not.toContain("talisbooks-viewer__orient-fab");
+    expect(shell).not.toContain("setStageLandscape");
+    expect(shell).not.toContain("toPortraitAria");
+    expect(shell).not.toContain("toLandscapeAria");
     const css = readSource("app/globals.css");
     expect(css).toContain("talisbooks-viewer--stage-landscape");
     expect(css).toContain("rotate(90deg)");
-    // Title/Back header must collapse in forced landscape so the stage is unobstructed.
+    expect(css).not.toContain("talisbooks-viewer__orient-fab");
+    expect(css).toMatch(
+      /@media \(max-width: 860px\) and \(orientation: portrait\) \{[\s\S]*?\.talisbooks-viewer--stage-landscape \.talisbooks-viewer-stage \{[\s\S]*?rotate\(90deg\)/,
+    );
+    // Title header still collapses so the rotated stage stays unobstructed.
     expect(css).toMatch(
       /\.talisbooks-viewer--stage-landscape \.talisbooks-viewer__header\s*\{[\s\S]*?display:\s*none/,
     );
+    expect(css).toContain("talisbooks-viewer--keep-chrome");
+    const viewerPage = readSource("lib/talisbooks/viewer/open-viewer.tsx");
+    expect(viewerPage).toContain("<TalisBooksViewerShell");
+    expect(viewerPage).toContain("TebNdaSigner");
+    expect(readSource("app/talisbooks/viewer/[slug]/page.tsx")).toContain(
+      "openTalisBooksViewer",
+    );
+    expect(readSource("app/talisbooks/teb/[fastCode]/page.tsx")).toContain(
+      "openTalisBooksViewer",
+    );
+    const nda = readSource("components/talisbooks/viewer/TebNdaSigner.tsx");
+    expect(nda).toContain("teb-nda-dialog");
+    expect(nda).not.toContain("stage-landscape");
+    expect(nda).not.toContain("orient-fab");
   });
 
   it("removes the bottom playback dock while retaining stage navigation", () => {
