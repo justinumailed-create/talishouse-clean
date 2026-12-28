@@ -41,6 +41,7 @@ export async function loadBookNdaSettings(slug: string): Promise<{
   fastCode: string | null;
   mapsiteId: string | null;
   requireNda: boolean;
+  coverImageUrl: string | null;
 } | null> {
   const normalized = slug.trim();
   if (!normalized) return null;
@@ -51,10 +52,18 @@ export async function loadBookNdaSettings(slug: string): Promise<{
   const client = supabase ?? (await import("@/lib/supabaseClient")).supabase;
   const { data } = await client
     .from("talisbooks_books")
-    .select("id, slug, title, fast_code, mapsite_id, settings")
+    .select("id, slug, title, fast_code, mapsite_id, settings, metadata")
     .eq("slug", normalized)
     .maybeSingle();
   if (!data) return null;
+  const metadata =
+    data.metadata && typeof data.metadata === "object" && !Array.isArray(data.metadata)
+      ? (data.metadata as Record<string, unknown>)
+      : {};
+  const coverImageUrl =
+    typeof metadata.coverImageUrl === "string" && metadata.coverImageUrl.trim()
+      ? metadata.coverImageUrl.trim()
+      : null;
   return {
     id: data.id,
     slug: data.slug,
@@ -62,6 +71,7 @@ export async function loadBookNdaSettings(slug: string): Promise<{
     fastCode: data.fast_code?.trim().toLowerCase() || null,
     mapsiteId: data.mapsite_id,
     requireNda: bookRequiresNda(data.settings),
+    coverImageUrl,
   };
 }
 
