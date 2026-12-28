@@ -186,6 +186,8 @@ describe("system FAST Code feature gate", () => {
       "app/talispros/mapsite/layout.tsx",
       "app/talispros/mapsites/layout.tsx",
       "app/talisbooks/viewer/[slug]/page.tsx",
+      "lib/talisbooks/viewer/open-viewer.tsx",
+      "app/talisbooks/teb/[fastCode]/page.tsx",
       "app/talisbooks/viewer/page.tsx",
       "app/talispros/demo-mapsite/ebook/page.tsx",
       "app/talispros/mapsites/[fastCode]/ebooks/[bookId]/page.tsx",

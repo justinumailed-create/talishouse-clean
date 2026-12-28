@@ -14,6 +14,7 @@ import {
   loadOwnerEbook,
   reorderOwnerEbookPages,
   updateOwnerEbookDetails,
+  updateOwnerEbookNda,
   updateOwnerEbookPage,
 } from "@/lib/talisbooks/owner-ebook-editor";
 import type {
@@ -76,6 +77,21 @@ export async function saveOwnerEbookDetailsAction(input: {
   }
   const result = await updateOwnerEbookDetails({ ...input, fastCode: auth.fastCode });
   if (result.success) revalidateBook(auth.fastCode);
+  return result.success ? { success: true } : result;
+}
+
+export async function saveOwnerEbookNdaAction(input: {
+  fastCode: string;
+  bookId: string;
+  requireNda: boolean;
+}): Promise<{ success: true } | Fail> {
+  const auth = await authorize(input.fastCode);
+  if ("success" in auth) return auth;
+  const result = await updateOwnerEbookNda({ ...input, fastCode: auth.fastCode });
+  if (result.success) {
+    revalidateBook(auth.fastCode);
+    revalidatePath(`/${auth.fastCode}/teb`);
+  }
   return result.success ? { success: true } : result;
 }
 

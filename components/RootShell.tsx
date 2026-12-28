@@ -10,6 +10,7 @@ import { shouldUseTsplitsPublicChrome } from "@/lib/tsplits-public-chrome";
 import TalisUChrome from "@/components/talisu/TalisUChrome";
 import { isProductCataloguePath } from "@/lib/product-flipbook/paths";
 import { isShortHomeFastCode } from "@/lib/talispros/fast-code-shape";
+import { isFastCodeTebPublicPath } from "@/lib/talispros/fast-code-teb";
 import { isHiddenBookshelfPath } from "@/lib/talisbooks/hidden-bookshelf-paths";
 
 export default function RootShell({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
   const pathSegments = pathname.split("/").filter(Boolean);
   const isShortHomeLink =
     pathSegments.length === 1 && isShortHomeFastCode(pathSegments[0]);
+  const isShortTebLink = isFastCodeTebPublicPath(pathname);
   const isAppEntry = pathname === "/app" || pathname.startsWith("/app/");
   const isEmbed =
     hideStorefrontChrome ||
@@ -64,6 +66,7 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/mapsite") ||
     pathname.startsWith("/crm/") ||
     isShortHomeLink ||
+    isShortTebLink ||
     isHiddenBookshelfPath(pathname) ||
     isAppEntry ||
     tsplitsPublicChrome;
@@ -97,6 +100,7 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/home/") ||
     (pathSegments.length === 1 && isShortHomeFastCode(pathSegments[0])) ||
     pathname.startsWith("/talisbooks") ||
+    isShortTebLink ||
     isHiddenBookshelfPath(pathname) ||
     pathname === "/income-units" ||
     pathname.startsWith("/income-units/") ||

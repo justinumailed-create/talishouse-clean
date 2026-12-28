@@ -220,6 +220,8 @@ export function ebookPageMediaFromRow(page: {
 
 export async function loadEbookPageMedia(bookId: string): Promise<EbookPageMedia[]> {
   if (!bookId || !isSupabaseAdminConfigured()) return [];
+  const { visitorMayReadBookPagesById } = await import("@/lib/talisbooks/teb-nda-server");
+  if (!(await visitorMayReadBookPagesById(bookId))) return [];
   const supabase = getSupabaseAdmin();
   const { data: pages } = await supabase
     .from("talisbooks_book_pages")
@@ -251,6 +253,8 @@ export async function resolveEbookListingImageUrls(options: {
   const slug =
     options.bookSlug?.trim() || ebookSlugFromTebUrl(options.tebUrl) || "";
   if (!slug) return [];
+  const { visitorMayOpenTebPages } = await import("@/lib/talisbooks/teb-nda-server");
+  if (!(await visitorMayOpenTebPages({ slug }))) return [];
 
   // resolveViewerBookBySlug falls back to the pinned catalog when the slug is
   // the demonstration ebook (even without a DB row / without admin config).
@@ -462,6 +466,17 @@ export async function getMapSiteEbookContext(
       spreadImageUrl: url,
     })),
   );
+  const { bookRequiresNda } = await import("@/lib/talisbooks/teb-nda");
+  const { visitorMayOpenTebPages } = await import("@/lib/talisbooks/teb-nda-server");
+  const primaryGated =
+    Boolean(primaryRow?.slug) &&
+    bookRequiresNda(primaryRow && "settings" in primaryRow ? primaryRow.settings : null) &&
+    !(await visitorMayOpenTebPages({
+      slug: primaryRow!.slug,
+      fastCode: primaryRow && "fast_code" in primaryRow ? String(primaryRow.fast_code || "") : fastCode,
+      requireNda: true,
+    }));
+  if (primaryGated) listingImageUrls = [];
   if (listingImageUrls.length === 0 && primaryRow?.slug) {
     listingImageUrls = await resolveEbookListingImageUrls({
       bookSlug: primaryRow.slug,

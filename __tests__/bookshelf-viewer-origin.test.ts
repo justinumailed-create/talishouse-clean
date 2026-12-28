@@ -58,7 +58,7 @@ describe("Bookshelf-opened viewer chrome", () => {
     expect(shell).toContain('showClaim && talisBooksViewerCta(book) === "claim"');
     expect(shell).toContain("{fromBookshelf ? (");
     expect(shell).toContain("href={CATALOGUE_BOOKSHELF_PATH}");
-    const page = read("app/talisbooks/viewer/[slug]/page.tsx");
+    const page = read("lib/talisbooks/viewer/open-viewer.tsx");
     expect(page).toContain("isBookshelfViewerOrigin(query.from)");
     expect(page).toContain("fromBookshelf={fromBookshelf}");
   });

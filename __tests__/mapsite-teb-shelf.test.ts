@@ -146,7 +146,7 @@ describe("Paid Mapsite TEB™ unlocks ebook admin", () => {
       "utf8",
     );
     const viewerPage = readFileSync(
-      join(process.cwd(), "app/talisbooks/viewer/[slug]/page.tsx"),
+      join(process.cwd(), "lib/talisbooks/viewer/open-viewer.tsx"),
       "utf8",
     );
     expect(shell).not.toContain("TalisBooksViewerLiveEditor");

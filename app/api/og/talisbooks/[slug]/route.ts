@@ -1,7 +1,9 @@
 import { fetchOgImageBuffer } from "@/lib/share/fetch-og-image";
-import { loadViewerPartingShotUrl } from "@/lib/share/load-share-og-scene";
-import { planViewerShareOg } from "@/lib/share/og-card";
-import { renderShareOgCard } from "@/lib/share/render-share-og";
+import { renderCoverOgCard } from "@/lib/share/render-cover-og";
+import { resolveViewerShareCoverUrl } from "@/lib/talispros/mapsite-og-image";
+import { resolveViewerBookBySlug } from "@/lib/talisbooks/viewer/load-book";
+import { readPublicAsset } from "@/lib/share/read-public-asset";
+import { TSPLITS_OG_IMAGE_PATH } from "@/lib/seo/page-seo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,6 +13,10 @@ const HEADERS = {
   "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
 };
 
+async function windsweptJpeg(): Promise<Buffer | null> {
+  return readPublicAsset(TSPLITS_OG_IMAGE_PATH);
+}
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ slug: string }> },
@@ -19,22 +25,38 @@ export async function GET(
   const normalized = slug?.trim() || "";
 
   try {
-    const partingShotUrl = normalized
-      ? await loadViewerPartingShotUrl(normalized)
+    const book = normalized ? await resolveViewerBookBySlug(normalized) : null;
+    const coverPage = book?.pages.find(
+      (page) =>
+        page.pageRole === "cover" ||
+        page.layout === "cover" ||
+        page.pageNumber === 1,
+    );
+    const coverUrl = book
+      ? resolveViewerShareCoverUrl({
+          frontCoverImageUrl: book.frontCoverImageUrl,
+          coverPageHeroImageUrl: coverPage?.heroImageUrl,
+        })
       : null;
-    const plan = planViewerShareOg({ partingShotUrl });
-    const background =
-      plan.kind === "scenic" ? await fetchOgImageBuffer(plan.imageUrl) : null;
-    const jpeg = await renderShareOgCard({
-      background,
-      showPin: false,
-    });
-    return new Response(new Uint8Array(jpeg), { headers: HEADERS });
+    const cover = coverUrl ? await fetchOgImageBuffer(coverUrl) : null;
+    if (cover) {
+      const jpeg = await renderCoverOgCard(cover);
+      return new Response(new Uint8Array(jpeg), { headers: HEADERS });
+    }
+    const fallback = await windsweptJpeg();
+    if (fallback) {
+      return new Response(new Uint8Array(fallback), { headers: HEADERS });
+    }
+    return new Response("Open Graph image is unavailable.", { status: 500 });
   } catch (error) {
     console.error(
       "[og] Talisbooks™ card failed:",
       error instanceof Error ? error.message : error,
     );
+    const fallback = await windsweptJpeg();
+    if (fallback) {
+      return new Response(new Uint8Array(fallback), { headers: HEADERS });
+    }
     return new Response("Open Graph image is unavailable.", { status: 500 });
   }
 }

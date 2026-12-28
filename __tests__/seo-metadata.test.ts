@@ -46,13 +46,13 @@ describe("createMetadata", () => {
 });
 
 describe("Talisbooks™ viewer share metadata", () => {
-  it("keeps unique book titles and descriptions, and uses the shared Windswept card", () => {
+  it("keeps unique book titles and descriptions, and uses the cover share card", () => {
     const page = readFileSync(
-      resolve("app/talisbooks/viewer/[slug]/page.tsx"),
+      resolve("lib/talisbooks/viewer/open-viewer.tsx"),
       "utf8",
     );
     expect(page).toContain("createMetadata");
-    expect(page).toContain("description: book.description");
+    expect(page).toContain("shareImage");
     const meta = createMetadata({
       title: "Example Book | Talisbooks™",
       description: "A Talisbook on Tsplits™.",
@@ -61,6 +61,19 @@ describe("Talisbooks™ viewer share metadata", () => {
     });
     const images = meta.openGraph?.images as Array<{ url: string }>;
     expect(images?.[0]?.url).toBe("https://www.tsplits.com/og/tsplits-windswept.jpg");
+    const cover = createMetadata({
+      title: "Example Book | Talisbooks™",
+      description: "A Talisbook on Tsplits™.",
+      path: "/talisbooks/viewer/example",
+      shareImage: {
+        url: "https://www.tsplits.com/api/og/talisbooks/example",
+        width: 1200,
+        height: 630,
+        alt: "Example Book",
+      },
+    });
+    const coverImages = cover.openGraph?.images as Array<{ url: string }>;
+    expect(coverImages?.[0]?.url).toBe("https://www.tsplits.com/api/og/talisbooks/example");
     expect(meta.alternates?.canonical).toBe(
       "https://www.tsplits.com/talisbooks/viewer/example",
     );

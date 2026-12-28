@@ -14,7 +14,7 @@ describe("TalisBooks viewer header actions sit beside the headline", () => {
   const platforms = read("components/talisbooks/viewer/EbookPlatformLinks.tsx");
   const home = read("components/talispros/TalisprosHomeShowcase.tsx");
   const css = read("app/globals.css");
-  const viewerPage = read("app/talisbooks/viewer/[slug]/page.tsx");
+  const viewerPage = read("lib/talisbooks/viewer/open-viewer.tsx");
 
   it("places the five eBook actions in the headline row on every Mapsite viewer", () => {
     expect(shell).toContain('data-testid="ebook-viewer-headline-row"');

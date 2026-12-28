@@ -59,6 +59,8 @@ export type OwnerEbookDetails = {
   publishStatus: string;
   pageCount: number;
   fastCode: string;
+  /** settings.requireNda: visitors must sign the TEB NDA before the book opens. */
+  requireNda: boolean;
 };
 
 /** One editable unit: a single page, or a centerfold left+right spread. */

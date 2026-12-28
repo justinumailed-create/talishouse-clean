@@ -12,6 +12,7 @@ import {
   type OwnerEbookDetails,
   type OwnerEbookPage,
 } from "@/lib/talisbooks/owner-ebook-editor-model";
+import { bookRequiresNda, withRequireNda } from "@/lib/talisbooks/teb-nda";
 
 type Result<T = unknown> = ({ success: true } & T) | { success: false; error: string };
 
@@ -36,7 +37,7 @@ export async function assertOwnerBook(
   if (!isSupabaseAdminConfigured()) return { ok: false, error: "Database is not configured." };
   const { data, error } = await getSupabaseAdmin()
     .from("talisbooks_books")
-    .select("id, slug, title, subtitle, description, publish_status, page_count, fast_code, metadata, cover_image_id")
+    .select("id, slug, title, subtitle, description, publish_status, page_count, fast_code, metadata, settings, cover_image_id")
     .eq("id", bookId.trim())
     .maybeSingle();
   if (error || !data) return { ok: false, error: "Ebook not found." };
@@ -77,6 +78,7 @@ export async function loadOwnerEbook(
       publishStatus: String(owned.book.publish_status || "draft"),
       pageCount: rows.length,
       fastCode: owned.fastCode,
+      requireNda: bookRequiresNda(owned.book.settings),
     },
     pages: rows.map(ownerEbookPageFromRow),
   };
@@ -176,6 +178,24 @@ export async function updateOwnerEbookDetails(input: {
         .eq("book_id", owned.book.id);
     }
   }
+  return { success: true };
+}
+
+export async function updateOwnerEbookNda(input: {
+  fastCode: string;
+  bookId: string;
+  requireNda: boolean;
+}): Promise<Result> {
+  const owned = await assertOwnerBook(input.bookId, input.fastCode);
+  if (!owned.ok) return { success: false, error: owned.error };
+  const { error } = await getSupabaseAdmin()
+    .from("talisbooks_books")
+    .update({
+      settings: withRequireNda(owned.book.settings, input.requireNda),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", owned.book.id);
+  if (error) return { success: false, error: error.message };
   return { success: true };
 }
 

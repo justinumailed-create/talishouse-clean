@@ -44,7 +44,7 @@ describe("PIN card buttons are display only, write-ups carry the actions (Arun, 
   });
 
   it("puts Replace this eBook on the viewer for the owner, and Add a new eBook only when the PIN has no TEB", () => {
-    const page = read("app/talisbooks/viewer/[slug]/page.tsx");
+    const page = read("lib/talisbooks/viewer/open-viewer.tsx");
     expect(page).toContain("canManageMapSiteEbooks(book.fastCode)");
     expect(page).toContain("<EbookOwnerTebActions");
     expect(page).toContain("viewerPinHasTebEbook");

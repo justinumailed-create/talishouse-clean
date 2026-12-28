@@ -742,6 +742,7 @@ for r, en_t, de_t in [
     ("/ttvaccess/[fastCode]", "TalisTV™ access", "TalisTV™ Zugang"),
     ("/talisbooks/fast/[fastCode]", "Mapsite bookshelf", "Mapsite-Bücherregal"),
     ("/talisbooks/viewer/[slug]", "Talisbook™ (title from record)", "Talisbook™"),
+    ("/talisbooks/teb/[fastCode]", "Talisbook™ (title from record)", "Talisbook™"),
     ("/aisha", "Aisha C., AMBA", "Aisha C., AMBA"),
     ("/webster", "Webster, Tsplits Guide", "Webster, Tsplits-Guide"),
     ("/thorsten", "Thorsten, Tsplits Guide", "Thorsten, Tsplits-Guide"),

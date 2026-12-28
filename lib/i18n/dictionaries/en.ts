@@ -1107,6 +1107,27 @@ export const en = {
     },
   },
 
+  tebNda: {
+    kicker: "Non-Disclosure Agreement",
+    intro: "Sign this agreement to open the TEB.",
+    name: "Full name",
+    email: "Email",
+    typed: "Type signature",
+    drawn: "Draw signature",
+    typedHint: "Your typed name is your signature.",
+    drawHint: "Draw with your mouse or finger.",
+    clear: "Clear",
+    consent: "I agree to sign this Non-Disclosure Agreement electronically.",
+    submit: "Sign and open the TEB",
+    signing: "Signing…",
+    needName: "Enter your full name.",
+    needEmail: "Enter a valid email address.",
+    needSignature: "Add your signature.",
+    needConsent: "Please confirm that you agree to sign electronically.",
+    saveFailed: "The signature could not be saved. Please try again.",
+    missingBook: "This TEB is not available.",
+  },
+
   bookshelf: {
     title: "Bookshelf",
     createEbook: "Create ebook",

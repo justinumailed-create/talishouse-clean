@@ -82,29 +82,29 @@ describe("routes and origins", () => {
   });
 });
 
-function run(url: string, host: string) {
+async function run(url: string, host: string) {
   return middleware(new NextRequest(url, { headers: { host } }));
 }
 
 describe("middleware on public hosts", () => {
-  it("rewrites / to the home page and /map to the Mapsite", () => {
-    const home = run("http://rm22.tsplits.com/", "rm22.tsplits.com");
+  it("rewrites / to the home page and /map to the Mapsite", async () => {
+    const home = await run("http://rm22.tsplits.com/", "rm22.tsplits.com");
     expect(home.headers.get("x-middleware-rewrite")).toBe("http://rm22.tsplits.com/home/rm22");
-    const map = run("http://dc06.tsplits.com/map?x=1", "dc06.tsplits.com");
+    const map = await run("http://dc06.tsplits.com/map?x=1", "dc06.tsplits.com");
     expect(map.headers.get("x-middleware-rewrite")).toBe("http://dc06.tsplits.com/map/dc06?x=1");
   });
 
-  it("passes other paths through and sends admin to the main site", () => {
-    const other = run("http://rm22.tsplits.com/talisbooks/fast/rm22", "rm22.tsplits.com");
+  it("passes other paths through and sends admin to the main site", async () => {
+    const other = await run("http://rm22.tsplits.com/talisbooks/fast/rm22", "rm22.tsplits.com");
     expect(other.headers.get("x-middleware-rewrite")).toBeNull();
-    const admin = run("http://rm22.tsplits.com/admin/login", "rm22.tsplits.com");
+    const admin = await run("http://rm22.tsplits.com/admin/login", "rm22.tsplits.com");
     expect(admin.headers.get("location")).toBe("https://www.tsplits.com/admin/login");
   });
 
-  it("does not touch www or unknown hosts", () => {
+  it("does not touch www or unknown hosts", async () => {
     for (const host of ["www.tsplits.com", "tsplits.com", "talishouse.vercel.app", "app.tsplits.com"]) {
       for (const path of ["/", "/map", "/home/rm22"]) {
-        const res = run("http://" + host + path, host);
+        const res = await run("http://" + host + path, host);
         expect(res.headers.get("x-middleware-rewrite"), host + path).toBeNull();
         expect(res.headers.get("location")).toBeNull();
       }

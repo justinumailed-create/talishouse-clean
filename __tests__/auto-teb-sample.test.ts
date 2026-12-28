@@ -20,7 +20,7 @@ describe("Auto TEB sample (Ralf, Dec 13)", () => {
     expect(isTebSampleBookSlug(AUTO_TEB_SAMPLE_SLUG)).toBe(true);
     expect(isTebSampleBookSlug("dw01-the-right-choice-realty-89dt")).toBe(false);
     expect(isTebSampleBookSlug("preview-dw01-system-ebook")).toBe(false);
-    const page = readFileSync(resolve("app/talisbooks/viewer/[slug]/page.tsx"), "utf8");
+    const page = readFileSync(resolve("lib/talisbooks/viewer/open-viewer.tsx"), "utf8");
     expect(page).toContain("hideClaim={isTebSampleBookSlug(book.slug)}");
   });
 

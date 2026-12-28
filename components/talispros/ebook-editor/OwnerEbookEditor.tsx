@@ -23,6 +23,7 @@ import {
   loadOwnerEbookAction,
   reorderOwnerEbookPagesAction,
   saveOwnerEbookDetailsAction,
+  saveOwnerEbookNdaAction,
   saveOwnerEbookPageAction,
   setOwnerEbookPublishAction,
 } from "@/app/talispros/mapsite/ebook-editor-actions";
@@ -401,6 +402,28 @@ export default function OwnerEbookEditor({
           disabled={pending}
           onChange={(url) => setDetails((d) => ({ ...d, coverImageUrl: url }))}
         />
+        <label className="flex items-start gap-2 text-xs font-medium text-neutral-700">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={book.requireNda}
+            disabled={pending}
+            onChange={(event) =>
+              run(
+                () =>
+                  saveOwnerEbookNdaAction({
+                    fastCode,
+                    bookId: book.id,
+                    requireNda: event.target.checked,
+                  }),
+                event.target.checked
+                  ? "Visitors must sign the NDA before this TEB opens."
+                  : "NDA signing is off for this TEB.",
+              )
+            }
+          />
+          <span>Require visitors to sign an NDA before this TEB opens</span>
+        </label>
         <button
           type="button"
           disabled={pending}

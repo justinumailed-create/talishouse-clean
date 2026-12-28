@@ -15,7 +15,7 @@ describe("ebook viewer Dashboard button", () => {
     const shell = repoSource(
       "components/talisbooks/viewer/TalisBooksViewerShell.tsx",
     );
-    const page = repoSource("app/talisbooks/viewer/[slug]/page.tsx");
+    const page = repoSource("lib/talisbooks/viewer/open-viewer.tsx");
 
     expect(shell).not.toContain("showDashboard");
     expect(shell).not.toMatch(/>\s*Dashboard\s*</);

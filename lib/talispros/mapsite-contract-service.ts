@@ -227,6 +227,48 @@ export async function listSignedContracts(opts: {
   }
 }
 
+export type SignedNdaSummary = {
+  id: string;
+  fastCode: string | null;
+  tebSlug: string | null;
+  signerName: string;
+  signerEmail: string | null;
+  signedAt: string;
+  recordPath: string | null;
+};
+
+export async function listSignedNdas(opts: { limit?: number } = {}): Promise<SignedNdaSummary[]> {
+  if (!isSupabaseAdminConfigured()) return [];
+  try {
+    const { data, error } = await db()
+      .from("mapsite_contract_signatures")
+      .select("id, fast_code, signer_name, signer_email, signer_business, signed_at, record_path")
+      .eq("document", "nda")
+      .order("signed_at", { ascending: false })
+      .limit(opts.limit ?? 500);
+    if (error || !data) return [];
+    return (data as Array<{
+      id: string;
+      fast_code: string | null;
+      signer_name: string;
+      signer_email: string | null;
+      signer_business: string | null;
+      signed_at: string;
+      record_path: string | null;
+    }>).map((row) => ({
+      id: row.id,
+      fastCode: row.fast_code,
+      tebSlug: row.signer_business,
+      signerName: row.signer_name,
+      signerEmail: row.signer_email,
+      signedAt: row.signed_at,
+      recordPath: row.record_path,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 export async function getSignedContractById(id: string): Promise<SignedContractSummary | null> {
   if (!isSupabaseAdminConfigured() || !id) return null;
   const { data } = await db().from("mapsite_contract_signatures").select(SIG_COLUMNS).eq("id", id).maybeSingle();
