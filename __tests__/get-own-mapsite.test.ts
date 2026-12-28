@@ -158,10 +158,11 @@ describe("wiring", () => {
     expect(settings).toContain("getGetOwnMapsiteButtonEnabled");
     const dashboard = read("app/admin/dashboard/page.tsx");
     expect(dashboard).not.toContain("GetOwnMapsiteToggle");
-    expect(dashboard).toContain('=== "get-own-mapsite"');
+    expect(dashboard).toContain("hasRetiredDashboardQuery");
     expect(dashboard).toContain('redirect("/admin/dashboard")');
     const sections = read("lib/admin-dashboard-sections.ts");
-    expect(sections).not.toContain("get-own-mapsite");
+    expect(sections).toContain("get-own-mapsite");
+    expect(sections).not.toContain('{ id: "get-own-mapsite"');
     expect(sections).not.toContain("Get your own Mapsite button");
     const content = read("app/admin/content/page.tsx");
     expect(content).toContain('!== "toggle"');

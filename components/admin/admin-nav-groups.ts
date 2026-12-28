@@ -3,10 +3,6 @@ import type { AdminNavItem } from "@/lib/admin-nav";
 /** Visual grouping for the admin sidebar. Items still come from getAdminNavItems (permissions unchanged). */
 const GROUP_OF: Record<string, string> = {
   "/admin/dashboard": "Overview",
-  "/admin/meetings/aisha": "Meetings",
-  "/admin/meetings/webster": "Meetings",
-  "/admin/follow-ups": "Follow up",
-  "/admin/todos": "Follow up",
   "/admin/notifications": "Overview",
   "/admin/agent": "Workspace",
   "/admin/agent/notes": "Workspace",
@@ -28,7 +24,7 @@ const GROUP_OF: Record<string, string> = {
   "/admin/associates": "Administration",
   "/admin/access": "Administration",
 };
-const ORDER = ["Overview", "Meetings", "Follow up", "Workspace", "Operations", "Mapsites & content", "Administration", "More"];
+const ORDER = ["Overview", "Workspace", "Operations", "Mapsites & content", "Administration", "More"];
 
 export function groupAdminNav(items: readonly AdminNavItem[]): Array<{ title: string; items: AdminNavItem[] }> {
   const map = new Map<string, AdminNavItem[]>();

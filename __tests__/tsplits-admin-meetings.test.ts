@@ -170,16 +170,16 @@ describe("follow ups, to-dos and counts", () => {
   });
 });
 
-describe("admin nav follows the call flow", () => {
-  const FLOW = ["/admin/dashboard", "/admin/meetings/aisha", "/admin/meetings/webster", "/admin/follow-ups", "/admin/todos"];
+describe("admin nav after retiring the call-flow screens", () => {
+  const FLOW = ["/admin/dashboard"];
 
-  it("shows the Global Admin the flow items in order", () => {
+  it("shows the Global Admin the dashboard only", () => {
     const items = getAdminNavItems(getAdminAccountByFastCode("ARUN"));
     expect(items.map((i) => i.href)).toEqual(FLOW);
-    expect(items.map((i) => i.label)).toEqual(["Dashboard", "Meetings by Aisha", "Meetings by Webster", "Follow Ups", "To-dos"]);
+    expect(items.map((i) => i.label)).toEqual(["Dashboard"]);
   });
 
-  it("shows granted admins the same flow items and keeps hidden routes reachable by scope", () => {
+  it("shows granted admins the same dashboard item and keeps hidden routes reachable by scope", () => {
     const seoOnly = grantToAdminAccount({ fastCode: "AB12", displayName: null, permissions: ["seo"] });
     expect(getAdminNavItems(seoOnly).map((i) => i.href)).toEqual(FLOW);
     expect(accountCanAccessAdminPath(seoOnly, "/admin/seo")).toBe(true);

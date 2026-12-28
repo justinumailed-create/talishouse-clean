@@ -15,7 +15,6 @@ import {
 } from "@/app/admin/dashboard/talisbot-messages-actions";
 import { cardClass } from "@/components/admin/ui";
 import InlineLeadReview from "@/components/admin/InlineLeadReview";
-import { istDay } from "@/lib/talispros/fast-code-tracker";
 import type { ApprovalLead } from "@/lib/talispros/prospect-approval";
 import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
@@ -44,7 +43,6 @@ const COPY = {
     statusAnswered: "Answered",
     comments: "Comments",
     noComments: "No comments yet.",
-    reviewToday: (n: number) => `Review today's ${n} leads`,
     handled: (n: number) => `Handled (${n})`,
   },
   de: {
@@ -71,7 +69,6 @@ const COPY = {
     statusAnswered: "Beantwortet",
     comments: "Kommentare",
     noComments: "Noch keine Kommentare.",
-    reviewToday: (n: number) => `Heute ${n} Leads prüfen`,
     handled: (n: number) => `Erledigt (${n})`,
   },
 } as const;
@@ -99,16 +96,9 @@ function dayLabel(day: string, locale: Locale): string {
   });
 }
 
-function linkFor(m: AdminTalisbotMessage): { href: string; label: string } | null {
-  if (m.fastCode) {
-    return {
-      href: `/admin/dashboard?code=${encodeURIComponent(m.fastCode)}#fast-codes-tracker`,
-      label: m.fastCode.toUpperCase(),
-    };
-  }
-  if (m.brokerage) {
-    return { href: "/admin/dashboard#leads-to-approve", label: m.brokerage };
-  }
+function labelFor(m: AdminTalisbotMessage): string | null {
+  if (m.fastCode) return m.fastCode.toUpperCase();
+  if (m.brokerage) return m.brokerage;
   return null;
 }
 
@@ -203,7 +193,7 @@ export default function TalisbotMessagesPanel({
             {t.apply}
           </button>
           {dayFilter ? (
-            <Link href="/admin/dashboard#talisbot-messages" className="h-9 rounded-lg border border-neutral-300 px-3 text-xs leading-9 text-neutral-700">
+            <Link href="/admin/dashboard" className="h-9 rounded-lg border border-neutral-300 px-3 text-xs leading-9 text-neutral-700">
               {t.allDates}
             </Link>
           ) : null}
@@ -238,7 +228,7 @@ export default function TalisbotMessagesPanel({
               <ul className="m-0 list-none space-y-3 p-0">
                 {g.items.map((m) => {
                   const needs = m.type === "needs_review";
-                  const link = linkFor(m);
+                  const relatedLabel = labelFor(m);
                   const unread = !m.readAt;
                   const loc = localizedMessage(m, locale);
                   const thread = commentsByMessage.map.get(m.id) ?? [];
@@ -272,25 +262,14 @@ export default function TalisbotMessagesPanel({
                             {m.createdBy === "talisbot" || m.createdBy === "tsplits-sourcing"
                               ? "TalisBOT™"
                               : maskKyptronixForAdmin(m.createdBy)}
-                            {link ? (
+                            {relatedLabel ? (
                               <>
                                 {" · "}
-                                <Link href={link.href} className="font-semibold text-[#1E4ED8] underline">
-                                  {link.label}
-                                </Link>
+                                <span className="font-semibold text-neutral-700">{relatedLabel}</span>
                               </>
                             ) : null}
                           </p>
                           <p className="m-0 whitespace-pre-wrap text-sm text-neutral-800">{loc.body}</p>
-                          {m.type === "result" && typeof m.metadata.jobRunId === "string" ? (
-                            <Link
-                              href={`/admin/dashboard?leadRun=${encodeURIComponent(m.metadata.jobRunId)}&leadAdded=${istDay(m.createdAt)}#leads-to-approve`}
-                              className="inline-block text-sm font-semibold text-[#1E4ED8] underline"
-                              data-testid="talisbot-review-today"
-                            >
-                              {t.reviewToday(typeof m.metadata.added === "number" ? m.metadata.added : 0)}
-                            </Link>
-                          ) : null}
                           {needs && m.prospectQueueId && leadsByQueueId[m.prospectQueueId] ? (
                             <InlineLeadReview
                               locale={locale}
