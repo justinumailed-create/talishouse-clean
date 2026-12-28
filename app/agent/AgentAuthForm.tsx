@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition, type InputHTMLAttributes } from "react";
+import { useId, useRef, useState, type InputHTMLAttributes } from "react";
 import { agentChangePasswordAction, agentLoginAction } from "./actions";
 import SecretTextField from "@/components/talispros/SecretTextField";
 
@@ -71,7 +71,13 @@ export function AgentLoginForm({ returnTo = null }: { returnTo?: string | null }
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
+  const submittingRef = useRef(false);
+
+  const unlock = () => {
+    submittingRef.current = false;
+    setPending(false);
+  };
 
   return (
     <form
@@ -80,21 +86,31 @@ export function AgentLoginForm({ returnTo = null }: { returnTo?: string | null }
       aria-describedby={errorId}
       onSubmit={(e) => {
         e.preventDefault();
+        if (submittingRef.current) return;
         if (!loginId.trim() || !password) {
           setError("Enter your login ID and password.");
           return;
         }
         setError(null);
-        startTransition(async () => {
-          const result = await agentLoginAction(loginId, password, returnTo);
-          if (!result.ok) {
-            setError(friendlyLoginError(result.error));
-            setPassword("");
-            return;
+        submittingRef.current = true;
+        setPending(true);
+        void (async () => {
+          try {
+            const result = await agentLoginAction(loginId, password, returnTo);
+            if (!result.ok) {
+              setError(friendlyLoginError(result.error));
+              setPassword("");
+              unlock();
+              return;
+            }
+            // Stay locked until this page unmounts after the dashboard opens.
+            router.replace(result.next);
+            router.refresh();
+          } catch {
+            setError("Could not sign in. Please try again.");
+            unlock();
           }
-          router.replace(result.next);
-          router.refresh();
-        });
+        })();
       }}
     >
       <ErrorBanner id={errorId} message={error} />
@@ -113,6 +129,7 @@ export function AgentLoginForm({ returnTo = null }: { returnTo?: string | null }
             aria-invalid={Boolean(error)}
             required
             autoFocus
+            disabled={pending}
           />
         </Field>
         <Field label="Password" id={`${ids}-password`}>
@@ -124,6 +141,7 @@ export function AgentLoginForm({ returnTo = null }: { returnTo?: string | null }
             onChange={(e) => setPassword(e.target.value)}
             aria-invalid={Boolean(error)}
             required
+            disabled={pending}
           />
         </Field>
       </div>
