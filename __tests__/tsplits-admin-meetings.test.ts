@@ -173,18 +173,33 @@ describe("follow ups, to-dos and counts", () => {
 describe("admin nav after retiring the call-flow screens", () => {
   const FLOW = ["/admin/dashboard"];
 
-  it("shows the Global Admin the dashboard only", () => {
+  it("shows the Global Admin Dashboard and Contracts", () => {
     const items = getAdminNavItems(getAdminAccountByFastCode("ARUN"));
-    expect(items.map((i) => i.href)).toEqual(FLOW);
-    expect(items.map((i) => i.label)).toEqual(["Dashboard"]);
+    expect(items.map((i) => i.href)).toEqual(["/admin/dashboard", "/admin/contracts"]);
+    expect(items.map((i) => i.label)).toEqual(["Dashboard", "Contracts"]);
   });
 
-  it("shows granted admins the same dashboard item and keeps hidden routes reachable by scope", () => {
+  it("shows granted admins the dashboard item and keeps hidden routes reachable by scope", () => {
     const seoOnly = grantToAdminAccount({ fastCode: "AB12", displayName: null, permissions: ["seo"] });
     expect(getAdminNavItems(seoOnly).map((i) => i.href)).toEqual(FLOW);
     expect(accountCanAccessAdminPath(seoOnly, "/admin/seo")).toBe(true);
     expect(accountCanAccessAdminPath(seoOnly, "/admin/mapsites")).toBe(false);
+    expect(accountCanAccessAdminPath(seoOnly, "/admin/contracts")).toBe(false);
     expect(getFullAdminNavItems(seoOnly).map((i) => i.href)).toContain("/admin/seo");
+  });
+
+  it("shows Contracts to granted admins with the mapsites scope", () => {
+    const mapsitesAdmin = grantToAdminAccount({
+      fastCode: "MS01",
+      displayName: null,
+      permissions: ["mapsites"],
+    });
+    expect(getAdminNavItems(mapsitesAdmin).map((i) => i.href)).toEqual([
+      "/admin/dashboard",
+      "/admin/contracts",
+    ]);
+    expect(accountCanAccessAdminPath(mapsitesAdmin, "/admin/contracts")).toBe(true);
+    expect(accountCanAccessAdminPath(mapsitesAdmin, "/admin/contracts/nda/example")).toBe(true);
   });
 
   it("gives Associate Admins their dashboard and To-dos, but not the call pages", () => {
@@ -193,6 +208,7 @@ describe("admin nav after retiring the call-flow screens", () => {
       { href: "/admin/agent", label: "Dashboard" },
       { href: "/admin/agent/notes", label: "To-dos" },
     ]);
+    expect(getAdminNavItems(agent).map((i) => i.href)).not.toContain("/admin/contracts");
     for (const p of ["/admin/meetings/aisha", "/admin/follow-ups", "/admin/todos"]) {
       expect(accountCanAccessAdminPath(agent, p)).toBe(false);
       expect(accountCanAccessAdminPath(getAdminAccountByFastCode("ARUN"), p)).toBe(true);

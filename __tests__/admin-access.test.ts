@@ -113,6 +113,8 @@ describe("admin nav + routes follow scopes", () => {
   it("keeps active-state matching", () => {
     expect(isAdminNavItemActive("/admin/access", "/admin/access")).toBe(true);
     expect(isAdminNavItemActive("/admin/mapsites", "/admin/mapsites/rm22")).toBe(true);
+    expect(isAdminNavItemActive("/admin/contracts", "/admin/contracts")).toBe(true);
+    expect(isAdminNavItemActive("/admin/contracts", "/admin/contracts/nda/example")).toBe(true);
   });
 
   it("Admin access page and actions are Global Admin only", () => {
