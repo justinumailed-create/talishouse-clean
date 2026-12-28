@@ -150,7 +150,7 @@ export default function TebNdaSigner({
       </div>
 
       <div
-        className="fixed inset-0 z-[80] flex items-end justify-center bg-black/55 md:items-center md:p-6"
+        className="fixed inset-0 z-[100] flex items-end justify-center bg-black/55 md:items-center md:p-6"
         data-testid="teb-nda-overlay"
       >
         <div
@@ -160,9 +160,11 @@ export default function TebNdaSigner({
           aria-labelledby={titleId}
           tabIndex={-1}
           data-testid="teb-nda-dialog"
-          className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-md bg-white shadow-2xl outline-none transition-transform duration-300 ease-out md:max-h-[min(90dvh,52rem)] md:max-w-3xl md:rounded-md md:translate-y-0 ${
+          className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-md bg-white shadow-2xl outline-none transition-transform duration-300 ease-out md:max-h-[min(90dvh,52rem)] md:rounded-md md:translate-y-0 ${
             entered ? "translate-y-0" : "translate-y-full"
           }`}
+          // Inline max-width: globals.css sets `* { max-width: 100% }`, which beats Tailwind.
+          style={{ maxWidth: "48rem" }}
         >
           <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-md bg-neutral-300 md:hidden" />
           <header className="shrink-0 border-b border-neutral-200 px-4 py-3 md:px-6 md:py-4">

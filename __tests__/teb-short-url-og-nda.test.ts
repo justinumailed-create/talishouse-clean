@@ -187,6 +187,8 @@ describe("TEB NDA gate", () => {
     expect(signer).toContain("items-end");
     expect(signer).toContain("rounded-t-md");
     expect(signer).toContain("md:rounded-md");
+    expect(signer).toContain('maxWidth: "48rem"');
+    expect(signer).toContain("z-[100]");
     expect(signer).toContain("overflow-y-auto");
     expect(signer).toContain('form="teb-nda-sign-form"');
     expect(signer).toContain("bg-[#046bd9]");
