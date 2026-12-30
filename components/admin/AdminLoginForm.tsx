@@ -16,6 +16,7 @@ export default function AdminLoginForm({
   nextPath?: string | null;
 }) {
   const t = useT();
+  const copy = t.adminLogin;
   const [fastCode, setFastCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -35,7 +36,7 @@ export default function AdminLoginForm({
 
     const normalizedCode = normalizeFastCode(fastCode);
     if (!normalizedCode) {
-      setError("Enter your FAST code");
+      setError(copy.emptyError);
       return;
     }
 
@@ -55,83 +56,85 @@ export default function AdminLoginForm({
       router.replace(safeAdminLoginNextPath(nextPath) || "/admin/dashboard");
       router.refresh();
     } catch {
-      setError("Could not sign in. Please try again.");
+      setError(copy.failedError);
       unlock();
     }
   };
 
   return (
-    <main className="min-h-screen bg-white flex items-center justify-center px-6">
-      <div
-        className="w-full rounded-2xl border border-neutral-200 bg-white px-6 py-8 shadow-sm"
-        style={{ maxWidth: 384 }}
-      >
-        <h1 className="text-2xl font-semibold text-center mb-2">Admin Login</h1>
-        <p className="text-sm text-[#6e6e73] text-center mb-8">
-          Enter your authorized admin FAST code
-        </p>
-
-        {notice ? (
-          <p
-            role="status"
-            data-testid="admin-idle-notice"
-            className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-center text-sm text-amber-900"
-          >
-            {notice}
+    <div
+      className="talis-discuss-surface text-[#1d1d1f] antialiased"
+      style={{ minHeight: "calc(100dvh - 68px)" }}
+      data-testid="admin-login-page"
+    >
+      <div className="px-6 pb-24 pt-12 sm:px-10 sm:pt-16 lg:px-14 lg:pb-28 lg:pt-20">
+        <div
+          className="mx-auto w-full max-w-[560px]"
+          style={{ maxWidth: 560 }}
+          data-testid="admin-login-content"
+        >
+          <p className="m-0 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#046BD9]">
+            {copy.kicker}
           </p>
-        ) : null}
+          <h1 className="m-0 mt-2 text-[28px] font-semibold text-neutral-950">{copy.title}</h1>
+          <p className="mt-3 mb-6 text-[15px] leading-relaxed text-neutral-600">{copy.intro}</p>
 
-        <form method="post" onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <SecretTextField
-              value={fastCode}
-              onChange={(e) => {
-                setFastCode(e.target.value);
-                setError("");
-              }}
-              className={`w-full h-12 px-4 text-center font-mono tracking-[0.3em] border rounded-xl focus:outline-none focus:ring-2 focus:ring-neutral-900/20 ${
-                error ? "border-red-500" : "border-neutral-200"
-              }`}
-              placeholder={t.secretEntry.adminPlaceholder}
-              aria-label={t.secretEntry.adminLabel}
-              autoCapitalize="none"
-              autoFocus
-              disabled={loading}
-              data-testid="admin-fast-code"
-            />
-            {error && <p className="text-red-500 text-sm text-center font-medium">{error}</p>}
+          <div className="rounded-2xl bg-white p-5 shadow-[0_4px_18px_rgba(0,0,0,0.08)] ring-1 ring-black/5 sm:p-6">
+            {notice ? (
+              <p
+                role="status"
+                data-testid="admin-idle-notice"
+                className="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-center text-sm text-amber-900"
+              >
+                {notice}
+              </p>
+            ) : null}
+
+            <form method="post" onSubmit={handleSubmit} className="grid gap-3">
+              <div>
+                <label
+                  htmlFor="admin-fast-code"
+                  className="mb-1 block text-[12px] font-medium text-neutral-600"
+                >
+                  {t.secretEntry.adminLabel}
+                </label>
+                <SecretTextField
+                  id="admin-fast-code"
+                  value={fastCode}
+                  onChange={(e) => {
+                    setFastCode(e.target.value);
+                    setError("");
+                  }}
+                  className={`h-12 w-full rounded-lg border bg-white px-4 text-center font-mono tracking-[0.3em] text-neutral-900 outline-none focus:border-[#046BD9] ${
+                    error ? "border-red-500" : "border-neutral-300"
+                  }`}
+                  placeholder={t.secretEntry.adminPlaceholder}
+                  aria-label={t.secretEntry.adminLabel}
+                  autoCapitalize="none"
+                  autoFocus
+                  disabled={loading}
+                  data-testid="admin-fast-code"
+                />
+                {error ? (
+                  <p role="alert" className="mt-2 text-[13px] text-red-700">
+                    {error}
+                  </p>
+                ) : null}
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                aria-busy={loading}
+                data-testid="admin-login-continue"
+                className="inline-flex min-h-10 w-full items-center justify-center rounded-md bg-[#046BD9] px-5 text-[14px] font-semibold text-white disabled:opacity-60 tsplits-btn tsplits-btn-blue"
+              >
+                {loading ? copy.signingIn : copy.continue}
+              </button>
+            </form>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            aria-busy={loading}
-            data-testid="admin-login-continue"
-            className="btn-primary w-full rounded-md disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 disabled:hover:shadow-none"
-          >
-            {loading ? "Signing in..." : "Continue"}
-          </button>
-        </form>
-        <p className="mt-4 text-center text-xs text-[#6e6e73]">
-          Associate?{" "}
-          <a href="/associate" className="underline hover:text-[#111]">
-            Sign in with your login ID
-          </a>
-        </p>
-
-        <div className="mt-8 text-center">
-          <button
-            type="button"
-            onClick={() => {
-              router.push("/");
-              router.refresh();
-            }}
-            className="text-sm text-[#6e6e73] hover:text-[#111] transition-colors"
-          >
-            Back to Tsplits™
-          </button>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

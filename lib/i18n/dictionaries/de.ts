@@ -103,6 +103,16 @@ export const de: Dictionary = {
     signedOut: "Nach 1 Minute Inaktivität abgemeldet.",
   },
 
+  adminLogin: {
+    kicker: "Tsplits™",
+    title: "Admin-Anmeldung",
+    intro: "Geben Sie Ihren autorisierten Admin-FAST-Code ein.",
+    continue: "Weiter",
+    signingIn: "Anmeldung...",
+    emptyError: "Geben Sie Ihren FAST Code ein.",
+    failedError: "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+  },
+
   kbUnlock: {
     title: "Wissensdatenbank",
     prompt: "Geben Sie Ihren FAST Code ein, um die Inhalte freizuschalten.",
