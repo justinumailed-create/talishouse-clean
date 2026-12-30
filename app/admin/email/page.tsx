@@ -5,6 +5,7 @@ import { listInboundEmails } from "@/lib/inbound-email";
 import { INBOUND_EMAIL_COPY } from "@/lib/inbound-email-copy";
 import { listSentEmails } from "@/lib/sent-email";
 import { getLocale } from "@/lib/i18n/server";
+import { outreachTestRecipients } from "@/lib/outreach/test-recipients";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export default async function AdminEmailPage() {
         sentLoadError={sent.error}
         copy={copy}
         locale={locale}
+        testRecipients={outreachTestRecipients()}
       />
     </div>
   );

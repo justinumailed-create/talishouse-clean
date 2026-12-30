@@ -7,6 +7,7 @@ import type { InboundEmailCopy } from "@/lib/inbound-email-copy";
 import { sanitizeEmailHtml } from "@/lib/sanitize-email-html";
 import { sentEmailMatchesQuery, type SentEmailRecord } from "@/lib/sent-email";
 import { cardClass } from "@/components/admin/ui";
+import AdminOutreachTestPanel from "@/components/admin/AdminOutreachTestPanel";
 
 const primaryBtn =
   "inline-flex h-10 items-center justify-center rounded-md bg-[#046bd9] px-4 text-sm font-semibold text-white hover:bg-[#0358b3] disabled:cursor-not-allowed disabled:opacity-50 tsplits-btn tsplits-btn-blue";
@@ -54,6 +55,7 @@ export default function AdminEmailInbox({
   sentLoadError,
   copy,
   locale,
+  testRecipients,
 }: {
   initialEmails: InboundEmailRecord[];
   initialSent: SentEmailRecord[];
@@ -61,6 +63,7 @@ export default function AdminEmailInbox({
   sentLoadError: string | null;
   copy: InboundEmailCopy;
   locale: "en" | "de";
+  testRecipients: string[];
 }) {
   const [tab, setTab] = useState<"inbox" | "sent">("inbox");
   const [emails, setEmails] = useState(initialEmails);
@@ -115,6 +118,18 @@ export default function AdminEmailInbox({
     });
   }
 
+  async function refreshSent() {
+    try {
+      const response = await fetch("/api/email/sent");
+      if (response.ok) {
+        const payload = (await response.json()) as { emails?: SentEmailRecord[] };
+        if (payload.emails) setSent(payload.emails);
+      }
+    } catch {
+      // The send already succeeded. The Sent tab refreshes on the next page load.
+    }
+  }
+
   function sendReply() {
     if (!selected) return;
     startTransition(async () => {
@@ -125,15 +140,7 @@ export default function AdminEmailInbox({
         replaceEmail(result.email);
         setReply("");
         setNotice(copy.replySent);
-        try {
-          const response = await fetch("/api/email/sent");
-          if (response.ok) {
-            const payload = (await response.json()) as { emails?: SentEmailRecord[] };
-            if (payload.emails) setSent(payload.emails);
-          }
-        } catch {
-          // The reply already succeeded. The Sent tab refreshes on the next page load.
-        }
+        await refreshSent();
       } else {
         setError(result.error || copy.replyError);
       }
@@ -144,6 +151,7 @@ export default function AdminEmailInbox({
 
   return (
     <div className="space-y-4">
+      <AdminOutreachTestPanel recipients={testRecipients} copy={copy} onSent={() => void refreshSent()} />
       <div className="flex flex-wrap gap-2">
         <button
           type="button"

@@ -10,6 +10,8 @@ import {
   parseForwardRecipients,
 } from "@/lib/inbound-email-address";
 import { detectUnsubscribe } from "@/lib/inbound-email-unsubscribe";
+import { sendSiteEmail } from "@/lib/email";
+import type { SentEmailKind } from "@/lib/sent-email";
 
 export type InboundAttachmentMeta = {
   filename: string;
@@ -90,6 +92,9 @@ export type ResendReceivingClient = {
     text?: string;
     replyTo?: string;
     headers?: Record<string, string>;
+    kind?: SentEmailKind;
+    inReplyToInboundId?: string | null;
+    rawMetadata?: Record<string, unknown>;
   }): Promise<{ id?: string }>;
 };
 
@@ -245,20 +250,20 @@ export function createResendReceivingClient(apiKey = process.env.RESEND_API_KEY)
     },
     async sendEmail(input) {
       if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
-      const resend = new Resend(apiKey);
-      const html = input.html?.trim() ? input.html : undefined;
-      const text = input.text?.trim() ? input.text : html ? undefined : "";
-      const { data, error } = await resend.emails.send({
+      const result = await sendSiteEmail({
         from: input.from,
         to: input.to,
         subject: input.subject,
-        ...(html ? { html } : { text: text || "" }),
-        ...(html && text ? { text } : {}),
+        html: input.html,
+        text: input.text,
         replyTo: input.replyTo,
         headers: input.headers,
+        kind: input.kind ?? "transactional",
+        inReplyToInboundId: input.inReplyToInboundId,
+        rawMetadata: input.rawMetadata ?? { helper: "inboundSendEmail" },
       });
-      if (error) throw new Error(error.message);
-      return { id: data?.id };
+      if (!result.sent) throw new Error(result.error || "Send failed");
+      return { id: result.id };
     },
   };
 }
@@ -368,6 +373,8 @@ export async function forwardInboundCopy(params: {
     html,
     text,
     replyTo: params.record.fromEmail,
+    kind: "transactional",
+    rawMetadata: { helper: "forwardInboundCopy", inboundId: params.record.id },
   });
   return { forwarded: true };
 }
