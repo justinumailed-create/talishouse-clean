@@ -216,17 +216,17 @@ export default function OutreachCrmRecordClient({
 
       <div className="overflow-x-auto rounded-md border border-neutral-200 bg-white px-2 py-2" data-testid="crm-path">
         <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">{copy.pathLabel}</p>
-        <ol className="flex min-w-max">
+        <ol className="flex min-w-max items-center gap-0 px-1">
           {OUTREACH_CRM_STATUSES.map((status, index) => {
             const active = contact.status === status;
             const passed = OUTREACH_CRM_STATUSES.indexOf(contact.status) > index && contact.status !== "not_interested";
             return (
-              <li key={status} className="flex items-stretch">
+              <li key={status} className="-ml-2 first:ml-0">
                 <button
                   type="button"
                   disabled={pending}
                   onClick={() => setStatus(status)}
-                  className={`relative h-9 px-4 text-xs font-semibold ${
+                  className={`relative h-9 min-w-[7.5rem] px-5 text-xs font-semibold ${
                     active
                       ? "bg-[#046bd9] text-white"
                       : passed
@@ -236,8 +236,10 @@ export default function OutreachCrmRecordClient({
                   style={{
                     clipPath:
                       index === 0
-                        ? "polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%)"
-                        : "polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%)",
+                        ? "polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%)"
+                        : index === OUTREACH_CRM_STATUSES.length - 1
+                          ? "polygon(0 0, 100% 0, 100% 100%, 0 100%, 12px 50%)"
+                          : "polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%)",
                   }}
                 >
                   {copy.statusLabel[status]}
@@ -278,8 +280,14 @@ export default function OutreachCrmRecordClient({
             <div className="grid gap-x-6 px-4 py-2 sm:grid-cols-2">
               <InlineField label={copy.ownerName} value={contact.ownerName} field="ownerName" contactId={contact.id} copy={copy} />
               <InlineField label={copy.brokerage} value={contact.brokerageName} field="brokerageName" contactId={contact.id} copy={copy} />
-              <InlineField label={copy.role} value={contact.role} field="role" contactId={contact.id} copy={copy} />
-              <InlineField label={copy.status} value={contact.status} field="status" contactId={contact.id} copy={copy} />
+              <div className="border-b border-neutral-100 py-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">{copy.role}</p>
+                <p className="mt-0.5 text-sm text-neutral-900">{copy.roleLabel[contact.role]}</p>
+              </div>
+              <div className="border-b border-neutral-100 py-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">{copy.status}</p>
+                <p className="mt-0.5 text-sm text-neutral-900">{copy.statusLabel[contact.status]}</p>
+              </div>
               <InlineField label={copy.cellPhone} value={formatCrmPhone(contact.cellPhone)} field="cellPhone" contactId={contact.id} copy={copy} />
               <InlineField label={copy.officePhone} value={contact.officePhone || ""} field="officePhone" contactId={contact.id} copy={copy} />
               <InlineField label={copy.email} value={contact.email || ""} field="email" contactId={contact.id} copy={copy} />
@@ -428,7 +436,7 @@ function TimelineRow({
       {item.detail ? <p className="mt-0.5 text-xs text-neutral-600">{item.detail}</p> : null}
       {item.href ? (
         <Link href={item.href} className="mt-1 inline-block text-xs font-semibold text-[#046bd9]">
-          {copy.openCall}
+          {item.kind === "aisha" || item.kind === "webster" ? copy.openCall : copy.openItem}
         </Link>
       ) : null}
     </li>

@@ -37,7 +37,7 @@ export default async function AdminCrmPage({
   const sample = researchSampleIds(onePerMarket);
   const filtered = filterCrmContacts(contacts, filters, sample).map((contact) => ({
     ...contact,
-    sample: sample.has(contact.id) || contact.researchSample,
+    sample: contact.researchSample,
   }));
   const paged = filters.layout === "kanban" ? { page: 1, pageCount: 1, total: filtered.length, rows: filtered } : paginateCrmContacts(filtered, filters.page);
   const markets = uniqueMarkets(contacts);

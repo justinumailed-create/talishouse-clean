@@ -283,7 +283,7 @@ export default function OutreachCrmListClient({
                 {OUTREACH_CRM_STATUSES.map((status) => (
                   <section
                     key={status}
-                    className="flex w-56 shrink-0 flex-col rounded-md border border-neutral-200 bg-neutral-50"
+                    className="flex w-48 shrink-0 flex-col rounded-md border border-neutral-200 bg-neutral-50"
                     onDragOver={(event) => event.preventDefault()}
                     onDrop={() => {
                       if (!dragId) return;
@@ -380,13 +380,13 @@ export default function OutreachCrmListClient({
                             <Link href={`/admin/crm/${contact.id}`} className="font-semibold text-[#046bd9]">
                               {contact.ownerName}
                             </Link>
-                            {contact.sample || contact.researchSample ? (
+                            {contact.sample ? (
                               <span className="ml-2 inline-flex whitespace-nowrap rounded-md bg-[#046bd9]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#046bd9]">
                                 {copy.researchSample}
                               </span>
                             ) : null}
                           </td>
-                          <td className="max-w-[12rem] truncate px-3 py-1.5 text-neutral-800">{contact.brokerageName}</td>
+                          <td className="whitespace-nowrap px-3 py-1.5 text-neutral-800">{contact.brokerageName}</td>
                           <td className="whitespace-nowrap px-3 py-1.5">{contact.market || ""}</td>
                           <td className="whitespace-nowrap px-3 py-1.5">
                             {contact.province || ""}
@@ -399,7 +399,7 @@ export default function OutreachCrmListClient({
                           <td className="whitespace-nowrap px-3 py-1.5">
                             <OutreachCrmPhone value={contact.cellPhone} copyLabel={copy.copyPhone} copiedLabel={copy.copied} />
                           </td>
-                          <td className="max-w-[12rem] truncate px-3 py-1.5">{contact.email || ""}</td>
+                          <td className="whitespace-nowrap px-3 py-1.5">{contact.email || ""}</td>
                           <td className="whitespace-nowrap px-3 py-1.5">
                             <OutreachCrmStatusSelect copy={copy} contactId={contact.id} status={contact.status} onChanged={() => router.refresh()} />
                           </td>

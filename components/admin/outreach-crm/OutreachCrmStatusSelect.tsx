@@ -20,12 +20,15 @@ export default function OutreachCrmStatusSelect({
   const [pending, startTransition] = useTransition();
 
   return (
-    <label className="inline-flex max-w-full">
-      <span className="sr-only">{copy.status}</span>
+    <label className={`relative inline-flex max-w-full items-center rounded-md ${CRM_STATUS_PILL[status]}`}>
+      <span className="pointer-events-none whitespace-nowrap px-2 py-0.5 text-[11px] font-semibold">
+        {copy.statusLabel[status]}
+      </span>
       <select
-        className={`h-6 max-w-[11rem] cursor-pointer appearance-none rounded-md border-0 px-2 text-[11px] font-semibold outline-none ${CRM_STATUS_PILL[status]}`}
+        className="absolute inset-0 cursor-pointer opacity-0"
         value={status}
         disabled={pending}
+        aria-label={copy.status}
         data-testid={`crm-status-${contactId}`}
         onClick={(event) => event.stopPropagation()}
         onChange={(event) => {

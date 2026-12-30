@@ -107,6 +107,7 @@ export type OutreachCrmCopy = {
   sentEmail: string;
   inboundEmail: string;
   openCall: string;
+  openItem: string;
   selected: string;
   changeStatus: string;
   markSample: string;
@@ -250,6 +251,7 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     sentEmail: "Sent email",
     inboundEmail: "Inbound email",
     openCall: "Open call",
+    openItem: "Open",
     selected: "selected",
     changeStatus: "Change status",
     markSample: "Mark research sample",
@@ -402,6 +404,7 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     sentEmail: "Gesendete E-Mail",
     inboundEmail: "Eingehende E-Mail",
     openCall: "Anruf öffnen",
+    openItem: "Öffnen",
     selected: "ausgewählt",
     changeStatus: "Status ändern",
     markSample: "Als Stichprobe markieren",
