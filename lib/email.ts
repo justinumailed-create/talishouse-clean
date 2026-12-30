@@ -8,10 +8,18 @@ import {
   weeklyMarketingReportHtml,
 } from "./email-templates";
 
-const resendApiKey = process.env.RESEND_API_KEY;
-const fromEmail = process.env.EMAIL_FROM || "Talishouse <noreply@talishouse.com>";
+const DEFAULT_EMAIL_FROM = "Tsplits™ <welcome@tsplits.com>";
+
+function getResendApiKey(): string | undefined {
+  return process.env.RESEND_API_KEY;
+}
+
+function getEmailFrom(): string {
+  return process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM;
+}
 
 function getClient(): Resend | null {
+  const resendApiKey = getResendApiKey();
   if (!resendApiKey) {
     console.warn("[email] RESEND_API_KEY is not set — emails will not be sent");
     return null;
@@ -37,7 +45,7 @@ async function send(
 
   try {
     const { data, error } = await client.emails.send({
-      from: fromEmail,
+      from: getEmailFrom(),
       to,
       subject,
       html,
@@ -203,7 +211,7 @@ export async function sendOwnershipLearnMoreInquiry(params: {
   }
   try {
     const { data, error } = await client.emails.send({
-      from: fromEmail,
+      from: getEmailFrom(),
       to: [...params.recipients],
       replyTo: params.email,
       subject: requestForm
@@ -262,7 +270,7 @@ export async function sendDemoBuiltNotification(params: {
   `;
   try {
     const { data, error } = await client.emails.send({
-      from: fromEmail,
+      from: getEmailFrom(),
       to: [...params.recipients],
       subject: `Build Demo created — ${where}`,
       html,
