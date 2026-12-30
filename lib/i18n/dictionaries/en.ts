@@ -1128,6 +1128,13 @@ export const en = {
     missingBook: "This TEB is not available.",
   },
 
+  tebAdminGate: {
+    kicker: "Private eBook",
+    intro: "This eBook is private. An admin sign-in is required.",
+    body: "Only a signed-in Tsplits™ admin can open this TEB. Sign in with an admin FAST Code to continue.",
+    submit: "Admin sign-in",
+  },
+
   bookshelf: {
     title: "Bookshelf",
     createEbook: "Create ebook",

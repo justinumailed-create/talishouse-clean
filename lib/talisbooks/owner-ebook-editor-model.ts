@@ -61,6 +61,8 @@ export type OwnerEbookDetails = {
   fastCode: string;
   /** settings.requireNda: visitors must sign the TEB NDA before the book opens. */
   requireNda: boolean;
+  /** settings.requireAdmin: only a signed-in Tsplits™ admin session may open the book. */
+  requireAdmin: boolean;
 };
 
 /** One editable unit: a single page, or a centerfold left+right spread. */

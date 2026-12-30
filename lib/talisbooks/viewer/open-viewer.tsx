@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import TalisBooksViewerShell from "@/components/talisbooks/viewer/TalisBooksViewerShell";
 import EbookOwnerTebActions from "@/components/talisbooks/viewer/EbookOwnerTebActions";
 import TebNdaSigner from "@/components/talisbooks/viewer/TebNdaSigner";
+import TebAdminGate from "@/components/talisbooks/viewer/TebAdminGate";
+import { getAdminSessionAccount } from "@/lib/admin-auth";
 import { canManageMapSiteEbooks } from "@/lib/mapsite-edit-auth";
+import { adminLoginPathWithNext } from "@/lib/talisbooks/teb-admin-gate";
 import { viewerPinHasTebEbook } from "@/lib/talispros/mapsite-pin-ebooks-service";
 import { resolveViewerBookBySlug } from "@/lib/talisbooks/viewer/load-book";
 import { PINNED_TALISBOOK_SLUG } from "@/lib/talisbooks/library/pinned-catalog";
@@ -61,6 +64,21 @@ function tebNdaGate(input: {
       bookTitle={input.bookTitle}
       returnPath={input.returnPath}
       coverImageUrl={tebNdaGateCoverUrl(input.bookSlug, input.coverImageUrl)}
+    />
+  );
+}
+
+function tebAdminGate(input: {
+  bookSlug: string;
+  bookTitle: string;
+  returnPath: string;
+  coverImageUrl?: string | null;
+}) {
+  return (
+    <TebAdminGate
+      bookTitle={input.bookTitle}
+      coverImageUrl={tebNdaGateCoverUrl(input.bookSlug, input.coverImageUrl)}
+      loginHref={adminLoginPathWithNext(input.returnPath)}
     />
   );
 }
@@ -133,7 +151,7 @@ export async function generateTalisBooksViewerMetadata(input: {
     title: copy.title,
     description: copy.description,
     path: input.path,
-    private: Boolean(book.requireNda),
+    private: Boolean(book.requireNda || book.requireAdmin),
     shareImage,
   });
 }
@@ -152,11 +170,21 @@ export async function openTalisBooksViewer(input: {
 
   // Gate before loading interior pages so unsigned visitors never receive them.
   const ndaBook = await loadBookNdaSettings(input.slug);
-  if (ndaBook?.requireNda) {
+  if (ndaBook?.requireAdmin) {
+    if (!(await getAdminSessionAccount())) {
+      return tebAdminGate({
+        bookSlug: ndaBook.slug,
+        bookTitle: ndaBook.title,
+        returnPath: input.publicPath,
+        coverImageUrl: ndaBook.coverImageUrl,
+      });
+    }
+  } else if (ndaBook?.requireNda) {
     const mayOpenGated = await visitorMayOpenTebPages({
       slug: ndaBook.slug,
       fastCode: ndaBook.fastCode,
       requireNda: true,
+      requireAdmin: false,
     });
     if (!mayOpenGated) {
       return tebNdaGate({
@@ -177,8 +205,17 @@ export async function openTalisBooksViewer(input: {
     slug: book.slug,
     fastCode: book.fastCode,
     requireNda: book.requireNda,
+    requireAdmin: book.requireAdmin,
   });
   if (!mayOpen) {
+    if (book.requireAdmin) {
+      return tebAdminGate({
+        bookSlug: book.slug,
+        bookTitle: book.title,
+        returnPath: input.publicPath,
+        coverImageUrl: book.frontCoverImageUrl,
+      });
+    }
     return tebNdaGate({
       bookSlug: book.slug,
       bookTitle: book.title,

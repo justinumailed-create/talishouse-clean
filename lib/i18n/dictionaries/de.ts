@@ -1648,6 +1648,13 @@ export const de: Dictionary = {
     missingBook: "Dieses TEB ist nicht verfügbar.",
   },
 
+  tebAdminGate: {
+    kicker: "Privates E-Book",
+    intro: "Dieses E-Book ist privat. Eine Admin-Anmeldung ist erforderlich.",
+    body: "Nur ein angemeldeter Tsplits™-Admin kann dieses TEB öffnen. Melden Sie sich mit einem Admin-FAST-Code an, um fortzufahren.",
+    submit: "Admin-Anmeldung",
+  },
+
   bookshelf: {
     title: "Bücherregal",
     createEbook: "E-Book erstellen",

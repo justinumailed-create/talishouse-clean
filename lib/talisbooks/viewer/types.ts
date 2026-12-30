@@ -183,6 +183,8 @@ export interface TalisBooksViewerBook {
   coverSpreadOpening?: boolean;
   /** When true, visitors must sign the TEB NDA before interior pages are sent. */
   requireNda?: boolean;
+  /** When true, only a signed-in Tsplits™ admin session may open the book. */
+  requireAdmin?: boolean;
   /** Public URL for a downloadable PDF of this book, when one exists. */
   pdfDownloadUrl?: string;
   /** Suggested filename for the PDF download. */

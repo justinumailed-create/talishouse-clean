@@ -17,6 +17,7 @@ import type { TalisBooksCoverTemplateId } from "../covers";
 import { isRm22PhotoPlaceholderUrl } from "@/lib/talisbooks/rm22-template";
 import { isIsolatedBookshelfBook } from "@/lib/talisbooks/isolated-bookshelf";
 import { bookRequiresNda } from "@/lib/talisbooks/teb-nda";
+import { bookRequiresAdmin } from "@/lib/talisbooks/teb-admin-gate";
 
 function asLayout(value: unknown): TalisBooksViewerPageLayout | undefined {
   if (
@@ -355,6 +356,7 @@ export async function getViewerBookBySlug(
     frontCoverImageUrl: coverImageUrl || undefined,
     backCoverImageUrl: artBackCoverUrl || undefined,
     requireNda: bookRequiresNda(book.settings),
+    requireAdmin: bookRequiresAdmin(book.settings),
     coverSpreadOpening,
     fixedPageFrame: metadata.fixedPageFrame === true,
     pages: enrichCoverPagesWithAgentBranding(withMapSiteBack),

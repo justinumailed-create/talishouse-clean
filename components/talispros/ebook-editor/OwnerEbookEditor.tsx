@@ -22,6 +22,7 @@ import {
   deleteOwnerEbookPagesAction,
   loadOwnerEbookAction,
   reorderOwnerEbookPagesAction,
+  saveOwnerEbookAdminGateAction,
   saveOwnerEbookDetailsAction,
   saveOwnerEbookNdaAction,
   saveOwnerEbookPageAction,
@@ -423,6 +424,28 @@ export default function OwnerEbookEditor({
             }
           />
           <span>Require visitors to sign an NDA before this TEB opens</span>
+        </label>
+        <label className="flex items-start gap-2 text-xs font-medium text-neutral-700">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={book.requireAdmin}
+            disabled={pending}
+            onChange={(event) =>
+              run(
+                () =>
+                  saveOwnerEbookAdminGateAction({
+                    fastCode,
+                    bookId: book.id,
+                    requireAdmin: event.target.checked,
+                  }),
+                event.target.checked
+                  ? "Only a signed-in Tsplits™ admin can open this TEB."
+                  : "Admin-only access is off for this TEB.",
+              )
+            }
+          />
+          <span>Require a signed-in Tsplits™ admin before this TEB opens</span>
         </label>
         <button
           type="button"
