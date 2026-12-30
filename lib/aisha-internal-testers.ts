@@ -43,7 +43,7 @@ export const AISHA_INTERNAL_TESTERS: readonly InternalTester[] = [
     names: ["arun rachuri"],
     distinctiveNames: [],
     loginIds: ["arun"],
-    emails: ["arun@kyptronix.com"],
+    emails: ["just.inumailed@gmail.com"],
     phones: [],
   },
   {

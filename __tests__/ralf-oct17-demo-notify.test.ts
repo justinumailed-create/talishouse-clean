@@ -35,9 +35,9 @@ describe("Build Demo notification (Ralf Oct 17)", () => {
     expect(countryFromCoordinates(43.1, -79.0)).toBeNull();
   });
 
-  it("emails arun@kyptronix.com after a demo is built, without delaying the visitor", () => {
+  it("emails just.inumailed@gmail.com after a demo is built, without delaying the visitor", () => {
     const notify = readFileSync(resolve("lib/talispros/demo-built-notify.ts"), "utf8");
-    expect(notify).toContain('"arun@kyptronix.com"');
+    expect(notify).toContain('"just.inumailed@gmail.com"');
     expect(notify).toContain("DEMO_NOTIFY_EMAILS");
     const action = readFileSync(resolve("app/talispros/demo-mapsite/actions.ts"), "utf8");
     expect(action).toContain("after(");

@@ -14,7 +14,6 @@ import {
   groupAutoTebSavedPlacements,
   readAutoTebSavedPlacements,
 } from "@/lib/talispros/auto-teb-placements";
-import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 function formatWhen(iso: string): string {
   try {
@@ -129,11 +128,11 @@ export default function AdminNotificationsPanel({
             const isAutoTeb = item.type === "auto_teb_request";
             const brokerage =
               typeof item.metadata.brokerage === "string"
-                ? maskKyptronixForAdmin(item.metadata.brokerage)
+                ? item.metadata.brokerage
                 : null;
             const marketName =
               typeof item.metadata.marketName === "string"
-                ? maskKyptronixForAdmin(item.metadata.marketName)
+                ? item.metadata.marketName
                 : null;
             const marketCode =
               typeof item.metadata.marketCode === "string"
@@ -162,7 +161,7 @@ export default function AdminNotificationsPanel({
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="m-0 text-sm font-semibold text-neutral-900">
-                        {maskKyptronixForAdmin(item.title)}
+                        {item.title}
                       </p>
                       {unread ? (
                         <span className="rounded-md bg-neutral-900 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white tsplits-btn tsplits-btn-black">
@@ -213,9 +212,9 @@ export default function AdminNotificationsPanel({
                                     <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px] text-neutral-700">
                                       {group.items.map((placement) => (
                                         <li key={placement.id}>
-                                          {maskKyptronixForAdmin(placement.name)}
+                                          {placement.name}
                                           {placement.place
-                                            ? `, ${maskKyptronixForAdmin(placement.place)}`
+                                            ? `, ${placement.place}`
                                             : ""}
                                         </li>
                                       ))}
@@ -234,11 +233,11 @@ export default function AdminNotificationsPanel({
                           {code}
                         </p>
                         <p className="m-0 text-xs leading-relaxed text-neutral-500">
-                          {maskKyptronixForAdmin(item.body)}
+                          {item.body}
                         </p>
                       </>
                     ) : (
-                      <p className="m-0 text-sm text-neutral-700">{maskKyptronixForAdmin(item.body)}</p>
+                      <p className="m-0 text-sm text-neutral-700">{item.body}</p>
                     )}
                   </div>
                   <div className="flex shrink-0 flex-col items-stretch gap-2">

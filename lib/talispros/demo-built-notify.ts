@@ -8,7 +8,7 @@ import {
 } from "@/lib/talispros/demo-built-region";
 
 /** Always told when a Build Demo is created (Ralf, Oct 17 2026). */
-export const DEMO_BUILT_TEAM_EMAILS = ["arun@kyptronix.com"] as const;
+export const DEMO_BUILT_TEAM_EMAILS = ["just.inumailed@gmail.com"] as const;
 
 export type DemoBuiltEvent = {
   code: string;

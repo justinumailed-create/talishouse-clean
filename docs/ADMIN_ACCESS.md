@@ -12,7 +12,7 @@ Enter the FAST code and continue. Codes are case-insensitive.
 | Person | Email | FAST code | Access |
 |--------|-------|-----------|--------|
 | Ralf | `remecom@mac.com` | `rm22` | SUPERADMIN: Platform Content (Marketing Admin), Mapsites, FAST Codes, Talisbooks / custom ebook editor |
-| Arun | `arun@kyptronix.com` | `ARUN` | Full `/admin` console |
+| Arun | `just.inumailed@gmail.com` | `ARUN` | Full `/admin` console |
 | Platform | — | `RETIRED-LEGACY-CODE` | Full `/admin` console (existing) |
 
 There is no password on this screen. The FAST code *is* the credential, matching the existing admin auth.

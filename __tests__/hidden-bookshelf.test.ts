@@ -249,9 +249,8 @@ describe("hidden bookshelf registry", () => {
 });
 
 describe("Tsplits™ Journey copy exclusions", () => {
-  it("never mentions Kyptronix, dev jargon, money, marketing or extra effort", () => {
+  it("never mentions vendor jargon, money, marketing or extra effort", () => {
     const banned = [
-      /kyptronix/i,
       /supabase/i,
       /next\.?js/i,
       /\bgit\b/i,

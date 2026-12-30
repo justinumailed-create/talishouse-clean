@@ -15,7 +15,6 @@ import {
   revokeAdminGrantAction,
   updateAdminGrantAction,
 } from "@/app/admin/access/actions";
-import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 function fmt(value: string | null): string {
   if (!value) return "—";
@@ -106,7 +105,7 @@ function GrantRow({ grant }: { grant: AdminAccessGrant }) {
             {revoked ? <StatusPill tone="neutral">Revoked</StatusPill> : <StatusPill tone="green">Active</StatusPill>}
           </div>
           <p className="mt-1 text-xs text-neutral-500">
-            Granted {fmt(grant.createdAt)} by {maskKyptronixForAdmin(grant.grantedBy)}
+            Granted {fmt(grant.createdAt)} by {grant.grantedBy}
             {revoked ? ` · revoked ${fmt(grant.revokedAt)} by ${grant.revokedBy ?? "—"}` : ""}
           </p>
         </div>
@@ -237,7 +236,7 @@ export default function AdminAccessGrantsClient({
                 <span>
                   <span className="font-mono font-semibold">{e.fastCode}</span>{" "}
                   <span className="text-neutral-700">{e.action}</span>{" "}
-                  <span className="text-neutral-500">by {maskKyptronixForAdmin(e.actor)}</span>
+                  <span className="text-neutral-500">by {e.actor}</span>
                 </span>
                 <span className="text-xs text-neutral-500">{fmt(e.createdAt)}</span>
               </li>

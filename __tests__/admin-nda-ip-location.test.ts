@@ -63,7 +63,7 @@ describe("TEB NDA IP location", () => {
     expect(html).toContain("akr01-cn6f");
     expect(html).toContain("Tsplits\u2122");
     expect(html).not.toContain("\u2014");
-    expect(html).not.toContain("Kyptronix");
+    expect(html).not.toContain("TODO");
     expect(parseTebNdaLocationFromHtml(html)?.city).toContain("Halifax");
   });
 

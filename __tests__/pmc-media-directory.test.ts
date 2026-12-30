@@ -80,7 +80,7 @@ describe("PMC Media Directory", () => {
     expect(clientSrc).toContain("t.countryNoLogGlobal");
     expect(clientSrc).not.toContain("pmc-media-country-form");
     expect(clientSrc).not.toContain("t.countryNeedCode");
-    expect(clientSrc).not.toMatch(/TODO|PLACEHOLDER|scraped|Kyptronix/);
+    expect(clientSrc).not.toMatch(/TODO|PLACEHOLDER|scraped/);
     expect(en.pmc.media.countryNoLog).toBe(EN_PLACEMENT);
     expect(en.pmc.media.countryNoLogGlobal).toBe(EN_PLACEMENT_GLOBAL);
     expect(en.pmc.media.countryNoLog).toContain("actionable");
@@ -123,7 +123,7 @@ describe("PMC Media Directory", () => {
       seo.de.description,
     ]) {
       expect(value).not.toMatch(/\u2014|\u2013/);
-      expect(value).not.toMatch(/TODO|PLACEHOLDER|scraped|Kyptronix/i);
+      expect(value).not.toMatch(/TODO|PLACEHOLDER|scraped/i);
     }
   });
 

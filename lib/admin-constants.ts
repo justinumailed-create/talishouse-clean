@@ -245,7 +245,7 @@ export const GLOBAL_ADMIN_ACCOUNT: AdminAccount = {
   // Shown in admin screens and recorded as the actor in audit rows (Arun, Dec 17 2026).
   name: "Arun Rachuri",
   fastCode: GLOBAL_ADMIN_FAST_CODE,
-  email: "arun@kyptronix.com",
+  email: "just.inumailed@gmail.com",
   access: "global",
 };
 

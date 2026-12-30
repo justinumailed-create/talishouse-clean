@@ -50,7 +50,7 @@ describe("PIN Presentation Page", () => {
     expect(en.mapsite.presentation.inquire).toBe("Inquire About This Property");
     expect(en.mapsite.presentation.inquiryInvite).toContain("Request additional photographs");
     for (const value of [...Object.values(en.mapsite.presentation), ...Object.values(de.mapsite.presentation)]) {
-      expect(value).not.toMatch(/[\u2014\u2013]|TODO|PLACEHOLDER|scraped|Kyptronix/i);
+      expect(value).not.toMatch(/[\u2014\u2013]|TODO|PLACEHOLDER|scraped/i);
     }
   });
 });
