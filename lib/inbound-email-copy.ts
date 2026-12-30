@@ -55,6 +55,8 @@ export type InboundEmailCopy = {
   sendTestNeedAddress: string;
   sendTestNeedStreet: string;
   sendTestRecipientBlocked: string;
+  refresh: string;
+  refreshing: string;
   kind: Record<SentEmailKind, string>;
 };
 
@@ -113,6 +115,8 @@ export const INBOUND_EMAIL_COPY: Record<Locale, InboundEmailCopy> = {
     sendTestNeedAddress: "Enter a listing address.",
     sendTestNeedStreet: "Enter the street for the subject.",
     sendTestRecipientBlocked: "That recipient is not on the test allowlist.",
+    refresh: "Refresh",
+    refreshing: "Refreshing",
     kind: {
       reply: "Reply",
       outreach: "Outreach",
@@ -174,6 +178,8 @@ export const INBOUND_EMAIL_COPY: Record<Locale, InboundEmailCopy> = {
     sendTestNeedAddress: "Bitte eine Objektadresse eingeben.",
     sendTestNeedStreet: "Bitte die Straße für den Betreff eingeben.",
     sendTestRecipientBlocked: "Dieser Empfänger steht nicht auf der Testliste.",
+    refresh: "Aktualisieren",
+    refreshing: "Wird aktualisiert",
     kind: {
       reply: "Antwort",
       outreach: "Ansprache",

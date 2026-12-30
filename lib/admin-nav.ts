@@ -50,7 +50,6 @@ export function getAgentNavItems(scopes: readonly string[] | null | undefined): 
     items.push({ href: "/admin/talisbooks/bookshelves", label: "Bookshelves" });
   }
   if (granted.has("leads")) items.push({ href: "/admin/leads", label: "Leads" });
-  if (granted.has("leads-crm")) items.push({ href: "/admin/agent/leads", label: "Leads (CRM)" });
   if (granted.has(AISHA_TRANSCRIPTS_SCOPE)) items.push({ href: "/admin/agent/transcripts", label: "Aisha transcripts" });
   return items;
 }
@@ -82,6 +81,7 @@ export function getFullAdminNavItems(account: AdminAccount | null | undefined): 
 export const ADMIN_FLOW_NAV: ReadonlyArray<AdminNavItem & { scope: AdminScope }> = [
   { href: "/admin/dashboard", label: "Dashboard", scope: "dashboard" },
   { href: "/admin/email", label: "Email", scope: "dashboard" },
+  { href: "/admin/crm", label: "CRM", scope: "dashboard" },
   { href: "/admin/contracts", label: "Contracts", scope: "mapsites" },
 ];
 
@@ -140,6 +140,10 @@ export function isAdminNavItemActive(href: string, pathname: string): boolean {
   }
 
   if (href === "/admin/email" && pathname.startsWith("/admin/email")) {
+    return true;
+  }
+
+  if (href === "/admin/crm" && pathname.startsWith("/admin/crm")) {
     return true;
   }
 

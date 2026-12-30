@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { AgentAdminRecord, AgentMapSiteSummary } from "@/lib/agent-admins";
 import type { ManualPaymentRecord } from "@/lib/manual-payments";
-import { crmCopy } from "@/lib/crm-leads/copy";
 import { getLocale } from "@/lib/i18n/server";
 import { flowUi } from "@/lib/talispros/call-flow-copy";
 import { loadAgentBoard, loadAgentStats, loadLeaderboard, loadReviewBoard } from "@/lib/talispros/call-flow-server";
@@ -39,7 +38,7 @@ export const ASSOCIATE_START_STEPS = [
     accent: "border-emerald-300 bg-emerald-50",
     badge: "bg-emerald-600 text-white",
     title: { en: "Log notes and leads", de: "Notizen und Leads erfassen" },
-    text: { en: "Write your daily notes and update the CRM.", de: "Tagesnotizen schreiben und das CRM aktualisieren." },
+    text: { en: "Write your daily notes.", de: "Tagesnotizen schreiben." },
   },
 ] as const;
 
@@ -75,9 +74,7 @@ export default async function AgentDashboard({
     agent.privileges.includes(scope);
   const canMapSites = can("mapsites");
   const canCash = can("cash-payments");
-  const canLeads = can("leads-crm");
   const locale = (await getLocale()) === "de" ? "de" : "en";
-  const leadsCopy = crmCopy(locale);
   const ui = flowUi(locale);
   const active = agent.status === "active";
   const [cards, board, stats] = await Promise.all([
@@ -242,9 +239,6 @@ export default async function AgentDashboard({
       <div id="agent-quick-links" className="grid scroll-mt-6 gap-5 sm:grid-cols-2" data-testid="agent-quick-links">
         {[
           { href: "/admin/agent/notes", title: locale === "de" ? "Tagesnotizen" : "Daily notes", text: locale === "de" ? "Heutige Aufgaben und Dokumente." : "Log today’s tasks and upload documents.", badge: 0 },
-          ...(canLeads
-            ? [{ href: "/admin/agent/leads", title: leadsCopy.dashboardTitle, text: leadsCopy.dashboardText, badge: 0 }]
-            : []),
         ].map((item) => {
           const inner = (
             <>

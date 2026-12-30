@@ -75,6 +75,7 @@ export default function AdminEmailInbox({
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [refreshing, setRefreshing] = useState(false);
   const [mobileShowMessage, setMobileShowMessage] = useState(false);
 
   const filteredInbox = useMemo(() => {
@@ -130,6 +131,24 @@ export default function AdminEmailInbox({
     }
   }
 
+  async function refreshInbox() {
+    try {
+      const response = await fetch("/api/email/inbound");
+      if (response.ok) {
+        const payload = (await response.json()) as { emails?: InboundEmailRecord[] };
+        if (payload.emails) setEmails(payload.emails);
+      }
+    } catch {
+      // Keep the current list if refresh fails.
+    }
+  }
+
+  function refreshCurrentTab() {
+    setRefreshing(true);
+    const work = tab === "sent" ? refreshSent() : refreshInbox();
+    void work.finally(() => setRefreshing(false));
+  }
+
   function sendReply() {
     if (!selected) return;
     startTransition(async () => {
@@ -172,6 +191,15 @@ export default function AdminEmailInbox({
           }}
         >
           {copy.sentTab}
+        </button>
+        <button
+          type="button"
+          className={secondaryBtn}
+          onClick={refreshCurrentTab}
+          disabled={refreshing}
+          data-testid="email-refresh"
+        >
+          {refreshing ? copy.refreshing : copy.refresh}
         </button>
       </div>
 

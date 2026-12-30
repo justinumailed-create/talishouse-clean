@@ -18,6 +18,7 @@ export type SentEmailRecord = {
   htmlBody: string | null;
   kind: SentEmailKind;
   inReplyToInboundId: string | null;
+  outreachContactId?: string | null;
   status: string;
   error: string | null;
   sentAt: string;
@@ -35,6 +36,7 @@ export type LogSentEmailInput = {
   htmlBody?: string | null;
   kind: SentEmailKind;
   inReplyToInboundId?: string | null;
+  outreachContactId?: string | null;
   status?: "sent" | "failed";
   error?: string | null;
   rawMetadata?: Record<string, unknown>;
@@ -86,6 +88,7 @@ export function mapSentEmailRow(row: Record<string, unknown>): SentEmailRecord {
     htmlBody: (row.html_body as string | null) ?? null,
     kind: normalizeKind(row.kind),
     inReplyToInboundId: (row.in_reply_to_inbound_id as string | null) ?? null,
+    outreachContactId: (row.outreach_contact_id as string | null) ?? null,
     status: String(row.status || "sent"),
     error: (row.error as string | null) ?? null,
     sentAt: String(row.sent_at),
@@ -107,6 +110,7 @@ export function createSupabaseSentEmailStore(): SentEmailStore {
         html_body: input.htmlBody ?? null,
         kind: input.kind,
         in_reply_to_inbound_id: input.inReplyToInboundId ?? null,
+        outreach_contact_id: input.outreachContactId ?? null,
         status: input.status ?? "sent",
         error: input.error ?? null,
         raw_metadata: input.rawMetadata ?? {},

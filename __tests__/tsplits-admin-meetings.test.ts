@@ -171,12 +171,12 @@ describe("follow ups, to-dos and counts", () => {
 });
 
 describe("admin nav after retiring the call-flow screens", () => {
-  const FLOW = ["/admin/dashboard", "/admin/email"];
+  const FLOW = ["/admin/dashboard", "/admin/email", "/admin/crm"];
 
   it("shows the Global Admin Dashboard and Contracts", () => {
     const items = getAdminNavItems(getAdminAccountByFastCode("ARUN"));
-    expect(items.map((i) => i.href)).toEqual(["/admin/dashboard", "/admin/email", "/admin/contracts"]);
-    expect(items.map((i) => i.label)).toEqual(["Dashboard", "Email", "Contracts"]);
+    expect(items.map((i) => i.href)).toEqual(["/admin/dashboard", "/admin/email", "/admin/crm", "/admin/contracts"]);
+    expect(items.map((i) => i.label)).toEqual(["Dashboard", "Email", "CRM", "Contracts"]);
   });
 
   it("shows granted admins the dashboard item and keeps hidden routes reachable by scope", () => {
@@ -197,6 +197,7 @@ describe("admin nav after retiring the call-flow screens", () => {
     expect(getAdminNavItems(mapsitesAdmin).map((i) => i.href)).toEqual([
       "/admin/dashboard",
       "/admin/email",
+      "/admin/crm",
       "/admin/contracts",
     ]);
     expect(accountCanAccessAdminPath(mapsitesAdmin, "/admin/contracts")).toBe(true);

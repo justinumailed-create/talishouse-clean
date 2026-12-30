@@ -45,6 +45,7 @@ export type SiteEmailInput = {
   headers?: Record<string, string>;
   kind?: SentEmailKind;
   inReplyToInboundId?: string | null;
+  outreachContactId?: string | null;
   rawMetadata?: Record<string, unknown>;
 };
 
@@ -63,6 +64,7 @@ async function logSend(input: {
   text?: string;
   kind: SentEmailKind;
   inReplyToInboundId?: string | null;
+  outreachContactId?: string | null;
   status?: "sent" | "failed";
   error?: string | null;
   rawMetadata?: Record<string, unknown>;
@@ -77,6 +79,7 @@ async function logSend(input: {
     textBody: input.text ?? null,
     kind: input.kind,
     inReplyToInboundId: input.inReplyToInboundId,
+    outreachContactId: input.outreachContactId,
     status: input.status,
     error: input.error,
     rawMetadata: input.rawMetadata,
@@ -122,6 +125,7 @@ export async function sendSiteEmail(input: SiteEmailInput): Promise<SendResult> 
         text,
         kind,
         inReplyToInboundId: input.inReplyToInboundId,
+        outreachContactId: input.outreachContactId,
         status: "failed",
         error: error.message,
         rawMetadata: input.rawMetadata,
@@ -139,6 +143,7 @@ export async function sendSiteEmail(input: SiteEmailInput): Promise<SendResult> 
       text,
       kind,
       inReplyToInboundId: input.inReplyToInboundId,
+      outreachContactId: input.outreachContactId,
       rawMetadata: input.rawMetadata,
     });
     return { sent: true, id: data?.id };
@@ -154,6 +159,7 @@ export async function sendSiteEmail(input: SiteEmailInput): Promise<SendResult> 
       text,
       kind,
       inReplyToInboundId: input.inReplyToInboundId,
+      outreachContactId: input.outreachContactId,
       status: "failed",
       error: msg,
       rawMetadata: input.rawMetadata,
@@ -376,6 +382,7 @@ export async function sendNiceListingOutreach(params: {
   listingAddress: string;
   streetForSubject?: string;
   kind: "test" | "outreach";
+  outreachContactId?: string | null;
 }): Promise<SendResult> {
   const email = buildNiceListingEmail({
     firstName: params.firstName,
@@ -389,7 +396,11 @@ export async function sendNiceListingOutreach(params: {
     text: email.text,
     headers: email.headers,
     kind: params.kind,
-    rawMetadata: { helper: "sendNiceListingOutreach" },
+    outreachContactId: params.outreachContactId ?? null,
+    rawMetadata: {
+      helper: "sendNiceListingOutreach",
+      outreachContactId: params.outreachContactId ?? null,
+    },
   });
 }
 
