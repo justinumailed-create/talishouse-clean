@@ -111,6 +111,7 @@ export const de: Dictionary = {
     signingIn: "Anmeldung...",
     emptyError: "Geben Sie Ihren FAST Code ein.",
     failedError: "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    photoAlt: "Tsplits™ Heissluftballons",
   },
 
   kbUnlock: {

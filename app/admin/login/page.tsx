@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import AdminLoginForm from "@/components/admin/AdminLoginForm";
-import ContactSplitPhoto from "@/components/talispros/ContactSplitPhoto";
+import AdminLoginSplitPhoto from "@/components/admin/AdminLoginSplitPhoto";
 import { getAdminSessionAccount } from "@/lib/admin-auth";
 import { adminHomePath } from "@/lib/admin-constants";
 import { pageMetadata } from "@/lib/seo/page-metadata";
@@ -36,10 +36,7 @@ export default async function LoginPage({
       data-testid="admin-login-page"
     >
       <article className="grid w-full lg:grid-cols-2">
-        <ContactSplitPhoto
-          alt={t.home.assistants.webster.panelTitle}
-          testId="admin-login-photo"
-        />
+        <AdminLoginSplitPhoto alt={t.adminLogin.photoAlt} />
         <div className="min-w-0 px-6 pb-24 pt-12 sm:px-10 sm:pt-16 lg:px-14 lg:pb-28 lg:pt-20">
           <div
             className="mx-auto w-full max-w-[560px]"

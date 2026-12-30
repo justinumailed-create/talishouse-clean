@@ -132,6 +132,7 @@ export const en = {
     signingIn: "Signing in...",
     emptyError: "Enter your FAST code",
     failedError: "Could not sign in. Please try again.",
+    photoAlt: "Tsplits™ hot air balloons",
   },
 
   kbUnlock: {
