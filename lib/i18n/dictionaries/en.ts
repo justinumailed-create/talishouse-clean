@@ -124,6 +124,17 @@ export const en = {
     signedOut: "Signed out after 1 minute of inactivity.",
   },
 
+  adminLogin: {
+    kicker: "Tsplits™",
+    title: "Admin Login",
+    intro: "Enter your authorized admin FAST code.",
+    continue: "Continue",
+    signingIn: "Signing in...",
+    emptyError: "Enter your FAST code",
+    failedError: "Could not sign in. Please try again.",
+    photoAlt: "Tsplits™ hot air balloons",
+  },
+
   kbUnlock: {
     title: "Knowledge Base",
     prompt: "Enter your FAST Code to unlock.",
