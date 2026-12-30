@@ -9,6 +9,7 @@ import {
   type InboundEmailRecord,
 } from "@/lib/inbound-email";
 import { INBOUND_FROM } from "@/lib/inbound-email-address";
+import { logSentEmail } from "@/lib/sent-email";
 import { isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 
 async function storeOrThrow() {
@@ -45,17 +46,32 @@ export async function replyToInboundEmailAction(
     if (!email) return { ok: false, error: "Message not found." };
 
     const client = createResendReceivingClient();
-    await client.sendEmail({
+    const subject = replySubject(email.subject);
+    const html = `<p>${text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\n/g, "<br>")}</p>`;
+    const headers = buildReplyHeaders(email);
+    const sent = await client.sendEmail({
       from: INBOUND_FROM,
       to: [email.fromEmail],
-      subject: replySubject(email.subject),
+      subject,
       text,
-      html: `<p>${text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/\n/g, "<br>")}</p>`,
-      headers: buildReplyHeaders(email),
+      html,
+      headers,
+    });
+
+    await logSentEmail({
+      resendEmailId: sent.id,
+      fromEmail: INBOUND_FROM,
+      toEmails: [email.fromEmail],
+      subject,
+      textBody: text,
+      htmlBody: html,
+      kind: "reply",
+      inReplyToInboundId: email.id,
+      rawMetadata: { headers },
     });
 
     const updated = await store.setRepliedAt(id, new Date().toISOString());

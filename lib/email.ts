@@ -7,6 +7,7 @@ import {
   mapSiteCompletedHtml,
   weeklyMarketingReportHtml,
 } from "./email-templates";
+import { logSentEmail } from "./sent-email";
 
 const DEFAULT_EMAIL_FROM = "Tsplits™ <welcome@tsplits.com>";
 
@@ -53,13 +54,42 @@ async function send(
 
     if (error) {
       console.error("[email] Send error:", error);
+      await logSentEmail({
+        fromEmail: getEmailFrom(),
+        toEmails: [to],
+        subject,
+        htmlBody: html,
+        kind: "transactional",
+        status: "failed",
+        error: error.message,
+        rawMetadata: { helper: "send" },
+      });
       return { sent: false, error: error.message };
     }
 
+    await logSentEmail({
+      resendEmailId: data?.id,
+      fromEmail: getEmailFrom(),
+      toEmails: [to],
+      subject,
+      htmlBody: html,
+      kind: "transactional",
+      rawMetadata: { helper: "send" },
+    });
     return { sent: true, id: data?.id };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Unknown error";
     console.error("[email] Exception:", msg);
+    await logSentEmail({
+      fromEmail: getEmailFrom(),
+      toEmails: [to],
+      subject,
+      htmlBody: html,
+      kind: "transactional",
+      status: "failed",
+      error: msg,
+      rawMetadata: { helper: "send" },
+    });
     return { sent: false, error: msg };
   }
 }
@@ -221,8 +251,33 @@ export async function sendOwnershipLearnMoreInquiry(params: {
     });
     if (error) {
       console.error("[email] Ownership inquiry send error:", error);
+      await logSentEmail({
+        fromEmail: getEmailFrom(),
+        toEmails: [...params.recipients],
+        replyTo: [params.email],
+        subject: requestForm
+          ? `${heading} — ${params.name}`
+          : `${discuss ? "Share a Project Vision" : "Learn More"} — ${params.topic} — ${params.name}`,
+        htmlBody: html,
+        kind: "transactional",
+        status: "failed",
+        error: error.message,
+        rawMetadata: { helper: "sendOwnershipLearnMoreInquiry" },
+      });
       return { sent: false, error: error.message };
     }
+    await logSentEmail({
+      resendEmailId: data?.id,
+      fromEmail: getEmailFrom(),
+      toEmails: [...params.recipients],
+      replyTo: [params.email],
+      subject: requestForm
+        ? `${heading} — ${params.name}`
+        : `${discuss ? "Share a Project Vision" : "Learn More"} — ${params.topic} — ${params.name}`,
+      htmlBody: html,
+      kind: "transactional",
+      rawMetadata: { helper: "sendOwnershipLearnMoreInquiry" },
+    });
     return { sent: true, id: data?.id };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Unknown error";
@@ -275,7 +330,28 @@ export async function sendDemoBuiltNotification(params: {
       subject: `Build Demo created — ${where}`,
       html,
     });
-    if (error) return { sent: false, error: error.message };
+    if (error) {
+      await logSentEmail({
+        fromEmail: getEmailFrom(),
+        toEmails: [...params.recipients],
+        subject: `Build Demo created — ${where}`,
+        htmlBody: html,
+        kind: "transactional",
+        status: "failed",
+        error: error.message,
+        rawMetadata: { helper: "sendDemoBuiltNotification" },
+      });
+      return { sent: false, error: error.message };
+    }
+    await logSentEmail({
+      resendEmailId: data?.id,
+      fromEmail: getEmailFrom(),
+      toEmails: [...params.recipients],
+      subject: `Build Demo created — ${where}`,
+      htmlBody: html,
+      kind: "transactional",
+      rawMetadata: { helper: "sendDemoBuiltNotification" },
+    });
     return { sent: true, id: data?.id };
   } catch (err) {
     return { sent: false, error: err instanceof Error ? err.message : "Unknown error" };
