@@ -14,7 +14,6 @@ import {
   ADPRO_CATEGORY_OPTIONS,
   adproCategoryLabel,
 } from "@/lib/talispros/adpro-categories";
-import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 type SortKey = "fastCode" | "email" | "accountType" | "status" | "createdAt" | "form";
 type SortDir = "asc" | "desc";
@@ -403,7 +402,7 @@ export default function FormsManagerPage() {
                       )}
                     </td>
                     <td className="py-3 px-4 text-gray-500 text-sm whitespace-nowrap">
-                      {maskKyptronixForAdmin(row.email)}
+                      {row.email}
                     </td>
                     <td className="py-3 px-4 text-gray-500 text-sm whitespace-nowrap">
                       <div>{row.accountType || "—"}</div>

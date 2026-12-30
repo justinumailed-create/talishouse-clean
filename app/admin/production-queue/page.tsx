@@ -13,7 +13,6 @@ import {
 } from "@dnd-kit/core";
 import { useDroppable } from "@dnd-kit/core";
 import { useDraggable } from "@dnd-kit/core";
-import { maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
 
 interface QueueItem {
   id: string;
@@ -532,7 +531,7 @@ export default function ProductionQueuePage() {
                     className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-neutral-100 transition-colors"
                   >
                     <p className="text-sm font-medium text-neutral-900">{user.name}</p>
-                    <p className="text-xs text-neutral-400">{maskKyptronixForAdmin(user.email)}</p>
+                    <p className="text-xs text-neutral-400">{user.email}</p>
                   </button>
                 ))
               )}

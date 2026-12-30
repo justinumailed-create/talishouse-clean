@@ -1,7 +1,5 @@
 "use server";
 
-import { containsKyptronix, maskKyptronixForAdmin } from "@/lib/admin-display-privacy";
-
 import { revalidatePath } from "next/cache";
 import { requireAdminScope } from "@/lib/admin-auth";
 import type { AdminAccount } from "@/lib/admin-constants";
@@ -32,10 +30,8 @@ async function requireFreePinAdmin(): Promise<AdminAccount | null> {
 }
 
 function adminIdentity(account: AdminAccount): string {
-  // Never record a Kyptronix address in the grant changelog (Arun, Dec 17 2026).
-  const email =
-    account.email && !containsKyptronix(account.email) ? ` <${account.email}>` : "";
-  return maskKyptronixForAdmin(`${account.name} (${account.fastCode})${email}`);
+  const email = account.email ? ` <${account.email}>` : "";
+  return `${account.name} (${account.fastCode})${email}`;
 }
 
 /** Global Admin: look up a FAST Code™'s free PIN balance + its grant history. */

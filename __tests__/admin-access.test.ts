@@ -33,7 +33,7 @@ describe("Global Admin (single)", () => {
     expect(GLOBAL_ADMIN_FAST_CODE).toBe("ARUN");
     expect(arun?.access).toBe("global");
     expect(isGlobalAdmin(arun)).toBe(true);
-    expect(getAdminAccountByEmail("arun@kyptronix.com")?.fastCode).toBe("ARUN");
+    expect(getAdminAccountByEmail("just.inumailed@gmail.com")?.fastCode).toBe("ARUN");
     for (const scope of ["agents", "fast-codes", "partner-linking", "admin-access", "payments", "full-console"] as const) {
       expect(accountHasAdminScope(arun, scope)).toBe(true);
     }

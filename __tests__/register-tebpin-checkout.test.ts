@@ -184,7 +184,7 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     expect(english).not.toContain("mysamcart");
     expect(english).not.toContain("404");
     expect(english).not.toMatch(/\u2014/);
-    expect(english).not.toMatch(/TODO|PLACEHOLDER|scraped|Kyptronix/i);
+    expect(english).not.toMatch(/TODO|PLACEHOLDER|scraped/i);
 
     env.locale = "de";
     const german = await landingHtml();

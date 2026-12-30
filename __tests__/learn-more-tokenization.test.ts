@@ -79,7 +79,7 @@ describe("Tokenization Learn More", () => {
     expect(contact).toContain("Just.inumailed@gmail.com");
     expect(contact).toContain("remecom@mac.com");
     expect(contact).toContain("Tokenization");
-    expect(contact).not.toContain("kyptronix");
+    expect(contact).not.toContain("TODO");
 
     const api = readFileSync(
       join(root, "app/api/ownership-contact/route.ts"),

@@ -167,7 +167,7 @@ describe("Auto TEB process page", () => {
     ].join(" ");
     expect(copy).toContain("Tsplits™");
     expect(copy).toContain("Listings eBook");
-    expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD|Kyptronix/i);
+    expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD/i);
     expect(copy).not.toMatch(/\bscrap/i);
     expect(en.autoTebProcess.readyTitle).toBe("Your Listings eBook is ready");
     expect(en.autoTebProcess.readyBody).toBe(
@@ -207,7 +207,7 @@ describe("Auto TEB process page", () => {
     expect(note.metadata.claimHash).toBe(claimHash);
     expect(note.metadata.fastCode).toBe("rm01");
     expect(note.body).toContain("RM01");
-    expect(note.body).not.toMatch(/—|Kyptronix|scrap/i);
+    expect(note.body).not.toMatch(/—|scrap/i);
     expect(autoTebClaimTokenMatches(claimToken, claimHash)).toBe(true);
     expect(autoTebClaimTokenMatches("other-token", claimHash)).toBe(false);
     expect(autoTebRequestStatus(note.metadata)).toBe("pending");
@@ -279,15 +279,15 @@ describe("Auto TEB process page", () => {
     expect(panel).toContain("readAutoTebSavedPlacements");
     expect(panel).toContain("FAST Code:");
     expect(panel).not.toContain("claimHash");
-    expect(panel).toContain("maskKyptronixForAdmin");
-    expect(panel).not.toMatch(/Kyptronix Realty|@kyptronix/i);
+    expect(panel).toContain("item.metadata.brokerage");
+    expect(panel).not.toMatch(/TODO|PLACEHOLDER/i);
     const notificationsPage = read("app/admin/notifications/page.tsx");
     expect(notificationsPage).toContain("listAdminNotifications");
     expect(notificationsPage).toContain("AdminNotificationsPanel");
     const autoTebAdmin = read("app/admin/auto-teb-requests/page.tsx");
     expect(autoTebAdmin).toContain('redirect("/admin/notifications")');
     expect(autoTebAdmin).toContain('requireAdminScopePage("dashboard")');
-    expect(autoTebAdmin).not.toMatch(/Kyptronix/);
+    expect(autoTebAdmin).not.toMatch(/TODO|PLACEHOLDER/);
     const nav = read("lib/admin-nav.ts");
     expect(nav).not.toContain("/admin/auto-teb-requests");
     expect(nav).not.toContain("Auto TEB requests");

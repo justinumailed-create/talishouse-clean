@@ -168,7 +168,7 @@ describe("Edit Home Page wiring", () => {
         /[—–]/,
       );
       expect(`${copy.sidePreview} ${copy.sidePreviewAlt} ${copy.leftPanelPhotoHint}`).not.toMatch(
-        /Kyptronix|scraped|TODO|TBD/i,
+        /scraped|TODO|TBD/i,
       );
     }
     expect(Object.keys(de.personalHome.edit).sort()).toEqual(Object.keys(en.personalHome.edit).sort());

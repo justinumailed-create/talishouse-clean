@@ -160,7 +160,7 @@ describe("TEB admin gate wiring", () => {
     expect(gate).not.toContain("heroImageUrl");
     expect(gate).not.toContain("spreadImageUrl");
     expect(gate).not.toContain("\u2014");
-    expect(gate).not.toMatch(/TODO|PLACEHOLDER|Kyptronix/i);
+    expect(gate).not.toMatch(/TODO|PLACEHOLDER/i);
     expect(gate).toContain("{t.submit}");
     expect(gate).toContain("loginHref");
     expect(gate).toContain("translate-y-0");
@@ -186,11 +186,11 @@ describe("TEB admin gate wiring", () => {
     expect(de.tebAdminGate.body).toContain("Tsplits™");
     for (const value of Object.values(en.tebAdminGate)) {
       expect(value).not.toContain("\u2014");
-      expect(value).not.toMatch(/TODO|PLACEHOLDER|Kyptronix/i);
+      expect(value).not.toMatch(/TODO|PLACEHOLDER/i);
     }
     for (const value of Object.values(de.tebAdminGate)) {
       expect(value).not.toContain("\u2014");
-      expect(value).not.toMatch(/TODO|PLACEHOLDER|Kyptronix/i);
+      expect(value).not.toMatch(/TODO|PLACEHOLDER/i);
     }
   });
 

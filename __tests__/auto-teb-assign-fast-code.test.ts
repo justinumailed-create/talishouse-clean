@@ -104,7 +104,7 @@ describe("Auto TEB Assign your FAST Code", () => {
     ].join(" ");
     expect(copy).toContain("FAST Code");
     expect(copy).toContain("Listings eBook");
-    expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD|Kyptronix/i);
+    expect(copy).not.toMatch(/—|PLACEHOLDER|TODO|TBD/i);
     expect(copy).not.toMatch(/\bscrap/i);
     expect(en.autoTebProcess.assignBody).toContain("does not set up a Mapsite");
     expect(en.autoTebProcess.assignBody).toContain("does not require payment");
