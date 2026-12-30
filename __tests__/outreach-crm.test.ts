@@ -3,7 +3,9 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { brokerageDedupeKey, sameBrokerage } from "@/lib/outreach-crm/dedupe";
 import { parseOutreachCrmCsv, previewOutreachCrmImport } from "@/lib/outreach-crm/csv";
-import { filterCrmContacts, pickOnePerMarket, researchSampleIds, sortCrmContacts } from "@/lib/outreach-crm/filters";
+import { appendLoggedActivity, splitContactNotes } from "@/lib/outreach-crm/activity";
+import { filterCrmContacts, parseCrmFilters, pickOnePerMarket, researchSampleIds, sortCrmContacts } from "@/lib/outreach-crm/filters";
+import { formatCrmPhone } from "@/lib/outreach-crm/format";
 import {
   DEFAULT_NOVA_SCOTIA_HOLD_UNTIL,
   marketSendGate,
@@ -168,6 +170,32 @@ describe("outreach CRM list helpers", () => {
 
   it("matches phones by the last 10 digits", () => {
     expect(phonesMatch("+1 (709) 555-0199", "7095550199")).toBe(true);
+  });
+
+  it("formats cell numbers and applies saved views plus search", () => {
+    expect(formatCrmPhone("7096321415")).toBe("(709) 632-1415");
+    const rows = [
+      contact({ id: "1", brokerageName: "A", ownerName: "Darren Brake", cellPhone: "7096321415", status: "new" }),
+      contact({ id: "2", brokerageName: "B", ownerName: "Riley Chen", cellPhone: null, status: "sms_due", lastContactedAt: "2026-12-21T00:00:00.000Z" }),
+    ];
+    const searched = filterCrmContacts(rows, { search: "632-1415" });
+    expect(searched.map((row) => row.id)).toEqual(["1"]);
+    const sms = filterCrmContacts(rows, parseCrmFilters({ saved: "needs_sms" }));
+    expect(sms.map((row) => row.id)).toEqual(["2"]);
+    const fresh = filterCrmContacts(rows, parseCrmFilters({ saved: "not_contacted" }));
+    expect(fresh.map((row) => row.id)).toEqual(["1"]);
+  });
+
+  it("stores logged notes beside freeform contact notes", () => {
+    const notes = appendLoggedActivity("Priority market.", {
+      kind: "call",
+      at: "2026-12-21T15:00:00.000Z",
+      title: "Intro call",
+      detail: "Asked for a listing.",
+    });
+    const split = splitContactNotes(notes);
+    expect(split.freeNotes).toBe("Priority market.");
+    expect(split.activities[0]?.title).toBe("Intro call");
   });
 });
 

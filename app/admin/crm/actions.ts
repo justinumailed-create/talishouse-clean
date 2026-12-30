@@ -15,12 +15,18 @@ import {
   getNovaScotiaHoldUntil,
   getOutreachCrmContact,
   listOutreachCrmBrokerageKeys,
+  bulkSetOutreachCrmStatus,
   markOutreachCrmContactEmailed,
+  patchOutreachCrmContact,
   setNovaScotiaHoldUntil,
+  setOutreachCrmContactStatus,
+  setOutreachCrmResearchSample,
   updateOutreachCrmContact,
 } from "@/lib/outreach-crm/store";
 import { brokerageDedupeKey } from "@/lib/outreach-crm/dedupe";
+import { appendLoggedActivity, joinContactNotes, splitContactNotes, type OutreachCrmLoggedKind } from "@/lib/outreach-crm/activity";
 import type { OutreachCrmContactInput } from "@/lib/outreach-crm/model";
+import { parseOutreachStatus } from "@/lib/outreach-crm/model";
 
 async function requireCrmAdmin() {
   await requireAdminScope("dashboard");
@@ -189,5 +195,122 @@ export async function sendNiceListingAction(input: { contactId: string; listingA
     return { ok: true as const, testRouted: preview.preview.testRouted };
   } catch (error) {
     return { ok: false as const, error: error instanceof Error ? error.message : "The email could not be sent." };
+  }
+}
+
+export async function updateOutreachCrmStatusAction(input: {
+  contactId: string;
+  status: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    await requireCrmAdmin();
+    const result = await setOutreachCrmContactStatus(input.contactId, parseOutreachStatus(input.status));
+    if (!result.ok) return result;
+    revalidateCrm(input.contactId);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Could not update the status." };
+  }
+}
+
+export async function bulkUpdateOutreachCrmStatusAction(input: {
+  ids: string[];
+  status: string;
+}): Promise<{ ok: true; updated: number } | { ok: false; error: string }> {
+  try {
+    await requireCrmAdmin();
+    const result = await bulkSetOutreachCrmStatus(input.ids, parseOutreachStatus(input.status));
+    if (result.ok) revalidateCrm();
+    return result;
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Could not update the selected contacts." };
+  }
+}
+
+export async function bulkMarkOutreachCrmSampleAction(input: {
+  ids: string[];
+}): Promise<{ ok: true; updated: number } | { ok: false; error: string }> {
+  try {
+    await requireCrmAdmin();
+    const result = await setOutreachCrmResearchSample(input.ids, true);
+    if (result.ok) revalidateCrm();
+    return result;
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Could not mark the research sample." };
+  }
+}
+
+export async function patchOutreachCrmFieldAction(input: {
+  contactId: string;
+  field: string;
+  value: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    await requireCrmAdmin();
+    const field = input.field;
+    const value = input.value;
+    const patch: Record<string, string> = {};
+    if (
+      field === "ownerName" ||
+      field === "role" ||
+      field === "cellPhone" ||
+      field === "officePhone" ||
+      field === "email" ||
+      field === "brokerageName" ||
+      field === "market" ||
+      field === "province" ||
+      field === "country" ||
+      field === "address" ||
+      field === "notes" ||
+      field === "status"
+    ) {
+      patch[field] = value;
+    } else {
+      return { ok: false, error: "unknown_field" };
+    }
+    if (field === "notes") {
+      const current = await getOutreachCrmContact(input.contactId);
+      if (!current) return { ok: false, error: "not_found" };
+      patch.notes = joinContactNotes(value, splitContactNotes(current.notes).activities);
+    }
+    const result = await patchOutreachCrmContact(input.contactId, patch);
+    if (!result.ok) return result;
+    revalidateCrm(input.contactId);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Could not save the field." };
+  }
+}
+
+export async function logOutreachCrmActivityAction(input: {
+  contactId: string;
+  kind: OutreachCrmLoggedKind;
+  title: string;
+  detail?: string;
+  dueAt?: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    await requireCrmAdmin();
+    const contact = await getOutreachCrmContact(input.contactId);
+    if (!contact) return { ok: false, error: "not_found" };
+    const title = input.title.trim();
+    if (!title) return { ok: false, error: "missing_fields" };
+    const now = new Date().toISOString();
+    const notes = appendLoggedActivity(contact.notes, {
+      kind: input.kind,
+      at: now,
+      title,
+      detail: input.detail || null,
+      dueAt: input.dueAt || null,
+    });
+    const result = await patchOutreachCrmContact(input.contactId, {
+      notes,
+      lastContactedAt: input.kind === "call" ? now : contact.lastContactedAt,
+    });
+    if (!result.ok) return result;
+    revalidateCrm(input.contactId);
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Could not save the activity." };
   }
 }
