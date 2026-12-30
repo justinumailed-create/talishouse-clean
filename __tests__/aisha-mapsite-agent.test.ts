@@ -26,7 +26,8 @@ describe("Aisha agent by page", () => {
     expect(aishaHome).toContain("<GuideConversationPage");
     expect(aishaHome).toContain("ASSISTANT_PERSONAS.aisha");
     expect(guide).toContain("<GuideConversationPanel");
-    expect(guide).toContain("autoStart={call}");
+    expect(guide).toContain("talkLabel={talkLabel}");
+    expect(guide).not.toContain("autoStart");
     expect(aishaHome).not.toContain("agentId=");
     expect(aishaHome).not.toContain(AISHA_MAPSITE_AGENT_ID);
     expect(aishaHome).not.toContain("aisha-home-greeting");
