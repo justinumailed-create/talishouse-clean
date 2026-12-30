@@ -7,7 +7,8 @@ import {
   mapSiteCompletedHtml,
   weeklyMarketingReportHtml,
 } from "./email-templates";
-import { logSentEmail } from "./sent-email";
+import { logSentEmail, type SentEmailKind } from "./sent-email";
+import { buildNiceListingEmail } from "./outreach/nice-listing";
 
 const DEFAULT_EMAIL_FROM = "Tsplits™ <welcome@tsplits.com>";
 
@@ -15,7 +16,7 @@ function getResendApiKey(): string | undefined {
   return process.env.RESEND_API_KEY;
 }
 
-function getEmailFrom(): string {
+export function getEmailFrom(): string {
   return process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM;
 }
 
@@ -28,70 +29,147 @@ function getClient(): Resend | null {
   return new Resend(resendApiKey);
 }
 
-interface SendResult {
+export interface SendResult {
   sent: boolean;
   id?: string;
   error?: string;
 }
 
-async function send(
-  to: string,
-  subject: string,
-  html: string
-): Promise<SendResult> {
+export type SiteEmailInput = {
+  to: string | readonly string[];
+  subject: string;
+  html?: string;
+  text?: string;
+  from?: string;
+  replyTo?: string | readonly string[];
+  headers?: Record<string, string>;
+  kind?: SentEmailKind;
+  inReplyToInboundId?: string | null;
+  rawMetadata?: Record<string, unknown>;
+};
+
+function asAddressList(value: string | readonly string[] | undefined): string[] {
+  if (!value) return [];
+  return (Array.isArray(value) ? value : [value]).map((item) => item.trim()).filter(Boolean);
+}
+
+async function logSend(input: {
+  resendEmailId?: string | null;
+  fromEmail: string;
+  toEmails: string[];
+  replyTo?: string[];
+  subject: string;
+  html?: string;
+  text?: string;
+  kind: SentEmailKind;
+  inReplyToInboundId?: string | null;
+  status?: "sent" | "failed";
+  error?: string | null;
+  rawMetadata?: Record<string, unknown>;
+}): Promise<void> {
+  await logSentEmail({
+    resendEmailId: input.resendEmailId,
+    fromEmail: input.fromEmail,
+    toEmails: input.toEmails,
+    replyTo: input.replyTo,
+    subject: input.subject,
+    htmlBody: input.html ?? null,
+    textBody: input.text ?? null,
+    kind: input.kind,
+    inReplyToInboundId: input.inReplyToInboundId,
+    status: input.status,
+    error: input.error,
+    rawMetadata: input.rawMetadata,
+  });
+}
+
+/** Single logged Resend send used by every outbound path on the site. */
+export async function sendSiteEmail(input: SiteEmailInput): Promise<SendResult> {
+  const toEmails = asAddressList(input.to);
+  const replyTo = asAddressList(input.replyTo);
+  const fromEmail = input.from?.trim() || getEmailFrom();
+  const kind = input.kind ?? "transactional";
+  const html = input.html?.trim() ? input.html : undefined;
+  const text = input.text?.trim() ? input.text : undefined;
   const client = getClient();
   if (!client) {
     return { sent: false, error: "RESEND_API_KEY not configured" };
   }
+  if (toEmails.length === 0) {
+    return { sent: false, error: "Missing recipient" };
+  }
 
   try {
-    const { data, error } = await client.emails.send({
-      from: getEmailFrom(),
-      to,
-      subject,
-      html,
-    });
+    const payload = {
+      from: fromEmail,
+      to: toEmails,
+      subject: input.subject,
+      ...(html ? { html } : { text: text || "" }),
+      ...(html && text ? { text } : {}),
+      ...(replyTo.length === 1 ? { replyTo: replyTo[0] } : replyTo.length > 1 ? { replyTo } : {}),
+      ...(input.headers ? { headers: input.headers } : {}),
+    };
+    const { data, error } = await client.emails.send(payload);
 
     if (error) {
       console.error("[email] Send error:", error);
-      await logSentEmail({
-        fromEmail: getEmailFrom(),
-        toEmails: [to],
-        subject,
-        htmlBody: html,
-        kind: "transactional",
+      await logSend({
+        fromEmail,
+        toEmails,
+        replyTo,
+        subject: input.subject,
+        html,
+        text,
+        kind,
+        inReplyToInboundId: input.inReplyToInboundId,
         status: "failed",
         error: error.message,
-        rawMetadata: { helper: "send" },
+        rawMetadata: input.rawMetadata,
       });
       return { sent: false, error: error.message };
     }
 
-    await logSentEmail({
+    await logSend({
       resendEmailId: data?.id,
-      fromEmail: getEmailFrom(),
-      toEmails: [to],
-      subject,
-      htmlBody: html,
-      kind: "transactional",
-      rawMetadata: { helper: "send" },
+      fromEmail,
+      toEmails,
+      replyTo,
+      subject: input.subject,
+      html,
+      text,
+      kind,
+      inReplyToInboundId: input.inReplyToInboundId,
+      rawMetadata: input.rawMetadata,
     });
     return { sent: true, id: data?.id };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Unknown error";
     console.error("[email] Exception:", msg);
-    await logSentEmail({
-      fromEmail: getEmailFrom(),
-      toEmails: [to],
-      subject,
-      htmlBody: html,
-      kind: "transactional",
+    await logSend({
+      fromEmail,
+      toEmails,
+      replyTo,
+      subject: input.subject,
+      html,
+      text,
+      kind,
+      inReplyToInboundId: input.inReplyToInboundId,
       status: "failed",
       error: msg,
-      rawMetadata: { helper: "send" },
+      rawMetadata: input.rawMetadata,
     });
     return { sent: false, error: msg };
   }
+}
+
+async function send(to: string, subject: string, html: string): Promise<SendResult> {
+  return sendSiteEmail({
+    to,
+    subject,
+    html,
+    kind: "transactional",
+    rawMetadata: { helper: "send" },
+  });
 }
 
 export async function sendBuildRequestReceived(params: {
@@ -105,7 +183,7 @@ export async function sendBuildRequestReceived(params: {
     buildRequestReceivedHtml({
       recipientName: params.recipientName,
       requestId: params.requestId,
-    })
+    }),
   );
 }
 
@@ -122,7 +200,7 @@ export async function sendFastCodeGenerated(params: {
       recipientName: params.recipientName,
       fastCode: params.fastCode,
       mapsiteUrl: params.mapsiteUrl,
-    })
+    }),
   );
 }
 
@@ -139,7 +217,7 @@ export async function sendMapSiteAssigned(params: {
       recipientName: params.recipientName,
       clientName: params.clientName,
       fastCode: params.fastCode,
-    })
+    }),
   );
 }
 
@@ -156,7 +234,7 @@ export async function sendMapSiteCompleted(params: {
       recipientName: params.recipientName,
       fastCode: params.fastCode,
       mapsiteUrl: params.mapsiteUrl,
-    })
+    }),
   );
 }
 
@@ -173,7 +251,7 @@ export async function sendEbookCompleted(params: {
       recipientName: params.recipientName,
       fastCode: params.fastCode,
       ebookUrl: params.ebookUrl,
-    })
+    }),
   );
 }
 
@@ -190,7 +268,7 @@ export async function sendWeeklyMarketingReport(params: {
       recipientName: params.recipientName,
       fastCode: params.fastCode,
       summaryText: params.summaryText,
-    })
+    }),
   );
 }
 
@@ -235,55 +313,17 @@ export async function sendOwnershipLearnMoreInquiry(params: {
       <p style="white-space:pre-wrap">${escapeHtml(params.message)}</p>
     </div>
   `;
-  const client = getClient();
-  if (!client) {
-    return { sent: false, error: "RESEND_API_KEY not configured" };
-  }
-  try {
-    const { data, error } = await client.emails.send({
-      from: getEmailFrom(),
-      to: [...params.recipients],
-      replyTo: params.email,
-      subject: requestForm
-        ? `${heading} — ${params.name}`
-        : `${discuss ? "Share a Project Vision" : "Learn More"} — ${params.topic} — ${params.name}`,
-      html,
-    });
-    if (error) {
-      console.error("[email] Ownership inquiry send error:", error);
-      await logSentEmail({
-        fromEmail: getEmailFrom(),
-        toEmails: [...params.recipients],
-        replyTo: [params.email],
-        subject: requestForm
-          ? `${heading} — ${params.name}`
-          : `${discuss ? "Share a Project Vision" : "Learn More"} — ${params.topic} — ${params.name}`,
-        htmlBody: html,
-        kind: "transactional",
-        status: "failed",
-        error: error.message,
-        rawMetadata: { helper: "sendOwnershipLearnMoreInquiry" },
-      });
-      return { sent: false, error: error.message };
-    }
-    await logSentEmail({
-      resendEmailId: data?.id,
-      fromEmail: getEmailFrom(),
-      toEmails: [...params.recipients],
-      replyTo: [params.email],
-      subject: requestForm
-        ? `${heading} — ${params.name}`
-        : `${discuss ? "Share a Project Vision" : "Learn More"} — ${params.topic} — ${params.name}`,
-      htmlBody: html,
-      kind: "transactional",
-      rawMetadata: { helper: "sendOwnershipLearnMoreInquiry" },
-    });
-    return { sent: true, id: data?.id };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Unknown error";
-    console.error("[email] Ownership inquiry exception:", msg);
-    return { sent: false, error: msg };
-  }
+  const subject = requestForm
+    ? `${heading} — ${params.name}`
+    : `${discuss ? "Share a Project Vision" : "Learn More"} — ${params.topic} — ${params.name}`;
+  return sendSiteEmail({
+    to: params.recipients,
+    subject,
+    html,
+    replyTo: params.email,
+    kind: "transactional",
+    rawMetadata: { helper: "sendOwnershipLearnMoreInquiry" },
+  });
 }
 
 /** Build Demo created → team notification (where + who follows up). */
@@ -300,8 +340,6 @@ export async function sendDemoBuiltNotification(params: {
   followUp: string | null;
   followUpHasEmail: boolean;
 }): Promise<SendResult> {
-  const client = getClient();
-  if (!client) return { sent: false, error: "RESEND_API_KEY not configured" };
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.talispros.com").replace(/\/$/, "");
   const where = [params.region, params.country].filter(Boolean).join(", ") || "Unknown location";
   const mapsUrl = `https://www.google.com/maps?q=${params.latitude},${params.longitude}`;
@@ -323,39 +361,36 @@ export async function sendDemoBuiltNotification(params: {
       <p><a href="${link}">Open the demo Mapsite</a></p>
     </div>
   `;
-  try {
-    const { data, error } = await client.emails.send({
-      from: getEmailFrom(),
-      to: [...params.recipients],
-      subject: `Build Demo created — ${where}`,
-      html,
-    });
-    if (error) {
-      await logSentEmail({
-        fromEmail: getEmailFrom(),
-        toEmails: [...params.recipients],
-        subject: `Build Demo created — ${where}`,
-        htmlBody: html,
-        kind: "transactional",
-        status: "failed",
-        error: error.message,
-        rawMetadata: { helper: "sendDemoBuiltNotification" },
-      });
-      return { sent: false, error: error.message };
-    }
-    await logSentEmail({
-      resendEmailId: data?.id,
-      fromEmail: getEmailFrom(),
-      toEmails: [...params.recipients],
-      subject: `Build Demo created — ${where}`,
-      htmlBody: html,
-      kind: "transactional",
-      rawMetadata: { helper: "sendDemoBuiltNotification" },
-    });
-    return { sent: true, id: data?.id };
-  } catch (err) {
-    return { sent: false, error: err instanceof Error ? err.message : "Unknown error" };
-  }
+  return sendSiteEmail({
+    to: params.recipients,
+    subject: `Build Demo created — ${where}`,
+    html,
+    kind: "transactional",
+    rawMetadata: { helper: "sendDemoBuiltNotification" },
+  });
+}
+
+export async function sendNiceListingOutreach(params: {
+  to: string;
+  firstName: string;
+  listingAddress: string;
+  streetForSubject?: string;
+  kind: "test" | "outreach";
+}): Promise<SendResult> {
+  const email = buildNiceListingEmail({
+    firstName: params.firstName,
+    listingAddress: params.listingAddress,
+    streetForSubject: params.streetForSubject,
+  });
+  return sendSiteEmail({
+    to: params.to,
+    subject: email.subject,
+    html: email.html,
+    text: email.text,
+    headers: email.headers,
+    kind: params.kind,
+    rawMetadata: { helper: "sendNiceListingOutreach" },
+  });
 }
 
 function escapeHtml(value: string): string {
@@ -365,4 +400,3 @@ function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
-

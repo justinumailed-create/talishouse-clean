@@ -126,7 +126,12 @@ describe("sent email API and admin wiring", () => {
 
     const central = readFileSync(resolve("lib/email.ts"), "utf8");
     expect(central).toContain("logSentEmail");
+    expect(central).toContain("sendSiteEmail");
     expect(central).toContain('kind: "transactional"');
+
+    const inbound = readFileSync(resolve("lib/inbound-email.ts"), "utf8");
+    expect(inbound).toContain("sendSiteEmail");
+    expect(inbound).not.toContain("emails.send");
   });
 
   it("keeps Sent migration service-role only and searchable by recipient", () => {

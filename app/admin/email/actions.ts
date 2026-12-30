@@ -9,7 +9,9 @@ import {
   type InboundEmailRecord,
 } from "@/lib/inbound-email";
 import { INBOUND_FROM } from "@/lib/inbound-email-address";
-import { logSentEmail } from "@/lib/sent-email";
+import { sendNiceListingOutreach } from "@/lib/email";
+import { isOutreachTestRecipient } from "@/lib/outreach/test-recipients";
+import { streetFromListingAddress } from "@/lib/outreach/nice-listing";
 import { isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 
 async function storeOrThrow() {
@@ -53,25 +55,16 @@ export async function replyToInboundEmailAction(
       .replace(/>/g, "&gt;")
       .replace(/\n/g, "<br>")}</p>`;
     const headers = buildReplyHeaders(email);
-    const sent = await client.sendEmail({
+    await client.sendEmail({
       from: INBOUND_FROM,
       to: [email.fromEmail],
       subject,
       text,
       html,
       headers,
-    });
-
-    await logSentEmail({
-      resendEmailId: sent.id,
-      fromEmail: INBOUND_FROM,
-      toEmails: [email.fromEmail],
-      subject,
-      textBody: text,
-      htmlBody: html,
       kind: "reply",
       inReplyToInboundId: email.id,
-      rawMetadata: { headers },
+      rawMetadata: { headers, helper: "replyToInboundEmailAction" },
     });
 
     const updated = await store.setRepliedAt(id, new Date().toISOString());
@@ -79,5 +72,37 @@ export async function replyToInboundEmailAction(
     return { ok: true, email: updated };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "The reply could not be sent." };
+  }
+}
+
+export async function sendOutreachTestAction(input: {
+  to: string;
+  firstName: string;
+  listingAddress: string;
+  streetForSubject?: string;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    await requireAdminScope("dashboard");
+    const to = input.to.trim();
+    const firstName = input.firstName.trim();
+    const listingAddress = input.listingAddress.trim();
+    const streetForSubject = (input.streetForSubject || "").trim() || streetFromListingAddress(listingAddress);
+    if (!firstName) return { ok: false, error: "missing_first_name" };
+    if (!listingAddress) return { ok: false, error: "missing_listing_address" };
+    if (!streetForSubject) return { ok: false, error: "missing_street_for_subject" };
+    if (!isOutreachTestRecipient(to)) {
+      return { ok: false, error: "recipient_not_allowed" };
+    }
+    const sent = await sendNiceListingOutreach({
+      to,
+      firstName,
+      listingAddress,
+      streetForSubject,
+      kind: "test",
+    });
+    if (!sent.sent) return { ok: false, error: sent.error || "The test email could not be sent." };
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "The test email could not be sent." };
   }
 }

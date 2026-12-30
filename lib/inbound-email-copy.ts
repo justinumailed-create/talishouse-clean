@@ -38,6 +38,23 @@ export type InboundEmailCopy = {
   selectSent: string;
   backToInbox: string;
   backToSent: string;
+  sendTestTitle: string;
+  sendTestSubtitle: string;
+  sendTestRecipient: string;
+  sendTestFirstName: string;
+  sendTestListingAddress: string;
+  sendTestStreetForSubject: string;
+  sendTestFirstNamePlaceholder: string;
+  sendTestListingPlaceholder: string;
+  sendTestStreetPlaceholder: string;
+  sendTestButton: string;
+  sendTestSending: string;
+  sendTestSent: string;
+  sendTestError: string;
+  sendTestNeedFirstName: string;
+  sendTestNeedAddress: string;
+  sendTestNeedStreet: string;
+  sendTestRecipientBlocked: string;
   kind: Record<SentEmailKind, string>;
 };
 
@@ -79,6 +96,23 @@ export const INBOUND_EMAIL_COPY: Record<Locale, InboundEmailCopy> = {
     selectSent: "Select a sent message to read it.",
     backToInbox: "Back to inbox",
     backToSent: "Back to sent",
+    sendTestTitle: "Send test",
+    sendTestSubtitle: "Send Ralf's Nice Listing outreach email to an approved test inbox. The send is logged in Sent.",
+    sendTestRecipient: "Recipient",
+    sendTestFirstName: "First name",
+    sendTestListingAddress: "Listing address",
+    sendTestStreetForSubject: "Street for subject",
+    sendTestFirstNamePlaceholder: "First name",
+    sendTestListingPlaceholder: "Listing address",
+    sendTestStreetPlaceholder: "Street for subject",
+    sendTestButton: "Send test",
+    sendTestSending: "Sending",
+    sendTestSent: "Test email sent.",
+    sendTestError: "The test email could not be sent.",
+    sendTestNeedFirstName: "Enter a first name.",
+    sendTestNeedAddress: "Enter a listing address.",
+    sendTestNeedStreet: "Enter the street for the subject.",
+    sendTestRecipientBlocked: "That recipient is not on the test allowlist.",
     kind: {
       reply: "Reply",
       outreach: "Outreach",
@@ -123,6 +157,23 @@ export const INBOUND_EMAIL_COPY: Record<Locale, InboundEmailCopy> = {
     selectSent: "Wählen Sie eine gesendete Nachricht zum Lesen.",
     backToInbox: "Zurück zum Posteingang",
     backToSent: "Zurück zu Gesendet",
+    sendTestTitle: "Test senden",
+    sendTestSubtitle: "Senden Sie Ralfs Nice Listing Ansprache an ein freigegebenes Testpostfach. Der Versand wird unter Gesendet protokolliert.",
+    sendTestRecipient: "Empfänger",
+    sendTestFirstName: "Vorname",
+    sendTestListingAddress: "Objektadresse",
+    sendTestStreetForSubject: "Straße für den Betreff",
+    sendTestFirstNamePlaceholder: "Vorname",
+    sendTestListingPlaceholder: "Objektadresse",
+    sendTestStreetPlaceholder: "Straße für den Betreff",
+    sendTestButton: "Test senden",
+    sendTestSending: "Wird gesendet",
+    sendTestSent: "Test-E-Mail gesendet.",
+    sendTestError: "Die Test-E-Mail konnte nicht gesendet werden.",
+    sendTestNeedFirstName: "Bitte einen Vornamen eingeben.",
+    sendTestNeedAddress: "Bitte eine Objektadresse eingeben.",
+    sendTestNeedStreet: "Bitte die Straße für den Betreff eingeben.",
+    sendTestRecipientBlocked: "Dieser Empfänger steht nicht auf der Testliste.",
     kind: {
       reply: "Antwort",
       outreach: "Ansprache",
