@@ -74,9 +74,19 @@ describe("admin FAST code login submits once", () => {
 
   it("uses the public Tsplits shell and EN / DE login copy", () => {
     const layout = read("app/admin/login/layout.tsx");
+    const page = read("app/admin/login/page.tsx");
+    const photo = read("components/talispros/ContactSplitPhoto.tsx");
+    const contact = read("app/contact/page.tsx");
     expect(layout).toContain("TalisUChrome");
-    expect(form).toContain("talis-discuss-surface");
-    expect(form).toContain("style={{ maxWidth: 560 }}");
+    expect(page).toContain("talis-discuss-surface");
+    expect(page).toContain("style={{ maxWidth: 560 }}");
+    expect(page).toContain("grid w-full lg:grid-cols-2");
+    expect(page).toContain("ContactSplitPhoto");
+    expect(contact).toContain("ContactSplitPhoto");
+    expect(photo).toContain("ASSISTANT_PERSONAS.webster.portraitSrc");
+    expect(photo).toContain("lg:h-[calc(100dvh-68px)]");
+    expect(photo).toContain('sizes="(min-width: 1024px) 50vw, 100vw"');
+    expect(photo).toContain("object-cover object-[center_18%]");
     expect(form).toContain("tsplits-btn tsplits-btn-blue");
     expect(form).toContain("rounded-md");
     expect(form).not.toContain("btn-primary");

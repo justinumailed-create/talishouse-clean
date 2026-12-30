@@ -29,7 +29,10 @@ describe("Ralf Dec 24 portraits and M03", () => {
     expect(ASSISTANT_PERSONAS.webster.portraitSrc).toBe(WEBSTER_PORTRAIT_LARGE);
     expect(ASSISTANT_PERSONAS.webster.portraitSrcSmall).toBe(WEBSTER_PORTRAIT_SMALL);
 
-    expect(read("app/contact/page.tsx")).toContain("ASSISTANT_PERSONAS.webster.portraitSrc");
+    expect(read("app/contact/page.tsx")).toContain("ContactSplitPhoto");
+    expect(read("components/talispros/ContactSplitPhoto.tsx")).toContain(
+      "ASSISTANT_PERSONAS.webster.portraitSrc",
+    );
     expect(read("app/webster/page.tsx")).toContain("ASSISTANT_PERSONAS.webster");
     expect(read("app/webster/project/page.tsx")).toContain("ASSISTANT_PERSONAS.webster");
     expect(read("app/talisu/value-added/page.tsx")).toContain("WEBSTER_PORTRAIT_LARGE");

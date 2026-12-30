@@ -1,9 +1,8 @@
-import Image from "next/image";
 import { pageMetadata } from "@/lib/seo/page-metadata";
 import ContactColumn from "@/components/talispros/ContactColumn";
+import ContactSplitPhoto from "@/components/talispros/ContactSplitPhoto";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
-import { ASSISTANT_PERSONAS } from "@/lib/talispros/assistant-personas";
 
 export async function generateMetadata() {
   return pageMetadata("/contact");
@@ -25,19 +24,7 @@ export default async function ContactPage() {
       data-testid="contact-page"
     >
       <article className="grid w-full lg:grid-cols-2">
-        <div
-          className="relative aspect-[4/5] max-h-[60vh] overflow-hidden bg-[#e8e4dc] sm:max-h-[68vh] lg:sticky lg:top-[68px] lg:aspect-auto lg:h-[calc(100dvh-68px)] lg:max-h-none"
-          data-testid="contact-page-photo"
-        >
-          <Image
-            src={ASSISTANT_PERSONAS.webster.portraitSrc}
-            alt={dict.home.assistants.webster.panelTitle}
-            fill
-            priority
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover object-[center_18%]"
-          />
-        </div>
+        <ContactSplitPhoto alt={dict.home.assistants.webster.panelTitle} />
         <div className="min-w-0 px-6 pb-24 pt-12 sm:px-10 sm:pt-16 lg:px-14 lg:pb-28 lg:pt-20">
           <div className="mx-auto w-full max-w-[560px]" style={{ maxWidth: 560 }} data-testid="contact-page-content">
             <ContactColumn heading="h1" testId="contact-page-form" />
