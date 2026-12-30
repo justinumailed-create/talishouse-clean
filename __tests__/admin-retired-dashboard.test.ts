@@ -33,9 +33,9 @@ describe("retired Tsplits™ admin screens", () => {
   it("does not show Meetings or Follow up headings in the admin menu", () => {
     const groups = groupAdminNav(getAdminNavItems(getAdminAccountByFastCode("ARUN")));
     expect(groups.map((g) => g.title)).toEqual(["Overview", "Operations"]);
-    expect(groups.flatMap((g) => g.items.map((i) => i.label))).toEqual(["Dashboard", "Contracts"]);
+    expect(groups.flatMap((g) => g.items.map((i) => i.label))).toEqual(["Dashboard", "Email", "Contracts"]);
     const sidebar = getAdminNavItems(getAdminAccountByFastCode("ARUN"));
-    expect(sidebar.map((i) => i.href)).toEqual(["/admin/dashboard", "/admin/contracts"]);
+    expect(sidebar.map((i) => i.href)).toEqual(["/admin/dashboard", "/admin/email", "/admin/contracts"]);
     expect(sidebar.map((i) => i.label)).not.toContain("Meetings by Aisha");
     expect(sidebar.map((i) => i.label)).not.toContain("Follow Ups");
     expect(sidebar.map((i) => i.href)).not.toContain("/admin/meetings/aisha");
