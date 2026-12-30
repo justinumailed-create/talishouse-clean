@@ -137,6 +137,9 @@ describe("sent email API and admin wiring", () => {
     expect(sql).toMatch(/in_reply_to_inbound_id uuid references public\.inbound_emails\(id\)/);
     expect(sql).toMatch(/sent_at desc/);
     expect(sql).toMatch(/to_search/);
+    expect(sql).toMatch(/sent_emails_set_to_search/);
+    expect(sql).toMatch(/before insert or update of to_emails, to_search/);
+    expect(sql).not.toMatch(/generated always as/i);
     expect(sql).toMatch(/enable row level security/);
     expect(sql).toMatch(/grant select, insert, update on table public\.sent_emails to service_role/);
     expect(sql).not.toMatch(/grant .* to anon/i);
