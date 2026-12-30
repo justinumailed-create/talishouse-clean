@@ -11,7 +11,6 @@ const read = (path: string) => readFileSync(join(root, path), "utf8");
 const MASKED = [
   "components/admin/AdminLoginForm.tsx",
   "components/FastCodeGate.tsx",
-  "app/crm/login/page-client.tsx",
   "components/mapsite/MapSiteEditGate.tsx",
   "components/talisu/RegisterActions.tsx",
   "components/talispros/mapsite/MapSiteUrlGateDialog.tsx",

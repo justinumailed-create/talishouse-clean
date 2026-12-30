@@ -176,12 +176,12 @@ describe("agents cannot delete brokerage leads", () => {
     expect(read("components/admin/agents/AgentForm.tsx")).toMatch(/privileges: \["leads-crm"\]/);
     const withCrm = agent(["leads-crm"]);
     const without = agent(["mapsites"]);
-    expect(accountCanAccessAdminPath(withCrm, "/admin/agent/leads")).toBe(true);
-    expect(accountCanAccessAdminPath(withCrm, "/admin/agent/leads/import")).toBe(true);
+    expect(accountCanAccessAdminPath(withCrm, "/admin/agent/leads")).toBe(false);
+    expect(accountCanAccessAdminPath(withCrm, "/admin/agent/leads/import")).toBe(false);
     expect(accountCanAccessAdminPath(without, "/admin/agent/leads")).toBe(false);
     expect(accountCanAccessAdminPath(without, "/admin/leads")).toBe(false);
     expect(accountHasAdminScope(withCrm, "leads-crm")).toBe(true);
-    expect(getAdminNavItems(withCrm).map((item) => item.href)).toContain("/admin/agent/leads");
+    expect(getAdminNavItems(withCrm).map((item) => item.href)).not.toContain("/admin/agent/leads");
     expect(getAdminNavItems(without).map((item) => item.href)).not.toContain("/admin/agent/leads");
     const global: AdminAccount = { name: "Arun", fastCode: "ARUN", email: null, access: "global" };
     expect(accountCanAccessAdminPath(global, "/admin/agent/leads")).toBe(true);

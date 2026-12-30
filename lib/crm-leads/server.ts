@@ -2,7 +2,7 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getAdminSessionAccount } from "@/lib/admin-auth";
-import { accountHasAdminScope, isGlobalAdmin } from "@/lib/admin-constants";
+import { isGlobalAdmin } from "@/lib/admin-constants";
 import { logAgentAudit } from "@/lib/agent-admins";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import {
@@ -148,13 +148,6 @@ export async function requireCrmActor(): Promise<CrmActor | null> {
   const account = await getAdminSessionAccount();
   if (!account || account.mustChangePassword) return null;
   if (isGlobalAdmin(account)) return { role: "superadmin", name: account.name, agentId: null };
-  if (
-    account.access === "agent" &&
-    account.agentId &&
-    accountHasAdminScope(account, "leads-crm")
-  ) {
-    return { role: "agent", name: account.name, agentId: account.agentId };
-  }
   return null;
 }
 

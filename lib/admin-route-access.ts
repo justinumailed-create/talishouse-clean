@@ -9,7 +9,7 @@ const ADMIN_ROUTE_SCOPES: ReadonlyArray<{ prefix: string; scope: AdminScope | nu
   { prefix: "/admin/agent/chat", scope: null },
   { prefix: "/admin/agent/flow", scope: null },
   { prefix: "/admin/agent/review", scope: null },
-  { prefix: "/admin/agent/leads", scope: "leads-crm" },
+  { prefix: "/admin/agent/leads", scope: "dashboard" },
   { prefix: "/admin/agent/transcripts", scope: "aisha-transcripts" },
   { prefix: "/admin/associates", scope: "agents" },
   { prefix: "/admin/agents", scope: "agents" },
@@ -29,6 +29,7 @@ const ADMIN_ROUTE_SCOPES: ReadonlyArray<{ prefix: string; scope: AdminScope | nu
   { prefix: "/admin/products", scope: "platform-content" },
   { prefix: "/admin/notifications", scope: "dashboard" },
   { prefix: "/admin/email", scope: "dashboard" },
+  { prefix: "/admin/crm", scope: "dashboard" },
   { prefix: "/admin/auto-teb-requests", scope: "dashboard" },
   { prefix: "/admin/dashboard", scope: "dashboard" },
   // Tsplits™ call flow (ElevenLabs calls): admin consoles only, not Agent Admins.
