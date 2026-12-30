@@ -5,6 +5,7 @@ import { markInboundEmailReadAction, replyToInboundEmailAction } from "@/app/adm
 import type { InboundEmailRecord } from "@/lib/inbound-email";
 import type { InboundEmailCopy } from "@/lib/inbound-email-copy";
 import { sanitizeEmailHtml } from "@/lib/sanitize-email-html";
+import { sentEmailMatchesQuery, type SentEmailRecord } from "@/lib/sent-email";
 import { cardClass } from "@/components/admin/ui";
 
 const primaryBtn =
@@ -19,35 +20,61 @@ function formatWhen(iso: string, locale: "en" | "de"): string {
   }).format(new Date(iso));
 }
 
-function formatSize(bytes: number, locale: "en" | "de"): string {
+function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const kb = bytes / 1024;
-  if (kb < 1024) return `${kb.toFixed(kb < 10 ? 1 : 0)} ${locale === "de" ? "KB" : "KB"}`;
+  if (kb < 1024) return `${kb.toFixed(kb < 10 ? 1 : 0)} KB`;
   const mb = kb / 1024;
   return `${mb.toFixed(mb < 10 ? 1 : 0)} MB`;
 }
 
+function MessageBody({ html, text, title }: { html: string | null; text: string | null; title: string }) {
+  const sanitized = html ? sanitizeEmailHtml(html) : "";
+  if (sanitized) {
+    return (
+      <iframe
+        title={title}
+        sandbox=""
+        className="min-h-[16rem] w-full rounded-md border border-neutral-200 bg-white"
+        srcDoc={`<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;font-size:14px;line-height:1.5;color:#171717;margin:12px;}</style></head><body>${sanitized}</body></html>`}
+      />
+    );
+  }
+  return (
+    <pre className="whitespace-pre-wrap rounded-md border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-800">
+      {text || ""}
+    </pre>
+  );
+}
+
 export default function AdminEmailInbox({
   initialEmails,
+  initialSent,
   loadError,
+  sentLoadError,
   copy,
   locale,
 }: {
   initialEmails: InboundEmailRecord[];
+  initialSent: SentEmailRecord[];
   loadError: string | null;
+  sentLoadError: string | null;
   copy: InboundEmailCopy;
   locale: "en" | "de";
 }) {
+  const [tab, setTab] = useState<"inbox" | "sent">("inbox");
   const [emails, setEmails] = useState(initialEmails);
+  const [sent, setSent] = useState(initialSent);
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(initialEmails[0]?.id ?? null);
+  const [selectedSentId, setSelectedSentId] = useState<string | null>(initialSent[0]?.id ?? null);
   const [reply, setReply] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [mobileShowMessage, setMobileShowMessage] = useState(false);
 
-  const filtered = useMemo(() => {
+  const filteredInbox = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return emails;
     return emails.filter((email) => {
@@ -56,8 +83,10 @@ export default function AdminEmailInbox({
     });
   }, [emails, query]);
 
+  const filteredSent = useMemo(() => sent.filter((email) => sentEmailMatchesQuery(email, query)), [sent, query]);
   const selected = emails.find((email) => email.id === selectedId) ?? null;
-  const sanitized = selected?.htmlBody ? sanitizeEmailHtml(selected.htmlBody) : "";
+  const selectedSent = sent.find((email) => email.id === selectedSentId) ?? null;
+  const threadReplies = selected ? sent.filter((item) => item.inReplyToInboundId === selected.id) : [];
 
   function replaceEmail(next: InboundEmailRecord) {
     setEmails((current) => current.map((item) => (item.id === next.id ? next : item)));
@@ -96,14 +125,48 @@ export default function AdminEmailInbox({
         replaceEmail(result.email);
         setReply("");
         setNotice(copy.replySent);
+        try {
+          const response = await fetch("/api/email/sent");
+          if (response.ok) {
+            const payload = (await response.json()) as { emails?: SentEmailRecord[] };
+            if (payload.emails) setSent(payload.emails);
+          }
+        } catch {
+          // The reply already succeeded. The Sent tab refreshes on the next page load.
+        }
       } else {
         setError(result.error || copy.replyError);
       }
     });
   }
 
+  const showingSent = tab === "sent";
+
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className={tab === "inbox" ? primaryBtn : secondaryBtn}
+          onClick={() => {
+            setTab("inbox");
+            setMobileShowMessage(false);
+          }}
+        >
+          {copy.inboxTab}
+        </button>
+        <button
+          type="button"
+          className={tab === "sent" ? primaryBtn : secondaryBtn}
+          onClick={() => {
+            setTab("sent");
+            setMobileShowMessage(false);
+          }}
+        >
+          {copy.sentTab}
+        </button>
+      </div>
+
       <form
         className="flex flex-col gap-2 sm:flex-row"
         onSubmit={(event) => {
@@ -113,7 +176,7 @@ export default function AdminEmailInbox({
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={copy.searchPlaceholder}
+          placeholder={showingSent ? copy.sentSearchPlaceholder : copy.searchPlaceholder}
           className="h-10 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm text-neutral-900 outline-none focus:border-[#046bd9] focus:ring-2 focus:ring-[#046bd9]/20"
         />
         <button type="submit" className={secondaryBtn}>
@@ -121,15 +184,54 @@ export default function AdminEmailInbox({
         </button>
       </form>
 
-      {loadError ? <p className={`${cardClass} p-4 text-sm text-red-700`}>{copy.loadError}</p> : null}
+      {showingSent
+        ? sentLoadError
+          ? <p className={`${cardClass} p-4 text-sm text-red-700`}>{copy.sentLoadError}</p>
+          : null
+        : loadError
+          ? <p className={`${cardClass} p-4 text-sm text-red-700`}>{copy.loadError}</p>
+          : null}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <section className={`${cardClass} overflow-hidden ${mobileShowMessage ? "hidden lg:block" : ""}`}>
-          {filtered.length === 0 ? (
+          {showingSent ? (
+            filteredSent.length === 0 ? (
+              <p className="p-5 text-sm text-neutral-500">{query.trim() ? copy.emptySentSearch : copy.emptySent}</p>
+            ) : (
+              <ul className="divide-y divide-neutral-100">
+                {filteredSent.map((email) => {
+                  const active = email.id === selectedSentId;
+                  return (
+                    <li key={email.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedSentId(email.id);
+                          setMobileShowMessage(true);
+                        }}
+                        className={`flex w-full flex-col gap-1 px-4 py-3 text-left ${
+                          active ? "bg-[#046bd9]/10" : "hover:bg-neutral-50"
+                        }`}
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="truncate text-sm font-medium text-neutral-800">{email.toEmails.join(", ")}</span>
+                          <span className="shrink-0 text-[11px] text-neutral-500">{formatWhen(email.sentAt, locale)}</span>
+                        </span>
+                        <span className="truncate text-sm text-neutral-600">{email.subject || copy.noSubject}</span>
+                        <span className="inline-flex w-fit rounded-md bg-[#046bd9]/10 px-2 py-0.5 text-[11px] font-semibold text-[#046bd9]">
+                          {copy.kind[email.kind]}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )
+          ) : filteredInbox.length === 0 ? (
             <p className="p-5 text-sm text-neutral-500">{query.trim() ? copy.emptySearch : copy.empty}</p>
           ) : (
             <ul className="divide-y divide-neutral-100">
-              {filtered.map((email) => {
+              {filteredInbox.map((email) => {
                 const unread = !email.readAt;
                 const active = email.id === selectedId;
                 return (
@@ -164,7 +266,37 @@ export default function AdminEmailInbox({
         </section>
 
         <section className={`${cardClass} min-h-[28rem] p-5 ${mobileShowMessage ? "" : "hidden lg:block"}`}>
-          {!selected ? (
+          {showingSent ? (
+            !selectedSent ? (
+              <p className="text-sm text-neutral-500">{copy.selectSent}</p>
+            ) : (
+              <div className="space-y-4">
+                <button type="button" className={`${secondaryBtn} lg:hidden`} onClick={() => setMobileShowMessage(false)}>
+                  {copy.backToSent}
+                </button>
+                <div>
+                  <h2 className="text-lg font-semibold text-neutral-900">{selectedSent.subject || copy.noSubject}</h2>
+                  <p className="mt-1 text-sm text-neutral-600">
+                    {copy.from}: {selectedSent.fromEmail}
+                  </p>
+                  <p className="text-sm text-neutral-600">
+                    {copy.to}: {selectedSent.toEmails.join(", ")}
+                  </p>
+                  <p className="text-sm text-neutral-500">
+                    {copy.sentAt}: {formatWhen(selectedSent.sentAt, locale)}
+                  </p>
+                  <span className="mt-2 inline-flex rounded-md bg-[#046bd9]/10 px-2 py-0.5 text-[11px] font-semibold text-[#046bd9]">
+                    {copy.kind[selectedSent.kind]}
+                  </span>
+                </div>
+                <MessageBody
+                  html={selectedSent.htmlBody}
+                  text={selectedSent.textBody}
+                  title={selectedSent.subject || copy.noSubject}
+                />
+              </div>
+            )
+          ) : !selected ? (
             <p className="text-sm text-neutral-500">{copy.selectMessage}</p>
           ) : (
             <div className="space-y-4">
@@ -202,25 +334,31 @@ export default function AdminEmailInbox({
                   <ul className="mt-1 space-y-1 text-sm text-neutral-700">
                     {selected.attachments.map((attachment) => (
                       <li key={`${attachment.filename}-${attachment.size}`}>
-                        {attachment.filename} ({formatSize(attachment.size, locale)})
+                        {attachment.filename} ({formatSize(attachment.size)})
                       </li>
                     ))}
                   </ul>
                 </div>
               ) : null}
 
-              {sanitized ? (
-                <iframe
-                  title={selected.subject || copy.noSubject}
-                  sandbox=""
-                  className="min-h-[16rem] w-full rounded-md border border-neutral-200 bg-white"
-                  srcDoc={`<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;font-size:14px;line-height:1.5;color:#171717;margin:12px;}</style></head><body>${sanitized}</body></html>`}
-                />
-              ) : (
-                <pre className="whitespace-pre-wrap rounded-md border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-800">
-                  {selected.textBody || ""}
-                </pre>
-              )}
+              <MessageBody html={selected.htmlBody} text={selected.textBody} title={selected.subject || copy.noSubject} />
+
+              {threadReplies.length > 0 ? (
+                <div className="space-y-3 border-t border-neutral-200 pt-4">
+                  <p className="text-sm font-semibold text-neutral-900">{copy.replies}</p>
+                  {threadReplies.map((item) => (
+                    <div key={item.id} className="rounded-md border border-neutral-200 bg-neutral-50 p-4">
+                      <p className="text-sm font-semibold text-neutral-900">{item.subject || copy.noSubject}</p>
+                      <p className="text-xs text-neutral-500">
+                        {copy.to}: {item.toEmails.join(", ")} · {formatWhen(item.sentAt, locale)}
+                      </p>
+                      <div className="mt-3">
+                        <MessageBody html={item.htmlBody} text={item.textBody} title={item.subject || copy.noSubject} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
 
               <div className="space-y-2 border-t border-neutral-200 pt-4">
                 <p className="text-sm font-semibold text-neutral-900">{copy.reply}</p>
