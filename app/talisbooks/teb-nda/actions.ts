@@ -29,6 +29,9 @@ export async function signTebNdaAction(input: {
   const slug = input.bookSlug.trim();
   const book = await loadBookNdaSettings(slug);
   if (!book) return { ok: false, error: "missingBook" };
+  if (book.requireAdmin) {
+    return { ok: false, error: "missingBook" };
+  }
   if (!book.requireNda && !(await visitorMaySkipTebNda(book.fastCode))) {
     return { ok: false, error: "missingBook" };
   }

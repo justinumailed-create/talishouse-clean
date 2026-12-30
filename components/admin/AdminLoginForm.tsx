@@ -6,8 +6,15 @@ import { loginAdminWithFastCodeAction } from "@/app/admin/actions";
 import SecretTextField from "@/components/talispros/SecretTextField";
 import { normalizeFastCode, setAdminSession } from "@/lib/fast-code";
 import { useT } from "@/lib/i18n/client";
+import { safeAdminLoginNextPath } from "@/lib/talisbooks/teb-admin-gate";
 
-export default function AdminLoginForm({ notice = null }: { notice?: string | null }) {
+export default function AdminLoginForm({
+  notice = null,
+  nextPath = null,
+}: {
+  notice?: string | null;
+  nextPath?: string | null;
+}) {
   const t = useT();
   const [fastCode, setFastCode] = useState("");
   const [loading, setLoading] = useState(false);
@@ -44,8 +51,8 @@ export default function AdminLoginForm({ notice = null }: { notice?: string | nu
       }
 
       setAdminSession(result.fastCode);
-      // Stay locked until this page unmounts after the dashboard opens.
-      router.replace("/admin/dashboard");
+      // Stay locked until this page unmounts after the destination opens.
+      router.replace(safeAdminLoginNextPath(nextPath) || "/admin/dashboard");
       router.refresh();
     } catch {
       setError("Could not sign in. Please try again.");

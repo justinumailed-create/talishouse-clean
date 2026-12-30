@@ -467,14 +467,20 @@ export async function getMapSiteEbookContext(
     })),
   );
   const { bookRequiresNda } = await import("@/lib/talisbooks/teb-nda");
+  const { bookRequiresAdmin } = await import("@/lib/talisbooks/teb-admin-gate");
   const { visitorMayOpenTebPages } = await import("@/lib/talisbooks/teb-nda-server");
+  const primarySettings =
+    primaryRow && "settings" in primaryRow ? primaryRow.settings : null;
+  const primaryNeedsGate =
+    bookRequiresAdmin(primarySettings) || bookRequiresNda(primarySettings);
   const primaryGated =
     Boolean(primaryRow?.slug) &&
-    bookRequiresNda(primaryRow && "settings" in primaryRow ? primaryRow.settings : null) &&
+    primaryNeedsGate &&
     !(await visitorMayOpenTebPages({
       slug: primaryRow!.slug,
       fastCode: primaryRow && "fast_code" in primaryRow ? String(primaryRow.fast_code || "") : fastCode,
-      requireNda: true,
+      requireNda: bookRequiresNda(primarySettings),
+      requireAdmin: bookRequiresAdmin(primarySettings),
     }));
   if (primaryGated) listingImageUrls = [];
   if (listingImageUrls.length === 0 && primaryRow?.slug) {

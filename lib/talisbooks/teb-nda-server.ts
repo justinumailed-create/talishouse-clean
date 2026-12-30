@@ -19,6 +19,7 @@ import {
   bookRequiresNda,
   tebNdaPlainText,
 } from "@/lib/talisbooks/teb-nda";
+import { bookRequiresAdmin, decideTebAccess } from "@/lib/talisbooks/teb-admin-gate";
 import {
   parseTebNdaLocationFromHtml,
   parseTebNdaLocationJson,
@@ -41,6 +42,7 @@ export async function loadBookNdaSettings(slug: string): Promise<{
   fastCode: string | null;
   mapsiteId: string | null;
   requireNda: boolean;
+  requireAdmin: boolean;
   coverImageUrl: string | null;
 } | null> {
   const normalized = slug.trim();
@@ -71,6 +73,7 @@ export async function loadBookNdaSettings(slug: string): Promise<{
     fastCode: data.fast_code?.trim().toLowerCase() || null,
     mapsiteId: data.mapsite_id,
     requireNda: bookRequiresNda(data.settings),
+    requireAdmin: bookRequiresAdmin(data.settings),
     coverImageUrl,
   };
 }
@@ -105,17 +108,34 @@ export async function visitorHasSignedTebNda(bookSlug: string): Promise<boolean>
   return signedNdaMatchesBook(id, bookSlug);
 }
 
-/** Server gate: gated books stay closed until owner/admin or a matching signed cookie. */
+/** Server gate: admin-only books need an admin session; NDA books stay closed until owner/admin or a matching signed cookie. */
 export async function visitorMayOpenTebPages(input: {
   slug: string;
   fastCode?: string | null;
   requireNda?: boolean;
+  requireAdmin?: boolean;
 }): Promise<boolean> {
-  const requireNda =
-    input.requireNda ?? (await loadBookNdaSettings(input.slug))?.requireNda ?? false;
+  const loaded =
+    input.requireNda === undefined || input.requireAdmin === undefined
+      ? await loadBookNdaSettings(input.slug)
+      : null;
+  const requireAdmin = input.requireAdmin ?? loaded?.requireAdmin ?? false;
+  const requireNda = input.requireNda ?? loaded?.requireNda ?? false;
+  const hasAdminSession = requireAdmin ? Boolean(await getAdminSessionAccount()) : false;
+  if (requireAdmin) {
+    return decideTebAccess({ requireAdmin: true, hasAdminSession }) === "open";
+  }
   if (!requireNda) return true;
-  if (await visitorMaySkipTebNda(input.fastCode)) return true;
-  return visitorHasSignedTebNda(input.slug);
+  const maySkipNda = await visitorMaySkipTebNda(input.fastCode);
+  const hasSignedNda = maySkipNda ? false : await visitorHasSignedTebNda(input.slug);
+  return (
+    decideTebAccess({
+      requireAdmin: false,
+      requireNda: true,
+      maySkipNda,
+      hasSignedNda,
+    }) === "open"
+  );
 }
 
 export async function visitorMayReadBookPagesById(bookId: string): Promise<boolean> {
@@ -130,6 +150,7 @@ export async function visitorMayReadBookPagesById(bookId: string): Promise<boole
     slug: data.slug,
     fastCode: data.fast_code,
     requireNda: bookRequiresNda(data.settings),
+    requireAdmin: bookRequiresAdmin(data.settings),
   });
 }
 

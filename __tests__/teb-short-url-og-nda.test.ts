@@ -160,7 +160,7 @@ describe("TEB NDA gate", () => {
     const open = read("lib/talisbooks/viewer/open-viewer.tsx");
     expect(open).toContain("visitorMayOpenTebPages");
     expect(open).toContain("TebNdaSigner");
-    expect(open).toContain("private: Boolean(book.requireNda)");
+    expect(open).toContain("private: Boolean(book.requireNda || book.requireAdmin)");
     expect(open).toContain("loadBookNdaSettings");
     expect(open.indexOf("loadBookNdaSettings")).toBeLessThan(
       open.indexOf("resolveViewerBookBySlug(input.slug"),

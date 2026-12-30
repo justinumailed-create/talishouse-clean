@@ -13,6 +13,7 @@ import {
   type OwnerEbookPage,
 } from "@/lib/talisbooks/owner-ebook-editor-model";
 import { bookRequiresNda, withRequireNda } from "@/lib/talisbooks/teb-nda";
+import { bookRequiresAdmin, withRequireAdmin } from "@/lib/talisbooks/teb-admin-gate";
 
 type Result<T = unknown> = ({ success: true } & T) | { success: false; error: string };
 
@@ -79,6 +80,7 @@ export async function loadOwnerEbook(
       pageCount: rows.length,
       fastCode: owned.fastCode,
       requireNda: bookRequiresNda(owned.book.settings),
+      requireAdmin: bookRequiresAdmin(owned.book.settings),
     },
     pages: rows.map(ownerEbookPageFromRow),
   };
@@ -192,6 +194,24 @@ export async function updateOwnerEbookNda(input: {
     .from("talisbooks_books")
     .update({
       settings: withRequireNda(owned.book.settings, input.requireNda),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", owned.book.id);
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}
+
+export async function updateOwnerEbookAdminGate(input: {
+  fastCode: string;
+  bookId: string;
+  requireAdmin: boolean;
+}): Promise<Result> {
+  const owned = await assertOwnerBook(input.bookId, input.fastCode);
+  if (!owned.ok) return { success: false, error: owned.error };
+  const { error } = await getSupabaseAdmin()
+    .from("talisbooks_books")
+    .update({
+      settings: withRequireAdmin(owned.book.settings, input.requireAdmin),
       updated_at: new Date().toISOString(),
     })
     .eq("id", owned.book.id);

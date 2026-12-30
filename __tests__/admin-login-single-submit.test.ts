@@ -33,9 +33,10 @@ describe("admin FAST code login submits once", () => {
 
   it("keeps the original dashboard navigation and stays locked after success", () => {
     const success = sliceBetween(handler, "setAdminSession(result.fastCode)", "} catch {");
-    expect(success).toContain('router.replace("/admin/dashboard")');
+    expect(success).toContain('safeAdminLoginNextPath(nextPath) || "/admin/dashboard"');
+    expect(success).toContain("router.replace(");
     expect(success).toContain("router.refresh()");
-    expect(success.indexOf('router.replace("/admin/dashboard")')).toBeLessThan(
+    expect(success.indexOf("router.replace(")).toBeLessThan(
       success.indexOf("router.refresh()"),
     );
     expect(success).not.toContain("unlock()");

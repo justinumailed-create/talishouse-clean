@@ -13,6 +13,7 @@ import {
   deleteOwnerEbookPages,
   loadOwnerEbook,
   reorderOwnerEbookPages,
+  updateOwnerEbookAdminGate,
   updateOwnerEbookDetails,
   updateOwnerEbookNda,
   updateOwnerEbookPage,
@@ -88,6 +89,21 @@ export async function saveOwnerEbookNdaAction(input: {
   const auth = await authorize(input.fastCode);
   if ("success" in auth) return auth;
   const result = await updateOwnerEbookNda({ ...input, fastCode: auth.fastCode });
+  if (result.success) {
+    revalidateBook(auth.fastCode);
+    revalidatePath(`/${auth.fastCode}/teb`);
+  }
+  return result.success ? { success: true } : result;
+}
+
+export async function saveOwnerEbookAdminGateAction(input: {
+  fastCode: string;
+  bookId: string;
+  requireAdmin: boolean;
+}): Promise<{ success: true } | Fail> {
+  const auth = await authorize(input.fastCode);
+  if ("success" in auth) return auth;
+  const result = await updateOwnerEbookAdminGate({ ...input, fastCode: auth.fastCode });
   if (result.success) {
     revalidateBook(auth.fastCode);
     revalidatePath(`/${auth.fastCode}/teb`);
