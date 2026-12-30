@@ -49,7 +49,7 @@ function wrap(content: string) {
                 <tr>
                   <td style="padding-bottom:24px;border-bottom:1px solid #e5e5e5">
                     <h1 style="margin:0;font-size:18px;font-weight:600;color:#111;letter-spacing:-0.3px">
-                      Talishouse
+                      Tsplits™
                     </h1>
                   </td>
                 </tr>
@@ -57,7 +57,7 @@ function wrap(content: string) {
                 <tr>
                   <td style="padding-top:24px;border-top:1px solid #e5e5e5;text-align:center">
                     <p style="margin:0;font-size:12px;color:#8e8e93">
-                      Talishouse Inc. &middot; Building better Mapsites
+                      Tsplits™ &middot; Building better Mapsites
                     </p>
                   </td>
                 </tr>
