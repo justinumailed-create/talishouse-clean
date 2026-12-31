@@ -226,13 +226,23 @@ function seedContacts(): OutreachCrmContact[] {
       ],
       notes:
         index === 0
-          ? appendLoggedActivity("Priority market for Tsplits™ outreach.", {
-              kind: "call",
-              at: "2026-12-21T15:00:00.000Z",
-              title: "Intro call with Darren Brake",
-              detail: "Asked for a Nice Listing on 18 West Street.",
-              dueAt: null,
-            })
+          ? appendLoggedActivity(
+              [
+                "Overview: Independent brokerage serving western Newfoundland with residential resale and relocation.",
+                "Size: About 12 agents plus two owner-brokers.",
+                "Market and focus: Corner Brook and the Bay of Islands. Family homes and waterfront listings.",
+                "Online presence: Public brokerage site and directory listings.",
+                "Fit for Tsplits™: Owner-led shop that still books listing appointments by phone.",
+                "Source: Public brokerage directory, fetched 2026-12-18.",
+              ].join("\n"),
+              {
+                kind: "call",
+                at: "2026-12-21T15:00:00.000Z",
+                title: "Intro call with Darren Brake",
+                detail: "Asked for a Nice Listing on 18 West Street.",
+                dueAt: null,
+              },
+            )
           : null,
     });
     return {

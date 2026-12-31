@@ -20,20 +20,51 @@ type StoredActivity = {
   dueAt?: string | null;
 };
 
+/** Keep internal line breaks; trim only the outer edges. */
+export function normalizeFreeNotes(freeNotes: string | null | undefined): string {
+  return (freeNotes || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+}
+
 export function splitContactNotes(notes: string | null | undefined): {
   freeNotes: string;
   activities: OutreachCrmLoggedActivity[];
 } {
   const raw = notes || "";
   const index = raw.indexOf(CRM_ACTIVITY_MARK);
-  if (index < 0) return { freeNotes: raw.trim(), activities: [] };
-  const freeNotes = raw.slice(0, index).trim();
+  if (index < 0) return { freeNotes: normalizeFreeNotes(raw), activities: [] };
+  const freeNotes = normalizeFreeNotes(raw.slice(0, index));
   const payload = raw.slice(index + CRM_ACTIVITY_MARK.length).trim();
   return { freeNotes, activities: parseActivityPayload(payload) };
 }
 
+/** Marker plus the stored activity payload, unchanged. Empty when notes have no activity block. */
+export function contactNotesActivitySuffix(notes: string | null | undefined): string {
+  const raw = notes || "";
+  const index = raw.indexOf(CRM_ACTIVITY_MARK);
+  if (index < 0) return "";
+  return raw.slice(index);
+}
+
+/**
+ * Replace only the freeform notes before `[[crm-activity]]`.
+ * The marker and everything after it stay byte for byte.
+ */
+export function replaceFreeNotes(notes: string | null | undefined, freeNotes: string): string {
+  const suffix = contactNotesActivitySuffix(notes);
+  const body = normalizeFreeNotes(freeNotes);
+  if (!suffix) return body;
+  return body ? `${body}\n${suffix}` : suffix;
+}
+
+/** Single-line preview for list or compact surfaces. Full notes stay on the record page. */
+export function previewContactNotes(notes: string | null | undefined, maxLength = 80): string {
+  const text = splitContactNotes(notes).freeNotes.replace(/\s+/g, " ").trim();
+  if (text.length <= maxLength) return text;
+  return `${text.slice(0, Math.max(0, maxLength - 1)).trimEnd()}…`;
+}
+
 export function joinContactNotes(freeNotes: string, activities: readonly OutreachCrmLoggedActivity[]): string {
-  const body = freeNotes.trim();
+  const body = normalizeFreeNotes(freeNotes);
   if (activities.length === 0) return body;
   const encoded = JSON.stringify(
     activities.map((item) => ({
