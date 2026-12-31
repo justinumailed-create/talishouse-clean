@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { checkOutreachCrmDuplicateAction, saveOutreachCrmContactAction } from "@/app/admin/crm/actions";
-import { joinContactNotes, splitContactNotes } from "@/lib/outreach-crm/activity";
+import { replaceFreeNotes, splitContactNotes } from "@/lib/outreach-crm/activity";
 import type { OutreachCrmCopy } from "@/lib/outreach-crm/copy";
 import {
   OUTREACH_CRM_ROLES,
@@ -36,7 +36,6 @@ export default function OutreachCrmContactForm({
   const [province, setProvince] = useState(contact?.province || "");
   const [country, setCountry] = useState(contact?.country || "Canada");
   const [address, setAddress] = useState(contact?.address || "");
-  const existingActivity = splitContactNotes(contact?.notes).activities;
   const [notes, setNotes] = useState(splitContactNotes(contact?.notes).freeNotes);
   const [status, setStatus] = useState(contact?.status || "new");
   const [listings, setListings] = useState<OutreachCrmListing[]>(
@@ -71,7 +70,7 @@ export default function OutreachCrmContactForm({
         province,
         country,
         address,
-        notes: joinContactNotes(notes, existingActivity),
+        notes: replaceFreeNotes(contact?.notes, notes),
         status,
         listings: listings.map((listing) => ({ address: listing.address, url: listing.url })),
         sources: sources.map((source) => ({
@@ -234,7 +233,12 @@ export default function OutreachCrmContactForm({
 
       <label className="block text-sm font-medium text-neutral-800">
         {copy.notes}
-        <textarea className={`${crmAreaClass} mt-1 min-h-24`} value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <textarea
+          className={`${crmAreaClass} mt-1 min-h-48`}
+          rows={10}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
       </label>
 
       {error ? <p className="text-sm text-red-700">{error}</p> : null}

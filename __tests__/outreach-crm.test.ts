@@ -3,7 +3,14 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { brokerageDedupeKey, sameBrokerage } from "@/lib/outreach-crm/dedupe";
 import { parseOutreachCrmCsv, previewOutreachCrmImport } from "@/lib/outreach-crm/csv";
-import { appendLoggedActivity, splitContactNotes } from "@/lib/outreach-crm/activity";
+import {
+  appendLoggedActivity,
+  CRM_ACTIVITY_MARK,
+  joinContactNotes,
+  previewContactNotes,
+  replaceFreeNotes,
+  splitContactNotes,
+} from "@/lib/outreach-crm/activity";
 import { filterCrmContacts, parseCrmFilters, pickOnePerMarket, researchSampleIds, sortCrmContacts } from "@/lib/outreach-crm/filters";
 import { formatCrmPhone } from "@/lib/outreach-crm/format";
 import {
@@ -196,6 +203,66 @@ describe("outreach CRM list helpers", () => {
     const split = splitContactNotes(notes);
     expect(split.freeNotes).toBe("Priority market.");
     expect(split.activities[0]?.title).toBe("Intro call");
+  });
+
+  it("round-trips multi-line brokerage profile notes without an activity block", () => {
+    const profile = [
+      "Overview: Independent brokerage serving western Newfoundland.",
+      "Size: About 12 agents plus two owner-brokers.",
+      "Market and focus: Corner Brook and the Bay of Islands.",
+      "Online presence: Public brokerage site and directory listings.",
+      "Fit for Tsplits™: Owner-led shop that still books listing appointments by phone.",
+      "Source: Public brokerage directory, fetched 2026-12-18.",
+    ].join("\n");
+    expect(splitContactNotes(profile).freeNotes).toBe(profile);
+    expect(splitContactNotes(profile).activities).toEqual([]);
+    expect(replaceFreeNotes(null, profile)).toBe(profile);
+    expect(joinContactNotes(profile, [])).toBe(profile);
+    expect(previewContactNotes(profile, 40)).toMatch(/^Overview: Independent brokerage/);
+    expect(previewContactNotes(profile, 40)).not.toContain("\n");
+  });
+
+  it("round-trips multi-line notes and keeps the activity block byte for byte", () => {
+    const originalProfile = "Overview: Old profile.\nSize: 4 agents.";
+    const stored = appendLoggedActivity(originalProfile, {
+      id: "act-seed-1",
+      kind: "call",
+      at: "2026-12-21T15:00:00.000Z",
+      title: "Intro call",
+      detail: "Asked for a listing.",
+    });
+    const suffix = stored.slice(stored.indexOf(CRM_ACTIVITY_MARK));
+    expect(suffix.startsWith(CRM_ACTIVITY_MARK)).toBe(true);
+    expect(splitContactNotes(stored).freeNotes).toBe(originalProfile);
+
+    const nextProfile = [
+      "Overview: Independent brokerage serving western Newfoundland.",
+      "Size: About 12 agents plus two owner-brokers.",
+      "Fit for Tsplits™: Owner-led shop that still books listing appointments by phone.",
+    ].join("\n");
+    const updated = replaceFreeNotes(stored, nextProfile);
+    expect(updated.slice(updated.indexOf(CRM_ACTIVITY_MARK))).toBe(suffix);
+    expect(splitContactNotes(updated).freeNotes).toBe(nextProfile);
+    expect(splitContactNotes(updated).activities[0]?.title).toBe("Intro call");
+    expect(joinContactNotes(nextProfile, splitContactNotes(stored).activities)).toContain(nextProfile);
+  });
+});
+
+describe("outreach CRM notes UI", () => {
+  it("renders multi-line notes and edits them in a textarea", () => {
+    const record = readFileSync(resolve("components/admin/outreach-crm/OutreachCrmRecordClient.tsx"), "utf8");
+    expect(record).toContain("whitespace-pre-line");
+    expect(record).toContain("crm-notes-display");
+    expect(record).toContain("crm-notes-editor");
+    expect(record).toContain("InlineNotesField");
+    expect(record).toMatch(/<textarea[\s\S]*rows=\{10\}/);
+    const form = readFileSync(resolve("components/admin/outreach-crm/OutreachCrmContactForm.tsx"), "utf8");
+    expect(form).toMatch(/<textarea[\s\S]*rows=\{10\}/);
+    expect(form).toContain("replaceFreeNotes");
+    const actions = readFileSync(resolve("app/admin/crm/actions.ts"), "utf8");
+    expect(actions).toContain("replaceFreeNotes(current.notes, value)");
+    const list = readFileSync(resolve("components/admin/outreach-crm/OutreachCrmListClient.tsx"), "utf8");
+    expect(list).not.toContain("contact.notes");
   });
 });
 

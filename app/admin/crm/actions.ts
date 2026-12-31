@@ -24,7 +24,7 @@ import {
   updateOutreachCrmContact,
 } from "@/lib/outreach-crm/store";
 import { brokerageDedupeKey } from "@/lib/outreach-crm/dedupe";
-import { appendLoggedActivity, joinContactNotes, splitContactNotes, type OutreachCrmLoggedKind } from "@/lib/outreach-crm/activity";
+import { appendLoggedActivity, replaceFreeNotes, type OutreachCrmLoggedKind } from "@/lib/outreach-crm/activity";
 import type { OutreachCrmContactInput } from "@/lib/outreach-crm/model";
 import { parseOutreachStatus } from "@/lib/outreach-crm/model";
 
@@ -271,7 +271,7 @@ export async function patchOutreachCrmFieldAction(input: {
     if (field === "notes") {
       const current = await getOutreachCrmContact(input.contactId);
       if (!current) return { ok: false, error: "not_found" };
-      patch.notes = joinContactNotes(value, splitContactNotes(current.notes).activities);
+      patch.notes = replaceFreeNotes(current.notes, value);
     }
     const result = await patchOutreachCrmContact(input.contactId, patch);
     if (!result.ok) return result;
