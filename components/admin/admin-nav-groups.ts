@@ -38,9 +38,17 @@ export function groupAdminNav(items: readonly AdminNavItem[]): Array<{ title: st
   return ORDER.filter((g) => map.has(g)).map((title) => ({ title, items: map.get(title)! }));
 }
 
+/** Icon path for a sidebar href, including dashboard section query strings. */
+export function adminNavIconPath(href: string): string {
+  return NAV_ICON[href] ?? NAV_ICON[href.split("?")[0]] ?? "M12 12h.01";
+}
+
 /** 24×24 stroke icon path per nav href (falls back to a dot). */
 export const NAV_ICON: Record<string, string> = {
   "/admin/dashboard": "M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z",
+  "/admin/dashboard?section=shortcuts": "M13 2 4 14h7l-1 8 9-12h-7l1-8Z",
+  "/admin/dashboard?section=talisbooks": "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Zm0 14a2 2 0 0 1 2-2h13",
+  "/admin/dashboard?section=talismaps": "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14",
   "/admin/notifications": "M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0",
   "/admin/email": "M4 6h16v12H4V6Zm0 0 8 7 8-7",
   "/admin/crm": "M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0ZM4 21a8 8 0 0 1 16 0",

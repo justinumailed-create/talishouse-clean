@@ -8,6 +8,7 @@ import { accountCanAccessAdminPath } from "@/lib/admin-route-access";
 import { adminHomePath } from "@/lib/admin-constants";
 import { adminMetadata } from "@/lib/seo/page-metadata";
 import { agentChangePasswordPath, agentLoginPath, isAgentPortalPath } from "@/lib/agent-return-path";
+import { ADMIN_SIDEBAR_BOOT_SCRIPT } from "@/lib/admin-sidebar";
 
 export async function generateMetadata() {
   return adminMetadata();
@@ -45,5 +46,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     if (!accountCanAccessAdminPath(account, pathname)) redirect(adminHomePath(account));
   }
 
-  return <AdminLayoutClient serverAccount={account}>{children}</AdminLayoutClient>;
+  return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: ADMIN_SIDEBAR_BOOT_SCRIPT }} />
+      <AdminLayoutClient serverAccount={account}>{children}</AdminLayoutClient>
+    </>
+  );
 }

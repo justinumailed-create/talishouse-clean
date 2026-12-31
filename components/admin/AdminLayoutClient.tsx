@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { logoutAdminAction } from "@/app/admin/actions";
 import { adminAccessLabel, adminHomePath, type AdminAccount } from "@/lib/admin-constants";
 import { clearAdminSession } from "@/lib/fast-code";
@@ -12,19 +12,18 @@ import { accountCanAccessAdminPath } from "@/lib/admin-route-access";
 import { AGENT_HEARTBEAT_MS } from "@/lib/agent-collab";
 import { agentLoginPath, isAgentPortalPath } from "@/lib/agent-return-path";
 import { getAdminNavItems, isAdminNavItemActive, type AdminNavItem } from "@/lib/admin-nav";
-import { NAV_ICON, groupAdminNav } from "./admin-nav-groups";
-import {
-  DASHBOARD_SECTION_PARAM,
-  dashboardSectionHref,
-  dashboardSectionsFor,
-  parseDashboardSection,
-} from "@/lib/admin-dashboard-sections";
-import { accountHasAdminScope } from "@/lib/admin-constants";
+import { adminNavIconPath } from "./admin-nav-groups";
 import {
   isProtectedAdminPath,
   isPublicAdminPath,
   isStandaloneAdminPath,
 } from "@/lib/admin-paths";
+import { useT } from "@/lib/i18n/client";
+import {
+  readAdminSidebarCollapsed,
+  subscribeAdminSidebarCollapsed,
+  writeAdminSidebarCollapsed,
+} from "@/lib/admin-sidebar";
 
 function AdminSidebar({
   isOpen,
@@ -34,8 +33,9 @@ function AdminSidebar({
   signedInAs,
   serverAccountIsAgent,
   roleLabel,
-  dashboardCanAgents,
   chatUnread = 0,
+  collapsed,
+  onToggleCollapsed,
 }: {
   chatUnread?: number;
   isOpen: boolean;
@@ -45,19 +45,18 @@ function AdminSidebar({
   signedInAs: string | null;
   serverAccountIsAgent: boolean;
   roleLabel: string;
-  dashboardCanAgents: boolean;
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useT();
   const [, startTransition] = useTransition();
-
-  // Dashboard sections below the Overview, each its own navbar button (Arun, Dec 16 2026).
-  const onDashboard = pathname === "/admin/dashboard";
-  const showDashboardSections = !serverAccountIsAgent && navItems.some((item) => item.href === "/admin/dashboard");
-  const dashboardSections = showDashboardSections ? dashboardSectionsFor(dashboardCanAgents) : [];
-  const requestedSection = onDashboard ? parseDashboardSection(searchParams.get(DASHBOARD_SECTION_PARAM)) : null;
-  const activeSection = dashboardSections.some((sec) => sec.id === requestedSection) ? requestedSection : null;
+  const collapseLabel = collapsed ? t.adminSidebar.expandMenu : t.adminSidebar.collapseMenu;
+  const initials = signedInAs
+    ? signedInAs.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("")
+    : "";
 
   const handleLogout = () => {
     startTransition(async () => {
@@ -79,22 +78,46 @@ function AdminSidebar({
 
       <aside
         aria-hidden={hidden}
+        data-testid="admin-sidebar"
+        data-collapsed={collapsed ? "true" : "false"}
         className={[
-          "fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 w-64 bg-white border-r border-neutral-200 flex-col h-screen transform transition-transform duration-200 ease-in-out",
+          "admin-sidebar fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 bg-white border-r border-neutral-200 flex-col h-screen transform transition-[width,transform] duration-200 ease-in-out",
+          collapsed ? "w-64 lg:w-16" : "w-64",
           hidden ? "hidden" : "flex",
           isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         ].join(" ")}
       >
-        <div className="px-5 py-5 border-b border-neutral-200 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E4ED8] text-sm font-bold text-white">T</span>
-            <div>
+        <div
+          className={[
+            "border-b border-neutral-200 flex items-center",
+            collapsed ? "px-5 py-5 justify-between lg:flex-col lg:gap-2 lg:px-2 lg:py-3" : "px-5 py-5 justify-between",
+          ].join(" ")}
+        >
+          <div className={["flex min-w-0 items-center gap-2.5", collapsed ? "lg:justify-center" : ""].join(" ")}>
+            <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#1E4ED8] text-sm font-bold text-white">T</span>
+            <div className={collapsed ? "admin-sidebar-expanded-only lg:hidden" : ""}>
               <h1 className="text-[15px] font-semibold leading-tight tracking-tight text-neutral-900">Tsplits™</h1>
-              <p className="text-[10px] text-[#1E4ED8] font-bold uppercase tracking-widest mt-0.5">
+              <p className="mt-0.5 whitespace-nowrap text-[10px] font-bold uppercase tracking-widest text-[#1E4ED8]">
                 {serverAccountIsAgent ? "Associate Console" : "Admin Console"}
               </p>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800"
+            aria-label={collapseLabel}
+            title={collapseLabel}
+            data-testid="admin-sidebar-collapse"
+          >
+            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+              {collapsed ? (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              )}
+            </svg>
+          </button>
           <button
             onClick={onClose}
             className="lg:hidden p-1 text-gray-500 hover:text-gray-700"
@@ -106,75 +129,54 @@ function AdminSidebar({
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
-          {groupAdminNav(navItems).map((group) => (
-            <div key={group.title} className="mb-4">
-              <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-neutral-400">{group.title}</p>
-              <ul className="space-y-0.5">
-                {group.items.map((item) => {
-                  const isDashboard = item.href === "/admin/dashboard";
-                  const active =
-                    isAdminNavItemActive(item.href, pathname) && !(isDashboard && activeSection);
-                  return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={onClose}
-                        aria-current={active ? "page" : undefined}
-                        className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors ${
-                          active
-                            ? "bg-[#1E4ED8]/10 font-semibold text-[#1E4ED8]"
-                            : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
-                        }`}
-                      >
-                        <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                          <path d={NAV_ICON[item.href] ?? "M12 12h.01"} />
-                        </svg>
-                        <span className="flex flex-1 items-center justify-between gap-2">
-                          {item.label}
-                          {item.href === "/chat" && chatUnread > 0 ? (
-                            <span className="rounded-md bg-[#1E4ED8] px-2 py-0.5 text-[11px] font-semibold text-white tsplits-btn tsplits-btn-blue-deep">{chatUnread}</span>
-                          ) : null}
-                        </span>
-                      </Link>
-                      {isDashboard && dashboardSections.length ? (
-                        <ul className="ml-5 mt-0.5 space-y-0.5 border-l border-neutral-200 pl-2" data-testid="dashboard-section-nav">
-                          {dashboardSections.map((sec) => {
-                            const secActive = activeSection === sec.id;
-                            return (
-                              <li key={sec.id}>
-                                <Link
-                                  href={dashboardSectionHref(sec.id)}
-                                  onClick={onClose}
-                                  aria-current={secActive ? "page" : undefined}
-                                  className={`block rounded-lg px-3 py-1.5 text-[13px] leading-snug transition-colors ${
-                                    secActive
-                                      ? "bg-[#1E4ED8]/10 font-semibold text-[#1E4ED8]"
-                                      : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
-                                  }`}
-                                >
-                                  {sec.label}
-                                </Link>
-                              </li>
-                            );
-                          })}
-                        </ul>
+        <nav className={["flex-1 overflow-y-auto py-4", collapsed ? "px-3 lg:px-2" : "px-3"].join(" ")}>
+          <ul className="space-y-0.5">
+            {navItems.map((item) => {
+              const active = isAdminNavItemActive(item.href, pathname, searchParams);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={onClose}
+                    aria-current={active ? "page" : undefined}
+                    title={item.label}
+                    className={`flex items-center rounded-md text-sm transition-colors ${
+                      collapsed ? "gap-2.5 px-3 py-2 lg:justify-center lg:px-0 lg:py-2.5" : "gap-2.5 px-3 py-2"
+                    } ${
+                      active
+                        ? "bg-[#1E4ED8]/10 font-semibold text-[#1E4ED8]"
+                        : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
+                    }`}
+                  >
+                    <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                      <path d={adminNavIconPath(item.href)} />
+                    </svg>
+                    <span className={`flex flex-1 items-center justify-between gap-2 ${collapsed ? "admin-sidebar-expanded-only lg:hidden" : ""}`}>
+                      {item.label}
+                      {item.href === "/chat" && chatUnread > 0 ? (
+                        <span className="rounded-md bg-[#1E4ED8] px-2 py-0.5 text-[11px] font-semibold text-white tsplits-btn tsplits-btn-blue-deep">{chatUnread}</span>
                       ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
 
-        <div className="p-3 border-t border-neutral-200 space-y-1">
+        <div className={["border-t border-neutral-200 space-y-1", collapsed ? "p-3 lg:p-2" : "p-3"].join(" ")}>
           {signedInAs ? (
-            <div className="mb-2 flex items-center gap-2.5 rounded-xl bg-neutral-50 px-3 py-2.5">
+            <div
+              className={[
+                "mb-2 flex items-center rounded-md bg-neutral-50",
+                collapsed ? "gap-2.5 px-3 py-2.5 lg:justify-center lg:px-0 lg:py-2" : "gap-2.5 px-3 py-2.5",
+              ].join(" ")}
+              title={`${signedInAs} · ${roleLabel}`}
+            >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1E4ED8]/10 text-xs font-semibold text-[#1E4ED8]">
-                {signedInAs.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("")}
+                {initials}
               </span>
-              <span className="min-w-0">
+              <span className={`min-w-0 ${collapsed ? "admin-sidebar-expanded-only lg:hidden" : ""}`}>
                 <span className="block truncate text-sm font-medium text-neutral-900">{signedInAs}</span>
                 <span className="block text-[11px] text-neutral-500">{roleLabel}</span>
               </span>
@@ -182,9 +184,13 @@ function AdminSidebar({
           ) : null}
           <Link
             href="/"
-            className="flex items-center gap-2 px-3 py-2 text-[#6e6e73] hover:text-[#111] text-xs font-medium transition-colors"
+            title="Tsplits™ home"
+            className={[
+              "flex items-center text-[#6e6e73] hover:text-[#111] text-xs font-medium transition-colors rounded-md",
+              collapsed ? "gap-2 px-3 py-2 lg:justify-center lg:px-0" : "gap-2 px-3 py-2",
+            ].join(" ")}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -192,13 +198,17 @@ function AdminSidebar({
                 d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
               />
             </svg>
-            Tsplits™ home
+            <span className={collapsed ? "admin-sidebar-expanded-only lg:hidden" : ""}>Tsplits™ home</span>
           </Link>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2 text-red-500 hover:bg-red-50 text-xs font-medium rounded-lg transition-colors"
+            title="Logout"
+            className={[
+              "w-full flex items-center text-red-500 hover:bg-red-50 text-xs font-medium rounded-md transition-colors",
+              collapsed ? "gap-2 px-3 py-2 lg:justify-center lg:px-0" : "gap-2 px-3 py-2",
+            ].join(" ")}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -206,7 +216,7 @@ function AdminSidebar({
                 d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
               />
             </svg>
-            Logout
+            <span className={collapsed ? "admin-sidebar-expanded-only lg:hidden" : ""}>Logout</span>
           </button>
         </div>
       </aside>
@@ -228,8 +238,17 @@ export default function AdminLayoutClient({
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const sidebarCollapsed = useSyncExternalStore(
+    subscribeAdminSidebarCollapsed,
+    readAdminSidebarCollapsed,
+    () => false,
+  );
   const [chatUnread, setChatUnread] = useState(0);
   const isAgent = serverAccount?.access === "agent" && !serverAccount.mustChangePassword;
+
+  const toggleSidebarCollapsed = () => {
+    writeAdminSidebarCollapsed(!sidebarCollapsed);
+  };
 
   // Agent presence heartbeat (online dot / last seen) + chat unread badge.
   useEffect(() => {
@@ -323,8 +342,9 @@ export default function AdminLayoutClient({
           signedInAs={serverAccount?.name ?? null}
           serverAccountIsAgent={serverAccount?.access === "agent"}
           roleLabel={adminAccessLabel(serverAccount)}
-          dashboardCanAgents={accountHasAdminScope(serverAccount, "agents")}
           chatUnread={chatUnread}
+          collapsed={sidebarCollapsed}
+          onToggleCollapsed={toggleSidebarCollapsed}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
@@ -348,8 +368,17 @@ export default function AdminLayoutClient({
             <span className="text-sm font-medium text-gray-900">{serverAccount?.access === "agent" ? "Associate Console" : "Admin Console"}</span>
           </header>
 
-          <main className={isLoginPage ? "flex-1" : "admin-main flex-1 bg-[#f6f8fb] px-4 py-6 lg:px-10 lg:py-10 overflow-y-auto pb-[120px]"}>
-            <div className={isLoginPage ? "" : "max-w-6xl mx-auto"}>{children}</div>
+          <main
+            className={
+              isLoginPage
+                ? "flex-1"
+                : [
+                    "admin-main flex-1 bg-[#f6f8fb] py-6 overflow-y-auto pb-[120px]",
+                    sidebarCollapsed ? "px-4 lg:px-6 lg:py-8" : "px-4 lg:px-10 lg:py-10",
+                  ].join(" ")
+            }
+          >
+            <div className={isLoginPage ? "" : "w-full"}>{children}</div>
           </main>
         </div>
       </div>

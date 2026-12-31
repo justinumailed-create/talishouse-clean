@@ -171,12 +171,25 @@ describe("follow ups, to-dos and counts", () => {
 });
 
 describe("admin nav after retiring the call-flow screens", () => {
-  const FLOW = ["/admin/dashboard", "/admin/email", "/admin/crm"];
+  const FLOW = [
+    "/admin/crm",
+    "/admin/email",
+    "/admin/dashboard?section=shortcuts",
+    "/admin/dashboard?section=talisbooks",
+    "/admin/dashboard?section=talismaps",
+  ];
 
-  it("shows the Global Admin Dashboard and Contracts", () => {
+  it("shows the Global Admin CRM, Email, Shortcuts, Talisbooks, Talismaps and Contracts", () => {
     const items = getAdminNavItems(getAdminAccountByFastCode("ARUN"));
-    expect(items.map((i) => i.href)).toEqual(["/admin/dashboard", "/admin/email", "/admin/crm", "/admin/contracts"]);
-    expect(items.map((i) => i.label)).toEqual(["Dashboard", "Email", "CRM", "Contracts"]);
+    expect(items.map((i) => i.href)).toEqual([...FLOW, "/admin/contracts"]);
+    expect(items.map((i) => i.label)).toEqual([
+      "CRM",
+      "Email",
+      "Shortcuts",
+      "Talisbooks™ Admin",
+      "Talismaps™ Admin",
+      "Contracts",
+    ]);
   });
 
   it("shows granted admins the dashboard item and keeps hidden routes reachable by scope", () => {
@@ -194,12 +207,7 @@ describe("admin nav after retiring the call-flow screens", () => {
       displayName: null,
       permissions: ["mapsites"],
     });
-    expect(getAdminNavItems(mapsitesAdmin).map((i) => i.href)).toEqual([
-      "/admin/dashboard",
-      "/admin/email",
-      "/admin/crm",
-      "/admin/contracts",
-    ]);
+    expect(getAdminNavItems(mapsitesAdmin).map((i) => i.href)).toEqual([...FLOW, "/admin/contracts"]);
     expect(accountCanAccessAdminPath(mapsitesAdmin, "/admin/contracts")).toBe(true);
     expect(accountCanAccessAdminPath(mapsitesAdmin, "/admin/contracts/nda/example")).toBe(true);
   });

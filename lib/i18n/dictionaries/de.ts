@@ -103,6 +103,11 @@ export const de: Dictionary = {
     signedOut: "Nach 1 Minute Inaktivität abgemeldet.",
   },
 
+  adminSidebar: {
+    collapseMenu: "Menü einklappen",
+    expandMenu: "Menü ausklappen",
+  },
+
   adminLogin: {
     kicker: "Tsplits™",
     title: "Admin-Anmeldung",
