@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { checkOutreachCrmDuplicateAction, saveOutreachCrmContactAction } from "@/app/admin/crm/actions";
+import { joinContactNotes, splitContactNotes } from "@/lib/outreach-crm/activity";
 import type { OutreachCrmCopy } from "@/lib/outreach-crm/copy";
 import {
   OUTREACH_CRM_ROLES,
@@ -35,7 +36,8 @@ export default function OutreachCrmContactForm({
   const [province, setProvince] = useState(contact?.province || "");
   const [country, setCountry] = useState(contact?.country || "Canada");
   const [address, setAddress] = useState(contact?.address || "");
-  const [notes, setNotes] = useState(contact?.notes || "");
+  const existingActivity = splitContactNotes(contact?.notes).activities;
+  const [notes, setNotes] = useState(splitContactNotes(contact?.notes).freeNotes);
   const [status, setStatus] = useState(contact?.status || "new");
   const [listings, setListings] = useState<OutreachCrmListing[]>(
     contact?.listings.length ? contact.listings : [{ address: "", url: "" }],
@@ -69,7 +71,7 @@ export default function OutreachCrmContactForm({
         province,
         country,
         address,
-        notes,
+        notes: joinContactNotes(notes, existingActivity),
         status,
         listings: listings.map((listing) => ({ address: listing.address, url: listing.url })),
         sources: sources.map((source) => ({

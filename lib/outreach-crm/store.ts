@@ -11,6 +11,7 @@ import {
   type OutreachCrmContactInput,
   type OutreachCrmListing,
   type OutreachCrmSource,
+  type OutreachCrmStatus,
 } from "./model";
 import {
   localAlreadySent,
@@ -19,9 +20,12 @@ import {
   localFindByKey,
   localGetContact,
   localHoldUntil,
+  localInboundEmails,
   localKeys,
   localListContacts,
   localMarkEmailed,
+  localPatch,
+  localSentEmails,
   localSetHoldUntil,
   localUpdate,
 } from "./local-store";
@@ -309,6 +313,114 @@ export async function updateOutreachCrmContact(
   return { ok: true, contact };
 }
 
+export async function patchOutreachCrmContact(
+  id: string,
+  patch: {
+    status?: string | null;
+    researchSample?: boolean;
+    lastContactedAt?: string | null;
+    notes?: string | null;
+    ownerName?: string;
+    role?: string;
+    cellPhone?: string | null;
+    officePhone?: string | null;
+    email?: string | null;
+    brokerageName?: string;
+    market?: string | null;
+    province?: string | null;
+    country?: string | null;
+    address?: string | null;
+  },
+): Promise<{ ok: true; contact: OutreachCrmContact } | { ok: false; error: string }> {
+  const current = await getOutreachCrmContact(id);
+  if (!current) return { ok: false, error: "not_found" };
+  if (localCrmEnabled()) return localPatch(id, patch);
+
+  const nextInput = {
+    ownerName: patch.ownerName ?? current.ownerName,
+    role: patch.role ?? current.role,
+    cellPhone: patch.cellPhone === undefined ? current.cellPhone : patch.cellPhone,
+    officePhone: patch.officePhone === undefined ? current.officePhone : patch.officePhone,
+    email: patch.email === undefined ? current.email : patch.email,
+    brokerageName: patch.brokerageName ?? current.brokerageName,
+    market: patch.market === undefined ? current.market : patch.market,
+    province: patch.province === undefined ? current.province : patch.province,
+    country: patch.country ?? current.country,
+    address: patch.address === undefined ? current.address : patch.address,
+    notes: patch.notes === undefined ? current.notes : patch.notes,
+    status: patch.status ?? current.status,
+    listings: current.listings,
+    sources: current.sources,
+  };
+  const normalized = normalizeContactInput(nextInput);
+  if (!normalized.ownerName || !normalized.brokerageName || !normalized.brokerageKey) {
+    return { ok: false, error: "missing_fields" };
+  }
+  if (normalized.brokerageKey !== current.brokerageKey) {
+    const existing = await findOutreachCrmContactByKey(normalized.brokerageKey);
+    if (existing && existing.id !== id) return { ok: false, error: "duplicate_brokerage" };
+  }
+  const update: Record<string, unknown> = {
+    owner_name: normalized.ownerName,
+    role: normalized.role,
+    cell_phone: normalized.cellPhone,
+    office_phone: normalized.officePhone,
+    email: normalized.email,
+    brokerage_name: normalized.brokerageName,
+    brokerage_key: normalized.brokerageKey,
+    market: normalized.market,
+    province: normalized.province,
+    country: normalized.country,
+    address: normalized.address,
+    notes: normalized.notes,
+    status: normalized.status,
+    updated_at: new Date().toISOString(),
+  };
+  if (patch.researchSample !== undefined) update.research_sample = patch.researchSample;
+  if (patch.lastContactedAt !== undefined) update.last_contacted_at = patch.lastContactedAt;
+  const { error } = await db().from(CONTACTS).update(update).eq("id", id);
+  if (error) {
+    if (/duplicate|unique/i.test(error.message)) return { ok: false, error: "duplicate_brokerage" };
+    return { ok: false, error: error.message };
+  }
+  const contact = await getOutreachCrmContact(id);
+  if (!contact) return { ok: false, error: "not_found" };
+  return { ok: true, contact };
+}
+
+export async function setOutreachCrmContactStatus(
+  id: string,
+  status: string,
+): Promise<{ ok: true; contact: OutreachCrmContact } | { ok: false; error: string }> {
+  return patchOutreachCrmContact(id, { status: parseOutreachStatus(status) });
+}
+
+export async function setOutreachCrmResearchSample(
+  ids: readonly string[],
+  researchSample: boolean,
+): Promise<{ ok: true; updated: number } | { ok: false; error: string }> {
+  let updated = 0;
+  for (const id of ids) {
+    const result = await patchOutreachCrmContact(id, { researchSample });
+    if (!result.ok) return result;
+    updated += 1;
+  }
+  return { ok: true, updated };
+}
+
+export async function bulkSetOutreachCrmStatus(
+  ids: readonly string[],
+  status: OutreachCrmStatus | string,
+): Promise<{ ok: true; updated: number } | { ok: false; error: string }> {
+  let updated = 0;
+  for (const id of ids) {
+    const result = await setOutreachCrmContactStatus(id, status);
+    if (!result.ok) return result;
+    updated += 1;
+  }
+  return { ok: true, updated };
+}
+
 export async function markOutreachCrmContactEmailed(id: string): Promise<void> {
   if (localCrmEnabled()) {
     localMarkEmailed(id);
@@ -374,7 +486,7 @@ export async function setNovaScotiaHoldUntil(date: string): Promise<{ ok: true }
 }
 
 export async function listSentEmailsForContact(contact: OutreachCrmContact) {
-  if (localCrmEnabled()) return [];
+  if (localCrmEnabled()) return localSentEmails(contact.id);
   if (!isSupabaseAdminConfigured()) return [];
   const { data, error } = await db()
     .from("sent_emails")
@@ -396,7 +508,7 @@ export async function listSentEmailsForContact(contact: OutreachCrmContact) {
 }
 
 export async function listInboundEmailsForContact(contact: OutreachCrmContact) {
-  if (localCrmEnabled()) return [];
+  if (localCrmEnabled()) return localInboundEmails(contact.id);
   if (!isSupabaseAdminConfigured() || !contact.email) return [];
   const { data, error } = await db()
     .from("inbound_emails")

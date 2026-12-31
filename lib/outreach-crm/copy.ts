@@ -1,12 +1,24 @@
 import type { OutreachCrmRole, OutreachCrmStatus } from "./model";
+import type { OutreachCrmSavedView } from "./filters";
 
 export type OutreachCrmCopy = {
   nav: string;
   kicker: string;
   title: string;
   subtitle: string;
+  objectTitle: string;
+  recordCount: string;
   addContact: string;
+  newRecord: string;
   importCsv: string;
+  listView: string;
+  savedViewLabel: Record<OutreachCrmSavedView, string>;
+  searchHint: string;
+  search: string;
+  filters: string;
+  hideFilters: string;
+  tableView: string;
+  kanbanView: string;
   ownersOnly: string;
   hasCell: string;
   market: string;
@@ -18,6 +30,7 @@ export type OutreachCrmCopy = {
   onePerMarket: string;
   allContacts: string;
   applyFilters: string;
+  clearFilters: string;
   researchSample: string;
   targetMarkets: string;
   empty: string;
@@ -94,6 +107,32 @@ export type OutreachCrmCopy = {
   sentEmail: string;
   inboundEmail: string;
   openCall: string;
+  openItem: string;
+  selected: string;
+  changeStatus: string;
+  markSample: string;
+  applyBulk: string;
+  copyPhone: string;
+  copied: string;
+  pageOf: string;
+  previousPage: string;
+  nextPage: string;
+  detailsTab: string;
+  relatedTab: string;
+  highlights: string;
+  pathLabel: string;
+  logCall: string;
+  newTask: string;
+  logNote: string;
+  composerHint: string;
+  composerSave: string;
+  upcoming: string;
+  past: string;
+  activitySaved: string;
+  emptyRelated: string;
+  noListings: string;
+  noSources: string;
+  cancel: string;
   roleLabel: Record<OutreachCrmRole, string>;
   statusLabel: Record<OutreachCrmStatus, string>;
 };
@@ -104,8 +143,26 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     kicker: "CRM",
     title: "Outreach CRM",
     subtitle: "One contact per brokerage owner. Tsplits™ outreach stays on this admin page.",
+    objectTitle: "Brokerage Owners",
+    recordCount: "records",
     addContact: "Add contact",
-    importCsv: "Import CSV",
+    newRecord: "New",
+    importCsv: "Import",
+    listView: "List view",
+    savedViewLabel: {
+      all: "All owners",
+      has_cell: "Has cell",
+      research_sample: "Research sample",
+      one_per_market: "One per market",
+      needs_sms: "Needs SMS",
+      not_contacted: "Not contacted",
+    },
+    searchHint: "Search owner, brokerage, market, email, phone",
+    search: "Search",
+    filters: "Filters",
+    hideFilters: "Hide filters",
+    tableView: "Table",
+    kanbanView: "Kanban",
     ownersOnly: "Owner-broker and founder-owner only",
     hasCell: "Has cell number",
     market: "Market",
@@ -117,6 +174,7 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     onePerMarket: "One per market",
     allContacts: "All contacts",
     applyFilters: "Apply filters",
+    clearFilters: "Clear filters",
     researchSample: "Research sample",
     targetMarkets: "Target about 60 markets.",
     empty: "No contacts yet. Add a brokerage owner or import a CSV.",
@@ -147,7 +205,7 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     saved: "Contact saved.",
     create: "Create contact",
     back: "Back to CRM",
-    edit: "Edit contact",
+    edit: "Edit",
     sendNiceListing: "Send Nice Listing",
     previewTitle: "Nice Listing preview",
     previewSend: "Send",
@@ -184,7 +242,7 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     holdTitle: "Nova Scotia hold",
     holdHelp: "Nova Scotia stays held until this date.",
     holdSave: "Save hold date",
-    timeline: "Timeline",
+    timeline: "Activity",
     timelineEmpty: "No calls, follow-ups, to-dos, or emails match this contact yet.",
     meetingAisha: "Meetings by Aisha",
     meetingWebster: "Meetings by Webster",
@@ -193,6 +251,32 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     sentEmail: "Sent email",
     inboundEmail: "Inbound email",
     openCall: "Open call",
+    openItem: "Open",
+    selected: "selected",
+    changeStatus: "Change status",
+    markSample: "Mark research sample",
+    applyBulk: "Apply",
+    copyPhone: "Copy cell number",
+    copied: "Copied",
+    pageOf: "Page",
+    previousPage: "Previous",
+    nextPage: "Next",
+    detailsTab: "Details",
+    relatedTab: "Related",
+    highlights: "Highlights",
+    pathLabel: "Pipeline",
+    logCall: "Log call",
+    newTask: "New task",
+    logNote: "Log a note",
+    composerHint: "Write a note, call outcome, or to-do",
+    composerSave: "Save activity",
+    upcoming: "Upcoming",
+    past: "Past",
+    activitySaved: "Activity saved.",
+    emptyRelated: "No related listings or sources yet.",
+    noListings: "No listing addresses yet.",
+    noSources: "No data sources yet.",
+    cancel: "Cancel",
     roleLabel: {
       "owner-broker": "Owner-broker",
       "founder-owner": "Founder-owner",
@@ -212,8 +296,26 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     kicker: "CRM",
     title: "Outreach CRM",
     subtitle: "Ein Kontakt pro Maklerbüroinhaber. Die Tsplits™ Ansprache bleibt auf dieser Adminseite.",
+    objectTitle: "Maklerbüroinhaber",
+    recordCount: "Datensätze",
     addContact: "Kontakt anlegen",
-    importCsv: "CSV importieren",
+    newRecord: "Neu",
+    importCsv: "Import",
+    listView: "Listenansicht",
+    savedViewLabel: {
+      all: "Alle Inhaber",
+      has_cell: "Mit Mobilnummer",
+      research_sample: "Research-Stichprobe",
+      one_per_market: "Einer pro Markt",
+      needs_sms: "SMS fällig",
+      not_contacted: "Nicht kontaktiert",
+    },
+    searchHint: "Suche: Inhaber, Büro, Markt, E-Mail, Telefon",
+    search: "Suche",
+    filters: "Filter",
+    hideFilters: "Filter ausblenden",
+    tableView: "Tabelle",
+    kanbanView: "Kanban",
     ownersOnly: "Nur Owner-Broker und Founder-Owner",
     hasCell: "Mit Mobilnummer",
     market: "Markt",
@@ -225,8 +327,9 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     onePerMarket: "Einer pro Markt",
     allContacts: "Alle Kontakte",
     applyFilters: "Filter anwenden",
+    clearFilters: "Filter löschen",
     researchSample: "Research-Stichprobe",
-    targetMarkets: "Ziel sind etwa 60 Märkte.",
+    targetMarkets: "Ziel: etwa 60 Märkte.",
     empty: "Noch keine Kontakte. Legen Sie einen Büroinhaber an oder importieren Sie eine CSV.",
     emptyFiltered: "Keine Kontakte passen zu diesen Filtern.",
     loadError: "Die CRM-Liste konnte nicht geladen werden.",
@@ -255,7 +358,7 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     saved: "Kontakt gespeichert.",
     create: "Kontakt anlegen",
     back: "Zurück zum CRM",
-    edit: "Kontakt bearbeiten",
+    edit: "Bearbeiten",
     sendNiceListing: "Nice Listing senden",
     previewTitle: "Nice Listing Vorschau",
     previewSend: "Senden",
@@ -292,7 +395,7 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     holdTitle: "Nova Scotia Sperre",
     holdHelp: "Nova Scotia bleibt bis zu diesem Datum zurückgestellt.",
     holdSave: "Datum speichern",
-    timeline: "Verlauf",
+    timeline: "Aktivität",
     timelineEmpty: "Noch keine Anrufe, Follow-ups, Aufgaben oder E-Mails zu diesem Kontakt.",
     meetingAisha: "Meetings by Aisha",
     meetingWebster: "Meetings by Webster",
@@ -301,6 +404,32 @@ export const OUTREACH_CRM_COPY: Record<"en" | "de", OutreachCrmCopy> = {
     sentEmail: "Gesendete E-Mail",
     inboundEmail: "Eingehende E-Mail",
     openCall: "Anruf öffnen",
+    openItem: "Öffnen",
+    selected: "ausgewählt",
+    changeStatus: "Status ändern",
+    markSample: "Als Stichprobe markieren",
+    applyBulk: "Anwenden",
+    copyPhone: "Mobilnummer kopieren",
+    copied: "Kopiert",
+    pageOf: "Seite",
+    previousPage: "Zurück",
+    nextPage: "Weiter",
+    detailsTab: "Details",
+    relatedTab: "Zugehörig",
+    highlights: "Überblick",
+    pathLabel: "Pipeline",
+    logCall: "Anruf protokollieren",
+    newTask: "Neue Aufgabe",
+    logNote: "Notiz erfassen",
+    composerHint: "Notiz, Anrufergebnis oder Aufgabe",
+    composerSave: "Aktivität speichern",
+    upcoming: "Anstehend",
+    past: "Vergangen",
+    activitySaved: "Aktivität gespeichert.",
+    emptyRelated: "Noch keine zugehörigen Objekte oder Quellen.",
+    noListings: "Noch keine Objektadressen.",
+    noSources: "Noch keine Datenquellen.",
+    cancel: "Abbrechen",
     roleLabel: {
       "owner-broker": "Owner-Broker",
       "founder-owner": "Founder-Owner",

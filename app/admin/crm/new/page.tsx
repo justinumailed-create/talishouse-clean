@@ -15,7 +15,7 @@ export default async function AdminCrmNewPage() {
     <div className="space-y-6">
       <PageHeader
         kicker={copy.kicker}
-        title={copy.addContact}
+        title={copy.newRecord}
         actions={
           <Link href="/admin/crm" className="text-sm font-semibold text-[#046bd9]">
             {copy.back}
