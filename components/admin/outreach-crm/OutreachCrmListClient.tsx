@@ -330,10 +330,22 @@ export default function OutreachCrmListClient({
               </div>
             ) : (
               <div className="overflow-x-auto" data-testid="crm-contact-list">
-                <table className="min-w-full text-left text-[13px]">
+                <table className="w-full table-fixed text-left text-[12px]">
+                  <colgroup>
+                    <col className="w-8" />
+                    <col className="w-[13%]" />
+                    <col className="w-[13%]" />
+                    <col className="w-[10%]" />
+                    <col className="w-[11%]" />
+                    <col className="w-[11%]" />
+                    <col className="w-[13%]" />
+                    <col className="w-[10%]" />
+                    <col className="w-[10%]" />
+                    <col className="w-[10%]" />
+                  </colgroup>
                   <thead className="sticky top-0 z-10 border-b border-neutral-200 bg-neutral-50 text-[11px] uppercase tracking-wider text-neutral-500">
                     <tr>
-                      <th className="w-8 px-3 py-2">
+                      <th className="w-8 px-2 py-2">
                         <input
                           type="checkbox"
                           checked={allSelected}
@@ -354,7 +366,7 @@ export default function OutreachCrmListClient({
                           ["role", copy.role],
                         ] as Array<[OutreachCrmSortKey, string]>
                       ).map(([key, label]) => (
-                        <th key={key} className="whitespace-nowrap px-3 py-2 font-semibold">
+                        <th key={key} className="px-2 py-2 font-semibold leading-tight">
                           <button type="button" className="hover:text-[#046bd9]" onClick={() => sortBy(key)}>
                             {label}
                             {sortMark(key)}
@@ -368,7 +380,7 @@ export default function OutreachCrmListClient({
                       const blocked = gateLabel(contact);
                       return (
                         <tr key={contact.id} className="hover:bg-[#046bd9]/5">
-                          <td className="px-3 py-1.5">
+                          <td className="px-2 py-1.5">
                             <input
                               type="checkbox"
                               checked={selected.includes(contact.id)}
@@ -376,35 +388,35 @@ export default function OutreachCrmListClient({
                               aria-label={contact.ownerName}
                             />
                           </td>
-                          <td className="whitespace-nowrap px-3 py-1.5">
+                          <td className="px-2 py-1.5">
                             <Link href={`/admin/crm/${contact.id}`} className="font-semibold text-[#046bd9]">
                               {contact.ownerName}
                             </Link>
                             {contact.sample ? (
-                              <span className="ml-2 inline-flex whitespace-nowrap rounded-md bg-[#046bd9]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#046bd9]">
+                              <span className="mt-0.5 inline-flex rounded-md bg-[#046bd9]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#046bd9]">
                                 {copy.researchSample}
                               </span>
                             ) : null}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-1.5 text-neutral-800">{contact.brokerageName}</td>
-                          <td className="whitespace-nowrap px-3 py-1.5">{contact.market || ""}</td>
-                          <td className="whitespace-nowrap px-3 py-1.5">
-                            {contact.province || ""}
+                          <td className="truncate px-2 py-1.5 text-neutral-800" title={contact.brokerageName}>{contact.brokerageName}</td>
+                          <td className="truncate px-2 py-1.5" title={contact.market || ""}>{contact.market || ""}</td>
+                          <td className="px-2 py-1.5">
+                            <span className="whitespace-nowrap">{contact.province || ""}</span>
                             {blocked ? (
-                              <span className="ml-2 inline-flex whitespace-nowrap rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
+                              <span className="mt-0.5 inline-flex rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold leading-tight text-amber-900">
                                 {blocked}
                               </span>
                             ) : null}
                           </td>
-                          <td className="whitespace-nowrap px-3 py-1.5">
+                          <td className="whitespace-nowrap px-2 py-1.5">
                             <OutreachCrmPhone value={contact.cellPhone} copyLabel={copy.copyPhone} copiedLabel={copy.copied} />
                           </td>
-                          <td className="whitespace-nowrap px-3 py-1.5">{contact.email || ""}</td>
-                          <td className="whitespace-nowrap px-3 py-1.5">
+                          <td className="truncate px-2 py-1.5" title={contact.email || ""}>{contact.email || ""}</td>
+                          <td className="px-2 py-1.5">
                             <OutreachCrmStatusSelect copy={copy} contactId={contact.id} status={contact.status} onChanged={() => router.refresh()} />
                           </td>
-                          <td className="whitespace-nowrap px-3 py-1.5 text-neutral-600">{when(contact.lastContactedAt, locale)}</td>
-                          <td className="whitespace-nowrap px-3 py-1.5">{copy.roleLabel[contact.role]}</td>
+                          <td className="whitespace-nowrap px-2 py-1.5 text-neutral-600">{when(contact.lastContactedAt, locale)}</td>
+                          <td className="whitespace-nowrap px-2 py-1.5">{copy.roleLabel[contact.role]}</td>
                         </tr>
                       );
                     })}

@@ -77,11 +77,14 @@ export function getFullAdminNavItems(account: AdminAccount | null | undefined): 
  * Visible FAST-code admin sidebar items. Everything else is hidden, not deleted:
  * routes still work by URL and keep their scope checks.
  * Contracts uses the mapsites scope, matching /admin/contracts.
+ * Login still lands on /admin/dashboard; that overview stays reachable by URL.
  */
 export const ADMIN_FLOW_NAV: ReadonlyArray<AdminNavItem & { scope: AdminScope }> = [
-  { href: "/admin/dashboard", label: "Dashboard", scope: "dashboard" },
-  { href: "/admin/email", label: "Email", scope: "dashboard" },
   { href: "/admin/crm", label: "CRM", scope: "dashboard" },
+  { href: "/admin/email", label: "Email", scope: "dashboard" },
+  { href: "/admin/dashboard?section=shortcuts", label: "Shortcuts", scope: "dashboard" },
+  { href: "/admin/dashboard?section=talisbooks", label: "Talisbooks™ Admin", scope: "dashboard" },
+  { href: "/admin/dashboard?section=talismaps", label: "Talismaps™ Admin", scope: "dashboard" },
   { href: "/admin/contracts", label: "Contracts", scope: "mapsites" },
 ];
 
@@ -115,17 +118,48 @@ export function getAdminNavItems(account: AdminAccount | null | undefined): Admi
   return ADMIN_FLOW_NAV.filter((item) => accountHasAdminScope(account, item.scope)).map(({ href, label }) => ({ href, label }));
 }
 
-export function isAdminNavItemActive(href: string, pathname: string): boolean {
-  if (pathname === href) return true;
+function splitAdminNavHref(href: string): { path: string; section: string | null } {
+  const q = href.indexOf("?");
+  if (q === -1) return { path: href, section: null };
+  const params = new URLSearchParams(href.slice(q + 1));
+  return { path: href.slice(0, q), section: params.get("section") };
+}
+
+export function isAdminNavItemActive(
+  href: string,
+  pathname: string,
+  search?: string | URLSearchParams | null,
+): boolean {
+  const { path, section } = splitAdminNavHref(href);
+  const params =
+    search instanceof URLSearchParams
+      ? search
+      : new URLSearchParams(typeof search === "string" ? search.replace(/^\?/, "") : "");
+
+  if (path === "/admin/dashboard" && section) {
+    if (pathname === "/admin/dashboard" && params.get("section") === section) return true;
+    if (section === "talisbooks") {
+      return (
+        pathname.startsWith("/admin/talisbooks") &&
+        !pathname.startsWith("/admin/talisbooks/bookshelves")
+      );
+    }
+    if (section === "talismaps") {
+      return pathname.startsWith("/admin/talismaps");
+    }
+    return false;
+  }
+
+  if (pathname === path) return true;
 
   if (
-    href === "/admin/associates" &&
+    path === "/admin/associates" &&
     (pathname.startsWith("/admin/associates/") || pathname.startsWith("/admin/agents/"))
   ) {
     return true;
   }
 
-  if (href === "/admin/dashboard") {
+  if (path === "/admin/dashboard") {
     if (pathname.startsWith("/admin/talismaps")) return true;
     if (
       pathname.startsWith("/admin/talisbooks") &&
@@ -135,59 +169,59 @@ export function isAdminNavItemActive(href: string, pathname: string): boolean {
     }
   }
 
-  if (href === "/admin/notifications" && pathname.startsWith("/admin/notifications")) {
+  if (path === "/admin/notifications" && pathname.startsWith("/admin/notifications")) {
     return true;
   }
 
-  if (href === "/admin/email" && pathname.startsWith("/admin/email")) {
+  if (path === "/admin/email" && pathname.startsWith("/admin/email")) {
     return true;
   }
 
-  if (href === "/admin/crm" && pathname.startsWith("/admin/crm")) {
+  if (path === "/admin/crm" && pathname.startsWith("/admin/crm")) {
     return true;
   }
 
-  if (href === "/admin/mapsites" && pathname.startsWith("/admin/mapsites/")) {
+  if (path === "/admin/mapsites" && pathname.startsWith("/admin/mapsites/")) {
     return true;
   }
 
-  if (href === "/admin/contracts" && pathname.startsWith("/admin/contracts/")) {
+  if (path === "/admin/contracts" && pathname.startsWith("/admin/contracts/")) {
     return true;
   }
 
-  if (href === "/admin/seo" && pathname.startsWith("/admin/seo")) {
+  if (path === "/admin/seo" && pathname.startsWith("/admin/seo")) {
     return true;
   }
 
-  if (href === "/admin/build-requests" && pathname.startsWith("/admin/marketing")) {
+  if (path === "/admin/build-requests" && pathname.startsWith("/admin/marketing")) {
     return true;
   }
 
-  if (href === "/admin/platform-content") {
+  if (path === "/admin/platform-content") {
     return (
       pathname.startsWith("/admin/platform-content") ||
       pathname.startsWith("/talispros/marketing")
     );
   }
 
-  if (href === "/admin/access" && pathname.startsWith("/admin/access")) {
+  if (path === "/admin/access" && pathname.startsWith("/admin/access")) {
     return true;
   }
 
-  if (href === "/admin/agent/leads" && pathname.startsWith("/admin/agent/leads")) {
+  if (path === "/admin/agent/leads" && pathname.startsWith("/admin/agent/leads")) {
     return true;
   }
 
-  if (href === "/admin/fast-codes" && pathname.startsWith("/admin/fast-codes")) {
+  if (path === "/admin/fast-codes" && pathname.startsWith("/admin/fast-codes")) {
     return true;
   }
 
-  if (href === "/admin/talisbooks/bookshelves") {
+  if (path === "/admin/talisbooks/bookshelves") {
     return pathname.startsWith("/admin/talisbooks/bookshelves");
   }
 
   if (
-    href === "/admin/talisbooks" &&
+    path === "/admin/talisbooks" &&
     pathname.startsWith("/admin/talisbooks/") &&
     !pathname.startsWith("/admin/talisbooks/bookshelves")
   ) {

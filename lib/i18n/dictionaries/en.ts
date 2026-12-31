@@ -124,6 +124,11 @@ export const en = {
     signedOut: "Signed out after 1 minute of inactivity.",
   },
 
+  adminSidebar: {
+    collapseMenu: "Collapse menu",
+    expandMenu: "Expand menu",
+  },
+
   adminLogin: {
     kicker: "Tsplits™",
     title: "Admin Login",
