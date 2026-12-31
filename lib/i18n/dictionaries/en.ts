@@ -166,6 +166,9 @@ export const en = {
     },
     conversation: {
       startCall: "Start a call",
+      talkToAisha: "Talk to Aisha",
+      talkToWebster: "Talk to Webster",
+      talkToThorsten: "Talk to Thorsten",
       endCall: "End call",
       connecting: "Connecting",
       listening: "Listening",
@@ -177,7 +180,9 @@ export const en = {
       feedback: "How was this call?",
       feedbackThanks: "Thank you.",
       callFailed: "The call could not start. Please try again.",
-      micBlocked: "Allow the microphone in your browser, then press Start a call again.",
+      micBlocked:
+        "The microphone is blocked. Allow it in your browser, then tap the button again.",
+      tryAgain: "Try again",
       micLevel: "Your microphone level",
       describeProject: "Describe your project with Webster",
     },

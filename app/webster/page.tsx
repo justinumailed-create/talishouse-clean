@@ -3,12 +3,13 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import { dynamicPageMetadata } from "@/lib/seo/page-metadata";
 import { ASSISTANT_PERSONAS } from "@/lib/talispros/assistant-personas";
+import { parseGuideCallPreview } from "@/lib/talispros/guide-call-preview";
 import { guideDynamicVariables } from "@/lib/talispros/guide-mapsite";
 
 export const dynamic = "force-dynamic";
 
 type GuidePageProps = {
-  searchParams?: Promise<{ call?: string; code?: string }>;
+  searchParams?: Promise<{ call?: string; code?: string; preview?: string }>;
 };
 
 export async function generateMetadata() {
@@ -27,14 +28,17 @@ export async function generateMetadata() {
 
 export default async function WebsterGuidePage({ searchParams }: GuidePageProps) {
   const query = (await searchParams) ?? {};
-  const copy = getDictionary(await getLocale()).home.assistants.webster;
+  const dictionary = getDictionary(await getLocale());
+  const copy = dictionary.home.assistants.webster;
   const dynamicVariables = await guideDynamicVariables(query.code);
 
   return (
     <GuideConversationPage
       persona={ASSISTANT_PERSONAS.webster}
       title={copy.panelTitle}
+      talkLabel={dictionary.home.conversation.talkToWebster}
       call={query.call === "1"}
+      preview={parseGuideCallPreview(query.preview)}
       recordsPitch
       dynamicVariables={dynamicVariables}
       testId="webster-guide"

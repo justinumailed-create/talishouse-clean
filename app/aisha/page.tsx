@@ -4,11 +4,12 @@ import { getLocale } from "@/lib/i18n/server";
 import { dynamicPageMetadata } from "@/lib/seo/page-metadata";
 import { loadAishaCallVariables } from "@/lib/talispros/aisha-owner-session";
 import { ASSISTANT_PERSONAS } from "@/lib/talispros/assistant-personas";
+import { parseGuideCallPreview } from "@/lib/talispros/guide-call-preview";
 
 export const dynamic = "force-dynamic";
 
 type AishaHomePageProps = {
-  searchParams?: Promise<{ call?: string }>;
+  searchParams?: Promise<{ call?: string; preview?: string }>;
 };
 
 export async function generateMetadata() {
@@ -25,18 +26,21 @@ export async function generateMetadata() {
   });
 }
 
-/** Aisha's page: her photo on the left, the conversation filling the right. */
+/** Aisha's page: one tap starts the call with the existing homepage agent. */
 export default async function AishaHomePage({ searchParams }: AishaHomePageProps) {
   const query = (await searchParams) ?? {};
   const call = query.call === "1";
-  const copy = getDictionary(await getLocale()).home.assistants.aisha;
+  const dictionary = getDictionary(await getLocale());
+  const copy = dictionary.home.assistants.aisha;
   const dynamicVariables = await loadAishaCallVariables();
 
   return (
     <GuideConversationPage
       persona={ASSISTANT_PERSONAS.aisha}
       title={copy.panelTitle}
+      talkLabel={dictionary.home.conversation.talkToAisha}
       call={call}
+      preview={parseGuideCallPreview(query.preview)}
       recordsPitch
       dynamicVariables={dynamicVariables}
       testId="aisha-home"

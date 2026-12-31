@@ -145,6 +145,9 @@ export const de: Dictionary = {
     },
     conversation: {
       startCall: "Anruf starten",
+      talkToAisha: "Mit Aisha sprechen",
+      talkToWebster: "Mit Webster sprechen",
+      talkToThorsten: "Mit Thorsten sprechen",
       endCall: "Anruf beenden",
       connecting: "Verbindung wird aufgebaut",
       listening: "Hört zu",
@@ -156,7 +159,9 @@ export const de: Dictionary = {
       feedback: "Wie war dieser Anruf?",
       feedbackThanks: "Danke.",
       callFailed: "Der Anruf konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
-      micBlocked: "Bitte erlauben Sie das Mikrofon im Browser und starten Sie den Anruf erneut.",
+      micBlocked:
+        "Das Mikrofon ist blockiert. Erlauben Sie es im Browser und tippen Sie dann erneut auf die Schaltfläche.",
+      tryAgain: "Erneut versuchen",
       micLevel: "Ihr Mikrofonpegel",
       describeProject: "Beschreiben Sie Ihr Projekt mit Webster",
     },

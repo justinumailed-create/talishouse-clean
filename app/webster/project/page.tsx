@@ -3,13 +3,14 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getLocale } from "@/lib/i18n/server";
 import { dynamicPageMetadata } from "@/lib/seo/page-metadata";
 import { ASSISTANT_PERSONAS } from "@/lib/talispros/assistant-personas";
+import { parseGuideCallPreview } from "@/lib/talispros/guide-call-preview";
 import { guideDynamicVariables } from "@/lib/talispros/guide-mapsite";
 import { WEBSTER_PROJECT_AGENT_ID } from "@/lib/talispros/webster-project";
 
 export const dynamic = "force-dynamic";
 
 type ProjectPageProps = {
-  searchParams?: Promise<{ call?: string; code?: string }>;
+  searchParams?: Promise<{ call?: string; code?: string; preview?: string }>;
 };
 
 export async function generateMetadata() {
@@ -26,10 +27,11 @@ export async function generateMetadata() {
   });
 }
 
-/** Webster TWO. Same photo and conversation layout, a different agent. */
+/** Webster TWO. Same one-tap call landing, a different agent. */
 export default async function WebsterProjectPage({ searchParams }: ProjectPageProps) {
   const query = (await searchParams) ?? {};
-  const copy = getDictionary(await getLocale()).home.assistants.webster;
+  const dictionary = getDictionary(await getLocale());
+  const copy = dictionary.home.assistants.webster;
   const dynamicVariables = await guideDynamicVariables(query.code);
 
   return (
@@ -37,7 +39,9 @@ export default async function WebsterProjectPage({ searchParams }: ProjectPagePr
       persona={ASSISTANT_PERSONAS.webster}
       agentId={WEBSTER_PROJECT_AGENT_ID}
       title={copy.projectTitle}
+      talkLabel={dictionary.home.conversation.talkToWebster}
       call={query.call === "1"}
+      preview={parseGuideCallPreview(query.preview)}
       recordsPitch
       dynamicVariables={dynamicVariables}
       testId="webster-project"

@@ -6,6 +6,7 @@ import { useT } from "@/lib/i18n/client";
 import AgentTranscriptLine from "@/components/talispros/AgentTranscriptLine";
 import { markPitchDone } from "@/lib/talispros/pitch-gate";
 import { type SpokenLine } from "@/lib/talispros/spoken-transcript";
+import type { GuideCallPreview } from "@/lib/talispros/guide-call-preview";
 
 type AgentChunk = { chars: string[]; shown: number };
 type Segment =
@@ -15,10 +16,30 @@ type Segment =
 type GuideConversationPanelProps = {
   agentId: string;
   title: string;
-  autoStart: boolean;
+  talkLabel: string;
+  preview?: GuideCallPreview | null;
   dynamicVariables?: string;
   recordsPitch?: boolean;
 };
+
+/** Unlock playback on iOS in the same tap that asks for the microphone. */
+function unlockCallAudio() {
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+    source.start(0);
+    void ctx.resume().catch(() => {});
+  } catch {
+    /* Audio unlock is best-effort. The conversation SDK still starts. */
+  }
+}
 
 function parseVariables(raw: string | undefined): Record<string, string> | undefined {
   if (!raw) return undefined;
@@ -36,21 +57,28 @@ function parseVariables(raw: string | undefined): Record<string, string> | undef
   }
 }
 
-function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = false }: GuideConversationPanelProps) {
+function Panel({
+  agentId,
+  title,
+  talkLabel,
+  preview = null,
+  dynamicVariables,
+  recordsPitch = false,
+}: GuideConversationPanelProps) {
   const { home } = useT();
   const copy = home.conversation;
   const [lines, setLines] = useState<SpokenLine[]>([]);
   const [draft, setDraft] = useState("");
   const [ended, setEnded] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [micBlocked, setMicBlocked] = useState(false);
+  const [micBlocked, setMicBlocked] = useState(preview === "mic");
+  const [starting, setStarting] = useState(preview === "connecting");
   const [micLevel, setMicLevel] = useState(0);
   const [rating, setRating] = useState<number | null>(null);
   const segments = useRef<Segment[]>([]);
   const timers = useRef<number[]>([]);
   const chainEnd = useRef(0);
   const transcriptRef = useRef<HTMLDivElement>(null);
-  const boot = useRef(false);
   const connectedOnce = useRef(false);
   /** False once this page is gone. A call must never start or keep running after that. */
   const alive = useRef(true);
@@ -116,16 +144,19 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
     onConnect: () => {
       window.setTimeout(releaseWarmMic, 1500);
       connectedOnce.current = true;
+      setStarting(false);
       setFailed(false);
       setEnded(false);
     },
     onDisconnect: () => {
       clearTimers();
+      setStarting(false);
       if (recordsPitch && connectedOnce.current) markPitchDone(window.localStorage);
       setEnded(true);
     },
     onError: () => {
       releaseWarmMic();
+      setStarting(false);
       setFailed(true);
     },
     onMessage: (payload) => {
@@ -210,10 +241,13 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
   };
 
   const begin = async () => {
+    if (preview) return;
+    unlockCallAudio();
     setFailed(false);
     setMicBlocked(false);
     setEnded(false);
     setRating(null);
+    setStarting(true);
     const deviceId = await openMicrophone();
     if (!alive.current) {
       // The visitor left while the browser was asking for the microphone.
@@ -221,28 +255,29 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
       return;
     }
     if (deviceId === false) {
+      setStarting(false);
       setMicBlocked(true);
       return;
     }
     const variables = parseVariables(dynamicVariables);
-    conversation.startSession({
-      agentId,
-      connectionType: "webrtc",
-      ...(deviceId ? { inputDeviceId: deviceId } : {}),
-      ...(variables ? { dynamicVariables: variables } : {}),
-    });
+    try {
+      conversation.startSession({
+        agentId,
+        connectionType: "webrtc",
+        ...(deviceId ? { inputDeviceId: deviceId } : {}),
+        ...(variables ? { dynamicVariables: variables } : {}),
+      });
+    } catch {
+      setStarting(false);
+      setFailed(true);
+    }
   };
 
-  useEffect(() => {
-    if (!autoStart || boot.current) return;
-    boot.current = true;
-    begin();
-    // The call should open with the page. begin reads the latest session hook.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoStart]);
-
-  const connected = conversation.status === "connected";
-  const connecting = conversation.status === "connecting";
+  const connected = preview === "live" || conversation.status === "connected";
+  const connecting =
+    preview === "connecting" ||
+    starting ||
+    conversation.status === "connecting";
 
   // Keep the mic open for the whole call and show its live level, so the
   // caller can see the agent is receiving their voice.
@@ -285,27 +320,45 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
     if (conversation.canSendFeedback) conversation.sendFeedback(score >= 4);
   };
 
+  const showLiveTools = connected || (ended && lines.length > 0);
+
   return (
-    <div className="flex h-full min-h-[70dvh] flex-col items-center justify-start overflow-y-auto px-4 py-6 lg:min-h-[calc(100dvh-4.25rem)] lg:justify-center lg:py-10">
-      <h1 className="m-0 max-w-[560px] text-center text-[28px] font-semibold leading-tight tracking-[-0.03em] text-neutral-950 sm:text-[34px]">
+    <div className="flex w-full flex-col items-center">
+      <h1 className="m-0 text-center text-[26px] font-semibold leading-tight tracking-[-0.03em] text-neutral-950 sm:text-[32px]">
         {title}
       </h1>
-      <button
-        type="button"
-        data-testid="guide-call"
-        onClick={() => (connected ? conversation.endSession() : begin())}
-        disabled={connecting}
-        className={`mt-6 inline-flex min-h-14 min-w-[220px] items-center justify-center rounded-md px-8 text-[17px] font-semibold text-white shadow-[0_8px_20px_rgba(4,107,217,0.28)] transition disabled:opacity-70 ${
-          connected ? "bg-neutral-950 hover:bg-neutral-800" : "bg-[#046BD9] hover:bg-[#0358b3]"
-        }`}
-      >
-        {connected ? copy.endCall : copy.startCall}
-      </button>
+      {connecting && !connected ? (
+        <p
+          data-testid="guide-connecting"
+          className="mt-6 inline-flex min-h-16 w-full items-center justify-center rounded-md bg-[#046bd9] px-8 text-[20px] font-semibold text-white tsplits-btn tsplits-btn-blue"
+          style={{ maxWidth: 360 }}
+        >
+          {copy.connecting}
+        </p>
+      ) : (
+        <button
+          type="button"
+          data-testid="guide-call"
+          onClick={() => {
+            if (preview) return;
+            if (connected) conversation.endSession();
+            else begin();
+          }}
+          className={`mt-6 inline-flex min-h-16 w-full items-center justify-center rounded-md px-8 text-[20px] font-semibold text-white shadow-[0_8px_20px_rgba(4,107,217,0.28)] transition tsplits-btn ${
+            connected
+              ? "bg-neutral-950 hover:bg-neutral-800 tsplits-btn-black"
+              : "bg-[#046bd9] hover:bg-[#0358b3] tsplits-btn-blue"
+          }`}
+          style={{ maxWidth: 360 }}
+        >
+          {connected ? copy.endCall : micBlocked || failed || ended ? copy.tryAgain : talkLabel}
+        </button>
+      )}
       <p
         data-testid="guide-status"
-        className="mt-2 min-h-5 text-center text-[14px] font-medium text-[#1a1a1a]"
+        className="mt-3 min-h-5 text-center text-[15px] font-medium text-[#1a1a1a]"
       >
-        {status}
+        {connecting && !connected ? "" : status}
       </p>
       {connected ? (
         <div
@@ -318,7 +371,7 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
             <span
               key={step}
               className={`w-[4px] rounded-md transition-[height,background-color] duration-100 ${
-                micLevel >= step ? "bg-[#046BD9]" : "bg-neutral-300"
+                micLevel >= step ? "bg-[#046bd9]" : "bg-neutral-300"
               }`}
               style={{ height: `${4 + step * 8}px` }}
             />
@@ -326,57 +379,61 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
         </div>
       ) : null}
       {micBlocked ? (
-        <p data-testid="guide-mic-blocked" className="mt-1 max-w-[560px] text-center text-[13px] text-neutral-600">
+        <p data-testid="guide-mic-blocked" className="mt-3 text-center text-[15px] leading-snug text-neutral-700">
           {copy.micBlocked}
         </p>
       ) : null}
       {failed && !connected ? (
-        <p className="mt-1 max-w-[560px] text-center text-[13px] text-neutral-600">{copy.callFailed}</p>
+        <p className="mt-3 text-center text-[15px] leading-snug text-neutral-700">{copy.callFailed}</p>
       ) : null}
-      <div
-        ref={transcriptRef}
-        data-testid="guide-transcript"
-        className="guide-transcript mt-5 w-full max-w-[560px] min-h-40 max-h-[40vh] overflow-y-auto rounded-2xl bg-white px-4 py-3 text-left text-[#1a1a1a] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/5"
-      >
-        {lines.length === 0 ? (
-          <p className="m-0 text-[14px] text-[#3f3f46]">{copy.transcriptEmpty}</p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {lines.map((line) => (
-              <p
-                key={line.id}
-                className={`m-0 max-w-[90%] rounded-2xl px-3 py-2 text-[15px] leading-snug ${
-                  line.role === "user"
-                    ? "guide-user self-end bg-[#083E86] text-white"
-                    : "guide-agent self-start bg-[#f4f4f5] text-[#1a1a1a]"
-                }`}
-              >
-                {line.role === "agent" ? <AgentTranscriptLine text={line.text} /> : line.text}
-              </p>
-            ))}
+      {showLiveTools ? (
+        <>
+          <div
+            ref={transcriptRef}
+            data-testid="guide-transcript"
+            className="guide-transcript mt-5 min-h-40 max-h-[40vh] w-full overflow-y-auto rounded-md bg-white px-4 py-3 text-left text-[#1a1a1a] shadow-[0_10px_30px_rgba(0,0,0,0.08)] ring-1 ring-black/5"
+          >
+            {lines.length === 0 ? (
+              <p className="m-0 text-[14px] text-[#3f3f46]">{copy.transcriptEmpty}</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {lines.map((line) => (
+                  <p
+                    key={line.id}
+                    className={`m-0 max-w-[90%] rounded-md px-3 py-2 text-[15px] leading-snug ${
+                      line.role === "user"
+                        ? "guide-user self-end bg-[#083E86] text-white"
+                        : "guide-agent self-start bg-[#f4f4f5] text-[#1a1a1a]"
+                    }`}
+                  >
+                    {line.role === "agent" ? <AgentTranscriptLine text={line.text} /> : line.text}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
-        )}
-      </div>
-      <form
-        onSubmit={send}
-        className="mt-3 flex w-full max-w-[560px] items-center gap-2"
-      >
-        <input
-          data-testid="guide-message"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          disabled={!connected}
-          placeholder={copy.placeholder}
-          className="min-h-12 min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-4 text-[15px] text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-[#046BD9] disabled:bg-neutral-100 tsplits-btn tsplits-btn-grey"
-        />
-        <button
-          type="submit"
-          disabled={!connected || !draft.trim()}
-          className="inline-flex min-h-12 items-center justify-center rounded-md bg-neutral-950 px-4 text-[14px] font-semibold text-white disabled:opacity-40 tsplits-btn tsplits-btn-black"
-        >
-          {copy.send}
-        </button>
-      </form>
+          <form
+            onSubmit={send}
+            className="mt-3 flex w-full items-center gap-2"
+          >
+            <input
+              data-testid="guide-message"
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              disabled={!connected}
+              placeholder={copy.placeholder}
+              className="min-h-12 min-w-0 flex-1 rounded-md border border-neutral-300 bg-white px-4 text-[15px] text-neutral-950 outline-none placeholder:text-neutral-400 focus:border-[#046bd9] disabled:bg-neutral-100 tsplits-btn tsplits-btn-grey"
+            />
+            <button
+              type="submit"
+              disabled={!connected || !draft.trim()}
+              className="inline-flex min-h-12 items-center justify-center rounded-md bg-neutral-950 px-4 text-[14px] font-semibold text-white disabled:opacity-40 tsplits-btn tsplits-btn-black"
+            >
+              {copy.send}
+            </button>
+          </form>
+        </>
+      ) : null}
       {ended ? (
         <div data-testid="guide-feedback" className="mt-4 text-center">
           {rating == null ? (
@@ -389,7 +446,7 @@ function Panel({ agentId, title, autoStart, dynamicVariables, recordsPitch = fal
                     type="button"
                     aria-label={`${score}`}
                     onClick={() => rate(score)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[18px] text-[#046BD9] hover:bg-[#046BD9]/10"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-md text-[18px] text-[#046bd9] hover:bg-[#046bd9]/10"
                   >
                     ★
                   </button>

@@ -27,7 +27,8 @@ describe("unlisted Webster and Thorsten guide pages", () => {
 
     const layout = read("components/talispros/GuideConversationPage.tsx");
     expect(layout).toContain("<GuideConversationPanel");
-    expect(layout).toContain("autoStart={call}");
+    expect(layout).toContain("talkLabel={talkLabel}");
+    expect(layout).not.toContain("autoStart");
     expect(layout).not.toContain('embed="inline"');
     expect(layout).not.toContain("placement=");
 
