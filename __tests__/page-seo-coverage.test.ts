@@ -24,6 +24,7 @@ const PUBLIC = path.join(process.cwd(), "public");
 const REDIRECT_ONLY = new Set([
   "/agent/login",
   "/agent/change-password",
+  "/talispros/client/login",
   "/associate/login",
   "/a/[fastCode]",
   "/admin/bookshelves",

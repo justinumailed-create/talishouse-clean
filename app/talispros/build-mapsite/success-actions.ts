@@ -1,6 +1,5 @@
 "use server";
 
-import { setMapSiteOwnerSession } from "@/lib/mapsite-edit-auth";
 import type { PostBuildSuccessPath } from "@/lib/talispros/ebook-choice";
 import { ensureClientMapSiteFromBuildRequest } from "@/lib/talispros/ensure-client-mapsite";
 import { isIssuedFastCode } from "@/lib/talispros/fast-code-shape";
@@ -46,12 +45,7 @@ export async function openMapSiteAfterBuildRequest(input: {
     );
   }
 
-  // Mark this browser as the Mapsite owner so auto-open pin/flag applies.
-  if (isIssuedFastCode(fastCode)) {
-    const cookieStarted = onboardingNow();
-    await setMapSiteOwnerSession(fastCode);
-    logOnboardingStep("Owner session", cookieStarted, { fastCode });
-  }
+  // Dashboard access now requires the FAST Code password session.
 
   logOnboardingStep("Redirect", started, {
     href: result.href,
@@ -72,7 +66,5 @@ export async function establishOwnerMapSiteSession(
 ): Promise<void> {
   const code = fastCode?.trim();
   if (!code || code.toLowerCase() === "demo" || !isIssuedFastCode(code)) return;
-  const started = onboardingNow();
-  await setMapSiteOwnerSession(code);
-  logOnboardingStep("Owner session", started, { fastCode: code });
+  void code;
 }

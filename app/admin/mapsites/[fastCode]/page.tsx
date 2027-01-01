@@ -15,6 +15,8 @@ import { hasCompletedMapSiteActivationPayment } from "@/lib/talispros/mapsite-pa
 import { getMapSiteEbookContext } from "@/lib/talisbooks/mapsite-ebook-service";
 import { readMapsiteDashboardViewEnabled } from "@/lib/talispros/mapsite-dashboard-view";
 import MapSiteDashboardViewToggle from "@/components/talispros-admin/MapSiteDashboardViewToggle";
+import AdminFastCodePasswordPanel from "@/components/admin/AdminFastCodePasswordPanel";
+import { isGlobalAdmin } from "@/lib/admin-constants";
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +76,9 @@ export default async function AdminMapSiteEditorPage({
               fastCode={mapsite.fastCode}
               initialEnabled={dashboardViewEnabled}
             />
+          ) : null}
+          {isGlobalAdmin(adminAccount) ? (
+            <AdminFastCodePasswordPanel fastCode={mapsite.fastCode} />
           ) : null}
           {canGrantFreePins ? (
           <AdminFreePinCreditsPanel

@@ -54,7 +54,8 @@ describe("Claim Your Market on demo Mapsites only", () => {
       "utf8",
     );
     expect(claimAction).toContain("claimDemoMapSite");
-    expect(claimAction).toContain("setMapSiteOwnerSession");
+    expect(claimAction).toContain("sendSignupPasswordLink");
+    expect(claimAction).not.toContain("setMapSiteOwnerSession");
 
     const claimService = readFileSync(
       resolve("lib/talispros/claim-demo-mapsite.ts"),

@@ -101,7 +101,7 @@ describe("TalisU blue header dropdown", () => {
       resolve("components/talispros/demo-mapsite/DemoFastCodeCard.tsx"),
       "utf8",
     );
-    expect(card).toContain("openClaimedMapSiteFromHomeFastCode");
+    expect(card).toContain("ACCOUNT_LOGIN_PATH");
     expect(card).not.toContain('href="/register"');
     expect(card).not.toContain("demo-register-link");
     const builder = readFileSync(

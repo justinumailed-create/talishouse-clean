@@ -88,7 +88,7 @@ export default function MapSiteEditToolbar({
         Edit Mapsite
       </Link>
       <Link
-        href="/talispros/client/login"
+        href="/account/login"
         className="inline-flex items-center gap-2 rounded-md bg-white px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-medium text-neutral-900 shadow-lg ring-1 ring-black/10 hover:bg-neutral-50 tsplits-btn tsplits-btn-white"
       >
         <BarChart3 className="h-4 w-4" />

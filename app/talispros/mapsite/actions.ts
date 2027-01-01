@@ -32,7 +32,6 @@ import {
   type MapSitePlatformRecord,
 } from "@/lib/talispros/mapsite-platform";
 import { hasCompletedMapSiteActivationPayment } from "@/lib/talispros/mapsite-payment";
-import { establishPaidMapSiteBrowserSession } from "@/lib/mapsite-edit-auth";
 import {
   DEMO_MAPSITE_ID,
   toShareableAbsoluteUrl,
@@ -290,7 +289,8 @@ export async function getMapSiteActivationPaymentStatus(options: {
     const { isPublicSystemFastCode } = await import("@/lib/talispros/system-fast-code-access");
     const publicSystem = await isPublicSystemFastCode(options.fastCode).catch(() => false);
     if (!publicSystem) {
-      await establishPaidMapSiteBrowserSession(options.fastCode);
+      // Payment no longer grants a dashboard session. Password login does.
+      void options.fastCode;
     }
   }
 

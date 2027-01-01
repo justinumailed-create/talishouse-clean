@@ -5,8 +5,6 @@ import {
   canEditMapSite,
   clearMapSiteBrowserSession,
   clearMapSiteBrowserSessionForCode,
-  establishPaidMapSiteBrowserSession,
-  setMapSiteOwnerSession,
 } from "@/lib/mapsite-edit-auth";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import { isDemoMapSiteCode } from "@/lib/talispros/demo-mapsite";
@@ -14,8 +12,6 @@ import { isAllPinsFastCode } from "@/lib/talispros/allpins-mapsite-constants";
 import { ROUTES } from "@/lib/routes";
 import { fastCodeEntryHref, isClaimedMapSiteStatus } from "@/lib/talispros/aisha-mapsites";
 import { personalHomePath } from "@/lib/talispros/personal-home";
-import { systemFastCodeEntryCookieAction } from "@/lib/talispros/system-fast-code-gate";
-import { hasCompletedMapSiteActivationPayment } from "@/lib/talispros/mapsite-payment";
 import { claimedMapSiteSegmentForAccountOrPlan } from "@/lib/talispros/mapsite-state";
 
 export async function establishMapSiteOwnerSession(
@@ -41,7 +37,13 @@ export async function establishMapSiteOwnerSession(
     return { success: false, error: "Mapsite not found." };
   }
 
-  await setMapSiteOwnerSession(target);
+  const { sessionOwnsFastCode } = await import("@/lib/fast-code-account-auth/session");
+  if (!(await sessionOwnsFastCode(target))) {
+    return {
+      success: false,
+      error: "Sign in with your FAST Code and password to edit this Mapsite.",
+    };
+  }
   return { success: true };
 }
 
@@ -155,8 +157,8 @@ export async function resolveClaimedMapSiteAccountTypeSegment(options: {
 }
 
 /**
- * Homepage FAST Code entry: open the connected claimed Mapsite with the same
- * owner / paid browser session as the normal paid return path (not public-only).
+ * FAST Code lookup: open the public personal home / Mapsite. This no longer
+ * grants dashboard or editing access. Password login is /account/login.
  */
 export async function openClaimedMapSiteFromHomeFastCode(
   rawCode: string
@@ -199,25 +201,12 @@ export async function openClaimedMapSiteFromHomeFastCode(
 
   const resolvedCode = (mapsite.fastCode || code).trim().toLowerCase();
 
-  const paid = await hasCompletedMapSiteActivationPayment({
-    fastCode: resolvedCode,
-    mapsiteId: mapsite.id,
-    reconcileFromStripe: true,
-  });
-
-  // Paid claimed codes get owner + root-account cookies; unpaid claimed
-  // codes still get owner chrome. A public system code has no owner session:
-  // the shared claim-inbox payment lookup must not set a cookie, and a cookie
-  // that already names this code is cleared here, before the redirect.
+  // FAST Code lookup opens the public personal home. Dashboard and editing
+  // stay behind the password session from /account/login.
   const { isPublicSystemFastCode } = await import("@/lib/talispros/system-fast-code-access");
   const publicSystem = await isPublicSystemFastCode(resolvedCode);
-  const sessionAction = systemFastCodeEntryCookieAction({ publicSystem, paid });
-  if (sessionAction === "clear") {
+  if (publicSystem) {
     await clearMapSiteBrowserSessionForCode(resolvedCode);
-  } else if (sessionAction === "paid-session") {
-    await establishPaidMapSiteBrowserSession(resolvedCode);
-  } else {
-    await setMapSiteOwnerSession(resolvedCode);
   }
 
   // Every FAST Code opens the personal homepage first. The Mapsite
