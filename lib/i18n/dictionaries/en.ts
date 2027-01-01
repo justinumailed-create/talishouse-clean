@@ -1516,6 +1516,15 @@ export const en = {
     linkInvalid: "This password link is invalid or has expired.",
     editTitle: "Edit Mapsite",
     editIntro: "Sign in with the password for FAST Code {code} to edit this page.",
+    adminTitle: "Account password",
+    adminIntro: "FAST Code {code}. Send a set or reset link, or set a temporary password.",
+    adminSendLink: "Send password link",
+    adminLinkSent: "Password link sent to the email on file.",
+    adminLinkFailed: "Could not send the password link.",
+    adminTempLabel: "Temporary password",
+    adminSetTemp: "Set temporary password",
+    adminTempSaved: "Temporary password saved. Share it with the account holder directly.",
+    adminTempFailed: "Could not set the temporary password.",
   },
 
   secretEntry: {

@@ -2027,6 +2027,15 @@ export const de: Dictionary = {
     linkInvalid: "Dieser Passwort-Link ist ungültig oder abgelaufen.",
     editTitle: "Mapsite bearbeiten",
     editIntro: "Melden Sie sich mit dem Passwort für FAST Code {code} an, um diese Seite zu bearbeiten.",
+    adminTitle: "Kontopasswort",
+    adminIntro: "FAST Code {code}. Senden Sie einen Link zum Festlegen oder Zurücksetzen, oder setzen Sie ein temporäres Passwort.",
+    adminSendLink: "Passwort-Link senden",
+    adminLinkSent: "Der Passwort-Link wurde an die hinterlegte E-Mail gesendet.",
+    adminLinkFailed: "Der Passwort-Link konnte nicht gesendet werden.",
+    adminTempLabel: "Temporäres Passwort",
+    adminSetTemp: "Temporäres Passwort setzen",
+    adminTempSaved: "Temporäres Passwort gespeichert. Geben Sie es dem Kontoinhaber direkt weiter.",
+    adminTempFailed: "Das temporäre Passwort konnte nicht gesetzt werden.",
   },
 
   secretEntry: {
