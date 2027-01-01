@@ -80,8 +80,12 @@ describe("one-tap guide call pages", () => {
     const layout = read("components/talispros/GuideConversationPage.tsx");
     expect(layout).toContain("Tsplits™");
     expect(layout).toContain("LanguageSwitch");
+    expect(layout).toContain("englishOnly");
     expect(layout).toContain("bg-[#046bd9]");
     expect(layout).not.toContain("Start a call");
+    expect(layout).not.toContain('href="/"');
+    expect(layout).not.toContain("LegalLinks");
+    expect(layout).toContain("linkSite={false}");
   });
 
   it("keeps visual preview states from starting a conversation", () => {

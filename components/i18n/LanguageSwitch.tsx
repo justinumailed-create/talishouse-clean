@@ -21,18 +21,25 @@ const SWITCH_ITEMS = [
 export default function LanguageSwitch({
   className = "",
   size = "default",
+  englishOnly = false,
 }: {
   className?: string;
   /** `touch`: 44px tap targets (mobile header menu). */
   size?: "default" | "touch";
+  /**
+   * Standalone English bot pages: EN stays active, and DE, FR and ES
+   * stay visible but disabled.
+   */
+  englishOnly?: boolean;
 }) {
-  const locale = useLocale();
+  const localeFromSite = useLocale();
+  const locale = englishOnly ? "en" : localeFromSite;
   const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   function choose(next: Locale) {
-    if (next === locale || pending) return;
+    if (englishOnly || next === locale || pending) return;
     persistLocale(next, document);
     const cleaned = stripLocaleQuery(window.location.href);
     startTransition(() => {
@@ -61,7 +68,8 @@ export default function LanguageSwitch({
       } ${className}`}
     >
       {SWITCH_ITEMS.map((item, index) => {
-        const active = item.enabled && item.code === locale;
+        const enabled = item.enabled && !(englishOnly && item.code !== "en");
+        const active = enabled && item.code === locale;
         const touch = size === "touch";
         return (
           <span key={item.code} className="inline-flex items-center">
@@ -70,7 +78,7 @@ export default function LanguageSwitch({
                 |
               </span>
             ) : null}
-            {item.enabled ? (
+            {enabled ? (
               <button
                 type="button"
                 lang={item.code}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { de } from "../lib/i18n/dictionaries/de";
 import { en } from "../lib/i18n/dictionaries/en";
 import { TALISU_MKTS_HEADER_TAGLINE } from "../lib/talisu/markets-pins";
 import { readFileSync } from "node:fs";
@@ -14,6 +15,8 @@ describe("Tsplits™ static brand mark (no flip)", () => {
     expect(header).not.toContain("TalisBrandFlip");
     expect(header).toContain("t.nav.tagline");
     expect(en.nav.tagline).toBe(TALISU_MKTS_HEADER_TAGLINE);
+    expect(en.nav.tagline).toBe("Industry Adjacent Mapsites and Markets");
+    expect(de.nav.tagline).toBe("Branchennahe Mapsites und Märkte");
 
     const mark = readFileSync(
       resolve("components/talisu/TalisBrandMark.tsx"),

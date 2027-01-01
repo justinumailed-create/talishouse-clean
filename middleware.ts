@@ -21,6 +21,7 @@ import {
   isRetiredDemoMapSitePath,
 } from "@/lib/talispros/demo-mapsite-paths";
 import { isShortHomeFastCode } from "@/lib/talispros/fast-code-shape";
+import { isStandaloneGuidePath } from "@/lib/talispros/guide-pages";
 import { viewerSlugFromTebUrl } from "@/lib/talispros/fast-code-teb";
 import {
   parsePublicSiteHost,
@@ -79,6 +80,14 @@ export async function middleware(request: NextRequest) {
         locale,
       );
     }
+  }
+
+  // Shared bot pages stay English and do not rewrite the site language cookie.
+  if (isStandaloneGuidePath(path)) {
+    const requestHeaders = withLocaleRequestHeader(new Headers(request.headers), "en");
+    return NextResponse.next({
+      request: { headers: requestHeaders },
+    });
   }
 
   const shortCode = path.split("/").filter(Boolean);
@@ -194,5 +203,12 @@ export const config = {
       source: "/((?!api|_next/static|_next/image|favicon).*)",
       has: [{ type: "query", key: "lang" }],
     },
+    // Standalone one-tap bot pages stay English even when the site cookie is German.
+    "/aisha",
+    "/aisha/:path*",
+    "/webster",
+    "/webster/:path*",
+    "/thorsten",
+    "/thorsten/:path*",
   ],
 };

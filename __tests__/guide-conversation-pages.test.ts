@@ -10,7 +10,10 @@ import {
   THORSTEN_GUIDE_AGENT_ID,
   WEBSTER_GUIDE_AGENT_ID,
 } from "../lib/talispros/assistant-personas";
-import { GUIDE_CONVERSATION_PATHS } from "../lib/talispros/guide-pages";
+import {
+  GUIDE_CONVERSATION_PATHS,
+  isStandaloneGuidePath,
+} from "../lib/talispros/guide-pages";
 
 const read = (path: string) => readFileSync(resolve(path), "utf8");
 
@@ -81,6 +84,35 @@ describe("unlisted Webster and Thorsten guide pages", () => {
     expect(redirects).toContain('destination: "/thorsten"');
     expect(redirects).toContain("statusCode: 301");
     expect(read("components/talispros/TalisprosLayoutClient.tsx")).toContain("isGuideConversationPath");
+  });
+
+  it("keeps the one-tap bot pages standalone, with no links back into the site", () => {
+    expect(isStandaloneGuidePath("/aisha")).toBe(true);
+    expect(isStandaloneGuidePath("/webster")).toBe(true);
+    expect(isStandaloneGuidePath("/webster/project")).toBe(true);
+    expect(isStandaloneGuidePath("/thorsten")).toBe(true);
+    expect(isStandaloneGuidePath("/")).toBe(false);
+    const layout = read("components/talispros/GuideConversationPage.tsx");
+    expect(layout).toContain('data-testid="guide-brand"');
+    expect(layout).toContain("<LanguageSwitch englishOnly />");
+    expect(layout).toContain('<LocaleProvider locale="en">');
+    expect(layout).not.toContain("<Link");
+    expect(layout).not.toContain("LegalLinks");
+    expect(layout).not.toContain("/terms");
+    expect(layout).not.toContain("/privacy");
+    expect(layout).toContain("linkSite={false}");
+    for (const page of [
+      "app/aisha/page.tsx",
+      "app/webster/page.tsx",
+      "app/webster/project/page.tsx",
+      "app/thorsten/page.tsx",
+    ]) {
+      expect(read(page)).toContain('getDictionary("en")');
+    }
+    expect(en.nav.tagline).toBe("Industry Adjacent Mapsites and Markets");
+    expect(de.nav.tagline).toBe("Branchennahe Mapsites und Märkte");
+    expect(en.nav.tagline).not.toMatch(/—|Kyptronix|TODO/);
+    expect(de.nav.tagline).not.toMatch(/—|Kyptronix|TODO/);
   });
 
   it("uses short English and German headings without a trademark on the guide name", () => {

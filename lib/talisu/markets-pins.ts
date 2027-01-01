@@ -101,7 +101,7 @@ export const TALISU_MKTS_MARKET_BULLETS = [
 ] as const;
 
 export const TALISU_MKTS_HEADER_TAGLINE =
-  "Industry Adjacent Mapsite Markets";
+  "Industry Adjacent Mapsites and Markets";
 
 /**
  * Header logo target: tree icon + Tsplits™ + tagline are one link to Home "/".
