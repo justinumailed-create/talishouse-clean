@@ -9,7 +9,7 @@ import { HOME_TALISBOT_TOP_RIGHT_SLOT_ID } from "@/components/talispros/Talispro
 const HOME_REGISTER_HREF = "/register";
 
 const HOME_CTA =
-  "inline-flex min-h-[6.5rem] w-full items-center justify-center rounded-md px-4 py-5 text-center text-[22px] font-semibold tracking-wide text-white no-underline transition hover:brightness-105 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#046bd9] sm:min-h-[7.75rem] sm:text-[26px] lg:min-h-[8.75rem] lg:text-[28px] tsplits-btn tsplits-btn-blue bg-[#046bd9]";
+  "inline-flex min-h-[4.25rem] w-full items-center justify-center whitespace-nowrap rounded-md px-3 py-2.5 text-center font-sans text-[26px] font-semibold tracking-wide text-white no-underline transition hover:brightness-105 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#046bd9] sm:min-h-[4.75rem] sm:px-4 sm:py-3 sm:text-[32px] lg:min-h-[5.25rem] lg:text-[34px] tsplits-btn tsplits-btn-blue bg-[#046bd9]";
 
 /**
  * Homepage gate right column: looping mountain motion on the upper half;

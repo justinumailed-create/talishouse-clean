@@ -18,6 +18,9 @@ describe("homepage PINs and Subscribe buttons", () => {
     expect(showcase).toContain("tsplits-btn-blue");
     expect(showcase).toContain("#046bd9");
     expect(showcase).toContain("grid-cols-2");
+    expect(showcase).toContain("font-sans");
+    expect(showcase).toContain("whitespace-nowrap");
+    expect(showcase).not.toContain("next/font");
     expect(showcase).not.toContain("ownershipSections");
     expect(showcase).not.toContain("structuresTagline");
     expect(showcase).not.toContain("Conventional");
