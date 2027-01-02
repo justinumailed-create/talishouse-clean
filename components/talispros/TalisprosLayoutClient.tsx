@@ -62,11 +62,16 @@ export default function TalisprosLayoutClient({
     isTalisprosMarketLayoutPath(pathname);
 
   const internalTool = isInternalTalisprosTool(pathname);
+  const clientAccount =
+    pathname === "/talispros/client" || Boolean(pathname?.startsWith("/talispros/client/"));
   // Demo / owner ebook editor already used TalisUMktsHeader via showBlueNav.
   // Remaining public Talispros pages swap the old PMC header/footer for the
   // same Tsplits chrome as Register and Project Vision.
-  const showTsplitsHeader = showBlueNav || (!internalTool && !hideSharedTalisprosChrome);
-  const showLegacyTalisprosChrome = internalTool && !showBlueNav && !hideSharedTalisprosChrome;
+  // FAST Code client analytics is an account dashboard and uses Tsplits chrome.
+  const showTsplitsHeader =
+    showBlueNav || clientAccount || (!internalTool && !hideSharedTalisprosChrome);
+  const showLegacyTalisprosChrome =
+    internalTool && !clientAccount && !showBlueNav && !hideSharedTalisprosChrome;
   const showTsplitsFooter = showTsplitsHeader && !hideFooter;
 
   return (

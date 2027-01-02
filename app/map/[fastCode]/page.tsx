@@ -65,6 +65,7 @@ import { hasProspectAccess } from "@/lib/talispros/prospect-gate-server";
 import { loadOwnTebViewerHref } from "@/lib/talisbooks/own-teb-href";
 import { isFastCodeDisqualified } from "@/lib/talispros/market-disqualify-server";
 import { getPublicSiteContext } from "@/lib/public-site/server";
+import { redirectIfPasswordChangeRequired } from "@/lib/fast-code-account-auth/require-ready";
 import { loadPublishedMapSiteView } from "@/components/mapsite/PublishedMapSiteView";
 
 export const dynamic = "force-dynamic";
@@ -152,6 +153,7 @@ export default async function ClaimedMapSiteByAccountTypePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { fastCode: rawFastCode } = await params;
+  await redirectIfPasswordChangeRequired();
   const query = await searchParams;
   const fastCode = rawFastCode?.trim() || "";
 

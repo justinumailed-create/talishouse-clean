@@ -1525,6 +1525,10 @@ export const en = {
     adminSetTemp: "Set temporary password",
     adminTempSaved: "Temporary password saved. Share it with the account holder directly.",
     adminTempFailed: "Could not set the temporary password.",
+    changeTitle: "Set your new password",
+    changeIntro: "Your temporary password must be replaced before the dashboard opens.",
+    signOut: "Sign out",
+    signingOut: "Signing out...",
   },
 
   secretEntry: {
@@ -1547,6 +1551,10 @@ export const en = {
     rememberedCta: "Continue to your site",
     errEmpty: "Please enter a FAST Code™.",
     errOpen: "We could not open that site. Check the FAST Code™ and try again.",
+    dashboardTitle: "Your dashboard",
+    dashboardIntro: "You are signed in with FAST Code {code}.",
+    openHome: "Open home page",
+    openMapsite: "Open Mapsite",
   },
   personalHome: {
     navLabel: "Personal home and Mapsite",

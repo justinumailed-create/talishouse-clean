@@ -110,6 +110,20 @@ describe("dashboard gate enforcement", () => {
     const middleware = read("middleware.ts");
     expect(middleware).not.toContain("fast_code_account_session");
   });
+
+  it("sends a temporary password login to the change-password screen", () => {
+    const actions = read("app/account/actions.ts");
+    expect(actions).toContain("mustChangePassword");
+    expect(actions).toContain("ACCOUNT_CHANGE_PASSWORD_PATH");
+    const home = read("app/home/[fastCode]/page.tsx");
+    expect(home).toContain("redirectIfPasswordChangeRequired");
+    expect(home).toContain("AccountSignOutButton");
+    const chrome = read("lib/tsplits-public-chrome.ts");
+    expect(chrome).toContain('path === "/account"');
+    const login = read("app/account/login/page.tsx");
+    expect(login).toContain("accountMetadata");
+    expect(login).not.toContain("adminMetadata");
+  });
 });
 
 describe("sample store login setup", () => {

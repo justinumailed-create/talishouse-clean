@@ -8,6 +8,10 @@ const read = (p: string) => readFileSync(resolve(p), "utf8");
 describe("Tsplits public chrome on leftover storefront routes", () => {
   it("covers the public pages that used the Talishouse RootShell header/footer", () => {
     for (const path of [
+      "/account/login",
+      "/account/set-password",
+      "/account/forgot",
+      "/account/change-password",
       "/add-project",
       "/build-mapsite",
       "/business-office",

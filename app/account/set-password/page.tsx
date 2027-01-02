@@ -2,12 +2,19 @@ import AccountAuthShell from "@/components/account/AccountAuthShell";
 import SetPasswordForm from "@/components/account/SetPasswordForm";
 import { inspectPasswordToken } from "@/lib/fast-code-account-auth/service";
 import { getT } from "@/lib/i18n/server";
-import { adminMetadata } from "@/lib/seo/page-metadata";
+import { accountMetadata } from "@/lib/seo/page-metadata";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  return adminMetadata("Set Password");
+  return accountMetadata(
+    { en: "Set Password", de: "Passwort festlegen" },
+    "/account/set-password",
+    {
+      en: "Set the password for your Tsplits™ FAST Code account.",
+      de: "Legen Sie das Passwort für Ihr Tsplits™ FAST Code Konto fest.",
+    },
+  );
 }
 
 function first(value: string | string[] | undefined): string {

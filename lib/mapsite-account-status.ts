@@ -1,6 +1,6 @@
 "use server";
 
-import { readFastCodeAccountSession } from "./fast-code-account-auth/session";
+import { readReadyFastCodeAccountSession } from "./fast-code-account-auth/session";
 import { getSupabaseAdmin } from "./supabaseAdmin";
 
 export interface MapSiteVisitorAccountStatus {
@@ -10,7 +10,7 @@ export interface MapSiteVisitorAccountStatus {
 }
 
 export async function getMapSiteVisitorAccountStatus(): Promise<MapSiteVisitorAccountStatus> {
-  const session = await readFastCodeAccountSession();
+  const session = await readReadyFastCodeAccountSession();
   const fastCode = session?.fastCode?.trim();
 
   if (!fastCode) {

@@ -105,8 +105,21 @@ export async function getClientDashboardContext(
   fastCode: string,
   displayName: string
 ): Promise<ClientDashboardContext> {
-  const supabase = getSupabaseAdmin();
   const normalizedCode = fastCode.trim().toLowerCase();
+  const { isFastCodeAuthSampleMode } = await import("./fast-code-account-auth/sample-mode");
+  if (isFastCodeAuthSampleMode()) {
+    return {
+      fastCode: normalizedCode,
+      propertyTitle: "Sample RM22 Mapsite",
+      agentName: null,
+      ownerName: displayName || "Sample RM22",
+      latestMetrics: null,
+      recentChecklists: [],
+      recentMetricsHistory: [],
+      weeklyReports: [],
+    };
+  }
+  const supabase = getSupabaseAdmin();
 
   const [{ data: mapsite }, { data: latestRows }, { data: checklistRows }, { data: historyRows }, { data: reportRows }] =
     await Promise.all([

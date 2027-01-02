@@ -238,5 +238,5 @@ export async function logoutMapSiteOwnerSession(_options?: {
 }): Promise<{ success: boolean; href: string }> {
   void _options; // Keep the action signature compatible with existing Mapsite chrome callers.
   await clearMapSiteBrowserSession();
-  return { success: true, href: "/" };
+  return { success: true, href: "/account/login" };
 }

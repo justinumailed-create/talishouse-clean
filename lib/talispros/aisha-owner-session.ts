@@ -1,4 +1,4 @@
-import { readFastCodeAccountSession } from "@/lib/fast-code-account-auth/session";
+import { readReadyFastCodeAccountSession } from "@/lib/fast-code-account-auth/session";
 import { getMapSiteByFastCode } from "@/lib/mapsite-service";
 import { getSupabaseReadClient } from "@/lib/supabaseClient";
 import { connectedBookshelfPath } from "@/lib/talisbooks/bookshelf/lock";
@@ -106,7 +106,7 @@ export function aishaVariablesForAgent(
 }
 
 export async function readOwnerSessionFastCodes(): Promise<string[]> {
-  const session = await readFastCodeAccountSession();
+  const session = await readReadyFastCodeAccountSession();
   const code = session?.fastCode?.trim().toLowerCase() || "";
   if (!CODE.test(code)) return [];
   return [code];

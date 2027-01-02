@@ -2036,6 +2036,10 @@ export const de: Dictionary = {
     adminSetTemp: "Temporäres Passwort setzen",
     adminTempSaved: "Temporäres Passwort gespeichert. Geben Sie es dem Kontoinhaber direkt weiter.",
     adminTempFailed: "Das temporäre Passwort konnte nicht gesetzt werden.",
+    changeTitle: "Legen Sie Ihr neues Passwort fest",
+    changeIntro: "Ihr temporäres Passwort muss ersetzt werden, bevor das Dashboard öffnet.",
+    signOut: "Abmelden",
+    signingOut: "Abmeldung läuft...",
   },
 
   secretEntry: {
@@ -2058,6 +2062,10 @@ export const de: Dictionary = {
     rememberedCta: "Weiter zu Ihrer Seite",
     errEmpty: "Bitte geben Sie einen FAST Code™ ein.",
     errOpen: "Diese Seite konnte nicht geöffnet werden. Prüfen Sie den FAST Code™ und versuchen Sie es erneut.",
+    dashboardTitle: "Ihr Dashboard",
+    dashboardIntro: "Sie sind mit FAST Code {code} angemeldet.",
+    openHome: "Startseite öffnen",
+    openMapsite: "Mapsite öffnen",
   },
   personalHome: {
     navLabel: "Persönliche Startseite und Mapsite",

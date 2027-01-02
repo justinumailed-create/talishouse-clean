@@ -23,6 +23,8 @@ export default async function MapSiteOwnerEditPage({
   params: Promise<{ fastCode: string }>;
 }) {
   const { fastCode } = await params;
+  const { redirectIfPasswordChangeRequired } = await import("@/lib/fast-code-account-auth/require-ready");
+  await redirectIfPasswordChangeRequired();
 
   if (!(await canEditMapSite(fastCode))) {
     redirect(CLIENT_LOGIN_PATH);
