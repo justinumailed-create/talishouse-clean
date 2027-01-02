@@ -196,7 +196,11 @@ export default function RegisterActions({
   // Homepage PINs opens /register?product=pin. Keep that choice selected and on screen.
   useEffect(() => {
     if (nextProduct !== "pin") return;
-    pinButtonRef.current?.scrollIntoView({ block: "center", inline: "nearest" });
+    const button = pinButtonRef.current;
+    if (!button) return;
+    const rect = button.getBoundingClientRect();
+    const fullyVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+    if (!fullyVisible) button.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [nextProduct]);
 
   function renderRootRegister() {
@@ -247,11 +251,14 @@ export default function RegisterActions({
     // once the registration code is accepted, and ask for it in the pop-up first.
     const href = id !== "pin" && entryGranted ? actionHref(id) : null;
     const selected = chosen === id;
-    const choiceClass = `${METAL_TAB} ${selected ? METAL_TAB_SELECTED : METAL_TAB_UNSELECTED} cursor-pointer${
-      selected ? " ring-2 ring-[#046BD9]" : ""
-    }`;
+    const choiceClass = `${METAL_TAB} ${selected ? METAL_TAB_SELECTED : METAL_TAB_UNSELECTED} cursor-pointer`;
     return (
-      <div key={id} className="flex min-w-0 flex-col items-stretch">
+      <div
+        key={id}
+        className={`flex min-w-0 flex-col items-stretch${
+          selected ? " rounded-xl outline outline-2 outline-offset-2 outline-[#046BD9]" : ""
+        }`}
+      >
         {href ? (
           <Link
             href={href}
