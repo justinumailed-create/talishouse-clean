@@ -1,15 +1,9 @@
 import { sendSiteEmail } from "@/lib/email";
 import type { Locale } from "@/lib/i18n/config";
+import { canonicalSiteOrigin } from "@/lib/site-origin";
 import { ACCOUNT_SET_PASSWORD_PATH } from "./constants";
 import { isFastCodeAuthSampleMode } from "./sample-mode";
 import { recordSampleEmail } from "./sample-store";
-
-function siteOrigin(): string {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://www.tsplits.com")
-  );
-}
 
 export function passwordEmailCopy(locale: Locale, purpose: "set" | "reset") {
   if (locale === "de") {
@@ -44,7 +38,7 @@ export function passwordEmailCopy(locale: Locale, purpose: "set" | "reset") {
 
 export function passwordSetUrl(token: string, locale: Locale): string {
   const lang = locale === "de" ? "?lang=de&" : "?";
-  return `${siteOrigin()}${ACCOUNT_SET_PASSWORD_PATH}${lang}token=${encodeURIComponent(token)}`;
+  return `${canonicalSiteOrigin()}${ACCOUNT_SET_PASSWORD_PATH}${lang}token=${encodeURIComponent(token)}`;
 }
 
 export async function sendPasswordLinkEmail(input: {

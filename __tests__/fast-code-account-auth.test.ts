@@ -151,4 +151,62 @@ describe("sample store login setup", () => {
     expect(row?.passwordHash).toMatch(/^\$2[aby]\$/);
     expect(row?.passwordHash).not.toContain("SamplePass1");
   });
+
+  it("sends a fresh password link on a repeat request and retires the older token", async () => {
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.tsplits.com";
+    const { sendSetPasswordLink, inspectPasswordToken } = await import(
+      "@/lib/fast-code-account-auth/service"
+    );
+    const { listSampleEmails } = await import("@/lib/fast-code-account-auth/sample-store");
+    const first = await sendSetPasswordLink({ rawCode: "RM22", locale: "en", purpose: "set" });
+    const second = await sendSetPasswordLink({ rawCode: "rm22", locale: "en", purpose: "set" });
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    const emails = listSampleEmails();
+    expect(emails).toHaveLength(2);
+    expect(emails[0]?.href).toContain("https://www.tsplits.com/account/set-password");
+    expect(emails[1]?.href).toContain("https://www.tsplits.com/account/set-password");
+    const firstToken = new URL(emails[0]!.href).searchParams.get("token") || "";
+    const secondToken = new URL(emails[1]!.href).searchParams.get("token") || "";
+    expect(firstToken).not.toBe(secondToken);
+    expect((await inspectPasswordToken(firstToken)).ok).toBe(false);
+    expect((await inspectPasswordToken(secondToken)).ok).toBe(true);
+  });
+});
+
+describe("canonical password email origin", () => {
+  const originalSite = process.env.NEXT_PUBLIC_SITE_URL;
+  const originalVercel = process.env.VERCEL_URL;
+  const originalNodeEnv = process.env.NODE_ENV;
+  const originalVercelFlag = process.env.VERCEL;
+
+  afterEach(() => {
+    if (originalSite === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = originalSite;
+    if (originalVercel === undefined) delete process.env.VERCEL_URL;
+    else process.env.VERCEL_URL = originalVercel;
+    process.env.NODE_ENV = originalNodeEnv;
+    if (originalVercelFlag === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = originalVercelFlag;
+  });
+
+  it("never builds password links from a Vercel deployment host", async () => {
+    process.env.NODE_ENV = "production";
+    process.env.VERCEL = "1";
+    process.env.VERCEL_URL = "talishouse-clean-ekroc41bh-justinumailed-creates-projects.vercel.app";
+    delete process.env.NEXT_PUBLIC_SITE_URL;
+    const { passwordSetUrl } = await import("@/lib/fast-code-account-auth/email");
+    const href = passwordSetUrl("abc", "en");
+    expect(href.startsWith("https://www.tsplits.com/account/set-password?")).toBe(true);
+    expect(href).not.toContain("vercel.app");
+  });
+
+  it("ignores a NEXT_PUBLIC_SITE_URL that points at a Vercel deployment", async () => {
+    process.env.NODE_ENV = "production";
+    process.env.VERCEL = "1";
+    process.env.NEXT_PUBLIC_SITE_URL =
+      "https://talishouse-clean-ekroc41bh-justinumailed-creates-projects.vercel.app";
+    const { canonicalSiteOrigin } = await import("@/lib/site-origin");
+    expect(canonicalSiteOrigin()).toBe("https://www.tsplits.com");
+  });
 });

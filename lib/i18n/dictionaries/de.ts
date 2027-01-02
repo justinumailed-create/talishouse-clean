@@ -2013,6 +2013,8 @@ export const de: Dictionary = {
     sending: "Wird gesendet...",
     linkSent: "Wenn für diesen FAST Code eine E-Mail hinterlegt ist, haben wir einen Passwort-Link gesendet.",
     linkSentHint: "Wir haben einen Passwort-Link an {email} gesendet.",
+    emailRateLimited: "Zu viele Passwort-E-Mails. Bitte versuchen Sie es in einer Stunde erneut.",
+    emailSendFailed: "Die Passwort-E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
     backToLogin: "Zurück zur Anmeldung",
     forgotTitle: "Passwort vergessen",
     forgotIntro: "Geben Sie Ihren FAST Code ein. Wenn eine E-Mail hinterlegt ist, senden wir einen Link zum Zurücksetzen.",

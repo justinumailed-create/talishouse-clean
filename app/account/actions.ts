@@ -59,13 +59,32 @@ export async function changeAccountPasswordAction(input: {
   return { ok: true, href: personalHomePath(result.fastCode) };
 }
 
+function passwordEmailError(
+  error: string | undefined,
+  locale: "en" | "de",
+): string {
+  if (error === "rateLimited") {
+    return locale === "de"
+      ? "Zu viele Passwort-E-Mails. Bitte versuchen Sie es in einer Stunde erneut."
+      : "Too many password emails. Try again in an hour.";
+  }
+  if (error === "sendFailed") {
+    return locale === "de"
+      ? "Die Passwort-E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
+      : "The password email could not be sent. Please try again.";
+  }
+  return error || (locale === "de" ? "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut." : "Something went wrong. Please try again.");
+}
+
 export async function requestSetPasswordAction(fastCode: string): Promise<{
   ok: boolean;
   error?: string;
   maskedEmail?: string | null;
 }> {
   const locale = await getLocale();
-  return sendSetPasswordLink({ rawCode: fastCode, locale, purpose: "set" });
+  const result = await sendSetPasswordLink({ rawCode: fastCode, locale, purpose: "set" });
+  if (!result.ok) return { ok: false, error: passwordEmailError(result.error, locale) };
+  return result;
 }
 
 export async function requestForgotPasswordAction(fastCode: string): Promise<{
@@ -74,7 +93,7 @@ export async function requestForgotPasswordAction(fastCode: string): Promise<{
 }> {
   const locale = await getLocale();
   const result = await sendSetPasswordLink({ rawCode: fastCode, locale, purpose: "reset" });
-  if (!result.ok) return result;
+  if (!result.ok) return { ok: false, error: passwordEmailError(result.error, locale) };
   return { ok: true };
 }
 

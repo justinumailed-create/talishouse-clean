@@ -346,7 +346,8 @@ export async function sendDemoBuiltNotification(params: {
   followUp: string | null;
   followUpHasEmail: boolean;
 }): Promise<SendResult> {
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.talispros.com").replace(/\/$/, "");
+  const { canonicalSiteOrigin } = await import("./site-origin");
+  const site = canonicalSiteOrigin();
   const where = [params.region, params.country].filter(Boolean).join(", ") || "Unknown location";
   const mapsUrl = `https://www.google.com/maps?q=${params.latitude},${params.longitude}`;
   const link = params.mapsiteHref.startsWith("http") ? params.mapsiteHref : `${site}${params.mapsiteHref}`;
