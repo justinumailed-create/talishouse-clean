@@ -139,6 +139,9 @@ export const de: Dictionary = {
     ownershipAria: "Eigentumsmodelle",
     closeDetails: "Details zu {title} schließen",
     learnMore: "Mehr erfahren",
+    ctaAria: "PINs und Abonnieren",
+    pinsCta: "PINs",
+    subscribeCta: "Abonnieren",
     pitch: {
       note: "Starten Sie einen Anruf, um den Rest der Seite zu öffnen.",
       registered: "Ich bin bereits registriert",

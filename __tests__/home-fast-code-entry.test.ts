@@ -112,7 +112,8 @@ describe("homepage FAST Code → claimed Mapsite", () => {
     expect(gatePage).toContain("TalisUMktsHeader");
     expect(gatePage).toContain("lg:grid-cols-");
     expect(gatePage).toContain("min-h-dvh");
-    expect(showcase).toContain("t.home.ownershipSections");
+    expect(showcase).toContain("t.home.pinsCta");
+    expect(showcase).toContain("t.home.subscribeCta");
     expect(showcase).toContain("HomeMountainMotion");
     const motion = readFileSync(
       join(root, "components/talispros/HomeMountainMotion.tsx"),

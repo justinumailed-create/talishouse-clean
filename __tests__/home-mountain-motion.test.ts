@@ -29,7 +29,7 @@ describe("homepage mountain looping motion", () => {
       "utf8",
     );
     expect(showcase).toContain("HomeMountainMotion");
-    expect(showcase).toContain("metallic");
+    expect(showcase).toContain("home-pins-cta");
 
     const motion = readFileSync(
       resolve("components/talispros/HomeMountainMotion.tsx"),
@@ -47,7 +47,7 @@ describe("homepage mountain looping motion", () => {
     expect(motion).toContain("motion-reduce:block");
   });
 
-  it("keeps Fulfilment Options for the blue nav and structures tagline above squares", () => {
+  it("keeps Fulfilment Options for the blue nav and PINs plus Subscribe under the mountain", () => {
     expect(HOME_OWNERSHIP_BANNER_TITLE).toBe(
       "Industry Adjacent Fulfilment Options",
     );
@@ -58,7 +58,8 @@ describe("homepage mountain looping motion", () => {
       resolve("components/talispros/TalisprosHomeShowcase.tsx"),
       "utf8",
     );
-    expect(showcase).toContain("t.home.structuresTagline");
+    expect(showcase).toContain("t.home.pinsCta");
+    expect(showcase).toContain("t.home.subscribeCta");
     expect(en.home.structuresTagline).toBe(HOME_OWNERSHIP_STRUCTURES_TAGLINE);
     expect(showcase).not.toContain("HOME_OWNERSHIP_BANNER_TITLE");
     expect(showcase).toContain("HomeMountainMotion");
