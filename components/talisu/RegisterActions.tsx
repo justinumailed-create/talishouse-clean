@@ -191,6 +191,13 @@ export default function RegisterActions({
   }, [modal, closeModal]);
 
   const tab = `${METAL_TAB} ${METAL_TAB_UNSELECTED} cursor-pointer`;
+  const pinButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Homepage PINs opens /register?product=pin. Keep that choice selected and on screen.
+  useEffect(() => {
+    if (nextProduct !== "pin") return;
+    pinButtonRef.current?.scrollIntoView({ block: "center", inline: "nearest" });
+  }, [nextProduct]);
 
   function renderRootRegister() {
     const inner = (
@@ -239,26 +246,36 @@ export default function RegisterActions({
     // PIN always opens the pop-up. The upgrades go straight to their checkout
     // once the registration code is accepted, and ask for it in the pop-up first.
     const href = id !== "pin" && entryGranted ? actionHref(id) : null;
+    const selected = chosen === id;
+    const choiceClass = `${METAL_TAB} ${selected ? METAL_TAB_SELECTED : METAL_TAB_UNSELECTED} cursor-pointer${
+      selected ? " ring-2 ring-[#046BD9]" : ""
+    }`;
     return (
       <div key={id} className="flex min-w-0 flex-col items-stretch">
         {href ? (
           <Link
             href={href}
             data-testid={`register-action-${id}`}
-            className={tab}
+            data-selected={selected ? "1" : "0"}
+            aria-pressed={selected}
+            className={choiceClass}
             style={{ backgroundImage: ADVISER_METAL_BG }}
           >
             {inner}
           </Link>
         ) : (
           <button
+            ref={id === "pin" ? pinButtonRef : undefined}
             type="button"
             data-testid={`register-action-${id}`}
-            className={tab}
+            data-selected={selected ? "1" : "0"}
+            aria-pressed={selected}
+            className={choiceClass}
             style={{ backgroundImage: ADVISER_METAL_BG }}
             onClick={() => {
               setError(null);
               if (id === "pin") {
+                setChosen("pin");
                 setModal("pin");
                 return;
               }
