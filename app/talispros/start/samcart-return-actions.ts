@@ -3,7 +3,6 @@
 import { cookies } from "next/headers";
 import { personalHomePath } from "@/lib/talispros/personal-home";
 import { getMapSiteByFastCode } from "@/lib/mapsite-service";
-import { establishPaidMapSiteBrowserSession } from "@/lib/mapsite-edit-auth";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabaseAdmin";
 import { normalizePaymentEmail } from "@/lib/talispros/mapsite-payment-status";
 import {
@@ -184,8 +183,14 @@ export async function handleSamCartStartReturn(
 
   if (resolved.fastCode) {
     try {
-      await establishPaidMapSiteBrowserSession(resolved.fastCode);
-      base.sessionEstablished = true;
+      const { sendSignupPasswordLink } = await import("@/lib/fast-code-account-auth/service");
+      if (resolved.email) {
+        await sendSignupPasswordLink({
+          fastCode: resolved.fastCode,
+          email: resolved.email,
+        });
+      }
+      base.sessionEstablished = false;
     } catch (error) {
       console.warn("[samcart-return] Could not establish paid session:", error);
     }

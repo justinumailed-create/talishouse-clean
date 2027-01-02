@@ -1,8 +1,7 @@
 "use client";
 
 import { FormEvent, useId, useRef, useState } from "react";
-import { setFastCode } from "@/lib/fast-code";
-import { openClaimedMapSiteFromHomeFastCode } from "@/app/talispros/mapsites/actions";
+import { ACCOUNT_LOGIN_PATH } from "@/lib/fast-code-account-auth/constants";
 import { useT } from "@/lib/i18n/client";
 
 /**
@@ -36,20 +35,9 @@ export default function DemoFastCodeCard({ className = "" }: { className?: strin
       return;
     }
     setLoading(true);
-    try {
-      const result = await openClaimedMapSiteFromHomeFastCode(trimmed);
-      if (!result.success || !result.href) {
-        setError(result.error || m.errOpen);
-        setLoading(false);
-        return;
-      }
-      setFastCode(trimmed);
-      // Full navigation so owner/paid Set-Cookie from the action applies.
-      window.location.assign(result.href);
-    } catch {
-      setError(t.common.somethingWrong);
-      setLoading(false);
-    }
+    window.location.assign(
+      `${ACCOUNT_LOGIN_PATH}?code=${encodeURIComponent(trimmed)}`,
+    );
   }
 
   return (

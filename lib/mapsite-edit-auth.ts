@@ -3,25 +3,23 @@ import { getAdminSessionAccount } from "./admin-auth";
 import { accountHasAdminScope, type AdminAccount, type AdminScope } from "./admin-constants";
 import {
   MAPSITE_OWNER_COOKIE,
-  MAPSITE_OWNER_MAX_AGE,
   MAPSITE_ROOT_ACCOUNT_COOKIE,
-  MAPSITE_ROOT_ACCOUNT_MAX_AGE,
 } from "./mapsite-account-session";
 import { hasCompletedMapSiteActivationPayment } from "./talispros/mapsite-payment";
-import { systemFastCodeGrantsOwnerSession } from "./talispros/system-fast-code-gate";
 import { logAgentAudit } from "./agent-admins";
+import {
+  clearFastCodeAccountSession,
+  readFastCodeAccountSession,
+} from "./fast-code-account-auth/session";
 
 export async function getMapSiteOwnerSession(): Promise<string | null> {
-  const cookieStore = await cookies();
-  return cookieStore.get(MAPSITE_OWNER_COOKIE)?.value?.trim().toLowerCase() ?? null;
+  const session = await readFastCodeAccountSession();
+  return session?.fastCode ?? null;
 }
 
 export async function getRegisteredMapSiteFastCode(): Promise<string | null> {
-  const cookieStore = await cookies();
-  return (
-    cookieStore.get(MAPSITE_ROOT_ACCOUNT_COOKIE)?.value?.trim().toLowerCase() ??
-    null
-  );
+  const session = await readFastCodeAccountSession();
+  return session?.fastCode ?? null;
 }
 
 function normalizeFastCode(fastCode: string): string {
@@ -111,50 +109,29 @@ export async function requireMapSiteEditAccess(fastCode: string): Promise<void> 
   await logAgentMapSiteWork(fastCode, "agent.mapsite.edit");
 }
 
+/**
+ * FAST Code alone no longer grants an owner session. Callers that used to
+ * stamp owner cookies after a code lookup must send the holder through
+ * password login instead.
+ */
 export async function setMapSiteOwnerSession(fastCode: string): Promise<void> {
-  const cookieStore = await cookies();
-  cookieStore.set(MAPSITE_OWNER_COOKIE, fastCode.trim().toLowerCase(), {
-    path: "/",
-    maxAge: MAPSITE_OWNER_MAX_AGE,
-    sameSite: "lax",
-  });
+  void fastCode;
 }
 
 /**
- * After a successful activation payment, bind this browser to the Mapsite
- * owner session. Stripe webhooks cannot set the customer's cookies; checkout
- * return (server action) can. Safe to call from RSC — failures are ignored.
+ * Payment return no longer grants dashboard access. The owner signs in with
+ * the FAST Code password session.
  */
 export async function establishPaidMapSiteBrowserSession(
   fastCode: string,
 ): Promise<void> {
-  const code = fastCode.trim().toLowerCase();
-  if (!code) return;
-  try {
-    const cookieStore = await cookies();
-    cookieStore.set(MAPSITE_OWNER_COOKIE, code, {
-      path: "/",
-      maxAge: MAPSITE_OWNER_MAX_AGE,
-      sameSite: "lax",
-    });
-    cookieStore.set(MAPSITE_ROOT_ACCOUNT_COOKIE, code, {
-      path: "/",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: MAPSITE_ROOT_ACCOUNT_MAX_AGE,
-    });
-  } catch (error) {
-    console.warn(
-      "[mapsite-edit-auth] Could not set owner cookies from this request:",
-      error,
-    );
-  }
+  void fastCode;
 }
 
 
-/** Clear owner + paid root-account cookies (Logout → public/visitor view). */
+/** Clear the password session and any leftover FAST-Code-only cookies. */
 export async function clearMapSiteBrowserSession(): Promise<void> {
+  await clearFastCodeAccountSession();
   const cookieStore = await cookies();
   cookieStore.delete(MAPSITE_OWNER_COOKIE);
   cookieStore.delete(MAPSITE_ROOT_ACCOUNT_COOKIE);
@@ -168,6 +145,10 @@ export async function clearMapSiteBrowserSession(): Promise<void> {
 export async function clearMapSiteBrowserSessionForCode(fastCode: string): Promise<void> {
   const code = normalizeFastCode(fastCode);
   if (!code) return;
+  const session = await readFastCodeAccountSession();
+  if (session?.fastCode === code) {
+    await clearFastCodeAccountSession();
+  }
   const cookieStore = await cookies();
   const owner = cookieStore.get(MAPSITE_OWNER_COOKIE)?.value?.trim().toLowerCase() ?? "";
   const root = cookieStore.get(MAPSITE_ROOT_ACCOUNT_COOKIE)?.value?.trim().toLowerCase() ?? "";
@@ -193,26 +174,17 @@ export async function getMapSiteEditToolbarState(
       agentCanEditMapSite(account, fastCode, scope),
     );
   const ownerSession = await getMapSiteOwnerSession();
-  const registeredFastCode = await getRegisteredMapSiteFastCode();
   const target = normalizeFastCode(fastCode);
+  const hasPasswordSession = ownerSession === target;
 
-  const hasOwnerSession = ownerSession === target;
-  const isRegisteredOwner =
-    registeredFastCode !== null && registeredFastCode === target;
-
-  // Ignore owner and root cookies for a public system code. The cookie is
-  // not a claim, including when the entry flow stored both of them.
+  // A leftover FAST-Code-only cookie is never an owner claim. Public system
+  // codes stay public even when a password session names that code.
   let publicSystem = false;
-  if (!isAdmin && (hasOwnerSession || isRegisteredOwner)) {
+  if (!isAdmin && hasPasswordSession) {
     const { isPublicSystemFastCode } = await import("@/lib/talispros/system-fast-code-access");
     publicSystem = await isPublicSystemFastCode(target, { registeredOwner: false });
   }
-  const isOwner = systemFastCodeGrantsOwnerSession({
-    publicSystem,
-    isAdmin,
-    hasOwnerCookie: hasOwnerSession,
-    hasRootCookie: isRegisteredOwner,
-  });
+  const isOwner = hasPasswordSession && !publicSystem;
 
   return {
     isAdmin,

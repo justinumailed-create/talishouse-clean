@@ -1,8 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { setFastCode } from "@/lib/fast-code";
-import { openClaimedMapSiteFromHomeFastCode } from "@/app/talispros/mapsites/actions";
+import { ACCOUNT_LOGIN_PATH } from "@/lib/fast-code-account-auth/constants";
 import { useT } from "@/lib/i18n/client";
 
 type TalisprosHomeFastCodeEntryProps = {
@@ -54,24 +53,9 @@ export default function TalisprosHomeFastCodeEntry({
     }
 
     setLoading(true);
-    try {
-      const result = await openClaimedMapSiteFromHomeFastCode(trimmed);
-      if (!result.success || !result.href) {
-        setError(result.error || f.errOpen);
-        setLoading(false);
-        inputRef.current?.focus();
-        return;
-      }
-
-      setFastCode(trimmed);
-      // Full document navigation so owner/paid Set-Cookie from the action
-      // is applied before the claimed Mapsite RSC reads the session.
-      window.location.assign(result.href);
-    } catch {
-      setError(t.common.somethingWrong);
-      inputRef.current?.focus();
-      setLoading(false);
-    }
+    window.location.assign(
+      `${ACCOUNT_LOGIN_PATH}?code=${encodeURIComponent(trimmed)}`,
+    );
   }
 
   const shellClass = embedded

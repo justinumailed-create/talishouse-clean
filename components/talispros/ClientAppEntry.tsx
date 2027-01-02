@@ -1,17 +1,18 @@
 "use client";
 
 import { FormEvent, Suspense, useEffect, useRef, useState } from "react";
-import { openClaimedMapSiteFromHomeFastCode } from "@/app/talispros/mapsites/actions";
+import { loginAccountAction } from "@/app/account/actions";
 import TalisUMktsHeader from "@/components/talisu/TalisUMktsHeader";
 import TalisprosSamCartReturnBanner from "@/components/talispros/TalisprosSamCartReturnBanner";
 import { getFastCode, setFastCode } from "@/lib/fast-code";
+import { ACCOUNT_FORGOT_PATH } from "@/lib/fast-code-account-auth/constants";
 import { useT } from "@/lib/i18n/client";
-import { isShortHomeFastCode } from "@/lib/talispros/fast-code-shape";
+import Link from "next/link";
 
 /**
- * Public /app entry: enter a FAST Code™ once on this device (localStorage,
- * no database). Later visits prefill it. After a SamCart success return,
- * the same page accepts orderid / email query params.
+ * Public /app entry: FAST Code plus password. Later visits prefill the
+ * remembered FAST Code. After a SamCart success return, the same page
+ * accepts orderid / email query params. Dashboard access needs the password.
  */
 export default function ClientAppEntry() {
   return (
@@ -26,9 +27,12 @@ export default function ClientAppEntry() {
 }
 
 function ClientAppForm() {
-  const t = useT().appPage;
+  const t = useT();
+  const copy = t.accountAuth;
+  const app = t.appPage;
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
+  const [password, setPassword] = useState("");
   const [remembered, setRemembered] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -36,7 +40,6 @@ function ClientAppForm() {
   useEffect(() => {
     const stored = getFastCode()?.trim() || "";
     if (!stored) return;
-    // After hydration, so the server render of this page stays empty.
     const id = window.requestAnimationFrame(() => {
       setRemembered(stored);
       setValue(stored);
@@ -44,49 +47,46 @@ function ClientAppForm() {
     return () => window.cancelAnimationFrame(id);
   }, []);
 
-  async function openSite(raw: string) {
-    const trimmed = raw.trim();
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    const trimmed = value.trim();
     if (!trimmed) {
-      setError(t.errEmpty);
+      setError(app.errEmpty);
       inputRef.current?.focus();
       return;
     }
     setLoading(true);
     setError("");
     try {
-      const result = await openClaimedMapSiteFromHomeFastCode(trimmed);
-      if (!result.success || !result.href) {
-        setError(result.error || t.errOpen);
+      const result = await loginAccountAction({
+        fastCode: trimmed,
+        password,
+      });
+      if (!result.ok || !result.href) {
+        setError(result.error || app.errOpen);
         inputRef.current?.focus();
         setLoading(false);
         return;
       }
       setFastCode(trimmed);
-      const code = trimmed.toLowerCase();
-      const href = isShortHomeFastCode(code) ? `/${code}` : result.href;
-      window.location.assign(href);
+      window.location.assign(result.href);
     } catch {
-      setError(t.errOpen);
+      setError(app.errOpen);
       inputRef.current?.focus();
       setLoading(false);
     }
   }
 
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    void openSite(value);
-  }
-
   return (
     <main className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-6 py-12">
       <h1 className="m-0 text-[28px] font-semibold tracking-tight text-neutral-950">
-        {t.title}
+        {copy.loginTitle}
       </h1>
-      <p className="mt-3 text-[15px] leading-relaxed text-neutral-700">{t.intro}</p>
+      <p className="mt-3 text-[15px] leading-relaxed text-neutral-700">{copy.loginIntro}</p>
 
-      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-3" aria-label={t.title}>
+      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-3" aria-label={copy.loginTitle}>
         <label htmlFor="app-fast-code" className="text-[13px] font-semibold text-neutral-800">
-          {t.label}
+          {copy.fastCodeLabel}
         </label>
         <input
           id="app-fast-code"
@@ -95,10 +95,21 @@ function ClientAppForm() {
           onChange={(event) => setValue(event.target.value)}
           autoCapitalize="characters"
           autoCorrect="off"
-          autoComplete="off"
+          autoComplete="username"
           spellCheck={false}
-          placeholder={t.placeholder}
-          className="h-12 rounded-xl border border-neutral-300 px-3 text-[16px] text-neutral-950 outline-none ring-[#046BD9] focus:border-[#046BD9] focus:ring-2"
+          placeholder={copy.fastCodePlaceholder}
+          className="h-12 rounded-md border border-neutral-300 px-3 text-[16px] text-neutral-950 outline-none ring-[#046BD9] focus:border-[#046BD9] focus:ring-2"
+        />
+        <label htmlFor="app-password" className="text-[13px] font-semibold text-neutral-800">
+          {copy.passwordLabel}
+        </label>
+        <input
+          id="app-password"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="current-password"
+          className="h-12 rounded-md border border-neutral-300 px-3 text-[16px] text-neutral-950 outline-none ring-[#046BD9] focus:border-[#046BD9] focus:ring-2"
         />
         {error ? (
           <p className="m-0 text-[13px] text-red-700" role="alert">
@@ -110,8 +121,11 @@ function ClientAppForm() {
           disabled={loading}
           className="mt-1 flex h-12 items-center justify-center rounded-md bg-[#046BD9] text-[16px] font-semibold text-white shadow-[0_6px_14px_rgba(4,107,217,0.3)] transition hover:bg-[#0558b3] disabled:opacity-70 tsplits-btn tsplits-btn-blue"
         >
-          {loading ? t.opening : remembered && value.trim().toUpperCase() === remembered.toUpperCase() ? t.rememberedCta : t.submit}
+          {loading ? copy.signingIn : remembered && value.trim().toUpperCase() === remembered.toUpperCase() ? app.rememberedCta : copy.signIn}
         </button>
+        <Link href={ACCOUNT_FORGOT_PATH} className="text-center text-[13px] text-[#046BD9]">
+          {copy.forgot}
+        </Link>
       </form>
     </main>
   );

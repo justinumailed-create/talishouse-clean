@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { setMapSiteOwnerSession } from "@/lib/mapsite-edit-auth";
+import { sendSignupPasswordLink } from "@/lib/fast-code-account-auth/service";
 import {
   claimDemoMapSite,
   type ClaimDemoMapSiteResult,
@@ -32,7 +32,12 @@ export async function claimDemoMapSiteAction(input: {
     return result;
   }
 
-  await setMapSiteOwnerSession(result.fastCode);
+  if (input.email) {
+    await sendSignupPasswordLink({
+      fastCode: result.fastCode,
+      email: input.email,
+    });
+  }
 
   revalidatePath(MAPSITE_APP_PATH);
   revalidatePath(pathnameForRevalidate(result.href));

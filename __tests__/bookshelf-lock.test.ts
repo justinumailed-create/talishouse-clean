@@ -49,24 +49,24 @@ describe("locked catalogue bookshelf", () => {
     expect(LOCKED_SHELF_ROWS).toBeLessThanOrEqual(4);
   });
 
-  it("opens a valid code's connected bookshelf with the paid session when registered", async () => {
+  it("opens a valid code's connected bookshelf without granting a dashboard session", async () => {
     const { openConnectedBookshelfFromFastCode } = await import("../app/talisbooks/fast/actions");
     mocks.getMapSiteByFastCode.mockResolvedValue({ id: "m1", fastCode: "test1" });
     mocks.hasPaid.mockResolvedValue(true);
     const result = await openConnectedBookshelfFromFastCode("TEST1");
     expect(mocks.getMapSiteByFastCode).toHaveBeenCalledWith("test1");
     expect(result).toEqual({ success: true, href: "/talisbooks/fast/test1" });
-    expect(mocks.paidSession).toHaveBeenCalledWith("test1");
+    expect(mocks.paidSession).not.toHaveBeenCalled();
     expect(mocks.ownerSession).not.toHaveBeenCalled();
   });
 
-  it("unregistered codes get only the owner session (no paid tools)", async () => {
+  it("unregistered codes still open the public bookshelf without an owner session", async () => {
     const { openConnectedBookshelfFromFastCode } = await import("../app/talisbooks/fast/actions");
     mocks.getMapSiteByFastCode.mockResolvedValue({ id: "m2", fastCode: "test2" });
     mocks.hasPaid.mockResolvedValue(false);
     const result = await openConnectedBookshelfFromFastCode("test2");
     expect(result).toEqual({ success: true, href: "/talisbooks/fast/test2" });
-    expect(mocks.ownerSession).toHaveBeenCalledWith("test2");
+    expect(mocks.ownerSession).not.toHaveBeenCalled();
     expect(mocks.paidSession).not.toHaveBeenCalled();
   });
 

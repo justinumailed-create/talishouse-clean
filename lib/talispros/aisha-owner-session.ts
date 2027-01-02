@@ -1,9 +1,4 @@
-import { cookies } from "next/headers";
-import { CLIENT_ANALYTICS_COOKIE } from "@/lib/client-analytics-auth";
-import {
-  MAPSITE_OWNER_COOKIE,
-  MAPSITE_ROOT_ACCOUNT_COOKIE,
-} from "@/lib/mapsite-account-session";
+import { readFastCodeAccountSession } from "@/lib/fast-code-account-auth/session";
 import { getMapSiteByFastCode } from "@/lib/mapsite-service";
 import { getSupabaseReadClient } from "@/lib/supabaseClient";
 import { connectedBookshelfPath } from "@/lib/talisbooks/bookshelf/lock";
@@ -111,20 +106,10 @@ export function aishaVariablesForAgent(
 }
 
 export async function readOwnerSessionFastCodes(): Promise<string[]> {
-  const jar = await cookies();
-  const seen = new Set<string>();
-  const codes: string[] = [];
-  for (const value of [
-    jar.get(MAPSITE_OWNER_COOKIE)?.value,
-    jar.get(MAPSITE_ROOT_ACCOUNT_COOKIE)?.value,
-    jar.get(CLIENT_ANALYTICS_COOKIE)?.value,
-  ]) {
-    const code = value?.trim().toLowerCase() || "";
-    if (!CODE.test(code) || seen.has(code)) continue;
-    seen.add(code);
-    codes.push(code);
-  }
-  return codes;
+  const session = await readFastCodeAccountSession();
+  const code = session?.fastCode?.trim().toLowerCase() || "";
+  if (!CODE.test(code)) return [];
+  return [code];
 }
 
 async function siblingFastCodes(email: string, known: Set<string>): Promise<string[]> {

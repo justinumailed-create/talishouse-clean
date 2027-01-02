@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import { assignDemoEbookAction } from "@/app/talispros/demo-mapsite/assign-actions";
-import { openClaimedMapSiteFromHomeFastCode } from "@/app/talispros/mapsites/actions";
 import { useT } from "@/lib/i18n/client";
 import { TALISU_MKTS_HEADER_BLUE } from "@/lib/talisu/markets-pins";
 
@@ -41,11 +40,6 @@ export default function DemoFinishChoice({
     setError(null);
     setNotPaid(false);
     start(async () => {
-      const opened = await openClaimedMapSiteFromHomeFastCode(accountCode).catch(() => null);
-      if (!opened?.success) {
-        setError(opened?.error || d.assignError);
-        return;
-      }
       const result = await assignDemoEbookAction({
         mapsiteId,
         fastCode: accountCode,

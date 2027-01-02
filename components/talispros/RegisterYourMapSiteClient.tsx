@@ -10,8 +10,6 @@ import {
   requestMapSiteUrlGateCode,
   unlockMapSiteUrlWithGatePin,
 } from "@/lib/talispros/mapsite-url-gate-actions";
-import { openClaimedMapSiteFromHomeFastCode } from "@/app/talispros/mapsites/actions";
-import { setFastCode } from "@/lib/fast-code";
 import SecretTextField from "@/components/talispros/SecretTextField";
 import { useT } from "@/lib/i18n/client";
 
@@ -79,13 +77,7 @@ export default function RegisterYourMapSiteClient({
       return;
     }
     startFast(async () => {
-      const result = await openClaimedMapSiteFromHomeFastCode(entered);
-      if (!result.success || !result.href) {
-        setError(result.error || "Could not open that Mapsite.");
-        return;
-      }
-      setFastCode(entered);
-      window.location.assign(result.href);
+      window.location.assign(`/account/login?code=${encodeURIComponent(entered)}`);
     });
   }
 

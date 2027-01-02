@@ -1,7 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { MAPSITE_ROOT_ACCOUNT_COOKIE } from "./mapsite-account-session";
+import { readFastCodeAccountSession } from "./fast-code-account-auth/session";
 import { getSupabaseAdmin } from "./supabaseAdmin";
 
 export interface MapSiteVisitorAccountStatus {
@@ -11,8 +10,8 @@ export interface MapSiteVisitorAccountStatus {
 }
 
 export async function getMapSiteVisitorAccountStatus(): Promise<MapSiteVisitorAccountStatus> {
-  const cookieStore = await cookies();
-  const fastCode = cookieStore.get(MAPSITE_ROOT_ACCOUNT_COOKIE)?.value?.trim();
+  const session = await readFastCodeAccountSession();
+  const fastCode = session?.fastCode?.trim();
 
   if (!fastCode) {
     return { hasSubscribed: false, fastCode: null, accountType: null };

@@ -1,6 +1,5 @@
 "use server";
 
-import { setMapSiteOwnerSession } from "@/lib/mapsite-edit-auth";
 import { getMapSiteByFastCode } from "@/lib/mapsite-service";
 import {
   autoTebClaimTokenMatches,
@@ -115,7 +114,6 @@ export async function assignAutoTebFastCodeAction(input: {
           claimToken: input.claimToken,
           fastCode: reserved.code,
         });
-        await setMapSiteOwnerSession(reserved.code);
         return {
           ok: true,
           fastCode: reserved.code,
@@ -158,14 +156,12 @@ export async function openAutoTebFastCodeAction(input: {
     const mapsite = await getMapSiteByFastCode(fastCode).catch(() => null);
     if (mapsite) {
       const resolved = (mapsite.fastCode || fastCode).trim().toLowerCase();
-      await setMapSiteOwnerSession(resolved);
       return { ok: true, fastCode: resolved, href: connectedBookshelfPath(resolved) };
     }
 
     const reserved = await lookupReservedAutoTebFastCode(fastCode);
     if (reserved || (await canOpenAutoTebBookshelfWithoutMapsite(fastCode))) {
       const resolved = reserved?.code ?? fastCode;
-      await setMapSiteOwnerSession(resolved);
       return { ok: true, fastCode: resolved, href: autoTebBookshelfPath(resolved) };
     }
 

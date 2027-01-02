@@ -171,12 +171,10 @@ describe("system FAST Code feature gate", () => {
     const entry = read("app/talispros/mapsites/actions.ts");
     const entryStart = entry.indexOf("export async function openClaimedMapSiteFromHomeFastCode");
     const entryBody = entry.slice(entryStart, entry.indexOf("export async function logoutMapSiteOwnerSession"));
-    expect(entryBody).toContain("systemFastCodeEntryCookieAction");
     expect(entryBody).toContain("clearMapSiteBrowserSessionForCode");
-    expect(entryBody.indexOf("sessionAction === \"clear\"")).toBeLessThan(
-      entryBody.indexOf("establishPaidMapSiteBrowserSession"),
-    );
-    expect(read("lib/mapsite-edit-auth.ts")).toContain("systemFastCodeGrantsOwnerSession");
+    expect(entryBody).not.toContain("establishPaidMapSiteBrowserSession");
+    expect(entryBody).not.toContain("setMapSiteOwnerSession");
+    expect(read("lib/mapsite-edit-auth.ts")).toContain("readFastCodeAccountSession");
     expect(read("lib/mapsite-edit-auth.ts")).not.toContain("!isRegisteredOwner");
 
     const renderSurfaces = [

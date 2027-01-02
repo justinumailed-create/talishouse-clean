@@ -25,7 +25,7 @@ const read = (path: string) => readFileSync(resolve(path), "utf8");
 describe("Aisha team leader", () => {
   it("sends registered visitors through sign-in and offers Aisha to owners", () => {
     expect(aishaSignInPath()).toBe(
-      "/talispros/client/login?next=%2Faisha%3Fcall%3D1",
+      "/account/login?next=%2Faisha%3Fcall%3D1",
     );
     expect(safeAishaReturnPath("/aisha?call=1")).toBe(AISHA_CALL_PATH);
     expect(safeAishaReturnPath("https://evil.example/aisha?call=1")).toBeNull();
