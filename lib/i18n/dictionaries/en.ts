@@ -1504,8 +1504,6 @@ export const en = {
     linkSentHint: "We sent a password link to {email}.",
     emailRateLimited: "Too many password emails. Try again in an hour.",
     emailSendFailed: "The password email could not be sent. Please try again.",
-    emailRateLimited: "Too many password emails. Try again in an hour.",
-    emailSendFailed: "The password email could not be sent. Please try again.",
     backToLogin: "Back to login",
     forgotTitle: "Forgot password",
     forgotIntro: "Enter your FAST Code. If an email is on file, we will send a reset link.",
