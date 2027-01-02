@@ -110,6 +110,14 @@ describe("Register PIN and TEB checkout (Ralf, Dec 21)", () => {
     expect(english).not.toContain('href="/register/teb"');
     expect(english).toMatch(/<button[^>]*data-testid="register-action-pin"/);
     expect(english).toMatch(/<button[^>]*data-testid="register-action-teb"/);
+    expect(english).toMatch(/data-testid="register-action-pin"[^>]*data-selected="0"/);
+
+    const pinLanding = await TalisURegisterPage({
+      searchParams: Promise.resolve({ product: "pin" }),
+    });
+    const pinHtml = renderToStaticMarkup(pinLanding as ReactElement);
+    expect(pinHtml).toMatch(/data-testid="register-action-pin"[^>]*data-selected="1"/);
+    expect(pinHtml).toMatch(/data-testid="register-action-teb"[^>]*data-selected="0"/);
 
     env.entry = true;
     const granted = await landingHtml();

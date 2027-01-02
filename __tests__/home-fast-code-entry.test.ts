@@ -122,7 +122,7 @@ describe("homepage FAST Code → claimed Mapsite", () => {
     expect(motion).toContain("HOME_OWNERSHIP_BG_SRC");
     expect(showcase).not.toContain("TalisprosStartMktsMap");
     expect(showcase).not.toContain("/assets/home-demo/01-talismaps-mkts.jpg");
-    expect(HOME_OWNERSHIP_BG_SRC).toBe("/assets/home-ownership-bg.jpg");
+    expect(HOME_OWNERSHIP_BG_SRC).toBe("/assets/home-ownership-bg-poster.jpg");
     expect(HOME_OWNERSHIP_SECTIONS).toHaveLength(4);
     expect(HOME_OWNERSHIP_SECTIONS.map((s) => s.title)).toEqual([
       "Conventional",

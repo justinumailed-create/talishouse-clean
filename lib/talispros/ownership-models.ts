@@ -1,14 +1,18 @@
 /**
  * Homepage (gate) right-rail ownership model copy — exact user wording.
  */
-export const HOME_OWNERSHIP_BG_SRC = "/assets/home-ownership-bg.jpg";
+/** First-frame poster shown immediately, and alone when motion is reduced. */
+export const HOME_OWNERSHIP_BG_SRC = "/assets/home-ownership-bg-poster.jpg";
 /** Looping GIF kept as a fallback asset; the banner now plays the MP4. */
 export const HOME_OWNERSHIP_BG_GIF = "/assets/home-ownership-bg.gif";
 /**
  * Homepage ownership banner loop (muted, no audio track).
- * Source: Pic2VDO.mov → H.264 MP4, behind ownership title + metallic buttons.
+ * 720p on small screens, 1080p on larger screens.
  */
-export const HOME_OWNERSHIP_BG_MP4 = "/assets/home-ownership-bg.mp4";
+export const HOME_OWNERSHIP_BG_MP4_720 = "/assets/home-ownership-bg-720.mp4";
+export const HOME_OWNERSHIP_BG_MP4_1080 = "/assets/home-ownership-bg-1080.mp4";
+/** Default desktop source. Kept for older references. */
+export const HOME_OWNERSHIP_BG_MP4 = HOME_OWNERSHIP_BG_MP4_1080;
 
 /** Title overlaid at the top of the homepage mountain ownership banner (moved to blue nav). */
 export const HOME_OWNERSHIP_BANNER_TITLE =

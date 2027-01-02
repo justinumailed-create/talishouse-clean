@@ -191,6 +191,17 @@ export default function RegisterActions({
   }, [modal, closeModal]);
 
   const tab = `${METAL_TAB} ${METAL_TAB_UNSELECTED} cursor-pointer`;
+  const pinButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Homepage PINs opens /register?product=pin. Keep that choice selected and on screen.
+  useEffect(() => {
+    if (nextProduct !== "pin") return;
+    const button = pinButtonRef.current;
+    if (!button) return;
+    const rect = button.getBoundingClientRect();
+    const fullyVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+    if (!fullyVisible) button.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [nextProduct]);
 
   function renderRootRegister() {
     const inner = (
@@ -239,26 +250,39 @@ export default function RegisterActions({
     // PIN always opens the pop-up. The upgrades go straight to their checkout
     // once the registration code is accepted, and ask for it in the pop-up first.
     const href = id !== "pin" && entryGranted ? actionHref(id) : null;
+    const selected = chosen === id;
+    const choiceClass = `${METAL_TAB} ${selected ? METAL_TAB_SELECTED : METAL_TAB_UNSELECTED} cursor-pointer`;
     return (
-      <div key={id} className="flex min-w-0 flex-col items-stretch">
+      <div
+        key={id}
+        className={`flex min-w-0 flex-col items-stretch${
+          selected ? " rounded-xl outline outline-2 outline-offset-2 outline-[#046BD9]" : ""
+        }`}
+      >
         {href ? (
           <Link
             href={href}
             data-testid={`register-action-${id}`}
-            className={tab}
+            data-selected={selected ? "1" : "0"}
+            aria-pressed={selected}
+            className={choiceClass}
             style={{ backgroundImage: ADVISER_METAL_BG }}
           >
             {inner}
           </Link>
         ) : (
           <button
+            ref={id === "pin" ? pinButtonRef : undefined}
             type="button"
             data-testid={`register-action-${id}`}
-            className={tab}
+            data-selected={selected ? "1" : "0"}
+            aria-pressed={selected}
+            className={choiceClass}
             style={{ backgroundImage: ADVISER_METAL_BG }}
             onClick={() => {
               setError(null);
               if (id === "pin") {
+                setChosen("pin");
                 setModal("pin");
                 return;
               }
