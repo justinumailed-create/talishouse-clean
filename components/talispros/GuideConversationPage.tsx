@@ -1,9 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import LanguageSwitch from "@/components/i18n/LanguageSwitch";
-import LegalLinks from "@/components/legal/LegalLinks";
 import GuideConversationPanel from "@/components/talispros/GuideConversationPanel";
+import { LocaleProvider } from "@/lib/i18n/client";
 import type { AssistantPersona } from "@/lib/talispros/assistant-personas";
 import type { GuideCallPreview } from "@/lib/talispros/guide-call-preview";
 
@@ -11,6 +10,8 @@ import type { GuideCallPreview } from "@/lib/talispros/guide-call-preview";
  * One-tap call landing for Aisha, Webster, and Thorsten.
  * The first action is a single Talk button. The tap asks for the microphone
  * and starts the existing ElevenLabs conversation.
+ * These pages are standalone: the blue bar stays, and nothing leads back
+ * into the Tsplits™ site.
  */
 export default function GuideConversationPage({
   persona,
@@ -47,56 +48,54 @@ export default function GuideConversationPage({
   intro?: ReactNode;
 }) {
   return (
-    <div
-      className="flex min-h-dvh flex-col bg-[#f5f1ea]"
-      data-testid={`${testId}-page`}
-      data-call={call ? "1" : "0"}
-    >
-      <header className="flex items-center justify-between bg-[#046bd9] px-4 py-3 text-white">
-        <Link
-          href="/"
-          className="rounded-md text-[18px] font-bold tracking-wide text-white no-underline"
-        >
-          Tsplits™
-        </Link>
-        <LanguageSwitch />
-      </header>
-      {intro}
-      <main className="flex flex-1 flex-col items-center justify-center px-4 py-8">
-        <div
-          className="relative mb-5 h-28 w-28 overflow-hidden rounded-full bg-neutral-200 shadow-[0_6px_14px_rgba(0,0,0,0.14)] ring-1 ring-black/10"
-          data-testid={`${testId}-photo`}
-        >
-          <Image
-            src={persona.portraitSrcSmall || persona.portraitSrc}
-            alt={title}
-            fill
-            priority
-            sizes="112px"
-            className={imageFit === "contain" ? "object-contain" : "object-cover"}
-            style={{ objectPosition: imagePosition }}
-          />
-        </div>
-        <div
-          className="w-full"
-          style={{ maxWidth: 420 }}
-          data-testid={`${testId}-conversation`}
-        >
-          <GuideConversationPanel
-            agentId={agentId || persona.agentId}
-            title={heading ?? title}
-            talkLabel={talkLabel}
-            preview={preview}
-            dynamicVariables={dynamicVariables}
-            recordsPitch={recordsPitch}
-          />
-        </div>
-      </main>
-      <footer className="border-t border-black/10 bg-white px-4 py-4">
-        <div className="flex justify-center">
-          <LegalLinks />
-        </div>
-      </footer>
-    </div>
+    <LocaleProvider locale="en">
+      <div
+        className="flex min-h-dvh flex-col bg-[#f5f1ea]"
+        data-testid={`${testId}-page`}
+        data-call={call ? "1" : "0"}
+      >
+        <header className="flex items-center justify-between bg-[#046bd9] px-4 py-3 text-white">
+          <span
+            className="rounded-md text-[18px] font-bold tracking-wide text-white"
+            data-testid="guide-brand"
+          >
+            Tsplits™
+          </span>
+          <LanguageSwitch englishOnly />
+        </header>
+        {intro}
+        <main className="flex flex-1 flex-col items-center justify-center px-4 py-8">
+          <div
+            className="relative mb-5 h-28 w-28 overflow-hidden rounded-full bg-neutral-200 shadow-[0_6px_14px_rgba(0,0,0,0.14)] ring-1 ring-black/10"
+            data-testid={`${testId}-photo`}
+          >
+            <Image
+              src={persona.portraitSrcSmall || persona.portraitSrc}
+              alt={title}
+              fill
+              priority
+              sizes="112px"
+              className={imageFit === "contain" ? "object-contain" : "object-cover"}
+              style={{ objectPosition: imagePosition }}
+            />
+          </div>
+          <div
+            className="w-full"
+            style={{ maxWidth: 420 }}
+            data-testid={`${testId}-conversation`}
+          >
+            <GuideConversationPanel
+              agentId={agentId || persona.agentId}
+              title={heading ?? title}
+              talkLabel={talkLabel}
+              preview={preview}
+              dynamicVariables={dynamicVariables}
+              recordsPitch={recordsPitch}
+              linkSite={false}
+            />
+          </div>
+        </main>
+      </div>
+    </LocaleProvider>
   );
 }

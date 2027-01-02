@@ -1,6 +1,5 @@
 import GuideConversationPage from "@/components/talispros/GuideConversationPage";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { getLocale } from "@/lib/i18n/server";
 import { dynamicPageMetadata } from "@/lib/seo/page-metadata";
 import { loadAishaCallVariables } from "@/lib/talispros/aisha-owner-session";
 import { ASSISTANT_PERSONAS } from "@/lib/talispros/assistant-personas";
@@ -13,8 +12,8 @@ type AishaHomePageProps = {
 };
 
 export async function generateMetadata() {
-  return dynamicPageMetadata((locale) => {
-    const copy = getDictionary(locale).home.assistants.aisha;
+  return dynamicPageMetadata(() => {
+    const copy = getDictionary("en").home.assistants.aisha;
     return {
       title: copy.panelTitle,
       description: copy.greeting,
@@ -30,7 +29,7 @@ export async function generateMetadata() {
 export default async function AishaHomePage({ searchParams }: AishaHomePageProps) {
   const query = (await searchParams) ?? {};
   const call = query.call === "1";
-  const dictionary = getDictionary(await getLocale());
+  const dictionary = getDictionary("en");
   const copy = dictionary.home.assistants.aisha;
   const dynamicVariables = await loadAishaCallVariables();
 

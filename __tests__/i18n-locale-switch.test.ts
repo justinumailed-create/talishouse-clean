@@ -75,6 +75,8 @@ describe("EN | DE switch", () => {
     expect(switchSrc.indexOf('code: "de"')).toBeLessThan(switchSrc.indexOf('code: "fr"'));
     expect(switchSrc).toContain("choose(item.code)");
     expect(switchSrc).not.toContain('choose("en")');
+    expect(switchSrc).toContain("englishOnly");
+    expect(switchSrc).toContain('!(englishOnly && item.code !== "en")');
     expect(en.langSwitch.comingSoon).toBe("Coming soon");
     expect(de.langSwitch.comingSoon).toBe("Demnächst");
     expect(de.langSwitch.deName).toBe("Deutsch");
@@ -121,6 +123,21 @@ describe("?lang= alternates", () => {
     const matcher = JSON.stringify(middlewareConfig.matcher);
     expect(matcher).toContain('"key":"lang"');
     expect(matcher).toContain("/business-office/:path*");
+    expect(matcher).toContain("/aisha");
+    expect(matcher).toContain("/webster/:path*");
+    expect(matcher).toContain("/thorsten");
+  });
+
+  it("keeps standalone bot pages in English without rewriting the language cookie", async () => {
+    const res = await middleware(
+      new NextRequest("https://www.tsplits.com/aisha?lang=de", {
+        headers: { cookie: `${LOCALE_COOKIE}=de` },
+      }),
+    );
+    expect(res.headers.get(`x-middleware-request-${LOCALE_HEADER}`)).toBe("en");
+    expect(res.cookies.get(LOCALE_COOKIE)?.value).toBeUndefined();
+    const project = await middleware(new NextRequest("https://www.tsplits.com/webster/project"));
+    expect(project.headers.get(`x-middleware-request-${LOCALE_HEADER}`)).toBe("en");
   });
 
   it("middleware still guards /business-office without auth", async () => {

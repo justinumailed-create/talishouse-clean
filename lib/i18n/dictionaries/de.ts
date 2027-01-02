@@ -37,7 +37,7 @@ export const de: Dictionary = {
   },
 
   nav: {
-    tagline: "Branchennahe Mapsite-Märkte",
+    tagline: "Branchennahe Mapsites und Märkte",
     brandSr: "Marke: Tsplits™",
     home: "Startseite",
     markets: "Do More",

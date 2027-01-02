@@ -20,6 +20,8 @@ type GuideConversationPanelProps = {
   preview?: GuideCallPreview | null;
   dynamicVariables?: string;
   recordsPitch?: boolean;
+  /** When false, transcript mentions of tsplits.com stay plain text. */
+  linkSite?: boolean;
 };
 
 /** Unlock playback on iOS in the same tap that asks for the microphone. */
@@ -64,6 +66,7 @@ function Panel({
   preview = null,
   dynamicVariables,
   recordsPitch = false,
+  linkSite = true,
 }: GuideConversationPanelProps) {
   const { home } = useT();
   const copy = home.conversation;
@@ -406,7 +409,11 @@ function Panel({
                         : "guide-agent self-start bg-[#f4f4f5] text-[#1a1a1a]"
                     }`}
                   >
-                    {line.role === "agent" ? <AgentTranscriptLine text={line.text} /> : line.text}
+                    {line.role === "agent" ? (
+                      <AgentTranscriptLine text={line.text} linkSite={linkSite} />
+                    ) : (
+                      line.text
+                    )}
                   </p>
                 ))}
               </div>
@@ -463,10 +470,13 @@ function Panel({
 }
 
 /** Custom conversation for the photo-and-conversation pages. */
-export default function GuideConversationPanel(props: GuideConversationPanelProps) {
+export default function GuideConversationPanel({
+  linkSite = true,
+  ...props
+}: GuideConversationPanelProps) {
   return (
     <ConversationProvider>
-      <Panel {...props} />
+      <Panel {...props} linkSite={linkSite} />
     </ConversationProvider>
   );
 }
