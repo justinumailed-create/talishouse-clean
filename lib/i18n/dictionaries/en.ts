@@ -1551,6 +1551,10 @@ export const en = {
     rememberedCta: "Continue to your site",
     errEmpty: "Please enter a FAST Code™.",
     errOpen: "We could not open that site. Check the FAST Code™ and try again.",
+    dashboardTitle: "Your dashboard",
+    dashboardIntro: "You are signed in with FAST Code {code}.",
+    openHome: "Open home page",
+    openMapsite: "Open Mapsite",
   },
   personalHome: {
     navLabel: "Personal home and Mapsite",

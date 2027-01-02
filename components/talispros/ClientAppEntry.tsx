@@ -15,20 +15,63 @@ import AccountSignOutButton from "@/components/account/AccountSignOutButton";
  * remembered FAST Code. After a SamCart success return, the same page
  * accepts orderid / email query params. Dashboard access needs the password.
  */
-export default function ClientAppEntry({ signedIn = false }: { signedIn?: boolean }) {
+export default function ClientAppEntry({
+  signedIn = false,
+  fastCode = null,
+  sampleData = false,
+}: {
+  signedIn?: boolean;
+  fastCode?: string | null;
+  sampleData?: boolean;
+}) {
   return (
     <div className="flex min-h-dvh flex-col bg-white">
       <TalisUMktsHeader />
       <Suspense fallback={null}>
         <TalisprosSamCartReturnBanner />
       </Suspense>
-      {signedIn ? (
-        <div className="flex justify-end px-6 pt-4">
-          <AccountSignOutButton variant="light" />
-        </div>
+      {sampleData ? (
+        <p className="bg-amber-50 px-4 py-2 text-center text-sm text-amber-900">
+          Sample data for local screenshots. FAST Code RM22.
+        </p>
       ) : null}
-      <ClientAppForm />
+      {signedIn && fastCode ? <ClientAppDashboard fastCode={fastCode} /> : <ClientAppForm />}
     </div>
+  );
+}
+
+function ClientAppDashboard({ fastCode }: { fastCode: string }) {
+  const app = useT().appPage;
+  const code = fastCode.trim().toLowerCase();
+  return (
+    <main
+      className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center px-6 py-12"
+      data-testid="app-dashboard"
+    >
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <h1 className="m-0 text-[28px] font-semibold tracking-tight text-neutral-950">
+          {app.dashboardTitle}
+        </h1>
+        <AccountSignOutButton variant="light" />
+      </div>
+      <p className="mt-0 text-[15px] leading-relaxed text-neutral-700">
+        {app.dashboardIntro.replace("{code}", code.toUpperCase())}
+      </p>
+      <div className="mt-8 flex flex-col gap-3">
+        <Link
+          href={`/home/${encodeURIComponent(code)}`}
+          className="inline-flex h-12 items-center justify-center rounded-md bg-[#046BD9] text-[16px] font-semibold text-white tsplits-btn tsplits-btn-blue"
+        >
+          {app.openHome}
+        </Link>
+        <Link
+          href={`/map/${encodeURIComponent(code)}`}
+          className="inline-flex h-12 items-center justify-center rounded-md border border-neutral-300 bg-white text-[16px] font-semibold text-neutral-900"
+        >
+          {app.openMapsite}
+        </Link>
+      </div>
+    </main>
   );
 }
 
