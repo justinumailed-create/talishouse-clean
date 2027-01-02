@@ -15,14 +15,18 @@ describe("Tokenization Learn More", () => {
     expect(tokenization?.learnMoreHref).toBe("/talisu/discuss?topic=tokenization");
     expect(tokenization?.learnMoreLabel).toBe("Learn More");
 
+    const picker = readFileSync(
+      join(root, "components/talisu/TransactionStructurePicker.tsx"),
+      "utf8",
+    );
+    expect(picker).toContain("talisuHref(open.learnMoreHref)");
+    expect(picker).toContain("t.bot.getHelp");
+    expect(en.home.learnMore).toBe("Learn More");
+    // Level 2 (transaction structures) never reverts to TalisBOT (Level 1).
     const showcase = readFileSync(
       join(root, "components/talispros/TalisprosHomeShowcase.tsx"),
       "utf8",
     );
-    expect(showcase).toContain("talisuHref(section.learnMoreHref)");
-    expect(showcase).toContain("t.home.learnMore");
-    expect(en.home.learnMore).toBe("Learn More");
-    // Level 2 (transaction structures) never reverts to TalisBOT (Level 1).
     expect(showcase).not.toContain("openOwnershipContactInTalisBot");
     expect(showcase).not.toContain("learnMoreContact");
     expect(showcase).not.toContain("<OwnershipLearnMoreForm");

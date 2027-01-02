@@ -7,9 +7,9 @@ import TalisprosHomeCornerLinks from "@/components/talispros/TalisprosHomeCorner
 
 /**
  * Homepage gate (`/`): TalisU blue navbar; Open your Account + Build Mapsite
- * on the left (40%); right (60%) is mountain image above, four structure
- * tiles, then Aisha and Webster. SamCart payment success returns here and
- * keeps the same gate flow. Former homepage content lives at `/start`.
+ * on the left (40%); right (60%) is mountain image above, PINs and Subscribe
+ * buttons. Aisha and Webster sit in the left column. SamCart payment success
+ * returns here and keeps the same gate flow. Former homepage content lives at `/start`.
  *
  * Blue navbar sits outside Libre Baskerville so it matches Bookshelf/inner
  * Poppins typography (shared TalisUMktsHeader + font-sans).

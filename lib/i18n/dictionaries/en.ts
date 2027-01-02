@@ -160,6 +160,9 @@ export const en = {
     ownershipAria: "Ownership models",
     closeDetails: "Close {title} details",
     learnMore: "Learn More",
+    ctaAria: "PINs and Subscribe",
+    pinsCta: "PINs",
+    subscribeCta: "Subscribe",
     pitch: {
       note: "Start a call to open the rest of the site.",
       registered: "I've already registered",

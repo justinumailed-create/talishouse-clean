@@ -12,7 +12,7 @@ describe("TalisBooks viewer header actions sit beside the headline", () => {
   const shell = read("components/talisbooks/viewer/TalisBooksViewerShell.tsx");
   const owner = read("components/talisbooks/viewer/EbookOwnerTebActions.tsx");
   const platforms = read("components/talisbooks/viewer/EbookPlatformLinks.tsx");
-  const home = read("components/talispros/TalisprosHomeShowcase.tsx");
+  const home = read("components/talisu/TransactionStructurePicker.tsx");
   const css = read("app/globals.css");
   const viewerPage = read("lib/talisbooks/viewer/open-viewer.tsx");
 
