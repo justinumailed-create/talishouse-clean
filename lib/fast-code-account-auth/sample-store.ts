@@ -137,6 +137,13 @@ export function markSampleTokenUsed(tokenHash: string) {
   if (row) row.usedAt = new Date().toISOString();
 }
 
+export function invalidateSampleTokens(fastCode: string) {
+  const now = new Date().toISOString();
+  for (const row of state().tokens.values()) {
+    if (row.fastCode === fastCode && !row.usedAt) row.usedAt = now;
+  }
+}
+
 export function getSampleRateLimit(key: string): SampleRateLimit | null {
   return state().rateLimits.get(key) ?? null;
 }

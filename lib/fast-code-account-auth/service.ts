@@ -29,6 +29,7 @@ import {
   getCredential,
   getPasswordToken,
   insertPasswordToken,
+  invalidateUnusedPasswordTokens,
   markPasswordTokenUsed,
   readRateLimit,
   revokeSessionsForCode,
@@ -152,7 +153,7 @@ export async function sendSetPasswordLink(input: {
     FAST_CODE_EMAIL_WINDOW_MS,
   );
   if (!allowed) {
-    return { ok: false, error: "Too many email requests. Try again in 15 minutes." };
+    return { ok: false, error: "rateLimited" };
   }
 
   const account = await lookupFastCodeAccount(fastCode);
@@ -160,6 +161,7 @@ export async function sendSetPasswordLink(input: {
 
   const purpose = input.purpose ?? ((await getCredential(account.fastCode))?.password_hash ? "reset" : "set");
   const token = generateAccountToken();
+  await invalidateUnusedPasswordTokens(account.fastCode);
   await insertPasswordToken({
     token_hash: hashAccountToken(token),
     fast_code: account.fastCode,
@@ -167,13 +169,16 @@ export async function sendSetPasswordLink(input: {
     expires_at: passwordTokenExpiryIso(),
     used_at: null,
   });
-  await sendPasswordLinkEmail({
+  const sent = await sendPasswordLinkEmail({
     to: account.email,
     token,
     purpose,
     locale: input.locale,
     fastCode: account.fastCode,
   });
+  if (!sent.sent) {
+    return { ok: false, error: "sendFailed" };
+  }
   return { ok: true, maskedEmail: maskAccountEmail(account.email) };
 }
 
@@ -190,6 +195,7 @@ export async function sendSignupPasswordLink(input: {
     const existing = await getCredential(fastCode);
     if (existing?.password_hash) return;
     const token = generateAccountToken();
+    await invalidateUnusedPasswordTokens(fastCode);
     await insertPasswordToken({
       token_hash: hashAccountToken(token),
       fast_code: fastCode,

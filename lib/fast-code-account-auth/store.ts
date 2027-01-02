@@ -218,6 +218,20 @@ export async function getPasswordToken(tokenHash: string): Promise<TokenRow | nu
   return (data as TokenRow | null) ?? null;
 }
 
+export async function invalidateUnusedPasswordTokens(fastCode: string): Promise<void> {
+  if (isFastCodeAuthSampleMode()) {
+    const { invalidateSampleTokens } = await import("./sample-store");
+    invalidateSampleTokens(fastCode);
+    return;
+  }
+  if (!isSupabaseAdminConfigured()) return;
+  await db()
+    .from("fast_code_password_tokens")
+    .update({ used_at: new Date().toISOString() })
+    .eq("fast_code", fastCode)
+    .is("used_at", null);
+}
+
 export async function markPasswordTokenUsed(tokenHash: string): Promise<void> {
   if (isFastCodeAuthSampleMode()) {
     markSampleTokenUsed(tokenHash);

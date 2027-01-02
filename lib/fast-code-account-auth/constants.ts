@@ -14,8 +14,8 @@ export const FAST_CODE_PASSWORD_MAX_LENGTH = 200;
 export const FAST_CODE_LOGIN_MAX_FAILURES = 5;
 export const FAST_CODE_LOGIN_LOCK_MS = 15 * 60 * 1000;
 
-export const FAST_CODE_EMAIL_MAX_PER_WINDOW = 3;
-export const FAST_CODE_EMAIL_WINDOW_MS = 15 * 60 * 1000;
+export const FAST_CODE_EMAIL_MAX_PER_WINDOW = 5;
+export const FAST_CODE_EMAIL_WINDOW_MS = 60 * 60 * 1000;
 
 export const ACCOUNT_LOGIN_PATH = "/account/login";
 export const ACCOUNT_FORGOT_PATH = "/account/forgot";
