@@ -18,9 +18,9 @@ interface MapSiteOwnerLogoutButtonProps {
 }
 
 const VARIANT_CLASS: Record<"nav" | "light", string> = {
-  nav: "inline-flex h-9 w-9 items-center justify-center rounded-md text-white transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50",
+  nav: "inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium text-white transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50 sm:text-[15px]",
   light:
-    "inline-flex h-9 w-9 items-center justify-center rounded-md text-neutral-700 transition hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-700 disabled:opacity-50",
+    "inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium text-neutral-700 transition hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-700 disabled:opacity-50",
 };
 
 /**
@@ -35,7 +35,7 @@ export default function MapSiteOwnerLogoutButton({
 }: MapSiteOwnerLogoutButtonProps) {
   const [isPending, startTransition] = useTransition();
   const t = useT();
-  const label = isPending ? t.mapsite.loggingOut : t.mapsite.logoutAria;
+  const label = isPending ? t.accountAuth.signingOut : t.accountAuth.signOut;
 
   return (
     <button
@@ -57,6 +57,7 @@ export default function MapSiteOwnerLogoutButton({
       aria-busy={isPending || undefined}
     >
       <LogOut className="h-5 w-5" strokeWidth={2} aria-hidden />
+      <span>{label}</span>
     </button>
   );
 }

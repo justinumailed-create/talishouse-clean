@@ -278,6 +278,27 @@ export async function adminSetTemporaryPassword(input: {
   return { ok: true };
 }
 
+export async function changeSignedInPassword(input: {
+  password: string;
+}): Promise<{ ok: true; fastCode: string } | { ok: false; error: string }> {
+  const { readFastCodeAccountSession } = await import("./session");
+  const session = await readFastCodeAccountSession();
+  if (!session) return { ok: false, error: "Sign in to set a new password." };
+  const problem = passwordPolicyError(input.password);
+  if (problem) return { ok: false, error: problem };
+  const current = (await getCredential(session.fastCode)) ?? emptyCredential(session.fastCode);
+  if (!current.password_hash) return { ok: false, error: "Set your password" };
+  await upsertCredential({
+    ...current,
+    password_hash: await hashAccountPassword(input.password),
+    password_set_at: new Date().toISOString(),
+    must_change_password: false,
+    failed_login_attempts: 0,
+    locked_until: null,
+  });
+  return { ok: true, fastCode: session.fastCode };
+}
+
 export async function logoutFastCodeAccount(): Promise<void> {
   await clearFastCodeAccountSession();
 }

@@ -38,7 +38,7 @@ export async function getClientAnalyticsSession(): Promise<ClientAnalyticsSessio
   const passwordSession = await readFastCodeAccountSession();
   const fastCode = passwordSession?.fastCode?.trim().toLowerCase();
 
-  if (!fastCode) {
+  if (!fastCode || passwordSession?.mustChangePassword) {
     return null;
   }
 
@@ -89,6 +89,11 @@ export async function getClientAnalyticsSession(): Promise<ClientAnalyticsSessio
 }
 
 export async function requireClientAnalyticsSession(): Promise<ClientAnalyticsSession> {
+  const { readFastCodeAccountSession } = await import("./fast-code-account-auth/session");
+  const passwordSession = await readFastCodeAccountSession();
+  if (passwordSession?.mustChangePassword) {
+    redirect("/account/change-password");
+  }
   const session = await getClientAnalyticsSession();
   if (!session) {
     redirect(CLIENT_LOGIN_PATH);

@@ -1525,6 +1525,10 @@ export const en = {
     adminSetTemp: "Set temporary password",
     adminTempSaved: "Temporary password saved. Share it with the account holder directly.",
     adminTempFailed: "Could not set the temporary password.",
+    changeTitle: "Set your new password",
+    changeIntro: "Your temporary password must be replaced before the dashboard opens.",
+    signOut: "Sign out",
+    signingOut: "Signing out...",
   },
 
   secretEntry: {

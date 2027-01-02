@@ -8,19 +8,25 @@ import { getFastCode, setFastCode } from "@/lib/fast-code";
 import { ACCOUNT_FORGOT_PATH } from "@/lib/fast-code-account-auth/constants";
 import { useT } from "@/lib/i18n/client";
 import Link from "next/link";
+import AccountSignOutButton from "@/components/account/AccountSignOutButton";
 
 /**
  * Public /app entry: FAST Code plus password. Later visits prefill the
  * remembered FAST Code. After a SamCart success return, the same page
  * accepts orderid / email query params. Dashboard access needs the password.
  */
-export default function ClientAppEntry() {
+export default function ClientAppEntry({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col bg-white">
       <TalisUMktsHeader />
       <Suspense fallback={null}>
         <TalisprosSamCartReturnBanner />
       </Suspense>
+      {signedIn ? (
+        <div className="flex justify-end px-6 pt-4">
+          <AccountSignOutButton variant="light" />
+        </div>
+      ) : null}
       <ClientAppForm />
     </div>
   );

@@ -1,8 +1,15 @@
 import { notFound } from "next/navigation";
-import { adminMetadata } from "@/lib/seo/page-metadata";
+import { accountMetadata } from "@/lib/seo/page-metadata";
 
 export async function generateMetadata() {
-  return adminMetadata("Sample Admin Password");
+  return accountMetadata(
+    { en: "Sample Admin Password", de: "Beispiel Admin Passwort" },
+    "/account/sample-admin",
+    {
+      en: "Local sample preview of the Tsplits™ account password panel.",
+      de: "Lokale Beispielvorschau des Tsplits™ Kontopasswort-Bereichs.",
+    },
+  );
 }
 import AdminFastCodePasswordPanel from "@/components/admin/AdminFastCodePasswordPanel";
 import { SAMPLE_FAST_CODE } from "@/lib/fast-code-account-auth/constants";

@@ -12,6 +12,8 @@ export function shouldUseTsplitsPublicChrome(
 ): boolean {
   const path = normalizeAppPath(pathname);
   return (
+    path === "/account" ||
+    path.startsWith("/account/") ||
     path === "/add-project" ||
     path === "/build-mapsite" ||
     path.startsWith("/build-mapsite/") ||

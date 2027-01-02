@@ -11,6 +11,7 @@ import {
   sessionExpiryIso,
 } from "./crypto";
 import {
+  getCredential,
   getSessionByHash,
   insertSession,
   revokeSessionHash,
@@ -19,6 +20,7 @@ import {
 
 export type FastCodeAccountSession = {
   fastCode: string;
+  mustChangePassword: boolean;
 };
 
 function cookieOptions(maxAge: number) {
@@ -60,7 +62,17 @@ export async function readFastCodeAccountSession(): Promise<FastCodeAccountSessi
     if (row) await revokeSessionHash(hashAccountToken(token)).catch(() => undefined);
     return null;
   }
-  return { fastCode: row.fast_code };
+  const credential = await getCredential(row.fast_code);
+  return {
+    fastCode: row.fast_code,
+    mustChangePassword: Boolean(credential?.must_change_password),
+  };
+}
+
+export async function readReadyFastCodeAccountSession(): Promise<FastCodeAccountSession | null> {
+  const session = await readFastCodeAccountSession();
+  if (!session || session.mustChangePassword) return null;
+  return session;
 }
 
 export async function clearFastCodeAccountSession(): Promise<void> {
@@ -78,6 +90,6 @@ export async function clearFastCodeAccountSessionsForCode(fastCode: string): Pro
 }
 
 export async function sessionOwnsFastCode(fastCode: string): Promise<boolean> {
-  const session = await readFastCodeAccountSession();
+  const session = await readReadyFastCodeAccountSession();
   return Boolean(session && session.fastCode === fastCode.trim().toLowerCase());
 }

@@ -142,6 +142,22 @@ export function buildAdminMetadata(
   });
 }
 
+/** FAST Code account pages: Tsplits™ titles, not the Admin card suffix. */
+export function buildAccountMetadata(
+  locale: Locale,
+  title: string,
+  path: string,
+  description: string,
+): Metadata {
+  return build({
+    title: `${title} | Tsplits™`,
+    description,
+    path,
+    locale,
+    noindex: true,
+  });
+}
+
 /**
  * Per-record pages (individual Mapsites, books): name-based title and
  * description, always with the shared Windswept share card.

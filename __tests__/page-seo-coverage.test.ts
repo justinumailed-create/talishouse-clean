@@ -101,7 +101,9 @@ describe("every page has page-specific SEO and a share card", () => {
         // Internal tools: shared noindex "Tsplits™ Admin" card.
         const ownsMetadata = /generateMetadata|export const metadata/.test(src);
         if (ownsMetadata) {
-          expect(src, `${route}: register it in scripts/og/pages_src.py`).toMatch(/adminMetadata\(/);
+          expect(src, `${route}: register it in scripts/og/pages_src.py`).toMatch(
+            /adminMetadata\(|accountMetadata\(/,
+          );
         } else {
           expect(
             ancestorLayouts(file).some((l) => l.includes("adminMetadata(")),

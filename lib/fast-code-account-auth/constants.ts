@@ -20,6 +20,7 @@ export const FAST_CODE_EMAIL_WINDOW_MS = 15 * 60 * 1000;
 export const ACCOUNT_LOGIN_PATH = "/account/login";
 export const ACCOUNT_FORGOT_PATH = "/account/forgot";
 export const ACCOUNT_SET_PASSWORD_PATH = "/account/set-password";
+export const ACCOUNT_CHANGE_PASSWORD_PATH = "/account/change-password";
 
 export const BCRYPT_COST = 12;
 

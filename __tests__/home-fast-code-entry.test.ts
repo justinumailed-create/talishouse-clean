@@ -89,7 +89,7 @@ describe("homepage FAST Code → claimed Mapsite", () => {
     expect(actions).not.toContain("establishPaidMapSiteBrowserSession");
     expect(actions).toContain("logoutMapSiteOwnerSession");
     expect(actions).toContain("clearMapSiteBrowserSession");
-    expect(actions).toContain('return { success: true, href: "/" }');
+    expect(actions).toContain('return { success: true, href: "/account/login" }');
   });
 
   it("points Build Mapsite at the public Home Market map (Ralf, Nov 22)", () => {

@@ -10,15 +10,16 @@ import { logAgentAudit } from "./agent-admins";
 import {
   clearFastCodeAccountSession,
   readFastCodeAccountSession,
+  readReadyFastCodeAccountSession,
 } from "./fast-code-account-auth/session";
 
 export async function getMapSiteOwnerSession(): Promise<string | null> {
-  const session = await readFastCodeAccountSession();
+  const session = await readReadyFastCodeAccountSession();
   return session?.fastCode ?? null;
 }
 
 export async function getRegisteredMapSiteFastCode(): Promise<string | null> {
-  const session = await readFastCodeAccountSession();
+  const session = await readReadyFastCodeAccountSession();
   return session?.fastCode ?? null;
 }
 

@@ -118,7 +118,9 @@ export default function RootShell({ children }: { children: React.ReactNode }) {
     pathname === "/talisu/media-directory" ||
     pathname.startsWith("/talisu/media-directory/") ||
     pathname === "/mapsites/auto-teb/fast-code" ||
-    pathname.startsWith("/mapsites/auto-teb/fast-code/");
+    pathname.startsWith("/mapsites/auto-teb/fast-code/") ||
+    pathname === "/account" ||
+    pathname.startsWith("/account/");
   const showTsplitsTalisBot =
     (tsplitsPublicChrome || isEmbed) && !hideTalisBot && !hideTsplitsTalisBot;
   const tsplitsTalisBot = showTsplitsTalisBot ? (

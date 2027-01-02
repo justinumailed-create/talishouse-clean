@@ -1,12 +1,19 @@
 import AccountAuthShell from "@/components/account/AccountAuthShell";
 import ForgotPasswordForm from "@/components/account/ForgotPasswordForm";
 import { getT } from "@/lib/i18n/server";
-import { adminMetadata } from "@/lib/seo/page-metadata";
+import { accountMetadata } from "@/lib/seo/page-metadata";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  return adminMetadata("Forgot Password");
+  return accountMetadata(
+    { en: "Forgot Password", de: "Passwort vergessen" },
+    "/account/forgot",
+    {
+      en: "Request a Tsplits™ password reset link for your FAST Code account.",
+      de: "Fordern Sie einen Tsplits™ Link zum Zurücksetzen des Passworts für Ihr FAST Code Konto an.",
+    },
+  );
 }
 
 export default async function AccountForgotPage() {

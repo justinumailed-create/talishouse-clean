@@ -153,13 +153,16 @@ export function listSampleEmails() {
   return [...state().emails];
 }
 
-export async function seedSamplePassword(password: string) {
+export async function seedSamplePassword(
+  password: string,
+  mustChangePassword = false,
+) {
   const hash = await hashAccountPassword(password);
   upsertSampleCredential({
     fastCode: SAMPLE_FAST_CODE,
     passwordHash: hash,
     passwordSetAt: new Date().toISOString(),
-    mustChangePassword: false,
+    mustChangePassword,
     failedLoginAttempts: 0,
     lockedUntil: null,
   });

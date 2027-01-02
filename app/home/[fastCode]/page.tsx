@@ -40,6 +40,8 @@ import { isGetOwnMapsiteButton } from "@/lib/talispros/get-own-mapsite";
 import { personalHomeDisplayButtons } from "@/lib/talispros/personal-home-pin-shortcuts";
 import { getGetOwnMapsiteButtonEnabled } from "@/lib/talispros/get-own-mapsite-settings";
 import { getPublicSiteContext, type PublicSiteContext } from "@/lib/public-site/server";
+import { redirectIfPasswordChangeRequired } from "@/lib/fast-code-account-auth/require-ready";
+import AccountSignOutButton from "@/components/account/AccountSignOutButton";
 import { loadMapSiteBrandingOverrides } from "@/lib/talispros/mapsite-branding-service";
 import { resolveMapSiteLogoUrl } from "@/lib/talispros/mapsite-branding";
 import { mapsiteCardLogoUrl } from "@/lib/talispros/mapsite-listing-media";
@@ -159,6 +161,7 @@ export default async function PersonalHomePage({
   searchParams,
 }: PersonalHomePageProps) {
   const { fastCode } = await params;
+  await redirectIfPasswordChangeRequired();
   const query = (await searchParams) ?? {};
   const locale = await getLocale();
   const [publicSite, lookup, facts, agentAccess, showGetOwnMapsite] = await Promise.all([
@@ -258,6 +261,7 @@ export default async function PersonalHomePage({
                 }
               : null
           }
+          logout={canEdit ? <AccountSignOutButton /> : null}
         />
         )}
         <main className="flex flex-1 flex-col [&>.talis-adviser]:flex-1">

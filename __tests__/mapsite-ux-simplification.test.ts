@@ -133,17 +133,18 @@ describe("Mapsite Logout", () => {
     expect(dash).not.toContain("headerActions");
   });
 
-  it("wires the button to the existing owner logout action as an icon-only control", () => {
+  it("wires the button to the existing owner logout action with a clear Sign out label", () => {
     const button = read("components/talispros/mapsite/MapSiteOwnerLogoutButton.tsx");
     expect(button).toContain("logoutMapSiteOwnerSession");
     expect(button).toContain("window.location.assign(result.href)");
     expect(button).toContain("aria-label={label}");
     expect(button).toContain("title={label}");
     expect(button).toContain("hover:bg-white/15");
+    expect(button).toContain("t.accountAuth.signOut");
     expect(button).not.toContain("bg-red-600");
     expect(button).not.toContain("hover:bg-red-700");
-    expect(button).not.toContain("{isPending ? t.mapsite.loggingOut : t.mapsite.logout}");
-    expect(en.mapsite.logout).toBe("Logout");
+    expect(en.accountAuth.signOut).toBe("Sign out");
+    expect(de.accountAuth.signOut).toBe("Abmelden");
   });
 });
 

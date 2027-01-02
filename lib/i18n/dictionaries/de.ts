@@ -2036,6 +2036,10 @@ export const de: Dictionary = {
     adminSetTemp: "Temporäres Passwort setzen",
     adminTempSaved: "Temporäres Passwort gespeichert. Geben Sie es dem Kontoinhaber direkt weiter.",
     adminTempFailed: "Das temporäre Passwort konnte nicht gesetzt werden.",
+    changeTitle: "Legen Sie Ihr neues Passwort fest",
+    changeIntro: "Ihr temporäres Passwort muss ersetzt werden, bevor das Dashboard öffnet.",
+    signOut: "Abmelden",
+    signingOut: "Abmeldung läuft...",
   },
 
   secretEntry: {
